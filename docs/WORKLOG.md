@@ -26,6 +26,22 @@ Rules the three share:
 
 ---
 
+## 2026-12-12: Drawn habit tick (COD-656), uiverse step 1
+
+Owner: use uiverse.io elements "wherever needed". Measured what exists
+first: `ToggleCell` is already an iOS switch, loading states are skeletons,
+the phone habit card already pops. What did not exist: the desktop habit
+tick in `trackers/HabitRows` was a text check mark with no motion.
+
+Shipped: `ui/tick.tsx` (`TickMark`, one SVG path with `pathLength=1`), a
+`stroke-dashoffset` transition on `data-on` so the check draws itself in on
+the change and never on load, and a one-shot `tick-pop` on the ring
+(`node-pop` keyframe, put on by the tap, removed on animationend). Tokens
+only, no dependency. Driven in the built app: dashoffset 1 to 0.25 at 60 ms
+to 0 settled, pop class on then off, untick back to 1.
+
+---
+
 ## 2026-12-12: Desktop type tier (COD-655) and the backend measured
 
 Body 15 to 14px and heading 17 to 16px from `md` up, in the same

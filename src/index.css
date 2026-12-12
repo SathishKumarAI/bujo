@@ -592,6 +592,22 @@ body.handwriting textarea {
 @keyframes node-pop { 0% { transform: scale(1); } 40% { transform: scale(1.22); } 100% { transform: scale(1); } }
 .node-pop { animation: node-pop var(--dur-base) var(--ease-emphasis); }
 
+/* Drawn tick (`ui/tick.tsx`, the uiverse.io checkbox idiom): the check's one
+   path has `pathLength=1`, so the stroke draws itself in on the change and
+   never on load, because a transition does not run on first paint. `.tick-pop`
+   is the box's one-shot pop, put on by the tap and removed on animationend. */
+.tick-mark path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset var(--dur-base) var(--ease-emphasis);
+}
+.tick-mark[data-on] path { stroke-dashoffset: 0; }
+.tick-pop { animation: node-pop var(--dur-base) var(--ease-emphasis); }
+@media (prefers-reduced-motion: reduce) {
+  .tick-mark path { transition: none; }
+  .tick-pop { animation: none; }
+}
+
 /* One ring, once, on the week you are actually in — an arrival, not a
    heartbeat. An infinite pulse is noise that you learn to stop seeing, and it
    never stops costing a repaint. */
