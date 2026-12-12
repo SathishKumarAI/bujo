@@ -78,7 +78,8 @@ The three names were right and stay; only the values change, in one line each.
 ```
 
 Those are the phone's values. From `md` (48rem) up, `tokens.css` overrides
-the first two to **6px / 8px** (2026-12-11, COD-651): a desktop is a tool read
+the first two to **6px / 8px** (2026-12-11, COD-651), and the same block
+takes body to **14px** and heading to **16px** (2026-12-12, COD-654): a desktop is a tool read
 all day, and measured at 1440 the 12px card corner was one of four things that
 made the shell read as a journal rather than a tool. The other three went in
 the same change: the open-book cover and page-turn (`ViewFrame` draws nothing
