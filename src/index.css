@@ -603,6 +603,23 @@ body.handwriting textarea {
 }
 .tick-mark[data-on] path { stroke-dashoffset: 0; }
 .tick-pop { animation: node-pop var(--dur-base) var(--ease-emphasis); }
+
+/* The busy ring inside `ui/stateful-button.tsx`: a 14px circle drawn in the
+   button's own text colour, one quarter open, turning. Border, not an SVG,
+   so it costs nothing to ship and inherits `currentColor`. */
+@keyframes stateful-turn { to { transform: rotate(360deg); } }
+.stateful-ring {
+  display: inline-block;
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 999px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: stateful-turn 0.7s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .stateful-ring { animation: none; border-right-color: currentColor; opacity: 0.5; }
+}
 @media (prefers-reduced-motion: reduce) {
   .tick-mark path { transition: none; }
   .tick-pop { animation: none; }

@@ -5,6 +5,7 @@ import { Icon } from '@/components/Icon'
 import { useJournal } from '../store'
 import { Card, Input, Segmented, Textarea } from '../components/ui'
 import { Button } from '../components/ui/button'
+import { StatefulButton } from '../components/ui/stateful'
 import { ChipPick, Stepper, type ChipTone } from '../components/ui/quickpick'
 import { ProgramTracker } from '../components/program'
 import { VideoLink } from '../components/VideoLink'
@@ -484,7 +485,7 @@ function LogSessionCard({
 
   /** `sets` defaults to the whole plan; the phone passes the rounds you ticked. */
   function save(sets: number[] = reps) {
-    if (sets.length === 0) return
+    if (sets.length === 0) return false
     onSave({
       date,
       activity: 'pullups',
@@ -718,7 +719,7 @@ function LogSessionCard({
           <Textarea rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Grip, how the last set felt…" className="mt-1" />
         </label>
 
-        <Button onClick={() => save()} disabled={reps.length === 0} className="press-3d w-full">Log session</Button>
+        <StatefulButton onClick={() => save()} disabled={reps.length === 0} className="press-3d w-full">Log session</StatefulButton>
         {/* What pressing it writes, before it is pressed. The card already had
             a confirmation AFTER the fact (`justLogged`) and nothing before —
             and the home logger's equivalent line is the thing that makes a

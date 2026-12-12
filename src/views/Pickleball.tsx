@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useJournal } from '../store'
 import { Card, Textarea } from '../components/ui'
 import { Button } from '../components/ui/button'
+import { StatefulButton } from '../components/ui/stateful'
 import { ActHide, ActStrip, PageLayout, StatBar, useActColumn, NextStepBlock } from '../components/page'
 import { todayISO, addDays, prettyDay } from '../lib/date'
 import { pickleTotals, recentThenFrequent, nextStep } from '../lib/pickleball'
@@ -130,7 +131,7 @@ export function Pickleball() {
     // one required field is `durationMin`, and the voice path files exactly
     // that. Requiring a score here was the same bug the parser had, in the
     // form: you could not hand-log "played for 40 minutes, didn't keep score".
-    if (!f.gamesWon && !f.gamesLost && !f.durationMin) { notify.info('Nothing to log yet', 'A session needs a score or how long you played.'); return }
+    if (!f.gamesWon && !f.gamesLost && !f.durationMin) { notify.info('Nothing to log yet', 'A session needs a score or how long you played.'); return false }
     addPickleball(sessionPatch(f) as Parameters<typeof addPickleball>[0])
     /* The next draft stays on the day the strip shows: the strip is the
        answer to "which day am I logging", and it jumping back to today after
@@ -349,7 +350,7 @@ export function Pickleball() {
             noDate
           />
           <Textarea value={f.notes} onChange={(e) => set({ notes: e.target.value })} placeholder="How did it go?" rows={2} className="mt-3" />
-          <Button variant="secondary" onClick={log} className="press-3d mt-3 w-full">Log session</Button>
+          <StatefulButton variant="secondary" onClick={log} className="press-3d mt-3 w-full">Log session</StatefulButton>
         </Card>
       )}
       zone3={<PickleballReview panel={panel} onPanel={setPanel} />}

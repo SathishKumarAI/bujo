@@ -206,7 +206,7 @@ export function Fitness() {
     // how every other failing guard in this app behaved.
     if (draftIsEmpty(draft)) {
       notify.info('Nothing to log yet', 'Add a duration, a distance or some sets first.')
-      return
+      return false
     }
     addWorkout(workoutOf(draft, unit))
     // Stays on the strip's day, so the chip just logged to stays chosen.
