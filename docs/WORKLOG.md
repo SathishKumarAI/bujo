@@ -56,7 +56,10 @@ rail row.
 warning predates the branch), `npm run design` 577 files, `npm run contrast`
 5 themes. Phone before/after: `main` built to the scratchpad and served on
 4311, branch on 4310, 390x844 mocha, `cmp` identical on today, fitness and
-settings. Desktop a11y: see the PR body.
+settings. Desktop a11y, full run: 283 scans, **1 serious**, and it was
+the one COD-455 predicted: Coaching's "Educational only" badge, `fg-2` on a
+peach wash in dawn, 4.24:1, hidden under the cover on every desktop scan
+before. Fixed by moving the text to `fg-1`; dawn rescan 86 scans, 0.
 
 **Skipped on purpose:** body 15 to 14px, rail width, any phone change,
 closing COD-455 in Plane (the state change was denied from this session).

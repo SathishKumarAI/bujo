@@ -233,10 +233,15 @@ export function Coaching() {
 
               The two safety sections do NOT get this. They make claims about
               bodies, and a claim about bodies does not get to be a badge.
+
+              `text-fg-1`, not `fg-2`: on the peach wash in dawn `fg-2` measured
+              4.24:1. The desktop a11y gate saw it the day the book cover went
+              (COD-455): the cover's gradient ground had hidden it on every
+              desktop scan before. The colour stays in the icon and the fill.
             */}
             {section !== 'prep' && section !== 'rehab' && (
               <span title={SAFETY_DISCLAIMER.short}
-                className="inline-flex shrink-0 items-center gap-1 rounded-pill bg-peach/15 px-2 py-0.5 text-label text-fg-2">
+                className="inline-flex shrink-0 items-center gap-1 rounded-pill bg-peach/15 px-2 py-0.5 text-label text-fg-1">
                 <Icon as={ShieldWarning} size="sm" className="text-peach" />
                 Educational only
                 <span className="sr-only">{say(SAFETY_DISCLAIMER.short)}</span>
