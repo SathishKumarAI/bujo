@@ -77,6 +77,8 @@ export interface CardMeta {
   title: string
   domain: Domain
   words: string
+  /** Takes the whole pane above the two columns (a row of tiles, not a card of prose). */
+  wide?: boolean
   /**
    * Draws a chart or a heatmap grid — not drawn on a phone ("a phone logs, a
    * desktop reads", COD-483). Measured per panel at 390px: an SVG wider than
@@ -94,11 +96,12 @@ export interface CardMeta {
 }
 
 export const CARDS: CardMeta[] = [
+  // First and wide: the four momentum tiles are the page's answer row.
+  { id: 'momentum', title: 'Momentum', domain: 'overview', words: 'momentum trend direction vs last week delta', wide: true },
   { id: 'digest', title: 'Weekly digest', domain: 'overview', words: 'week digest summary streak tasks mood win slip' },
   { id: 'coach', title: 'Coach digest', domain: 'overview', words: 'coach next focus advice tip recommendation' },
   { id: 'patterns', title: 'Patterns', domain: 'overview', words: 'correlation r pattern link relationship' },
   { id: 'matrix', title: 'Correlation matrix', domain: 'overview', words: 'correlation matrix heatmap r mood stress sleep', chart: true },
-  { id: 'momentum', title: 'Momentum', domain: 'overview', words: 'momentum trend direction vs last week delta' },
   { id: 'entryvolume', title: 'Journal volume', domain: 'overview', words: 'entries per week volume writing cadence bar', chart: true },
 
   { id: 'moodcal', title: 'Mood calendar', domain: 'mood', words: 'mood calendar month year pixels tint daily heatmap lapse relapse ring', chart: true, phone: true },

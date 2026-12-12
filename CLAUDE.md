@@ -310,6 +310,13 @@ real Chromium over real pages. They are **minutes, not seconds**, and no amount
 of tuning changes that — `a11y` alone is 166 scans, each a navigation, a fold
 pass and an axe run. So:
 
+**Owner rule (2026-12-12): build the code, then run every gate in the
+background, and keep working.** One chained background command writes
+`verify`, `design`, `contrast`, `clipped` and `a11y` to a log with an
+`exit=` line per gate; the next step (docs, the next measurement, the next
+branch) runs meanwhile; the log is read in full before any merge. Never
+rebuild `dist` while a gate is running against the preview.
+
 **Start them in the background and keep working.** Do not sit and watch one.
 The wrong reflex is to block on a gate and then, next time, skip it — which is
 how every "a gate nobody runs" entry in this file started.
