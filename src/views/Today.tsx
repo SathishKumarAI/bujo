@@ -98,7 +98,19 @@ function TodayFocused() {
           one word twice. Backfilling a day lives on Plan and the log pages. */}
       <DayHeader date={date} />
 
-      <div className="mt-4 grid grid-cols-1 items-start gap-4 sm:mt-5 sm:gap-5 md:mt-0 lg:grid-cols-[340px_minmax(0,1fr)_380px]">
+      {/* CONTAINER, NOT VIEWPORT. `lg:` fired at a 1024 viewport, where the
+          content column under a 208px rail is 768px: 340 + 380 + two 20px
+          gaps is 760, so Habits, the fluid middle column, got 8px and its
+          heading drew one letter per line (`clipped` at laptop width:
+          "Habits" 8px of 48px). The grid now asks the column it is in, which
+          is the rule in CLAUDE.md for any breakpoint under the rail. Two
+          columns from a 48rem container (writing on the left, answering on
+          the right), three from 70rem, which is 340 + 380 + 40 of gaps and
+          360 for the habit rows. The wrapper carries the container name; an
+          element cannot query itself. Measured after: 1024 viewport two
+          columns, 1440 three. */}
+      <div className="@container/today">
+      <div className="mt-4 grid grid-cols-1 items-start gap-4 sm:mt-5 sm:gap-5 md:mt-0 @min-[48rem]/today:grid-cols-[minmax(0,1fr)_380px] @min-[70rem]/today:grid-cols-[340px_minmax(0,1fr)_380px]">
         {/* THREE ROWS, so each side column stacks with no hole. Row 1 holds
             only the log, so it is the log's height; the check-in spans 1–2
             and "one line" spans 2–3, so writing starts right under the log
@@ -106,30 +118,31 @@ function TodayFocused() {
             With two rows, row 1 took the check-in's height and left 278px of
             nothing under the log — once filled by weekly-goal rings, which
             drew the week every habit row already draws as squares. */}
-        <div className="lg:col-start-1 lg:row-start-1">
+        <div className="@min-[48rem]/today:col-start-1 @min-[48rem]/today:row-start-1">
           <DayLogCard date={date} />
         </div>
 
         {/* Habits spans every row: it is the tallest card and the one whose
             width the week squares actually care about. */}
-        <div className="lg:col-start-2 lg:row-span-3 lg:row-start-1">
+        <div className="@min-[48rem]/today:col-start-1 @min-[48rem]/today:row-start-2 @min-[70rem]/today:col-start-2 @min-[70rem]/today:row-span-3 @min-[70rem]/today:row-start-1">
           <HabitsSurface slot="capture" />
         </div>
 
-        <div className="lg:col-start-3 lg:row-span-2 lg:row-start-1">
+        <div className="@min-[48rem]/today:col-start-2 @min-[48rem]/today:row-span-2 @min-[48rem]/today:row-start-1 @min-[70rem]/today:col-start-3">
           <WellbeingCard key={`w-${date}`} date={date} />
         </div>
 
-        <div className="lg:col-start-1 lg:row-span-2 lg:row-start-2">
+        <div className="@min-[48rem]/today:col-start-1 @min-[48rem]/today:row-start-3 @min-[70rem]/today:row-span-2 @min-[70rem]/today:row-start-2">
           <WritingCard key={`x-${date}`} date={date} />
         </div>
 
         {/* A future day has no fast to run, and the column simply ends. No
             status strip under it: "No fast running" was this card's own state
             and "1 session logged" is the plan's, each said twice. */}
-        <div className="lg:col-start-3 lg:row-start-3">
+        <div className="@min-[48rem]/today:col-start-2 @min-[48rem]/today:row-start-3 @min-[70rem]/today:col-start-3">
           {!future && <FastingCard date={date} />}
         </div>
+      </div>
       </div>
 
       {/* EVERYTHING THAT REPORTS, behind one fold.
