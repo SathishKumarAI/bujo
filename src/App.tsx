@@ -152,7 +152,6 @@ export default function App() {
   // the only way to reach Nutrition or Goals without going via their section.
   const destinations = SECTIONS.flatMap((s) => tabsOf(s.id, gated).map((t) => ({ id: t.view as string, label: t.label })))
   const Current = VIEWS[view]
-  const book = data.settings.bookMode
   const zoom = data.settings.zoom ?? 1
   const mode = data.settings.storageMode
 
@@ -229,7 +228,7 @@ export default function App() {
             One token, read in both places. */}
         <div className="mx-auto max-w-[var(--container-max)]" style={{ zoom }}>
           <Suspense fallback={<SkeletonView />}>
-            <ViewFrame book={!!book} view={view}><Current /></ViewFrame>
+            <ViewFrame view={view}><Current /></ViewFrame>
           </Suspense>
         </div>
       </AppShell>
@@ -241,21 +240,18 @@ export default function App() {
 }
 
 /**
- * The frame every view sits in: the book cover and page-turn on a desktop,
- * NOTHING on a phone. Asked for directly — "drop out the card kind of
- * animation in the background, keep it clean and neat for the mobile
- * version". On a phone the cover was a 1px rounded frame plus 16px of inner
- * padding inside `<main>`'s own 16px, around every page. A component and not
- * inline in `App`, because `App` renders the `DeviceProvider` and so cannot
- * read it.
+ * The frame every view sits in: `.phone-frame` on a phone (it tightens every
+ * card band), nothing on a desktop. A component and not inline in `App`,
+ * because `App` renders the `DeviceProvider` and so cannot read it.
+ *
+ * The desktop used to draw an open-book cover (`.book`, a card-coloured
+ * ground with a 36px inset) and a page-turn (`.page-in`) around every view.
+ * Retired 2026-12-11 for a utility shell: the cover read as a journal rather
+ * than a tool, cost 36px of width on every page, and its gradient ground
+ * blinded axe to every contrast failure under it (COD-455). The phone had
+ * already dropped both ("keep it clean and neat for the mobile version").
  */
-function ViewFrame({ book, view, children }: { book: boolean; view: string; children: ReactNode }) {
+function ViewFrame({ view, children }: { view: string; children: ReactNode }) {
   if (useDevice() === 'mobile') return <div key={view} className="phone-frame">{children}</div>
-  return book ? (
-    <div className="book">
-      <div key={view} className="book-inner page-in">{children}</div>
-    </div>
-  ) : (
-    <div key={view} className="page-in">{children}</div>
-  )
+  return <div key={view}>{children}</div>
 }

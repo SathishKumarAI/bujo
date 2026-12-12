@@ -61,7 +61,7 @@ export function SectionNav({
             // get the same box with no fill, so nothing shifts on hover and
             // every label stays on one baseline — which is what the old
             // transparent rule was for.
-            className={`inline-flex min-h-9 items-center gap-2 rounded-control px-3 text-body whitespace-nowrap transition-colors ${
+            className={`group inline-flex min-h-8 items-center gap-2 rounded-control px-3 text-body whitespace-nowrap transition-colors ${
               active
                 ? 'bg-brand-wash font-medium text-brand-text'
                 : 'text-fg-2 hover:bg-ink-2 hover:text-fg-1'
@@ -88,8 +88,15 @@ export function SectionNav({
                 `opacity`, deliberately NOT used to make it recede — this repo
                 measured 3.08:1 from exactly that move. `Kbd` carries real
                 tokens (`fg-1` on `ink-2`), and it is quiet because it is small
-                and boxed, not because it is faded. */}
-            <span aria-hidden className="ml-auto">
+                and boxed, not because it is faded.
+
+                Drawn on hover and keyboard focus only (2026-12-11). Five
+                keycaps always on screen read as a cheatsheet pinned to the
+                rail; the hint is wanted at the moment of pointing at a row.
+                `invisible`, not `opacity-0`: visibility keeps the box in
+                layout so nothing shifts, and no faded colour ever exists for
+                a gate to measure. */}
+            <span aria-hidden className="ml-auto invisible group-hover:visible group-focus-visible:visible">
               <Kbd>g {s.jump}</Kbd>
             </span>
           </a>

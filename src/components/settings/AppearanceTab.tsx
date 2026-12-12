@@ -16,7 +16,7 @@ export function AppearanceTab() {
       title: 'Reset appearance to defaults?',
       description: 'Restores the theme, accent, text size, paper and dashboard toggles. Your journal data is untouched.',
       confirmLabel: 'Reset appearance', destructive: true,
-    })) setSettings({ theme: 'mocha', accent: undefined, fontScale: 1, bookMode: false, paperMode: false, handwriting: false, reflectionPrompts: true, penaltyLevel: 'beginner', hideToday: [] })
+    })) setSettings({ theme: 'mocha', accent: undefined, fontScale: 1, paperMode: false, handwriting: false, reflectionPrompts: true, penaltyLevel: 'beginner', hideToday: [] })
   }
 
   // The same grouped rows on every device (`AppearancePhone.tsx`).

@@ -1168,11 +1168,9 @@ button.cell:active {
 
 /* ── Every phone page (`App.tsx` ViewFrame adds .phone-frame, COD-468) ──── */
 
-/* A card band's 24px top and bottom read as empty bands on a 390px screen,
-   where every card stacks. 16px keeps the rule between cards visible. */
-.phone-frame .card-band {
-  padding-block: 1rem;
-}
+/* RETIRED 2026-12-11 · `.phone-frame .card-band { padding-block: 1rem }`.
+   The band is 16px on every width now (`ui.tsx` `band`), so the phone
+   override it carried since COD-468 had nothing left to override. */
 
 /* Today's dateline repeats the top bar's date stepper ("Wed, Oct 28") on
    EVERY width (owner, 2026-11-14: "keep only one"), so it is drawn nowhere —

@@ -82,8 +82,13 @@ export const CARD = {
   // corner as a real card — the band reads as one when you point at it and
   // stays a rule when you do not. Zero layout shift: the negative margin
   // cancels the padding at rest.
+  //
+  // `py-4` on every width. The desktop had 24/28px (`py-6 sm:py-7`) and the
+  // phone overrode it to 16 in `styles/phone.css`; measured on Today at 1440
+  // the extra 8-12px per band was the single biggest reason the page read as
+  // a journal spread rather than a tool, and 16 keeps the rule visible.
   band:
-    'card-band group/card min-w-0 -mx-3 rounded-card border-b border-line px-3 py-6 transition-colors duration-200 hover:border-line-strong hover:bg-ink-1 sm:py-7',
+    'card-band group/card min-w-0 -mx-3 rounded-card border-b border-line px-3 py-4 transition-colors duration-200 hover:border-line-strong hover:bg-ink-1',
   /** Enlarge-modal backdrop + panel (with entrance motion). */
   modalBackdrop: 'modal-backdrop-in fixed inset-0 z-50 grid place-items-center bg-crust/70 p-4 backdrop-blur-sm',
   modalPanel: 'modal-panel-in relative max-h-[92vh] w-full max-w-6xl overflow-auto rounded-card border border-line bg-popover p-6 shadow-float',
@@ -341,8 +346,8 @@ export function Card({
       {collapsible
         ? open && <div className="collapse-in">{children}</div>
         : children}
-      {/* Portal to <body>: cards live inside transformed ancestors (book mode,
-          zoom, page-in animation) which would otherwise make `position:fixed`
+      {/* Portal to <body>: cards live inside a transformed ancestor (the
+          zoom wrapper) which would otherwise make `position:fixed`
           relative to the card, not the screen · so the modal must escape them
           to truly centre on the viewport. */}
       {/* Escape closes it. `useFocusTrap` mentions Escape in a comment and

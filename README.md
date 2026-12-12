@@ -71,7 +71,6 @@ privacy, at the same time, for free.**
 | Fitness log | **Yes** | — | manual | — | by hand |
 | Gendered wellbeing (cycle / NoFap) | **Opt-in** | — | — | — | — |
 | Recurring tasks + migration ritual | **Yes** | — | manual | — | yes |
-| Open-book look & feel | **Yes** | — | — | — | yes |
 | Own/export your data | **1-click JSON+MD** | locked-in | partial | partial | retype |
 
 **Six things nobody else combines:** local-first + free + no account · the real

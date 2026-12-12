@@ -434,68 +434,16 @@ body.handwriting textarea {
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
 }
 
-/* ── Open-book frame ────────────────────────────────────────────────────── */
-/* Wraps the content so it reads like an open bullet-journal book: a paper
-   spread with a center spine, stacked page edges, and a soft cover shadow. */
-.book {
-  position: relative;
-  /* Square under the Modernist pass, on the argument that "a 14px frame around
-     a page of flat, square bands reads as an accident". That was true of that
-     world and is exactly backwards in this one: the bands are no longer flat or
-     square, and a hard 90° corner on the single largest element on screen is
-     now the accident.
-
-     It is a CARD radius, not its own value — this is the outermost thing you
-     read, so it takes the radius of the thing you read. The page edges in
-     `::after` follow it, or the stack would peel square corners off a rounded
-     cover. */
-  border-radius: var(--radius-card);
-  background:
-    linear-gradient(var(--card), var(--card)) padding-box;
-  border: 1px solid var(--color-line);
-  box-shadow: var(--shadow-float);
-}
-/* Stacked page edges on the right + bottom (the "thickness" of the book). */
-.book::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: var(--radius-card);
-  pointer-events: none;
-  /* Follows `--card` and `--color-line` now that the cover does. These were
-     `--color-mantle`, which stopped being the cover's colour the moment
-     elevation was turned the right way up — the stack would have painted the
-     old, darker surface beside the new one. */
-  box-shadow:
-    3px 3px 0 -1px var(--card),
-    4px 4px 0 -1px var(--color-line),
-    7px 7px 0 -1px var(--card),
-    8px 8px 0 -1px var(--color-line);
-}
-/* RETIRED · the centre spine (`.book::before`), removed 2026-08-03.
-   A 28px vertical crease down the middle of the spread, behind the content. It
-   reads as a book binding only when two columns of content sit either side of
-   it; every view in the app is a single centred column, so what it actually
-   rendered was a stray full-height line through empty space — most visibly on
-   Fitness, where it ran straight down the gap between the cards.
-   `.book`'s cover shadow and `::after` page edges carry the book metaphor on
-   their own. */
-.book-inner {
-  position: relative;
-  z-index: 2;
-  /* The page margin inside the book cover. Sides and bottom keep the full
-     clamp — that inset is what makes the content read as a page rather than as
-     a flush panel.
-
-     The TOP is deliberately smaller, because it is not alone: `#main` already
-     contributes 24px above the cover. Stacked, the old uniform 36px put 60px
-     of empty padding between the header and the first band at 1440 — measured,
-     before any of the band's own 16px cell padding. The top now tops out at
-     18px, so the gap is 43px instead of 61 while the side margins are
-     untouched, and a phone (where 3vw already clamped to the 16px floor and
-     the gap was a reasonable 33px) is unchanged. */
-  padding: clamp(16px, 1.2vw, 18px) clamp(16px, 3vw, 36px) clamp(16px, 3vw, 36px);
-}
+/* RETIRED · the open-book frame (`.book`, `.book::after`, `.book-inner`),
+   removed 2026-12-11 with `settings.bookMode`. A card-coloured cover with
+   stacked page edges and a 36px inset around every desktop view. It went for
+   three measured reasons: it read as a journal where the owner asked for a
+   tool; it spent 36px of width on each side of every page; and its
+   `linear-gradient` ground blinded axe to every contrast failure under it
+   (COD-455), so a green desktop scan proved nothing. The centre spine
+   (`.book::before`) had already gone on 2026-08-03 for drawing a stray line
+   through single-column pages. Views sit directly on `#main` now, as they
+   always did on a phone. */
 
 /* Hover-zoom: magnify an element (photo, chart) on hover. */
 .hover-zoom {
@@ -597,17 +545,10 @@ body.handwriting textarea {
   }
 }
 
-/* Page-turn: views fade/slide in when switched. */
-@keyframes page-in {
-  from { opacity: 0; transform: translateY(8px) scale(0.995); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
-.page-in {
-  animation: page-in var(--dur-base) var(--ease-rise) backwards;
-}
-@media (prefers-reduced-motion: reduce) {
-  .page-in { animation: none; }
-}
+/* RETIRED · the page-turn (`.page-in`), removed 2026-12-11 with the book
+   frame above. Every view switch faded and slid the page 8px up; a tool
+   switches instantly. It also made every view a transformed ancestor for the
+   length of the animation, which is why `Card` portals its lightbox. */
 
 /* Collapse motion: the two halves of every fold in the app (Card `collapsible`,
    CollapsibleSection). The body is mounted only while open — collapsed-by-default
@@ -912,20 +853,6 @@ body.handwriting textarea {
 :root[data-theme='latte'] .press-3d:active {
   box-shadow: 0 1px 1px 0 rgba(60, 64, 67, 0.1);
 }
-/* The "open book" frame: light paper, hairline edges, soft cover shadow. */
-:root[data-theme='latte'] .book {
-  border-color: var(--border-hairline);
-  box-shadow:
-    0 8px 24px -16px rgba(60, 64, 67, 0.25),
-    0 2px 8px -6px rgba(60, 64, 67, 0.15);
-}
-:root[data-theme='latte'] .book::after {
-  box-shadow:
-    3px 3px 0 -1px #ffffff,
-    4px 4px 0 -1px var(--border-hairline),
-    7px 7px 0 -1px #ffffff,
-    8px 8px 0 -1px var(--border-hairline);
-}
 /* Aurora hero: keep it whisper-faint so it doesn't muddy the clean white. */
 :root[data-theme='latte'] .aurora {
   background:
@@ -1140,13 +1067,6 @@ body.handwriting textarea {
 :root[data-theme='dawn'] .press-3d:active {
   box-shadow: 0 1px 1px 0 rgba(120, 90, 50, 0.12);
 }
-:root[data-theme='dawn'] .book {
-  border-color: var(--border-hairline);
-  box-shadow:
-    0 8px 24px -16px rgba(120, 90, 50, 0.30),
-    0 2px 8px -6px rgba(120, 90, 50, 0.18);
-}
-
 /* Readable long-form "doc" typography — GitHub-pages-style prose for Help and
    other content pages. Comfortable measure, generous line-height, styled
    headings/lists/code/links, all on Catppuccin tokens. */

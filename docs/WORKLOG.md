@@ -26,6 +26,50 @@ Rules the three share:
 
 ---
 
+## 2026-12-12: Utility shell, increment 1 (COD-651, closes COD-455)
+
+Owner direction: "redesign the page to modern and more utility based"; scope
+answered as the whole app shell, "utility" meaning tool-like. Then "update all
+the UI and UX, frontend and backend, for optimisation and mobile friendly" and
+"all in order". This entry is increment 1 of that queue (`docs/QUESTIONS.md`
+Q11 holds the rest).
+
+**Measured first** (today, fitness, insights, settings at 1440, mocha and
+latte, `scripts/.tmp/shot.mjs` against the preview on 4310): four things read
+as a journal rather than a tool: the open-book cover (card ground, 36px inset,
+page-turn fade), 12px card corners, 24 to 28px card bands, a keycap on every
+rail row.
+
+**Shipped:**
+- `ViewFrame` draws nothing on a desktop; `.book`, `.book::after`,
+  `.book-inner`, `.page-in` and the latte and dawn overrides deleted from
+  `index.css` (108 lines down).
+- `settings.bookMode` removed from `types.ts`, `storage.ts` and both
+  Appearance tabs.
+- Card band `py-4` on every width; the phone override in `phone.css` retired.
+- `tokens.css`: `--radius-card` 8px and `--radius-control` 6px from 48rem up.
+- `SectionNav` and vertical `SectionTabs` rows `min-h-8`; the `g` key hint
+  `invisible` until hover or focus (visibility, not opacity: no faded colour
+  for a gate to miss).
+
+**Verified:** `npm run verify` exit 0 (199 files, 2508 tests; the one eslint
+warning predates the branch), `npm run design` 577 files, `npm run contrast`
+5 themes. Phone before/after: `main` built to the scratchpad and served on
+4311, branch on 4310, 390x844 mocha, `cmp` identical on today, fitness and
+settings. Desktop a11y, full run: 283 scans, **1 serious**, and it was
+the one COD-455 predicted: Coaching's "Educational only" badge, `fg-2` on a
+peach wash in dawn, 4.24:1, hidden under the cover on every desktop scan
+before. Fixed by moving the text to `fg-1`; dawn rescan 86 scans, 0.
+
+**Skipped on purpose:** body 15 to 14px, rail width, any phone change,
+closing COD-455 in Plane (the state change was denied from this session).
+
+**Got wrong:** fifteen edits were sent while the permission layer denied every
+one; the tree stayed clean for two rounds before the owner said "all in order"
+and the edits landed. Send edits one at a time after a denial.
+
+---
+
 ## 2026-11-15 — Today said once, Insights in two columns, a year of Mindset cards (COD-575, COD-631, COD-632, COD-634 · PRs #570–#587)
 
 Owner direction: remove what Today says twice and keep one date; put the
