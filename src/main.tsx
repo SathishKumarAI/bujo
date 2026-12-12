@@ -23,8 +23,10 @@ canonicalizeDeepLink()
 // onto a locked journal and the fragment was never read: the sign-in vanished,
 // looking exactly like COD-293 and having nothing to do with it.
 //
-// Here, before `createRoot`, is the only code that runs unconditionally.
-initAuth()
+// Here, before `createRoot`, is the only code that runs unconditionally. The
+// SDK chunk loads in parallel with the first render; see `initAuth`'s note on
+// why the URL is still intact when it arrives.
+void initAuth()
 
 // Ask the browser not to evict this origin under storage pressure. The journal
 // is canonical here and a local-first app has nothing to re-fetch it from, so a

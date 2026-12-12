@@ -1467,6 +1467,25 @@ host named in a file that *fetches* is allowed or is listed in `NOT_FETCHED`
 with a reason — scoped to files that already fetch, because the repo is full of
 citation links and an `<a href>` is not egress.
 
+Trap (fixed, COD-653): **a `manualChunks` rule swallows what its members
+share, and a shared chunk nobody named is loaded by everyone.** The recharts
+rule matched only chart packages, and the bundler still packed `react`,
+`react-dom` (core) and `clsx` into that chunk because recharts imports them
+too. Every eager chunk then imported React from the 446 KB chart chunk, and
+`index.html` `modulepreload`ed it on every page, charts or not, for as long
+as the rule existed. Nothing fails: the app runs, the chunk list looks
+sensible, and `vite build` prints a size warning that reads as "recharts is
+big". The tell is `import{...}from"./recharts-*.js"` in a chunk with no
+chart in it (`grep -l '"./recharts-' dist/assets/*.js`). Name the core
+chunk FIRST in `manualChunks` (`react` in `vite.config.ts`), and when a
+vendor is only for a feature (the Supabase SDK, ~840 KB source, in `index`
+for every visitor), import it on demand behind the fact that says the feature
+is in use (`sessionHint()` in `lib/supabase.ts`). Measured on a cold Today
+load, throttled: 1667 KB and 4.4 s to first content, then 1032 KB and 2.7 s.
+Attribute a chunk with a sourcemap (`vite build --sourcemap`, sum
+`sourcesContent` per package) before cutting anything; the first guess here
+was three.js, which was already lazy.
+
 Trap: **retiring a destination leaves hand-written id lists behind, and only a
 gate sees them.** `?view=account` became a 301 into Settings, and
 `scripts/view-ids.mjs` still listed `account` — caught by the repo's own

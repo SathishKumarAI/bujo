@@ -1,19 +1,25 @@
 # STATUS
 
-**Stopped:** 2026-12-12, after the utility-shell increment (COD-651, branch
-`feat/utility-shell`): the desktop book cover and page-turn are gone,
-`settings.bookMode` deleted, desktop radii 8/6 (`tokens.css`, `md` and up),
-card bands 16px on every width, rail rows 32px with the key hint on hover.
-Phone screenshots byte-identical on today, fitness, settings (390x844).
+**Stopped:** 2026-12-12, after two increments of the owner's "all the UI, UX,
+frontend and backend, optimised and mobile friendly" ask, run "all in order":
+
+- COD-651 (#589): utility shell on desktop. Book cover and page-turn gone,
+  `settings.bookMode` deleted, desktop radii 8/6, bands 16px, rail rows
+  32px with the key hint on hover. Phone byte-identical.
+- COD-653 (`perf/lazy-vendors`): cold Today load 1667 KB to 1032 KB of JS,
+  first content 4.4 s to 2.7 s (throttled 1.6 Mbps, 4x CPU). React core had
+  been packed into the recharts chunk; the Supabase SDK now loads only with a
+  session hint. See the CLAUDE.md trap.
+
 Production is still at #586.
 
-**Next:** the owner asked for "all the UI, UX, frontend and backend, optimised
-and mobile friendly" and said "all in order". The queue, one PR each, is
-`docs/QUESTIONS.md` Q11: load time first (measure on 4310 with Lighthouse;
-`index` 808 KB, `three` 737 KB, `recharts` 446 KB), then body 15 to 14px on
-desktop if the shell still reads loose. COD-455 (desktop axe blind under the
-cover) is fixed by this change but its Plane state could not be moved from
-this session; close it by hand.
+**Next, in the owner's order:** (3) backend: only `api/sync` if a timing says
+so; nothing measured slow. (4) body 15 to 14px on desktop if the shell still
+reads loose. Then the component pass the owner asked for mid-session:
+Aceternity UI (`npx shadcn@latest add @aceternity/<name>`, needs the `motion`
+package) and uiverse.io (copy HTML and CSS, no package), "wherever needed".
+`docs/QUESTIONS.md` Q12 holds the shortlist and the one question: `motion`
+is a new dependency on the eager path, right after a PR that cut that path.
 
 Trap: **`vite preview` on 4310 was started by an earlier session.** Rebuild
 `dist` before a scan, never during one. A second preview of `main` for a

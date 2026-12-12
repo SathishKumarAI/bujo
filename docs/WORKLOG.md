@@ -26,6 +26,54 @@ Rules the three share:
 
 ---
 
+## 2026-12-12: Cold load, increment 2 (COD-653)
+
+Owner: "all in order" on the queue in `docs/QUESTIONS.md` Q11, so load time
+next. Measured before touching anything: a cold Today load at 1440 against
+`vite preview` on 4310, CDP-throttled to 1.6 Mbps and 4x CPU
+(`scripts/.tmp/load.mjs`, not committed): **1667 KB of JS over 12 files,
+DCL 3136 ms, first content 4398 ms**. The guess from the build log (three.js
+at 737 KB) was wrong: it was already a dynamic import.
+
+**Found by sourcemap attribution** (`vite build --sourcemap`, sum of
+`sourcesContent` per package per chunk):
+- The recharts `manualChunks` rule had swallowed `react`, `react-dom` core
+  and `clsx`, so every eager chunk imported React from the 446 KB chart chunk
+  and `index.html` preloaded it on every page.
+- `@supabase/*` (about 840 KB source) was a static import in `lib/supabase.ts`
+  and sat in `index` for every visitor, signed in or not.
+
+**Shipped:**
+- `vite.config.ts`: a `react` chunk (react, react-dom, react-is, scheduler,
+  clsx) named before the recharts rule.
+- `today/HabitsSurface.tsx`: the two trend cards `React.lazy` behind a
+  height-holding `Suspense` fallback (the only recharts users on the eager
+  path).
+- `lib/supabase.ts`: the SDK a dynamic import inside `sb()`, built once on a
+  memoised promise; `initAuth`, `currentUser` and `onAuthChange` do nothing
+  without `sessionHint()` (an `sb-` key in `localStorage`, or auth params in
+  the URL); listeners registered early are attached when the client lands.
+  `initAuth` is async; `main.tsx` voids it.
+- `initAuth.test.ts` pins the hint: no SDK without a session, one client for
+  two same-tick calls.
+
+**After:** Today **1032 KB / 15 files, DCL 2228 ms, first content 2695 ms**
+(mobile 390: 1032 KB, 2941 ms). Insights 1524 KB, as it needs the charts.
+12 views probed in the built app: 0 console or page errors (the chunk-split
+crash the recharts rule guards against did not return); Today with every
+fold open draws 5 charts on `main` and 5 here. SDK chunk: absent without a
+session key, one extra file with it. `npm run verify` 2509 tests, `design`,
+`contrast` pass. Data-engineer review of the SDK change: nothing blocks; its
+two notes (a false claim in a comment about mount-time history pushes, a
+missing `.catch`) applied.
+
+**Got wrong:** the first cut (SDK dynamic, cards lazy) moved 0 KB on a
+configured build, because `useAuthUser` loads the SDK on mount for everyone
+and React was still coming from the chart chunk. Measure after every cut,
+not after the last one.
+
+---
+
 ## 2026-12-12: Utility shell, increment 1 (COD-651, closes COD-455)
 
 Owner direction: "redesign the page to modern and more utility based"; scope
