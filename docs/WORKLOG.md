@@ -26,6 +26,32 @@ Rules the three share:
 
 ---
 
+## 2026-12-12: Insights in the utility style (COD-657)
+
+Owner: "read this page with the new thinking style" (`?view=insights`).
+Measured at 1440 first: zone 2 was **110px** holding two h2s, two one-line
+blurbs, a search box and one button; the first card began at y=237; the
+Momentum tiles sat in a 440px column as two rows of two.
+
+**Shipped (desktop only):**
+- Zone 2 is one toolbar row, **39px**: the search at 32rem (a named
+  exception in `layout.css` to the 380px act-column cap, which cut the
+  placeholder mid-word) and the review trigger with its coverage as caption.
+  `WeeklyReview compact` renders `display: contents`, so the trigger sits in
+  the row and the steps open as a card under it (probed: three step labels
+  under the row, zone 2 471px open).
+- `CardMeta.wide`: Momentum first in the Overview, across the whole pane,
+  tiles `auto-fit` at 11rem (three tiles in a four-slot grid left a hole).
+- The phone keeps its two cards; only the Momentum order moved.
+
+Page 1.24 to 1.14 screens at 1440. Gates: see the PR.
+
+**Trap met again:** `max-w-none` on the input did nothing. `.zone-act input`
+is an unlayered rule and beats every utility; the exception is unlayered
+beside it.
+
+---
+
 ## 2026-12-12: Drawn habit tick (COD-656), uiverse step 1
 
 Owner: use uiverse.io elements "wherever needed". Measured what exists
