@@ -17,7 +17,7 @@
  */
 import { Clock, FadersHorizontal, GridFour, PersonSimpleRun, Plus, RadioButton, SquaresFour } from '@/components/icons'
 import { Icon } from '@/components/Icon'
-import { useState } from 'react'
+import { Suspense, lazy, useState } from 'react'
 import { useJournal } from '../../store'
 import { dayHabitSummary } from '../../lib/streak'
 import { addDays, monthDays, prettyMonth, todayISO, weekColumn } from '../../lib/date'
@@ -39,8 +39,13 @@ import { HabitEditor } from '../trackers/HabitEditor'
 import { HabitRows } from '../trackers/HabitRows'
 import { RoutineTimeline } from '../trackers/RoutineTimeline'
 import { CategoryRows } from '../trackers/CategoryRows'
-import { MetricsTrendCard } from '../trackers/MetricsTrendCard'
-import { CategoryConsistencyCard } from '../trackers/CategoryConsistencyCard'
+// Code-split: these two are the only recharts users on the eager path, and
+// through them the whole 446 KB recharts chunk was preloaded on every load of
+// every page (`index.html` `modulepreload`). Today is the landing view, so
+// its imports ARE the initial bundle. The fallback holds the cards' height so
+// zone 3 does not jump when the chunk lands.
+const MetricsTrendCard = lazy(() => import('../trackers/MetricsTrendCard').then((m) => ({ default: m.MetricsTrendCard })))
+const CategoryConsistencyCard = lazy(() => import('../trackers/CategoryConsistencyCard').then((m) => ({ default: m.CategoryConsistencyCard })))
 import { QuietSection as CollapsibleSection } from '../CollapsibleSection'
 import { useConfirm } from '../ConfirmDialog'
 import { useStickyState } from '../../lib/useStickyState'
@@ -405,8 +410,10 @@ export function HabitsSurface({ slot }: { slot: 'capture' | 'review' }) {
           the single most useful thing on that page, for months. Zone 3 is where
           recorded things belong, so they are simply here. */}
       <div className="grid items-start gap-5 lg:grid-cols-3">
-        <MetricsTrendCard chartData={chartData} ym={ym} just={justMetric ?? null} />
-        <CategoryConsistencyCard categories={CATEGORIES} habits={visibleHabits} data={data} />
+        <Suspense fallback={<div className="min-h-72 lg:col-span-3" aria-busy="true" />}>
+          <MetricsTrendCard chartData={chartData} ym={ym} just={justMetric ?? null} />
+          <CategoryConsistencyCard categories={CATEGORIES} habits={visibleHabits} data={data} />
+        </Suspense>
       </div>
 
       {/* The one *region* fold. `CollapsibleSection` rather than a second

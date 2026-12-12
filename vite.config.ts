@@ -66,6 +66,17 @@ export default defineConfig({
         // across lazy chunks causes a prod-only cross-chunk init crash
         // ("r is not a function" from RadarChart).
         manualChunks(id) {
+          // React's core FIRST, in its own chunk. Without this rule the
+          // bundler put `react`, `react-dom` (the small package, not the
+          // client) and `react-is` inside the recharts chunk, so every eager
+          // chunk imported React from there and the 446 KB chart bundle was
+          // `modulepreload`ed on every page, charts or not. Measured
+          // 2026-12-12: Today loaded 12 files, 1667 KB, with recharts among
+          // them. `clsx` is here for the same reason: `cn()` and recharts both
+          // use it, and it too had been packed into the chart chunk.
+          if (/node_modules\/(react|react-dom|react-is|scheduler|clsx)\//.test(id)) {
+            return 'react'
+          }
           if (/node_modules\/(recharts|react-smooth|victory-vendor|d3-|internmap|recharts-scale)/.test(id)) {
             return 'recharts'
           }
