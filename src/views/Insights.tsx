@@ -40,7 +40,11 @@ import { useDevice } from '../components/shell/device'
  * closed one was the answer that lost.
  *
  * Zone 2 is still what you *do* here — run the weekly review, search, and
- * choose the view. Everything in zone 3 is a record being read back.
+ * choose the view. Everything in zone 3 is a record being read back. On a
+ * desktop zone 2 is one toolbar row since 2026-12-12 (owner: read this page
+ * in the utility style): the search and the review trigger, 39px where two
+ * headed cards had spent 110. The Momentum tiles lead the Overview across
+ * the whole pane (`CardMeta.wide`). A phone keeps its two cards.
  *
  * **Merging the two pages reverses BUJO-281**, which split "what changed"
  * (Insights) from "the record" (Stats) — a real distinction, and the split was
@@ -188,7 +192,9 @@ export function Insights() {
       days and the trend appears here.
     </Empty>
   ) : (
-  <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+  // As many tiles as there are metrics, each at least 11rem: three metrics
+  // in a four-slot grid left a hole at the end of the answer row.
+  <ul className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))]">
     {momentum.map((m) => {
       // Stress is inverted: a drop is good. Everything else: up is good.
       const good = m.key === 'stress' ? m.dir === 'down' : m.dir === 'up'
@@ -248,6 +254,91 @@ export function Insights() {
   // promises a card that is not drawn.
   const all = forDevice(built, phone)
 
+  // The three pieces of the finder, drawn twice: inside a card on a phone,
+  // in the toolbar row on a desktop.
+  const searchBox = (
+    <div className="relative">
+      <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-fg-2">
+        <AppIcon as={MagnifyingGlass} size="sm" />
+      </span>
+      <Input
+        value={q}
+        onChange={(e) => { setQ(e.target.value); setKind('all') }}
+        placeholder={phone ? 'Search entries, workouts, or a measure' : "Search entries, workouts, or a measure — “sleep debt”, “streak”, “r”…"}
+        aria-label="Search the journal and this page"
+        // `.zone-act input` is capped at 380px for forms (`layout.css`); the
+        // toolbar search is the one exception there, at 32rem.
+        className="toolbar-search pl-8"
+      />
+    </div>
+  )
+  const filterLine = (<>
+    {/* The domain chips are gone from here. Domain selection is the rail
+        beside zone 3 now — it was a filter, and a filter that decides
+        which of six subjects you are looking at is navigation. Search
+        stays in zone 2, because searching IS an act. */}
+    {filtering && (
+      <p className="mt-2 text-label text-fg-2">
+        Showing <strong className="text-fg-1">{visible.size}</strong> of {CARDS.length} panels
+        {q.trim() && <>{phone ? ', ' : ' · '}{allResults.length} journal match{allResults.length === 1 ? '' : 'es'} for “{q}”</>}
+      </p>
+    )}
+  </>)
+  const resultsPanel = (<>
+    {q && (
+      <div className="mt-3 border-t border-line pt-3">
+        {allResults.length > 0 && (
+          <div className="mb-2 flex flex-wrap items-center gap-1.5">
+            {kinds.length > 2 && kinds.map((k) => (
+              <button
+                key={k}
+                onClick={() => setKind(k)}
+                aria-pressed={kind === k}
+                className={`rounded-pill px-2.5 py-0.5 text-label capitalize transition-colors ${
+                  kind === k ? 'bg-brand-wash font-medium text-brand-text' : 'bg-ink-2 text-fg-2 hover:text-fg-1'
+                }`}
+              >
+                {k}{k !== 'all' ? ` (${allResults.filter((r) => r.kind === k).length})` : ''}
+              </button>
+            ))}
+            {/* `search()` returns hits in whatever order it walked the
+                store — neither chronological nor grouped — so twenty
+                results meant reading twenty dates to place them. */}
+            <span className="ml-auto">
+              <Segmented
+                value={sort}
+                onChange={setSort}
+                options={SORTS.map((s) => ({ value: s, label: s === 'kind' ? 'By type' : s === 'newest' ? 'Newest' : 'Oldest' }))}
+              />
+            </span>
+          </div>
+        )}
+        {results.length === 0 ? (
+          <Empty>No journal entries match “{q}”. The panel filter above may still have hits.</Empty>
+        ) : (
+          <ul className="space-y-1 text-body">
+            {results.slice(0, 50).map((r, i) => (
+              <li key={i}>
+                <button
+                  onClick={() => { if (r.date) { setDay(r.date); nav('today') } }}
+                  disabled={!r.date}
+                  className="flex w-full gap-2 rounded px-2 py-1 text-left hover:bg-ink-2 disabled:cursor-default"
+                >
+                  <span className="w-24 shrink-0 text-fg-2">{r.date ? prettyDay(r.date) : '—'}</span>
+                  <span className="w-16 shrink-0 text-label" style={{ color: onRaised('sapphire') }}>{r.kind}</span>
+                  <span className="text-fg-1">{r.text}</span>
+                </button>
+              </li>
+            ))}
+            {results.length > 50 && (
+              <li className="px-2 pt-1 text-label text-fg-2">…and {results.length - 50} more. Narrow the query or pick a type.</li>
+            )}
+          </ul>
+        )}
+      </div>
+    )}
+  </>)
+
   return (
     /* Cards, not folds, on a phone: no ⓘ, subtitles drawn (COD-590). */
     <FlatCards.Provider value={phone}>
@@ -264,91 +355,36 @@ export function Insights() {
          which way each moved. "Left this month" is Plan's. Measured at 1440:
          the same three numbers twice in the first screen (owner, 2026-11-14:
          "content is duplicated"). */
-      zone2={<div className="grid items-start gap-4 sm:gap-5 lg:grid-cols-2">
-      {/* Side by side on a desktop: each is a short card, and stacked they
-          were two full-width bands, the review 44% full and the search box
-          380px wide in a 1134px card. */}
-      <WeeklyReview />
-
-      <Card band title="Find & filter" subtitle="One query over the journal and over this page">
-        <div className="relative">
-          <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-fg-2">
-            <AppIcon as={MagnifyingGlass} size="sm" />
-          </span>
-          <Input
-            value={q}
-            onChange={(e) => { setQ(e.target.value); setKind('all') }}
-            placeholder={phone ? 'Search entries, workouts, or a measure' : "Search entries, workouts, or a measure — “sleep debt”, “streak”, “r”…"}
-            aria-label="Search the journal and this page"
-            className="pl-8"
-          />
+      zone2={phone ? (
+        <div className="grid items-start gap-4">
+          <WeeklyReview />
+          <Card band title="Find & filter" subtitle="One query over the journal and over this page">
+            {searchBox}
+            {filterLine}
+            {resultsPanel}
+          </Card>
         </div>
-
-        {/* The domain chips are gone from here. Domain selection is the rail
-            beside zone 3 now — it was a filter, and a filter that decides
-            which of six subjects you are looking at is navigation. Search
-            stays in zone 2, because searching IS an act. */}
-        {filtering && (
-          <p className="mt-2 text-label text-fg-2">
-            Showing <strong className="text-fg-1">{visible.size}</strong> of {CARDS.length} panels
-            {q.trim() && <>{phone ? ', ' : ' · '}{allResults.length} journal match{allResults.length === 1 ? '' : 'es'} for “{q}”</>}
-          </p>
-        )}
-
-        {q && (
-          <div className="mt-3 border-t border-line pt-3">
-            {allResults.length > 0 && (
-              <div className="mb-2 flex flex-wrap items-center gap-1.5">
-                {kinds.length > 2 && kinds.map((k) => (
-                  <button
-                    key={k}
-                    onClick={() => setKind(k)}
-                    aria-pressed={kind === k}
-                    className={`rounded-pill px-2.5 py-0.5 text-label capitalize transition-colors ${
-                      kind === k ? 'bg-brand-wash font-medium text-brand-text' : 'bg-ink-2 text-fg-2 hover:text-fg-1'
-                    }`}
-                  >
-                    {k}{k !== 'all' ? ` (${allResults.filter((r) => r.kind === k).length})` : ''}
-                  </button>
-                ))}
-                {/* `search()` returns hits in whatever order it walked the
-                    store — neither chronological nor grouped — so twenty
-                    results meant reading twenty dates to place them. */}
-                <span className="ml-auto">
-                  <Segmented
-                    value={sort}
-                    onChange={setSort}
-                    options={SORTS.map((s) => ({ value: s, label: s === 'kind' ? 'By type' : s === 'newest' ? 'Newest' : 'Oldest' }))}
-                  />
-                </span>
-              </div>
-            )}
-            {results.length === 0 ? (
-              <Empty>No journal entries match “{q}”. The panel filter above may still have hits.</Empty>
-            ) : (
-              <ul className="space-y-1 text-body">
-                {results.slice(0, 50).map((r, i) => (
-                  <li key={i}>
-                    <button
-                      onClick={() => { if (r.date) { setDay(r.date); nav('today') } }}
-                      disabled={!r.date}
-                      className="flex w-full gap-2 rounded px-2 py-1 text-left hover:bg-ink-2 disabled:cursor-default"
-                    >
-                      <span className="w-24 shrink-0 text-fg-2">{r.date ? prettyDay(r.date) : '—'}</span>
-                      <span className="w-16 shrink-0 text-label" style={{ color: onRaised('sapphire') }}>{r.kind}</span>
-                      <span className="text-fg-1">{r.text}</span>
-                    </button>
-                  </li>
-                ))}
-                {results.length > 50 && (
-                  <li className="px-2 pt-1 text-label text-fg-2">…and {results.length - 50} more. Narrow the query or pick a type.</li>
-                )}
-              </ul>
-            )}
+      ) : (
+        /* ONE TOOLBAR ROW, not two headed cards (owner, 2026-12-12: read this
+           page in the utility style). Measured at 1440 before: zone 2 was
+           110px holding two h2s, two one-line blurbs, a search box and one
+           button; the first card began at y=237. The only controls were the
+           box and the button, so that is what the row holds: the search
+           grows, the review trigger sits at its right with its coverage as a
+           caption, and the review's steps open as a card under the row
+           (`WeeklyReview compact`, which renders `display: contents` so its
+           two parts place themselves in this grid). The filter line and the
+           journal results take the full row beneath. Everything that was a
+           heading is an `aria-label` now. */
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-3">
+          {searchBox}
+          <WeeklyReview compact />
+          <div className="col-span-2 empty:hidden">
+            {filterLine}
+            {resultsPanel}
           </div>
-        )}
-      </Card>
-      </div>}
+        </div>
+      )}
       zone3={
         <>
           {/* ZONE 3 · the six domains the registry names, in its order, one
@@ -425,9 +461,14 @@ export function Insights() {
                       11rem rail this pane is 902px at 1440 — so every one of
                       28 cards was drawn 902px wide, one per row (Mood & sleep
                       5.3 screens). 52rem is two ~440px columns here. */}
+                  {/* A `wide` card takes the whole pane above the columns: the
+                      Momentum tiles are the Overview's answer row (four
+                      numbers, which way each moved), and in a 440px column
+                      they wrapped to two rows of two under a title. */}
+                  {ids.filter((c) => c.wide).map((c) => <div key={c.id} data-card={c.id} className="mb-5">{all[c.id]}</div>)}
                   <div className="@container">
                     <div className="columns-1 gap-5 @min-[52rem]:columns-2 [&>*]:mb-5 [&>*]:break-inside-avoid">
-                      {ids.map((c) => <div key={c.id} data-card={c.id}>{all[c.id]}</div>)}
+                      {ids.filter((c) => !c.wide).map((c) => <div key={c.id} data-card={c.id}>{all[c.id]}</div>)}
                     </div>
                   </div>
                 </section>

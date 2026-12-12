@@ -291,6 +291,14 @@
   max-width: 380px;
 }
 
+/* The one field that is not a form answer: a search box in a toolbar row
+   (Insights, 2026-12-12). 32rem fits its own placeholder, which 380px cut
+   mid-word, and still ends well short of the row's right edge, so the
+   stranded-caret argument above holds. Unlayered on purpose: so is the cap. */
+.zone-act .toolbar-search {
+  max-width: 32rem;
+}
+
 /* …and it starts on its own line. Form controls are inline-level by default, so
    `width: 100%` sizes them without taking them off the label's text line. While
    the act column was itself ~380px that was invisible — the control filled the
