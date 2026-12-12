@@ -332,4 +332,8 @@ effect.
 
 **Recommend:** 1 then 2. Say if you want the effects anyway.
 
-**A:**
+**A:** "complete all not done tasks" (2026-12-12). Step 1 shipped as
+COD-656 (the desktop habit tick; the switch and the loaders were already
+drawn: `ToggleCell` is an iOS switch, loading is a skeleton). Step 2 next.
+Timeline not taken: Coaching already draws a spine with nodes. Bento folds
+into the Insights redesign the owner asked for the same day.
