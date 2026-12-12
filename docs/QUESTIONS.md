@@ -299,4 +299,37 @@ Left open, each a separate PR:
 
 **Recommend:** (c) next, then (a) if the denser shell still reads loose.
 
+**A:** "all in order" (2026-12-12). (c) shipped as COD-653.
+
+---
+
+## Q12 · Aceternity and uiverse components, where? (2026-12-12)
+
+You asked for https://ui.aceternity.com/components and https://uiverse.io/elements
+"wherever needed". Both are copy-in sources, not packages: Aceternity installs
+through `npx shadcn@latest add @aceternity/<name>` and its components need the
+`motion` package (about 35 KB gzip on the eager path, right after COD-653
+cut that path); uiverse is plain HTML and CSS, no dependency.
+
+Judgment, not a menu: most of Aceternity is landing-page effects (beams,
+meteors, globes, hero parallax) and does not belong in a tool read all day.
+The shortlist that does, one PR each, in this order:
+
+1. uiverse first, zero cost: a drawn toggle switch for Settings, a drawn
+   checkbox for the habit tick, one loader for sync and import. CSS only,
+   tokens for every colour.
+2. Aceternity `Stateful Button` on every primary Log action (shows the save
+   landed), `Animated Tooltip` on the rail, `Multi Step Loader` on the
+   backup import, `Placeholders And Vanish Input` on Today's capture bar.
+   This is the PR that adds `motion`; it is lazy-loaded with the first user
+   of it, not in `index`.
+3. Aceternity `Timeline` for Coaching steps and workout history, `Bento
+   Grid` for the Insights landing. Layout, so last.
+
+Not taking: Sidebar (`SideRail` carries three sessions of measured reasons),
+Floating Dock (the bottom bar is a decided phone pattern), any background
+effect.
+
+**Recommend:** 1 then 2. Say if you want the effects anyway.
+
 **A:**
