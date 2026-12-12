@@ -51,7 +51,12 @@
 // app it was. This matters because the project is public and most people
 // cloning it will never set these — a sign-in button that throws on click is a
 // worse first run than no sign-in button.
-import { createClient, type SupabaseClient, type User } from '@supabase/supabase-js'
+// Types only. The SDK itself is loaded by `sb()` on first use: it is about
+// 840 KB of source (auth, postgrest, realtime, storage) and it shipped in the
+// eager `index` chunk on every load of every page, signed in or not,
+// configured or not. Measured 2026-12-12 on a cold Today load, throttled to
+// 1.6 Mbps and 4x CPU: 1667 KB of JS over 12 files before this change.
+import type { SupabaseClient, User } from '@supabase/supabase-js'
 // `isEncryptedBlob` only — this path no longer encrypts. It is kept so a row
 // written by COD-271 is recognised and REFUSED rather than mistaken for a
 // journal; see `pullAccount`.
@@ -59,6 +64,7 @@ import { isEncryptedBlob } from './crypto'
 import { inlineImagesWithinBudget, notePhotosSkipped, externalizeImages } from './imageStore'
 import { forEgress } from './cyclePrivacy'
 import { markSignInStarted, clearSignInPending } from './authReturn'
+import { urlCarriesAuth } from './swUpdate'
 import type { JournalData } from './types'
 
 const URL = import.meta.env.VITE_SUPABASE_URL as string | undefined
@@ -70,10 +76,43 @@ export function isConfigured(): boolean {
 }
 
 let client: SupabaseClient | null = null
-/** The client, or null when unconfigured. Constructed lazily and once. */
-function sb(): SupabaseClient | null {
-  if (!isConfigured()) return null
-  if (!client) {
+let loading: Promise<SupabaseClient | null> | null = null
+
+/**
+ * Can this page possibly have a session? True on an OAuth return (auth params
+ * in the URL) or when the SDK has persisted a session here before (it keeps
+ * it under an `sb-` key in `localStorage`). False on every load by someone
+ * who never signed in, which is most loads of a local-first app, and the
+ * reason `initAuth`, `currentUser` and `onAuthChange` do not load the SDK
+ * without it. The sign-in button itself always loads it (`signInGoogle`).
+ */
+function sessionHint(): boolean {
+  if (typeof window === 'undefined') return false
+  if (urlCarriesAuth(window.location.href)) return true
+  try {
+    for (let i = 0; i < localStorage.length; i++) if (localStorage.key(i)?.startsWith('sb-')) return true
+  } catch { /* storage blocked: no session could have been kept */ }
+  return false
+}
+
+type Listener = (user: User | null) => void
+/** Every `onAuthChange` listener, with its SDK subscription once the client exists. */
+const listeners = new Map<Listener, { unsubscribe(): void } | null>()
+function attach(c: SupabaseClient, fn: Listener) {
+  listeners.set(fn, c.auth.onAuthStateChange((_e, session) => fn(session?.user ?? null)).data.subscription)
+}
+
+/**
+ * The client, or null when unconfigured. The SDK is imported on first use and
+ * the client built once; every caller awaits the same promise, so two mounts
+ * in the same tick cannot build two clients (the idempotence `initAuth.test.ts`
+ * asserts). Listeners registered before the client existed are attached here,
+ * so a sign-in started on a page that loaded without a session is still heard.
+ */
+function sb(): Promise<SupabaseClient | null> {
+  if (!isConfigured()) return Promise.resolve(null)
+  if (client) return Promise.resolve(client)
+  loading ??= import('@supabase/supabase-js').then(({ createClient }) => {
     client = createClient(URL!, ANON!, {
       auth: {
         // The journal lives in `localStorage` already; the session living
@@ -98,8 +137,10 @@ function sb(): SupabaseClient | null {
         flowType: 'pkce',
       },
     })
-  }
-  return client
+    for (const [fn, sub] of listeners) if (!sub) attach(client, fn)
+    return client
+  })
+  return loading
 }
 
 /**
@@ -131,18 +172,31 @@ function sb(): SupabaseClient | null {
  * unconditionally. Cheap: `createClient` does no network work of its own, and
  * on a URL with no auth params `_initialize` finds nothing and stops.
  *
- * Returns whether a client was made, so a caller can tell "nothing to do" from
- * "not configured" — and so this is testable without a browser.
+ * Since the SDK became a dynamic import the client is built one chunk-load
+ * after this call rather than in it. Nothing in that window loses the
+ * `?code=`: `canonicalizeDeepLink` only touches a `?view=` alias, `DeepLinkSync`
+ * does push on mount but through `hrefFor`, which copies `location.search`
+ * and the hash across (keep it that way), and `lib/swUpdate.ts` refuses to
+ * reload over an auth parameter.
+ *
+ * And it does nothing at all without `sessionHint()`: no stored session and
+ * no auth params means no SDK on this load. That is the whole saving for a
+ * visitor who never signs in, and `initAuth.test.ts` pins both halves.
+ *
+ * Resolves to whether a client was made, so a caller can tell "nothing to do"
+ * from "not configured" — and so this is testable without a browser.
  */
-export function initAuth(): boolean {
-  return sb() !== null
+export async function initAuth(): Promise<boolean> {
+  if (!sessionHint()) return false
+  return (await sb()) !== null
 }
 
 export type { User }
 
 /** The signed-in user, or null. Null whenever unconfigured. */
 export async function currentUser(): Promise<User | null> {
-  const c = sb()
+  if (!sessionHint()) return null
+  const c = await sb()
   if (!c) return null
   const { data } = await c.auth.getUser()
   return data.user ?? null
@@ -156,11 +210,15 @@ export async function currentUser(): Promise<User | null> {
  * disagreed with the page until a reload (COD-134). Anything rendering identity
  * uses this, not a one-shot `currentUser()`.
  */
-export function onAuthChange(fn: (user: User | null) => void): () => void {
-  const c = sb()
-  if (!c) return () => {}
-  const { data } = c.auth.onAuthStateChange((_e, session) => fn(session?.user ?? null))
-  return () => data.subscription.unsubscribe()
+export function onAuthChange(fn: Listener): () => void {
+  // Sync signature, async registration: the SDK may still be loading, or not
+  // loading at all (no session hint). The listener waits in the map either
+  // way and `sb()` attaches it the moment a client exists, which on a page
+  // that loaded without a session is the sign-in click.
+  listeners.set(fn, null)
+  if (client) attach(client, fn)
+  else if (sessionHint()) void sb().catch(() => { /* a failed chunk load is reported by whoever awaits sb() next */ })
+  return () => { listeners.get(fn)?.unsubscribe(); listeners.delete(fn) }
 }
 
 /**
@@ -174,7 +232,7 @@ export function onAuthChange(fn: (user: User | null) => void): () => void {
  * and is why the stamp exists. See `lib/authReturn.ts` for the whole shape.
  */
 export async function signInGoogle(): Promise<void> {
-  const c = sb()
+  const c = await sb()
   if (!c) throw new Error('Sign-in is not configured in this build.')
   markSignInStarted(window.location.origin)
   const { error } = await c.auth.signInWithOAuth({
@@ -266,7 +324,7 @@ export function consumeAuthError(): { message: string; detail: string } | null {
  * that lands, this function is where it belongs.
  */
 export async function signOut(): Promise<void> {
-  await sb()?.auth.signOut({ scope: 'global' })
+  await (await sb())?.auth.signOut({ scope: 'global' })
 }
 
 /**
@@ -326,7 +384,7 @@ export async function pushAccount(
   data: JournalData,
   ifUnchangedSince: string | null,
 ): Promise<PushResult> {
-  const c = sb()
+  const c = await sb()
   if (!c) throw new Error('Sign-in is not configured in this build.')
   const user = await currentUser()
   if (!user) throw new Error('Not signed in.')
@@ -400,7 +458,7 @@ export interface PullResult {
 }
 
 export async function pullAccount(): Promise<PullResult> {
-  const c = sb()
+  const c = await sb()
   if (!c) return { journal: null, updatedAt: null }
   const user = await currentUser()
   if (!user) return { journal: null, updatedAt: null }

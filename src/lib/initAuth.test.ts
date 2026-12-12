@@ -34,15 +34,26 @@ const { createClient } = await import('@supabase/supabase-js')
 const { initAuth, isConfigured } = await import('./supabase')
 
 describe('initAuth', () => {
-  it('never throws, whether or not this build has a project', () => {
+  it('loads no SDK when nothing says there is a session', async () => {
+    // The saving this file guards: a visitor who never signed in has no
+    // `sb-` key and no auth params, so the SDK chunk must not be fetched.
+    localStorage.clear()
+    expect(await initAuth()).toBe(false)
+    expect(vi.mocked(createClient)).not.toHaveBeenCalled()
+  })
+
+  it('never throws, whether or not this build has a project', async () => {
     // It runs before `createRoot` in `main.tsx`. A throw here is a white screen
     // on first load, and for every clone of this public repo that has not
     // configured Supabase it would be the *only* thing that ever happened.
-    expect(() => initAuth()).not.toThrow()
+    await expect(initAuth()).resolves.toBeTypeOf('boolean')
   })
 
-  it('builds a client exactly when the build is configured, and not otherwise', () => {
-    const made = initAuth()
+  it('builds a client exactly when the build is configured, and not otherwise', async () => {
+    // A persisted session is the hint; the SDK keeps it under this prefix.
+    // Set per test: `src/test/setup.ts` clears storage before each one.
+    localStorage.setItem('sb-test-auth-token', '{}')
+    const made = await initAuth()
     expect(made).toBe(isConfigured())
     // The two halves of "absent, not broken": configured means a real client,
     // unconfigured means nothing was constructed at all.
@@ -50,13 +61,15 @@ describe('initAuth', () => {
     else expect(vi.mocked(createClient)).not.toHaveBeenCalled()
   })
 
-  it('is idempotent — the client is memoised, not rebuilt per call', () => {
+  it('is idempotent — the client is memoised, not rebuilt per call', async () => {
     // `main.tsx` calls it once, but components call `sb()` again on every
     // mount. A second client would mean a second `detectSessionInUrl` and two
-    // `onAuthStateChange` streams racing to publish the same session.
+    // `onAuthStateChange` streams racing to publish the same session. Two
+    // calls in the SAME tick, on purpose: the SDK import is async, and a
+    // memo keyed on the built client alone would let both build one.
+    localStorage.setItem('sb-test-auth-token', '{}')
     const before = vi.mocked(createClient).mock.calls.length
-    initAuth()
-    initAuth()
+    await Promise.all([initAuth(), initAuth()])
     expect(vi.mocked(createClient).mock.calls.length).toBe(before)
   })
 })
