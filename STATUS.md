@@ -1,15 +1,23 @@
 # STATUS
 
-**Stopped:** 2026-11-15, after #586, **deployed**: bujo-journal.vercel.app
-serves `index-vD7WmtKN.js`, the same bundle as a local build of #586 (the
-edge served the previous build for one request after the deploy). #585:
-Today's date and status are one row on the cards, no bar. #586: all 365
-Mindset cards reachable (‹ ›, All 365, Today's card). Session record:
-`docs/sessions/2026-11-15-today-insights-mindset.md`.
+**Stopped:** 2026-12-12, after the utility-shell increment (COD-651, branch
+`feat/utility-shell`): the desktop book cover and page-turn are gone,
+`settings.bookMode` deleted, desktop radii 8/6 (`tokens.css`, `md` and up),
+card bands 16px on every width, rail rows 32px with the key hint on hover.
+Phone screenshots byte-identical on today, fitness, settings (390x844).
+Production is still at #586.
 
-**Next:** nothing queued. Open question for the owner: take the tab bar
-off any page beyond the three workout days? A Mindset card has no "done
-today" tick; ask before adding one (it needs storage).
+**Next:** the owner asked for "all the UI, UX, frontend and backend, optimised
+and mobile friendly" and said "all in order". The queue, one PR each, is
+`docs/QUESTIONS.md` Q11: load time first (measure on 4310 with Lighthouse;
+`index` 808 KB, `three` 737 KB, `recharts` 446 KB), then body 15 to 14px on
+desktop if the shell still reads loose. COD-455 (desktop axe blind under the
+cover) is fixed by this change but its Plane state could not be moved from
+this session; close it by hand.
+
+Trap: **`vite preview` on 4310 was started by an earlier session.** Rebuild
+`dist` before a scan, never during one. A second preview of `main` for a
+before/after diff goes on 4311 with `--outDir` in the scratchpad.
 
 ## 2026-11-15: pending items closed (#578–#582)
 

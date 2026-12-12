@@ -32,7 +32,6 @@ export function defaultSettings(): Settings {
     nofapEnabled: true,
     startedOn: todayISO(),
     paperMode: true,
-    bookMode: true,
     handwriting: false,
     reminderEnabled: false,
     reminderTime: '21:00',

@@ -95,14 +95,12 @@ Signifiers stack: `* t book the campsite #travel`.
 
 - **Command palette** — `⌘K` / `Ctrl-K` opens a fuzzy launcher to jump to any
   view or run actions (toggle theme/paper/handwriting, export JSON, load demo).
-- **Open-book frame** — Settings → Journal feel renders content inside a bound
-  notebook (center spine + stacked page edges); toggle off for a flat layout.
 - **Demo data** — Settings → Load demo data, or visit with `?demo=1`, seeds ~30
   days of correlated sample entries, habits, moods, workouts and memories.
 
 ## Power tools (continued)
 
-- **Command palette** (`⌘K`), **open-book** frame, **zoom** + **hover-zoom**,
+- **Command palette** (`⌘K`), **zoom** + **hover-zoom**,
   **demo data** + `?demo=1` / `?view=` deep links.
 - **Pipeline nav**: sidebar grouped Journal → Health → Review → System.
 - **Global units**: kg/lb, km/mi, °F/°C, week start (Sun/Mon) — Settings.

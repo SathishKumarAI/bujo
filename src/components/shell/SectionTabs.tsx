@@ -78,7 +78,8 @@ export function SectionTabs({
    *
    * The rail stacks the section nav and this list in one `overflow-y-auto`
    * column, and Body is the section that does not fit: eleven tabs plus five
-   * sections. Matching the nav's 38px rhythm (see the row's className) made it
+   * sections. Matching the nav's rhythm (38px then; 34px since the 2026-12-11
+   * density tier took both rows to `min-h-8`) made it
    * fit at 1440x900 — it had overflowed by 102px, which put **Cycle**, the last
    * tab, off the bottom — but a 1280x720 laptop is still 56px short, and there
    * the hidden pair is Recovery and Cycle.
@@ -202,9 +203,10 @@ export function SectionTabs({
             //
             // The vertical rail is `hidden md:flex` in `SideRail` — desktop,
             // pointer — and it sits directly under `SectionNav`, which uses
-            // `min-h-9` and no margin. Carrying the phone's spacing into it
+            // the same `min-h-*` and no margin. Carrying the phone's spacing into it
             // made the SUB-navigation 42% looser than the primary navigation
-            // above it: measured on Body at 1440x849, section rows ran at a
+            // above it: measured on Body at 1440x849 (before the 2026-12-11
+            // density tier took both to `min-h-8`), section rows ran at a
             // 38px pitch and tab rows at 54px (`my-1` 8 + `min-h-11` 44 +
             // `gap-0.5` 2).
             //
@@ -240,7 +242,7 @@ export function SectionTabs({
             // does not. Reach for the margins if you ever centre an
             // overflowing row again.
             className={`inline-flex flex-none items-center rounded-control px-3 text-body font-medium whitespace-nowrap transition-colors ${
-              vertical ? 'min-h-9' : 'my-1 min-h-11'
+              vertical ? 'min-h-8' : 'my-1 min-h-11'
             } ${
               active
                 ? 'bg-ink-2 text-foreground shadow-raise'

@@ -235,14 +235,16 @@ inside the letters of "Dinking" still failed, at every theme; so does an
 visible text (`Cell`'s `label` is a visually-hidden prefix), never instead of
 it.
 
-Trap (open, COD-455): **the book cover blinds axe on DESKTOP.** `.book`
-paints its ground as `linear-gradient(var(--card), var(--card))`, and axe
-cannot compute contrast through a background-image, so text under the cover is
-"incomplete", never "fail". Dropping the cover on phones surfaced four real,
-long-standing failures at once (Insights achievements faded with `opacity-50`
-to 1.82–2.94:1, Insights' avg-mood number 1.82, Today's chips 4.21) — fixed,
-but desktop still renders the cover. A green desktop scan proves nothing about
-contrast until the cover paints a flat `background-color`.
+Trap (fixed, COD-455 via COD-651): **the book cover blinded axe on DESKTOP.**
+`.book` painted its ground as `linear-gradient(var(--card), var(--card))`, and
+axe cannot compute contrast through a background-image, so text under the
+cover was "incomplete", never "fail". Dropping the cover on phones surfaced
+four real, long-standing failures at once (Insights achievements faded with
+`opacity-50` to 1.82 to 2.94:1, Insights' avg-mood number 1.82, Today's chips
+4.21). The cover is gone on every width since 2026-12-11 (`ViewFrame`), so a
+desktop scan now measures contrast. Kept because the rule outlives the cover:
+**a `background-image` under text, even a flat gradient, makes every contrast
+check under it a silent pass.**
 
 Trap: **the phone session form is a second DRAWING of the same fields.**
 `SessionFields` hands off to `SessionFieldsPhone` on a phone (both sheets get it

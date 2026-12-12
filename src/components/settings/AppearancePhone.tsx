@@ -62,7 +62,6 @@ export function AppearancePhone({ onReset }: { onReset: () => void }) {
       </Cells>
 
       <Cells title="Journal feel">
-        <ToggleCell title="Open-book frame" on={s.bookMode} onChange={(v) => setSettings({ bookMode: v })} />
         <ToggleCell title="Dot-grid paper texture" on={s.paperMode} onChange={(v) => setSettings({ paperMode: v })} />
         <ToggleCell title="Handwriting font" on={s.handwriting} onChange={(v) => setSettings({ handwriting: v })} />
         <ToggleCell title="Daily reflection prompt" on={s.reflectionPrompts} onChange={(v) => setSettings({ reflectionPrompts: v })} />

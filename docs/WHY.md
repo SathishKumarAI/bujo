@@ -30,8 +30,9 @@ point of view, not accidents:
 
 - **Local-first, no account required.** Data lives in the browser; cloud sync is
   *opt-in*. Privacy is the feature, not the upsell. (See `docs/DECISIONS.md`.)
-- **One-pen minimalism + Catppuccin.** It should feel like a real notebook
-  (paper texture, handwriting, open-book mode), not a corporate analytics tool.
+- **One-pen minimalism + Catppuccin.** Paper texture and handwriting stay
+  opt-in; the shell itself is a tool since 2026-12-11 (owner: "modern, more
+  utility based"), so the open-book frame is gone (COD-651, `DESIGN.md` §3).
 - **Account-to-use, guest-to-explore.** A focused, gated login (not a buried
   Settings form); guests and local users are never blocked from the app.
 - **Coach, not just tracker.** Workouts, pickleball, and habits ship with

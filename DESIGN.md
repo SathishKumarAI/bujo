@@ -77,6 +77,15 @@ The three names were right and stay; only the values change, in one line each.
 --radius-pill     9999px    full   chips, tags, avatars — shaped by its own text
 ```
 
+Those are the phone's values. From `md` (48rem) up, `tokens.css` overrides
+the first two to **6px / 8px** (2026-12-11, COD-651): a desktop is a tool read
+all day, and measured at 1440 the 12px card corner was one of four things that
+made the shell read as a journal rather than a tool. The other three went in
+the same change: the open-book cover and page-turn (`ViewFrame` draws nothing
+on a desktop now, as it already drew nothing on a phone), card bands at 24-28px
+(16px on every width), and a keycap pinned to every rail row (hover and focus
+only). Phone screenshots were byte-identical before and after.
+
 A nested control inside a card steps **down** one notch, never up: a 16px card
 holding a 16px button reads as a sticker, not a control.
 
@@ -176,7 +185,7 @@ each one leaves the app coherent.
 |---|---|---|
 | 0 | `PRODUCT.md`, this file | ✅ |
 | 1 | Tokens + primitives — every view restyled at once | ✅ (#216) |
-| 2 | Shell: header, nav, page frame, book | ✅ (#217, and the header rows centred in a follow-up) |
+| 2 | Shell: header, nav, page frame, book | ✅ (#217, and the header rows centred in a follow-up; the book retired 2026-12-11, see §3) |
 | 3 | Today · Plan · Body · Mind · Insights | ◐ in progress — see below |
 | 4 | The long tail — 20 remaining views | ☐ |
 | 5 | Motion + polish pass | ☐ |

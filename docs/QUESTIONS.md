@@ -277,3 +277,26 @@ own.
 each big enough to fill a session alone.
 
 **A:**
+
+---
+
+## Q11 · Utility shell, what comes after increment 1? (2026-12-12)
+
+You asked for "all the UI, UX, frontend and backend, optimised and mobile
+friendly". Increment 1 (COD-651) retired the book cover, took desktop radii
+to 8/6, bands to 16px and rail rows to 32px. The phone pages were already
+done one by one (COD-450 to COD-590), so "mobile friendly" is mostly shipped.
+Left open, each a separate PR:
+
+- **(a) Body text 15 to 14px on desktop.** Denser, closer to Linear. Every
+  card gets shorter; some measured comments go stale.
+- **(b) Rail 208px to 192px.** Only worth it with (a), or labels wrap.
+- **(c) Load time.** Measure first: `index` is 808 KB (234 KB gzip), `three`
+  737 KB, `recharts` 446 KB. Lazy-load three.js (one view uses it) is the
+  likely first cut. No change before a Lighthouse run on 4310 says which.
+- **(d) Backend.** Two Vercel functions and Supabase sync. Nothing measured
+  slow. Only touch `api/sync` if a timing says so.
+
+**Recommend:** (c) next, then (a) if the denser shell still reads loose.
+
+**A:**
