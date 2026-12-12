@@ -6,6 +6,11 @@ frontend and backend, optimised and mobile friendly" ask, run "all in order":
 - COD-651 (#589): utility shell on desktop. Book cover and page-turn gone,
   `settings.bookMode` deleted, desktop radii 8/6, bands 16px, rail rows
   32px with the key hint on hover. Phone byte-identical.
+- COD-655 (`feat/desktop-density-type`): body 14px, heading 16px from `md`
+  up. Found and fixed on the way: Today's three columns collapsed the
+  Habits column to 8px at 1024 (`lg:` was a viewport query under a 208px
+  rail); the grid is a container query now, two columns from 48rem, three
+  from 70rem.
 - COD-653 (`perf/lazy-vendors`): cold Today load 1667 KB to 1032 KB of JS,
   first content 4.4 s to 2.7 s (throttled 1.6 Mbps, 4x CPU). React core had
   been packed into the recharts chunk; the Supabase SDK now loads only with a
@@ -13,9 +18,9 @@ frontend and backend, optimised and mobile friendly" ask, run "all in order":
 
 Production is still at #586.
 
-**Next, in the owner's order:** (3) backend: only `api/sync` if a timing says
-so; nothing measured slow. (4) body 15 to 14px on desktop if the shell still
-reads loose. Then the component pass the owner asked for mid-session:
+**Backend measured (step 3):** production `/api/sync` cold 1.05 s, warm 0.17
+to 0.27 s; `/api/feedback` 0.2 s warm. Two functions, one Blob call each.
+Nothing to cut. **Next:** the component pass the owner asked for mid-session:
 Aceternity UI (`npx shadcn@latest add @aceternity/<name>`, needs the `motion`
 package) and uiverse.io (copy HTML and CSS, no package), "wherever needed".
 `docs/QUESTIONS.md` Q12 holds the shortlist and the one question: `motion`

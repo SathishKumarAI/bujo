@@ -26,6 +26,26 @@ Rules the three share:
 
 ---
 
+## 2026-12-12: Desktop type tier (COD-655) and the backend measured
+
+Body 15 to 14px and heading 17 to 16px from `md` up, in the same
+`tokens.css` block as the radii; label, caption and micro unchanged; phone
+unchanged. `npm run verify` 2509 tests, `design`, `contrast`, a11y 283 scans
+0 serious. `clipped` reports "Habits" 8px of 48px at 1024 on Today and
+Trackers: present on `main`'s build too, Today's
+`lg:grid-cols-[340px_minmax(0,1fr)_380px]` under a 208px rail left the
+middle column 8px at a 1024 viewport (`main`'s build hid it inside the book
+cover's horizontal overflow). Fixed in the same PR: the grid is a container
+query on a `@container/today` wrapper, two columns from 48rem, three from
+70rem. Measured: 1024 columns 368/380, 1280 624/380, 1440 340/420/380 (the
+1440 layout unchanged), 1920 340/900/380.
+
+Backend (step 3 of the owner's order), measured on production: `/api/sync`
+cold 1.05 s, warm 0.17 to 0.27 s; `/api/feedback` 0.2 s warm. 109 and 179
+lines, one Blob call each. No change.
+
+---
+
 ## 2026-12-12: Cold load, increment 2 (COD-653)
 
 Owner: "all in order" on the queue in `docs/QUESTIONS.md` Q11, so load time
