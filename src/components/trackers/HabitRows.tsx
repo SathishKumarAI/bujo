@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { addDays, prettyDay, todayISO } from '../../lib/date'
 import { habitDoneOn, habitTarget, habitValueOn, isNumericHabit, isSteppableHabit, limitStatus, nextHabitValue } from '../../lib/stats'
 import { isScheduledOn } from '../../lib/schedule'
@@ -8,6 +9,7 @@ import type { Habit, JournalData } from '../../lib/types'
 import { useDevice } from '../shell/device'
 import { HabitCards } from './HabitCards'
 import { HabitWeek } from './HabitWeek'
+import { TickMark } from '../ui/tick'
 
 /** How many days of history ride along with each habit. A week reads as a week. */
 const WINDOW = 7
@@ -51,6 +53,11 @@ export function HabitRows({
 }) {
   const justCaptured = useJustCaptured()
   const phone = useDevice() === 'mobile'
+  // The tick that was just tapped pops once (`tick-pop`, removed on
+  // animationend); the check inside it draws itself in (`ui/tick.tsx`). State
+  // rather than a `[aria-pressed=true]` animation, so a page that loads with
+  // five habits done does not pop five times.
+  const [popped, setPopped] = useState<string | null>(null)
   const todays = habits.filter((h) => isScheduledOn(h, today))
   if (todays.length === 0) return null
 
@@ -146,10 +153,11 @@ export function HabitRows({
               </span>
             ) : (
               <button
-                onClick={() => (numeric ? onSetValue(today, h.id, nextHabitValue(type, target, val)) : onToggle(today, h.id))}
+                onClick={() => { setPopped(h.id); if (numeric) onSetValue(today, h.id, nextHabitValue(type, target, val)); else onToggle(today, h.id) }}
+                onAnimationEnd={() => setPopped(null)}
                 aria-pressed={on}
                 aria-label={h.avoid ? `${h.name} — mark a slip ${when}` : `${h.name} — mark done ${when}`}
-                className="grid size-7 shrink-0 place-items-center rounded-pill border transition-colors"
+                className={`grid size-7 shrink-0 place-items-center rounded-pill border transition-colors ${popped === h.id ? 'tick-pop' : ''}`}
                 style={{
                   borderColor: on ? accent : cat('surface1'),
                   background: on ? (h.avoid ? cat('red') : accent) : 'transparent',
@@ -163,7 +171,10 @@ export function HabitRows({
                 }}
                 title={h.avoid ? (on ? `Slipped ${when} · tap to clear` : `Clean ${when}`) : undefined}
               >
-                {h.avoid ? (on ? '!' : '✓') : on ? '✓' : ''}
+                {/* A habit you avoid shows a drawn check while clean and a
+                    warning mark on a slip; a plain habit draws its check in
+                    when done and holds an empty ring until then. */}
+                {h.avoid && on ? '!' : <TickMark on={h.avoid || on} />}
               </button>
             )}
           </li>
