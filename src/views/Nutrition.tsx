@@ -17,6 +17,7 @@ import { MacroBar } from '../components/nutrition/DayCards'
 import { FoodPicker } from '../components/nutrition/FoodPicker'
 import { DayLog } from '../components/nutrition/DayLog'
 import { CustomFoodForm } from '../components/nutrition/CustomFood'
+import { RecipeForm } from '../components/nutrition/RecipeForm'
 import { NutritionReview } from '../components/nutrition/Review'
 import { NUTRITION_PANELS } from '../components/nutrition/panels'
 import { NutritionPhone } from '../components/nutrition/NutritionPhone'
@@ -302,6 +303,7 @@ export function Nutrition() {
           <div className="@container/act flex flex-col gap-3">
             <FoodSearch onAdd={addFood} />
             <CustomFoodForm onAdd={addCustomFood} />
+            <RecipeForm mine={mine} onAdd={addCustomFood} />
             {totalsFold}
           </div>
         }
@@ -437,6 +439,9 @@ export function Nutrition() {
 
           {/* A food the library has never heard of, kept for next time. */}
           <CustomFoodForm onAdd={addCustomFood} />
+
+          {/* A food built from foods: logged as one portion, kept as a chip. */}
+          <RecipeForm mine={mine} onAdd={addCustomFood} />
 
           {totalsFold}
         </section>
