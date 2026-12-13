@@ -37,7 +37,7 @@ export default function StatefulButtonImpl({
   async function run() {
     if (state !== 'idle') return
     setState('busy')
-    let saved = true
+    let saved: boolean
     try {
       saved = (await onClick()) !== false
     } catch {
