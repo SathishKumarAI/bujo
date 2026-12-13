@@ -37,6 +37,10 @@ carry no header and are edited by the shadcn CLI, not by hand.
   fails it; the helper goes to `src/lib/` (`lib/timeline.ts` is the case).
 - **Tokens only.** `npm run design` greps this folder for a hex literal,
   comments included.
+- **A stateful button is for an action whose button stays on screen.** A
+  control that closes on save (an editor, the weekly review) unmounts
+  before its check can show; its closing is the receipt. Found 2026-12-13
+  on Save reflection, reverted.
 - **A list is a list.** axe's `list` and `listitem` rules found the first
   timeline frame wrong twice (a decorative div inside `role=list`, then
   `<li>` cards in a `div`). `PanelCard` is an `<li>`; it needs a `<ul>`.
