@@ -208,9 +208,14 @@ export function habitConsistency(
 }
 
 /**
- * Current consecutive-day streak for a single habit, ending today/yesterday.
- * Days in `habitSkips` are bridged: they don't break the streak but don't
- * count toward it either (planned rest / vacation).
+ * Current streak for a single habit, ending today (or yesterday while today is
+ * still unlogged). Counted in SCHEDULED days: a Mon/Wed/Fri habit done all
+ * three is a streak of 3, and the Tuesday between is neutral. It used to walk
+ * calendar days and break on every unscheduled one, so that habit read 1
+ * forever (measured 2026-12-13). Days in `habitSkips` are neutral too
+ * (planned rest). With `habit.grace`, one missed scheduled day is forgiven
+ * and two in a row break it ("never miss twice"); the forgiven day does not
+ * count. The most recent miss is forgiven while today can still repair it.
  */
 export function habitStreak(
   data: JournalData,
@@ -220,11 +225,19 @@ export function habitStreak(
   const h = habitById(data, habitId)
   const done = (d: string) => (h ? habitDoneOn(data, h, d) : (data.habitLog[d] ?? []).includes(habitId))
   const skipped = (d: string) => (data.habitSkips?.[habitId] ?? []).includes(d)
-  let cursor = done(today) || skipped(today) ? today : addDays(today, -1)
+  const due = (d: string) => !h || isScheduledOn(h, d)
+  let cursor = done(today) ? today : addDays(today, -1)
   let streak = 0
-  while (done(cursor) || skipped(cursor)) {
-    if (done(cursor)) streak += 1
-    cursor = addDays(cursor, -1)
+  let missed = false
+  let first = true
+  // Bounded: a habit with no start date must not walk back forever.
+  for (let i = 0; i < 3660; i++, cursor = addDays(cursor, -1)) {
+    if (h && cursor < h.startedOn) break
+    if (!due(cursor) || skipped(cursor)) continue
+    if (done(cursor)) { streak += 1; missed = false }
+    else if (h?.grace && !missed && (streak > 0 || first)) missed = true
+    else break
+    first = false
   }
   return streak
 }

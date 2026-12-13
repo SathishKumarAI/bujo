@@ -157,6 +157,14 @@ export function HabitEditor({ habit, onClose }: { habit: Habit; onClose: () => v
             <span className="inline-flex items-center gap-1.5"><Icon as={Prohibit} size="sm" style={{ color: onRaised('red') }} /> Habit to avoid <span className="text-fg-2">(quit · a logged day counts as a slip)</span></span>
             <input type="checkbox" checked={!!habit.avoid} onChange={(e) => set({ avoid: e.target.checked || undefined })} className="accent-red" aria-label="Habit to avoid" />
           </label>
+          {/* Not for a habit to avoid: its streak is clean days, and a
+              forgiven slip is not a thing a quit habit should offer. */}
+          {!habit.avoid && (
+            <label className="flex items-center justify-between rounded-card bg-ink-2 px-3 py-2 text-body text-fg-1">
+              <span>Never miss twice <span className="text-fg-2">(one missed day keeps the streak; two in a row end it)</span></span>
+              <input type="checkbox" checked={!!habit.grace} onChange={(e) => set({ grace: e.target.checked || undefined })} className="accent-mauve" aria-label="Never miss twice" />
+            </label>
+          )}
           <label className="block text-body text-fg-1">Weekly goal <span className="text-fg-2">(times/week, optional)</span><div className="mt-1"><Stepper value={habit.weeklyGoal ?? undefined} onChange={(v) => set({ weeklyGoal: v })} step={1} min={0} aria-label="Weekly goal" /></div></label>
 
           <div>
