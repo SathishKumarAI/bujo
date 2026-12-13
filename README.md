@@ -75,7 +75,7 @@ privacy, at the same time, for free.**
 
 **Six things nobody else combines:** local-first + free + no account · the real
 Ryder-Carroll method · a client-side correlation engine · gender-aware wellbeing ·
-paper *feel* (book frame, dot-grid, handwriting, stickers) with digital power
+paper *feel* (dot-grid, handwriting, stickers) in a calm, modern tool with digital power
 (search, streaks, charts) · honest data ownership (Markdown export → Obsidian).
 
 > **Try the live demo:** open the app with `?demo=1` to load a month of sample data.
@@ -88,8 +88,9 @@ paper *feel* (book frame, dot-grid, handwriting, stickers) with digital power
 | **Quick capture** | Type `t`/`e`/`n` to set kind, `*` important, `^` memory, `#tag` to tag — Enter to log. |
 | **Today** | Daily log, mood/stress/sleep sliders (0–10), fast-break marker, gratitude line, daily memory **with photo**. |
 | **Monthly** | Calendar with event dots, location (for travelers), goals, and a **photo of the month**. |
-| **Trackers** | Habit/stimulant/food dot-grid with 30-day consistency %, plus a mood·stress·sleep line chart. |
-| **Fitness** | Workout log: activity, duration, distance, RPE, notes, totals, plus a **nutrition / macro diary** (calories + protein/carbs/fat). |
+| **Trackers** | Habit/stimulant/food dot-grid with 30-day consistency %, plus a mood·stress·sleep line chart. Habits repeat on weekdays or **every N days**; streaks count scheduled days, with an opt-in **"never miss twice"** grace day. |
+| **Fitness** | Workout log: activity, duration, distance, RPE, notes, totals; session history as a **month-by-month timeline**; a **training load** card (this week against your four-week normal, minutes × effort). |
+| **Nutrition** | Food log with a 100-food library, your own foods, and **recipes built from foods** (logged as one portion); daily targets and rings. |
 | **Gym** | Push/Pull/Legs training: split selector with next-day suggestion, PPL routines, structured set logging, **personal records**, **body-weight chart**, a **muscle map** showing what each split works, and a **wger exercise database** (search + images). |
 | **Stats** | Visual dashboard: activity heatmap, weekly radar, sleep-vs-mood scatter, workout-minutes bars, task-status donut, mood calendar, tag cloud. |
 | **Collections** | Future log (everything dated ahead) and a birthday list. |
@@ -97,11 +98,11 @@ paper *feel* (book frame, dot-grid, handwriting, stickers) with digital power
 | **On this day** | Resurfaces entries and memories from the same date in past months. |
 | **Wellbeing (gendered, optional)** | A neutral cycle/temperature chart, or a NoFap abstinence streak journal with milestones and a judgement-free relapse log — toggled by profile. |
 | **Plan** | Recurring tasks (daily/weekly), end-of-month **migration** flow, **calendar (.ics) import**. |
-| **Realism** | Dot-grid **paper texture**, **handwriting** font, **taped-in** photos, page-turn animation, emoji **stickers**, rotating **reflection prompts**. |
+| **Realism** | Dot-grid **paper texture**, **handwriting** font, **taped-in** photos, emoji **stickers**, rotating **reflection prompts** (all opt-in; the shell itself is a quiet tool). |
 | **Smart** | **Correlation** insights (sleep↔stress↔mood), 7-day rolling averages, **year-in-review**, index. |
 | **Daily life** | **Reminders** + browser notifications, opt-in **weather + auto-location**, **PWA** install + offline. |
 | **Backups** | Export/import **JSON**, export **Markdown** (Obsidian/Logseq friendly). |
-| **Polish** | Editorial serif titles + clean line icons, Catppuccin Mocha **dark** + Latte **light**, subtle 3D depth, fully responsive, keyboard-friendly, image uploads auto-downscaled. |
+| **Polish** | Seven themes: **Clay** (warm ivory, the default) and **Clay Dark**, plus Mocha, Latte, Neon, VS Code and Dawn. Serif for large type only, clean line icons, Log buttons that show their own receipt, fully responsive, keyboard-friendly, image uploads auto-downscaled. |
 
 ## Architecture
 
@@ -116,7 +117,7 @@ are opt-in and additive, never the source of truth.
 | **Primitives** | shadcn/ui + Radix in `components/ui/`, re-themed. `cn()` = clsx + tailwind-merge |
 | **Charts** | Recharts, lazy-loaded so they stay off the initial bundle |
 | **Offline** | `vite-plugin-pwa` — installable, service-worker app shell |
-| **Tests** | Vitest + Testing Library — **64 test files, 896 tests** |
+| **Tests** | Vitest + Testing Library: **200 test files, 2533 tests** (2026-12-13) |
 
 ### Data flow
 
@@ -165,7 +166,7 @@ everything else, and the story is in `CLAUDE.md`.
 | `npx eslint .` | lint | yes, **soft** — pre-existing debt tolerated |
 | `npm run design` | design-system rules read off the source | yes |
 | `npm run contrast` | every accent × every theme, and that the palette's two copies agree | yes |
-| `npm run a11y` | axe over every view × 5 themes × 2 widths, **folds forced open** | yes |
+| `npm run a11y` | axe over every view × 7 themes × 2 widths, **folds forced open** | yes |
 | `npm run smoke` | every view renders — and asserts it is looking at *this* app, after it once graded a different project for three PRs | yes |
 | `npm run clipped` | text showing less than it holds, and controls pushed off-screen by an ancestor | **no — local only** |
 
@@ -271,6 +272,7 @@ be cleared by the browser, **export a backup regularly** (Settings → Export).
 - [`docs/ACCESSIBILITY.md`](docs/ACCESSIBILITY.md) — a11y status & checklist
 - [`docs/DECISIONS.md`](docs/DECISIONS.md) — decision log (why it's built this way)
 - [`docs/FEATURES.md`](docs/FEATURES.md) — feature reference
+- [`docs/sessions/`](docs/sessions/): one record per working session; the latest is [2026-12-13](docs/sessions/2026-12-13-utility-clay-research.md)
 - [`docs/TICKETS.md`](docs/TICKETS.md) — feature ticket list (every epic)
 - [`docs/GOOGLE_DRIVE.md`](docs/GOOGLE_DRIVE.md) — optional Drive sync setup
 - [`docs/prompts/`](docs/prompts/) — reusable build prompts:
@@ -282,10 +284,14 @@ be cleared by the browser, **export a backup regularly** (Settings → Export).
 
 ## Roadmap
 
-- Optional passcode + client-side encryption (Web Crypto)
-- Multi-user accounts & cloud sync (opt-in backend) — see `docs/prompts/02-add-login-and-sync.md`
-- Command palette (`Cmd/Ctrl-K`)
-- Custom free-form collections UI
+Shipped since this list was written: passcode and client-side encryption,
+account sign-in and sync, the command palette, custom collections. What is
+open now (2026-12-13, see `STATUS.md` and `docs/QUESTIONS.md`):
+
+- Phone pages in the Clay style (the desktop has it; the phone layouts were approved page by page)
+- Editing a saved recipe's ingredients
+- The page title's serif home on desktop
+- Micronutrients (the food library needs new data first)
 
 ## References & inspiration
 

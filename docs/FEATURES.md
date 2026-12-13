@@ -289,3 +289,25 @@ grouped under accessible collapsible sections so daily-use controls stay on top.
 A `npm run smoke` test boots every view in headless Chrome to catch render breaks.
 
 See `docs/UX-CARD-LAYOUT.csv` for the per-card arrangement recommendation.
+
+## Utility shell, Clay, and research-led features (appended 2026-12-13)
+
+- **Clay and Clay Dark** (Settings → Appearance): warm ivory or warm charcoal,
+  a borderless sidebar, one clay accent, soft corners. Clay is the default for
+  a new journal. The open-book frame and page-turn are retired.
+- **Desktop density**: 14px body, 32px sidebar rows, key hints on hover only,
+  a 192px sidebar. The phone keeps its sizes.
+- **Insights toolbar**: search and "Start review" in one row; momentum tiles first.
+- **History timelines** on Fitness, Strength and Home workout: one sticky month
+  label per group, a spine that fills as you read.
+- **Log receipts**: the Log and Finish buttons show a spinner, then a check;
+  nothing when nothing was saved.
+- **Drawn habit tick** on desktop rows.
+- **Habits every N days**, and **"never miss twice"**: one missed scheduled day
+  keeps the streak, two in a row end it (opt-in per habit). Streaks now count
+  scheduled days only.
+- **Training load** (Fitness → Volume): this week's minutes × effort against
+  your four-week normal, with a floor of three scored sessions.
+- **Recipes** (Nutrition → Build a recipe from foods): ingredients from the
+  library, portions, a preview of one portion; logged and kept as your own food.
+
