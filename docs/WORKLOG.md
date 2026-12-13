@@ -26,6 +26,22 @@ Rules the three share:
 
 ---
 
+## 2026-12-13: Habit repeat every N days, and one due-day rule (COD-664)
+
+Second gap from the web research. `habit.everyDays` (2 = every other day),
+counted from `startedOn`, replaces the weekday rule when set; the editor
+gets a "Repeat every" stepper above the weekday chips, which dim while it
+is on. The calendar export writes `FREQ=DAILY;INTERVAL=n`.
+
+**The real work was the trap CLAUDE.md already names (COD-199):** eight
+places still decided "is this habit due" inline from `activeDays` instead of
+asking `isScheduledOn` (CategoryRows, coach x2, correlations x2, coverage,
+`dayCompletion`, Monthly). Each would have shown an every-3-days habit as
+due daily. All eight now call `isScheduledOn`; five dead `dow` locals went
+with them. Four tests pin the interval. Gates: see the PR.
+
+---
+
 ## 2026-12-13: Web research, and streaks that count scheduled days (COD-663)
 
 Owner: "update all the features and add more, do online web search using
