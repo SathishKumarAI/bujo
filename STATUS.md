@@ -1,6 +1,19 @@
 # STATUS
 
-**Stopped:** 2026-12-13, after COD-666 (`feat/recipes`): recipes built
+**Stopped:** 2026-12-13, two PRs BUILT BUT NOT TESTED OR MERGED (owner:
+"only build for now, test later"):
+- #602 `feat/rail-192`: side rail 208px to 192px.
+- #603 `feat/clay-theme` (stacked on #602): Clay, a warm ivory theme in the
+  style of the Claude app (owner: "entire redesign, like the Claude app"),
+  the default for new journals. `tsc`, `design`, `contrast` pass.
+
+**Next:** run verify, clipped and a11y (all six themes) on #603, merge #602
+then #603 (rebase #603 onto main first, per the stacked-PR trap). Then the
+Clay follow-ups: chart accents still purple; a Clay dark variant; the
+DESIGN.md entry for the theme. Parked behind this: the page title font,
+Coaching sticky labels, recipe editing, the phone in the new style.
+
+Earlier, 2026-12-13, after COD-666 (`feat/recipes`): recipes built
 from library foods, saved as a custom food of one portion. Every gap from
 the 2026-12-13 web research with evidence behind it is now built. Before
 it, COD-665: a Training
