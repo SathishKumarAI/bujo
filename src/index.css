@@ -1172,6 +1172,61 @@ body.handwriting textarea {
   font-family: var(--font-display);
   letter-spacing: -0.01em;
 }
+
+/* ── Clay Dark ────────────────────────────────────────────────────────────
+   Clay's dark half (owner, 2026-12-13: like the Claude app): warm charcoal,
+   the sidebar a step darker with no border, a lighter clay accent that
+   reads on dark. Cards derive from the shared dark-theme mix. */
+:root[data-theme='claydark'] {
+  --color-text: #eeece4;
+  --color-subtext1: #d6d3c9;
+  --color-subtext0: #b8b4a8;
+  --color-overlay2: #a7a397;
+  --color-overlay1: #9e9a8e;
+  --color-overlay0: #9c988c;
+  --color-surface2: #47463f;
+  --color-surface1: #3a3934;
+  --color-surface0: #302f2b;
+  --color-base: #262624;
+  --color-mantle: #1f1e1d;
+  --color-crust: #1a1918;
+  --color-mauve: #e08a68;
+  --color-lavender: #b3a6cf;
+  --color-blue: #7aa7e8;
+  --color-sapphire: #6cc0f0;
+  --color-sky: #93d0f0;
+  --color-teal: #6fc9b4;
+  --color-green: #8fcf8a;
+  --color-red: #f08080;
+  --color-maroon: #ea7fa3;
+  --color-peach: #e3a37c;
+  --color-yellow: #dcc985;
+  --color-pink: #e08ab4;
+  --color-rosewater: #e9c7b5;
+  --color-flamingo: #eba5a5;
+
+  --border-hairline: #34332e;
+  --border: var(--border-hairline);
+  --input: #3d3c36;
+  --fg-3: var(--color-overlay2);
+  --brand-text: #e8977a;
+  --danger-text: #f39494;
+  --edge-light: color-mix(in srgb, var(--color-text) 5%, transparent);
+  --edge-light-hover: color-mix(in srgb, var(--color-text) 8%, transparent);
+  --shadow-ink: rgb(0 0 0 / 0.40);
+  --shadow-ink-strong: rgb(0 0 0 / 0.28);
+  --ctl-ring: color-mix(in srgb, var(--color-text) 12%, transparent);
+  --radius-card: 0.875rem;
+  --radius-control: 0.625rem;
+}
+:root[data-theme='claydark'] .side-rail {
+  background-color: var(--color-mantle);
+  border-right-color: transparent;
+}
+:root[data-theme='claydark'] :is(.text-answer, .text-display, .text-title) {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+}
 /* Readable long-form "doc" typography — GitHub-pages-style prose for Help and
    other content pages. Comfortable measure, generous line-height, styled
    headings/lists/code/links, all on Catppuccin tokens. */

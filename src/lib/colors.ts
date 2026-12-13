@@ -82,6 +82,13 @@ const THEME_PALETTES: Record<string, Record<string, string>> = {
     green: '#126c33', red: '#b21f1f', maroon: '#9f1239', peach: '#a13d08', yellow: '#7c6803', pink: '#be185d',
     rosewater: '#8c5d45', flamingo: '#ac4654',
   },
+  claydark: {
+    text: '#eeece4', subtext1: '#d6d3c9', subtext0: '#b8b4a8', overlay2: '#a7a397', overlay1: '#9e9a8e', overlay0: '#9c988c',
+    surface2: '#47463f', surface1: '#3a3934', surface0: '#302f2b', base: '#262624', mantle: '#1f1e1d', crust: '#1a1918',
+    mauve: '#e08a68', lavender: '#b3a6cf', blue: '#7aa7e8', sapphire: '#6cc0f0', sky: '#93d0f0', teal: '#6fc9b4',
+    green: '#8fcf8a', red: '#f08080', maroon: '#ea7fa3', peach: '#e3a37c', yellow: '#dcc985', pink: '#e08ab4',
+    rosewater: '#e9c7b5', flamingo: '#eba5a5',
+  },
 }
 
 let activePalette: Record<string, string> = CAT
