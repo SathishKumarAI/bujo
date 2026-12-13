@@ -1,10 +1,8 @@
 # STATUS
 
-**Stopped:** 2026-12-13 at the usage limit, on `feat/streak-grace` (pushed,
-NOT merged, browser gates not run): `habitStreak` now counts scheduled days
+**Stopped:** 2026-12-13, after COD-663 (`feat/streak-grace`): `habitStreak` now counts scheduled days
 (a Mon/Wed/Fri habit done all three read 1, now 3) and habits gain an opt-in
-"Never miss twice" (`habit.grace`, toggle in HabitEditor). Next: run
-clipped and a11y in the background, PR, merge. Then, from two web-research
+"Never miss twice" (`habit.grace`, toggle in HabitEditor). Next, from two web-research
 reports (2026-12-13): habit repeat every N days, training load (this week
 vs four-week normal from minutes x RPE), recipes from library foods.
 

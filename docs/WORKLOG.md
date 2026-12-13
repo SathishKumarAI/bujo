@@ -26,6 +26,36 @@ Rules the three share:
 
 ---
 
+## 2026-12-13: Web research, and streaks that count scheduled days (COD-663)
+
+Owner: "update all the features and add more, do online web search using
+the agents". Two research agents searched the web (journal and habit apps;
+training and health apps). Checked against the code first: most of what
+they listed already exists (plate calculator, rest timer, supersets, muscle
+recovery map, body measurements, progress photos, DUPR, fasting streak,
+barcode lookup, year in pixels, habit skips, templates, search). Neither
+agent found a real Reddit thread; the demand evidence is App Store reviews,
+vendor pages and blogs.
+
+Gaps worth building, in order: streak grace ("never miss twice", named by
+both reports), habit repeat every N days, training load (this week against
+the four-week normal, from minutes x RPE), recipes built from library
+foods. Not taken: micronutrients (the 103 foods need new data), a readiness
+score without heart-rate data, anything needing a server (closed-app push,
+social, DUPR sync, wearables).
+
+**Found on the way, the bigger fix:** `habitStreak` walked calendar days and
+broke on every unscheduled one. A Mon/Wed/Fri habit done all three days read
+a streak of **1**; now 3. `longestStreakEver` was already schedule-aware, so
+the live streak and the best streak disagreed for every weekday habit.
+
+Shipped: the schedule fix, and `habit.grace` (opt-in toggle in the habit
+editor, not offered for habits to avoid): one missed scheduled day bridged,
+two in a row end it, the forgiven day not counted. Five tests pin it.
+verify 2514 tests; design; contrast; clipped clean; a11y 283 scans 0 serious.
+
+---
+
 ## 2026-12-13: Receipts on the last save actions (COD-662)
 
 From the census: the record-saving primaries still without a receipt.
