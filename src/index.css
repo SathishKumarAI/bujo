@@ -1100,6 +1100,133 @@ body.handwriting textarea {
 :root[data-theme='dawn'] .press-3d:active {
   box-shadow: 0 1px 1px 0 rgba(120, 90, 50, 0.12);
 }
+
+/* ── Clay (light) ─────────────────────────────────────────────────────────
+   Owner, 2026-12-13: "entire redesign and modernization, like the Claude app".
+   The look, not the brand: a warm ivory page, white cards a rung above it, a
+   sidebar one shade darker with no border, one clay-orange accent, softer
+   corners, and the serif kept for the large type only. Built on dawn's warm
+   accents, which already clear 4.5 on cream. */
+:root[data-theme='clay'] {
+  --color-text: #29261b;
+  --color-subtext1: #4a463c;
+  --color-subtext0: #625e54;
+  --color-overlay2: #827d72;
+  --color-overlay1: #67635a;
+  --color-overlay0: #625e54;
+  --color-surface2: #dad6c8;
+  --color-surface1: #e9e6dc;
+  --color-surface0: #f0eee6;
+  --color-base: #faf9f5;
+  --color-mantle: #ffffff;
+  --color-crust: #ece9df;
+  --color-mauve: #a8502c;
+  --color-lavender: #6d5a8f; /* muted plum: dawn's vivid violet read as a stray purple on ivory */
+  --color-blue: #235edf;
+  --color-sapphire: #1e40af;
+  --color-sky: #0369a1;
+  --color-teal: #0d6962;
+  --color-green: #126c33;
+  --color-red: #b21f1f;
+  --color-maroon: #9f1239;
+  --color-peach: #a13d08;
+  --color-yellow: #7c6803;
+  --color-pink: #be185d;
+  --color-rosewater: #8c5d45;
+  --color-flamingo: #ac4654;
+
+  --border-hairline: #e6e2d6;
+  --border: var(--border-hairline);
+  --input: var(--border-hairline);
+  --card: var(--color-mantle);
+  --popover: var(--color-mantle);
+  --muted: var(--color-surface0);
+  --accent: var(--color-surface1);
+  --ctl-ring: var(--color-surface2);
+  --edge-light: transparent;
+  --edge-light-hover: transparent;
+  --shadow-ink: rgb(80 60 30 / 0.12);
+  --shadow-ink-strong: rgb(80 60 30 / 0.09);
+  /* Two text tiers, as dawn: the third has no room above 4.5 on ivory. */
+  --fg-3: var(--color-subtext0);
+  --brand-text: #9a4626;
+  --danger-text: #ad1c1c;
+  /* Softer than the utility tier on every width: the Claude app's corners. */
+  --radius-card: 0.875rem;
+  --radius-control: 0.625rem;
+}
+:root[data-theme='clay'] .press-3d {
+  box-shadow: 0 1px 2px 0 rgba(80, 60, 30, 0.10);
+}
+:root[data-theme='clay'] .press-3d:active {
+  box-shadow: 0 1px 1px 0 rgba(80, 60, 30, 0.08);
+}
+/* The sidebar as a surface, not a ruled column. */
+:root[data-theme='clay'] .side-rail {
+  background-color: var(--color-surface0);
+  border-right-color: transparent;
+}
+/* The serif for the large type only: a page's answer figure and display
+   headings. UI text stays sans, as it does in the app this borrows from. */
+:root[data-theme='clay'] :is(.text-answer, .text-display, .text-title) {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+/* ── Clay Dark ────────────────────────────────────────────────────────────
+   Clay's dark half (owner, 2026-12-13: like the Claude app): warm charcoal,
+   the sidebar a step darker with no border, a lighter clay accent that
+   reads on dark. Cards derive from the shared dark-theme mix. */
+:root[data-theme='claydark'] {
+  --color-text: #eeece4;
+  --color-subtext1: #d6d3c9;
+  --color-subtext0: #c6c2b6; /* 5.05 on the raised ground (#4a4947); #b8b4a8 was 4.33 */
+  --color-overlay2: #a7a397;
+  --color-overlay1: #9e9a8e;
+  --color-overlay0: #9c988c;
+  --color-surface2: #47463f;
+  --color-surface1: #3a3934;
+  --color-surface0: #302f2b;
+  --color-base: #262624;
+  --color-mantle: #1f1e1d;
+  --color-crust: #1a1918;
+  --color-mauve: #e08a68;
+  --color-lavender: #b3a6cf;
+  --color-blue: #7aa7e8;
+  --color-sapphire: #6cc0f0;
+  --color-sky: #93d0f0;
+  --color-teal: #6fc9b4;
+  --color-green: #8fcf8a;
+  --color-red: #f08080;
+  --color-maroon: #ea7fa3;
+  --color-peach: #e3a37c;
+  --color-yellow: #dcc985;
+  --color-pink: #e08ab4;
+  --color-rosewater: #e9c7b5;
+  --color-flamingo: #eba5a5;
+
+  --border-hairline: #34332e;
+  --border: var(--border-hairline);
+  --input: #3d3c36;
+  --fg-3: var(--color-overlay2);
+  --brand-text: #f1ab91; /* 5.40 on the brand wash (#493e39), 4.86 on its hover (#53443c); #e8977a was 4.49 / 4.04 */
+  --danger-text: #f39494;
+  --edge-light: color-mix(in srgb, var(--color-text) 5%, transparent);
+  --edge-light-hover: color-mix(in srgb, var(--color-text) 8%, transparent);
+  --shadow-ink: rgb(0 0 0 / 0.40);
+  --shadow-ink-strong: rgb(0 0 0 / 0.28);
+  --ctl-ring: color-mix(in srgb, var(--color-text) 12%, transparent);
+  --radius-card: 0.875rem;
+  --radius-control: 0.625rem;
+}
+:root[data-theme='claydark'] .side-rail {
+  background-color: var(--color-mantle);
+  border-right-color: transparent;
+}
+:root[data-theme='claydark'] :is(.text-answer, .text-display, .text-title) {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+}
 /* Readable long-form "doc" typography — GitHub-pages-style prose for Help and
    other content pages. Comfortable measure, generous line-height, styled
    headings/lists/code/links, all on Catppuccin tokens. */

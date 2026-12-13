@@ -1,6 +1,14 @@
 # STATUS
 
-**Stopped:** 2026-12-13, after COD-666 (`feat/recipes`): recipes built
+**Stopped:** 2026-12-13, after #602 (rail 192px) and #603 (Clay and Clay
+Dark, the Claude-app look; Clay is the default for new journals). Gates on
+the final commit: verify 2533 tests, design, contrast 7 themes, clipped
+clean, a11y 0 serious (full run plus a Clay and Clay Dark rescan after the
+Clay Dark contrast fix). **Next:** deploy when the owner says so (production
+is the #586 build). Parked: the page title font, Coaching sticky labels,
+recipe editing, the phone in the new style.
+
+Earlier, 2026-12-13, after COD-666 (`feat/recipes`): recipes built
 from library foods, saved as a custom food of one portion. Every gap from
 the 2026-12-13 web research with evidence behind it is now built. Before
 it, COD-665: a Training

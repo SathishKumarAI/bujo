@@ -112,6 +112,8 @@ export function KitchenSink() {
               { value: 'neon', label: 'Neon' },
               { value: 'vscode', label: 'VS Code' },
               { value: 'dawn', label: 'Dawn' },
+              { value: 'clay', label: 'Clay' },
+              { value: 'claydark', label: 'Clay Dark' },
             ]}
           />
         </Row>

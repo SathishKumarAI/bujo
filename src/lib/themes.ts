@@ -35,7 +35,9 @@ export const THEMES: ThemeOption[] = [
   { value: 'mocha', label: 'Mocha', hint: 'Dark · calm', swatch: ['#1e1e2e', '#313244', '#cba6f7'] },
   { value: 'vscode', label: 'VS Code', hint: 'Dark · editor', swatch: ['#1f1f1f', '#2a2a2e', '#c586c0'] },
   { value: 'neon', label: 'Neon', hint: 'Dark · vivid', swatch: ['#0a0a16', '#20203c', '#c77dff'] },
-  { value: 'latte', label: 'Latte', hint: 'Light · crisp · default', swatch: ['#f8f9fa', '#e8eaed', '#6c4cf0'] },
+  { value: 'clay', label: 'Clay', hint: 'Light · warm ivory · default', swatch: ['#faf9f5', '#f0eee6', '#a8502c'] },
+  { value: 'claydark', label: 'Clay Dark', hint: 'Dark · warm charcoal', swatch: ['#262624', '#302f2b', '#e08a68'] },
+  { value: 'latte', label: 'Latte', hint: 'Light · crisp', swatch: ['#f8f9fa', '#e8eaed', '#6c4cf0'] },
   { value: 'dawn', label: 'Dawn', hint: 'Light · warm', swatch: ['#faf3e7', '#ecdcc4', '#b45309'] },
   { value: 'system', label: 'System', hint: 'Match OS', swatch: ['#1e1e2e', '#f8f9fa', '#89b4fa'] },
 ]

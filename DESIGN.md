@@ -110,6 +110,28 @@ The solid saturated accent fill stays retired. That decision was correct and the
 reasoning in `button.tsx` still holds — a wash plus real elevation reads as
 primary without adding a third competing surface.
 
+## Clay, the default theme (2026-12-13)
+
+Owner: "entire redesign and modernization, like the Claude app". Built as
+two themes (`clay`, `claydark`) rather than a rewrite of the five, so every
+page changed at once and nobody's chosen theme moved. New journals start on
+Clay. The look, not the brand: no name, no mark.
+
+| Part | Clay | Clay Dark |
+|---|---|---|
+| Ground | warm ivory `base`, white cards a rung above | warm charcoal, cards from the shared dark mix |
+| Sidebar | one shade darker than the page, no border (`.side-rail`) | one shade darker, no border |
+| Accent | clay orange, the one accent | a lighter clay that reads on dark |
+| Corners | 14px cards, 10px controls on every width (over the 8/6 desktop tier) | same |
+| Serif | the large type only: `answer`, `display`, `title` steps | same |
+
+Rules it keeps: one token block plus three rules per theme in `index.css`,
+the palette copy in `lib/colors.ts`, `npm run contrast` passing both. The
+gate caught one clash on the way (Clay Dark's maroon too close to its
+accent for Strength's set markers) and the fix moved maroon to rose, by
+hue, not lightness. Lavender in Clay is a muted plum: dawn's vivid violet
+read as a stray purple on ivory.
+
 ## Colour discipline
 
 One accent per theme. The other eight palette hues exist to **name a thing**
@@ -150,7 +172,7 @@ that separates a built app from an assembled one.
 
 ## Browser surfaces
 
-The parts nobody draws still carry the design. All five themes must theme:
+The parts nobody draws still carry the design. All seven themes must theme:
 `::selection`, `caret-color`, the scrollbar (already done), the focus ring
 (already done), and tabular figures (already done). Selection and caret are the
 two that ship with a browser default today.

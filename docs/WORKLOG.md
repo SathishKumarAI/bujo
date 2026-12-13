@@ -26,6 +26,30 @@ Rules the three share:
 
 ---
 
+## 2026-12-13: Clay and Clay Dark, the Claude-app look (#602, #603)
+
+Owner: "entire redesign and modernization, like the Claude app website",
+then "only build for now, test later", then "go". Two themes, `clay` and
+`claydark`, plus the side rail at 192px (Q11 b). See `DESIGN.md` "Clay".
+Clay is the default for new journals; an existing journal keeps its theme.
+
+Gates: Clay light, a11y 357 scans across six themes, 0 serious; clipped
+clean at three widths. Clay Dark: contrast every accent 4.83 to 8.02 after
+one clash was fixed (maroon to rose). The first full a11y run on Clay Dark
+found **26 serious**, all two pairs on raised surfaces: secondary text
+4.33:1 on `#4a4947`, accent text 4.49 on the brand wash and 4.04 on its
+hover. Foregrounds moved, grounds kept: `subtext0` `#c6c2b6` (5.05),
+`--brand-text` `#f1ab91` (5.40 / 4.86). Rescan of both Clay themes: 123
+scans, 0 serious. The static contrast gate passed both times: it checks
+accents on the page, not secondary text on a raised hover.
+
+**Got wrong:** a phone segmented-control rule for Clay caught the whole
+control instead of the selected thumb (`.seg` vs `.seg > button[...]`);
+seen in the diff, fixed before the build. And two storage tests pinned
+`latte` as the default; they now pin `clay`.
+
+---
+
 ## 2026-12-13: Recipes from library foods (COD-666)
 
 Owner: "build recipes too". The last gap from the web research
