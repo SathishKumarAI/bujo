@@ -39,7 +39,7 @@ import { VIEW_CHROME, type ViewId } from './viewChrome'
  * for winning back space the rail itself was spending.
  *
  * Phase 5 adds a rail that *replaces* these two nav rows instead of sitting
- * above them, with none of that machinery: 208px, always open, desktop only.
+ * above them, with none of that machinery: 208px (192px since 2026-12-13), always open, desktop only.
  * Measured at 1512×950 on `?demo=1`, chrome before content went **152px → 103px**
  * (17.2% → 11.7% of the viewport). The thing #120 was right about — three layers
  * answering one question — is what this removes a layer from.
