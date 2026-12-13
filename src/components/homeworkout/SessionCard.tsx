@@ -3,6 +3,7 @@ import { Barbell } from '@/components/icons'
 import { Icon } from '@/components/Icon'
 import { Card, Input, Textarea } from '../ui'
 import { Button } from '../ui/button'
+import { StatefulButton } from '../ui/stateful'
 import { ChipPick } from '../ui/quickpick'
 import { ActHide, EmptyFrame } from '../page'
 import { onRaised } from '../../lib/colors'
@@ -40,7 +41,8 @@ export function SessionCard({
   onDur: (v: string) => void
   notes: string
   onNotes: (v: string) => void
-  onLog: () => void
+  /** `false` means nothing was saved (the button then shows no check). */
+  onLog: () => void | boolean
   /** Fold the whole act column away. The VIEW owns the state, because the page
    *  grid has to know: shut, the act column becomes a 40px rail and the review
    *  takes the width. A card cannot collapse a column it does not own. */
@@ -164,7 +166,7 @@ export function SessionCard({
                 It was Today / Yesterday chips here — a second calendar. */}
             <Input type="number" value={dur} onChange={(e) => onDur(e.target.value)} placeholder="Minutes" aria-label="Duration in minutes" />
             <Textarea value={notes} onChange={(e) => onNotes(e.target.value)} placeholder="How did it go?" rows={2} />
-            <Button onClick={onLog} className="press-3d w-full">Log workout</Button>
+            <StatefulButton onClick={onLog} className="press-3d w-full">Log workout</StatefulButton>
             <p className="text-center text-label" style={{ color: onRaised('green') }}>
               {items.length} exercise{items.length === 1 ? '' : 's'} will be written to your journal
             </p>

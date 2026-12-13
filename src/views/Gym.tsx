@@ -198,7 +198,7 @@ export function Gym() {
     // ONE translation for both devices (`gym/phone/strengthHelpers.ts`) — the
     // phone's edit sheet saves through it too, so the two cannot drift.
     const { sets, setRows: structured } = storedSets(rows, unit, data.settings)
-    if (sets.length === 0) { notify.info('No sets to finish', 'Add a weight and reps to at least one row.'); return }
+    if (sets.length === 0) { notify.info('No sets to finish', 'Add a weight and reps to at least one row.'); return false }
     // Detect a fresh PR *before* this session is committed (compare vs prior data).
     // The biggest 1RM-improving set wins the celebration.
     let pr: { exercise: string; weight: number; reps: number } | null = null
