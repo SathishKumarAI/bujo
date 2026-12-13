@@ -1,17 +1,12 @@
 # STATUS
 
-**Stopped:** 2026-12-12 at the usage limit, on branch `feat/stateful-actions`
-(COD-658 not yet filed; Q12 step 2): `motion` installed, `ui/stateful.tsx`
-(lazy door) and `ui/stateful-button.tsx` (Aceternity Stateful Button on the
-app's `Button`), wired on ActivityForm, Pullups, Pickleball and Focus Log
-session; handlers return `false` on a validation bail so the check never
-lies. Driven once in the built app before the bail fix: motion chunk loads
-on Fitness only, states done to idle. **Not run after the bail fix:** the
-probe (`scripts/.tmp/stateful.mjs`), `npm run verify`, design, contrast,
-clipped, a11y. Next action: build, run the gates in the background (owner
-rule), file the Plane item, PR, merge. `npm i` wiped the no-save playwright;
-reinstall `playwright@1.64.1 @axe-core/playwright@4.14.0` (CI's pins, which
-match a Chromium already on this machine) before any gate.
+**Stopped:** 2026-12-13, after COD-658 (`feat/stateful-actions`): the
+Stateful Log button (Aceternity port on `Button`, `motion` lazy) on
+ActivityForm, Pull-ups, Pickleball and Focus. Q12 step 2 done; Q12 is
+closed (see `docs/QUESTIONS.md`). **Next:** nothing queued from the owner.
+`npm i` wipes the no-save playwright; reinstall `playwright@1.64.1
+@axe-core/playwright@4.14.0` (CI's pins, which match a Chromium already on
+this machine) before any gate.
 
 Earlier today, five increments merged of the owner's "all the UI, UX,
 frontend and backend, optimised and mobile friendly" ask, run "all in order":

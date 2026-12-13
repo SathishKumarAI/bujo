@@ -334,6 +334,11 @@ effect.
 
 **A:** "complete all not done tasks" (2026-12-12). Step 1 shipped as
 COD-656 (the desktop habit tick; the switch and the loaders were already
-drawn: `ToggleCell` is an iOS switch, loading is a skeleton). Step 2 next.
-Timeline not taken: Coaching already draws a spine with nodes. Bento folds
-into the Insights redesign the owner asked for the same day.
+drawn: `ToggleCell` is an iOS switch, loading is a skeleton). Step 2 shipped
+as COD-658: the Stateful Button on every Log action, `motion` lazy.
+Not taken, with the reason: Animated Tooltip (a Radix tooltip already
+exists), Multi Step Loader (the backup import takes under 100 ms; a loader
+would be theatre), Placeholders-and-Vanish (the capture bar already cycles
+its hints; the canvas particle effect is 200 lines for a flourish on the
+eager path), Timeline (Coaching already draws a spine with nodes), Bento
+(the Insights redesign, COD-657, put the answer row first instead).

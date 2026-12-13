@@ -26,6 +26,28 @@ Rules the three share:
 
 ---
 
+## 2026-12-13: Stateful Log button (COD-658), Aceternity step 2
+
+Owner: use Aceternity UI "wherever needed". The one component that is a
+tool's and not a landing page's: the Stateful Button, on the four Log
+actions (ActivityForm covers Fitness and every activity page, then Pull-ups,
+Pickleball, Focus). Drawn on the app's `Button` with tokens; `ui/stateful.tsx`
+is a lazy door, so `motion` is its own 17.5 KB gzipped chunk, absent on
+Today and present on Fitness (measured in the built app).
+
+**Got wrong, caught by the first probe:** an empty Fitness form toasted
+"Nothing to log yet" and the button showed a check at the same time. The
+handlers now return `false` on a validation bail and the button goes back
+to rest with no check; the second probe: no check on the bail, and on a
+45-minute entry 93 to 94 workouts, check shown, "Saved" announced, rest
+after 1.2 s.
+
+**Trap met again:** `npm i motion` wiped the no-save playwright; the
+reinstall at the latest version wanted a Chromium download, so it is pinned
+to CI's `playwright@1.64.1`, whose Chromium was already here.
+
+---
+
 ## 2026-12-12: Insights in the utility style (COD-657)
 
 Owner: "read this page with the new thinking style" (`?view=insights`).
