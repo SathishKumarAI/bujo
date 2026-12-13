@@ -122,8 +122,12 @@ export function SideRail({
          exactly when a long page made it most useful.
 
          `shrink-0` because the content beside it is allowed to be wide; without
-         it a wide table squeezes the rail and the labels wrap. */
-      className="sticky top-0 hidden h-screen w-52 shrink-0 flex-col gap-1 self-start overflow-y-auto border-r border-line p-3 md:flex"
+         it a wide table squeezes the rail and the labels wrap.
+
+         `w-48` (192px) since 2026-12-13, from 208px: the density tier took the
+         rows to 32px and the body to 14px, so the labels need less room and
+         the 16px goes to the page. Not yet measured for wrapped labels. */
+      className="sticky top-0 hidden h-screen w-48 shrink-0 flex-col gap-1 self-start overflow-y-auto border-r border-line p-3 md:flex"
     >
       {/* NO WORDMARK HERE.
 
@@ -236,7 +240,7 @@ export function SideRail({
           first and then warns on every page that has a primary of its own.
 
           Full-width and labelled here, where the old bar had it icon-only at
-          narrow widths — a 208px column has room for the word, and "Quick
+          narrow widths — a 192px column has room for the word, and "Quick
           add" is worth more than a `+`. */}
       <div className="mt-auto flex flex-col gap-1.5 border-t border-line pt-3">
         {/* Start a block from wherever you are. It is above the sync pill
