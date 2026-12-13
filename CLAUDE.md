@@ -128,6 +128,8 @@ Workout cards, timers and habit cards (2026-11-13, #539–#554):
 `docs/sessions/2026-11-13-workout-cards-and-timers.md`.
 Today said once, Insights in two columns, Mindset's year of cards
 (2026-11-15, #570–#583): `docs/sessions/2026-11-15-today-insights-mindset.md`.
+Utility shell, Clay theme, features from web research (2026-12-13, #589 to
+#603): `docs/sessions/2026-12-13-utility-clay-research.md`.
 
 Trap: **`Date.now()` in an arrow defined during render fails
 `react-hooks/purity`, and setState in an effect fails the compiler lint.** A

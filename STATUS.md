@@ -6,7 +6,8 @@ the final commit: verify 2533 tests, design, contrast 7 themes, clipped
 clean, a11y 0 serious (full run plus a Clay and Clay Dark rescan after the
 Clay Dark contrast fix). **Next:** deploy when the owner says so (production
 is the #586 build). Parked: the page title font, Coaching sticky labels,
-recipe editing, the phone in the new style.
+recipe editing, the phone in the new style. Start here:
+`docs/sessions/2026-12-13-utility-clay-research.md`.
 
 Earlier, 2026-12-13, after COD-666 (`feat/recipes`): recipes built
 from library foods, saved as a custom food of one portion. Every gap from
