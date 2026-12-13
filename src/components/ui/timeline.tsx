@@ -1,4 +1,5 @@
 import { Suspense, lazy, type ReactNode } from 'react'
+import type { TimelineGroup } from '../../lib/timeline'
 
 /**
  * A history read down a spine: a sticky label per group on the left (a
@@ -14,15 +15,6 @@ import { Suspense, lazy, type ReactNode } from 'react'
  * scroll instead would contradict it. A timeline is for what happened, in
  * order, newest first.
  */
-export interface TimelineGroup {
-  id: string
-  /** The sticky label: "December 2026", "Week 48". */
-  label: string
-  /** A caption under the label: "3 sessions". */
-  caption?: string
-  /** The group's records, each an `<li>` (`PanelCard` is one); they land in a `<ul>`. */
-  items: ReactNode
-}
 
 export function TimelineFrame({ groups, label, line }: {
   groups: TimelineGroup[]

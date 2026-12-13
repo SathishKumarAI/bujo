@@ -26,6 +26,28 @@ Rules the three share:
 
 ---
 
+## 2026-12-13: Timelines on Gym and Home workout, grouping shared (COD-661)
+
+Owner: "use this pattern on the other pages, better looks for each, more
+modular code." Measured first, a census of 20 desktop pages at 1440 (act
+zone height, headings and paragraphs in it, controls, navigations, cards,
+screens, history headings). The big act zones are the log forms themselves,
+so the Insights toolbar fits only the five pages whose act zone is prose
+(Help 11 paragraphs, Coaching 10, Home workout 7, Pull-ups 6, Focus 6).
+Two more grids of dated cards: `gym/History.tsx` and
+`homeworkout/Review.tsx`. Pickleball's history is a capped scrolling row
+list and Pull-ups' a row list, each with a measured reason; they stay.
+
+Shipped: both histories down a spine, the same card as before;
+`byMonth()` moved from an inline IIFE in `fitness/History.tsx` to
+`lib/timeline.ts` (a lib file, because a helper exported from a component
+file fails `react-refresh/only-export-components`); the `TimelineGroup`
+type with it. `src/components/ui/README.md` added: the change-to-file
+table for the folder, which had none. Probed: Gym 2 months 18 cards, Home
+workout 3 months 19 cards, Fitness unchanged at 2 months 7 cards.
+
+---
+
 ## 2026-12-13: Timeline on the Fitness history (COD-659)
 
 Owner: "timeline, is that good? if so build it." Good for a history, not

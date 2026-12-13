@@ -1,12 +1,13 @@
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import { useJournal } from '../../store'
 import { Empty, Input } from '../ui'
 import { Button } from '../ui/button'
 import { useConfirm } from '../ConfirmDialog'
 import { ActivityForm, DefList, PanelCard, Tag, draftOf, workoutOf, type ActivityDraft } from '../page'
-import { Timeline, type TimelineGroup } from '../ui/timeline'
+import { Timeline } from '../ui/timeline'
+import { byMonth } from '../../lib/timeline'
 import { fullLabelOf, modeOf } from '../../domain/activities'
-import { prettyDay, prettyMonth } from '../../lib/date'
+import { prettyDay } from '../../lib/date'
 import { pace } from '../../lib/fitness'
 import { displayDistance } from '../../lib/units'
 import { justCapturedProps, useJustCaptured } from '../CaptureReceipt'
@@ -136,17 +137,7 @@ export function FitnessHistory({ list, unit }: {
            which was which. One sticky month label per group, the sessions
            under it, the spine filling as you read. `list.shown` is newest
            first already, so the groups come out in order. */
-        <Timeline label="Sessions by month" groups={(() => {
-          const groups: TimelineGroup[] = []
-          for (const w of list.shown) {
-            const ym = w.date.slice(0, 7)
-            let g = groups[groups.length - 1]
-            if (!g || g.id !== ym) { g = { id: ym, label: prettyMonth(ym), caption: '', items: [] as ReactNode[] }; groups.push(g) }
-            ;(g.items as ReactNode[]).push(sessionCard(w))
-          }
-          for (const g of groups) { const n = (g.items as ReactNode[]).length; g.caption = `${n} session${n === 1 ? '' : 's'}` }
-          return groups
-        })()} />
+        <Timeline label="Sessions by month" groups={byMonth(list.shown, 'session', sessionCard)} />
       )}
 
 
