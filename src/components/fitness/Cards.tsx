@@ -1,4 +1,4 @@
-import { CalendarBlank, CalendarCheck, ChartBar, Medal, SquaresFour } from '@/components/icons'
+import { CalendarBlank, CalendarCheck, ChartBar, Gauge, Medal, SquaresFour } from '@/components/icons'
 import { Icon } from '@/components/Icon'
 import { Card, StatTile } from '../ui'
 import { BarList, type BarRow } from '../page'
@@ -7,6 +7,7 @@ import { prettyDay } from '../../lib/date'
 import { displayDistance } from '../../lib/units'
 import type { ActivityBest, ActivityShare, Cadence, Milestone, WeekLoad, WeekdayLoad } from '../../lib/fitnessReview'
 import type { DistanceUnit } from '../../lib/types'
+import type { LoadBand, TrainingLoadResult } from '../../lib/trainingLoad'
 
 /**
  * The Fitness review's read-only cards.
@@ -227,6 +228,55 @@ export function MilestonesCard({ milestones }: { milestones: Milestone[] }) {
       collapsible
     >
       <BarList rows={bars} labelWidth="w-16" />
+    </Card>
+  )
+}
+
+/** What each band means, said as a sentence rather than a colour. */
+const BAND: Record<LoadBand, { word: string; tone: 'subtext0' | 'green' | 'peach' | 'red'; line: string }> = {
+  low: { word: 'Below your normal', tone: 'subtext0', line: 'Less than you usually do. Fine for a rest week.' },
+  steady: { word: 'In your normal range', tone: 'green', line: 'About what your body is used to.' },
+  high: { word: 'Above your normal', tone: 'peach', line: 'A harder week than usual. Recover well.' },
+  spike: { word: 'A spike', tone: 'red', line: 'Well above your four-week normal, the range where injury risk climbs.' },
+}
+
+/**
+ * TRAINING LOAD · this week against your own four-week normal (`lib/trainingLoad`).
+ * Minutes x effort per session, so it needs no device. The same sessions as
+ * "Minutes per week" beside it, so both cards count the same rows. Under three
+ * sessions with an effort score it says so and shows no ratio.
+ */
+export function TrainingLoadCard({ result, scope }: { result: TrainingLoadResult; scope: string }) {
+  return (
+    <Card
+      band
+      title={<span className="inline-flex items-center gap-2"><Icon as={Gauge} size="md" className="text-peach" /> Training load</span>}
+      subtitle={`${scope} only · this week against your last four weeks · minutes x effort`}
+      collapsible
+    >
+      {!result.ok ? (
+        <p className="text-body text-fg-2">
+          {result.reason === 'few-scored'
+            ? `${result.scored} of ${result.total} sessions in the last four weeks have an effort score. Log effort (RPE) on three or more and this card compares your weeks.`
+            : 'No load in the last four weeks to compare this week with.'}
+        </p>
+      ) : (() => {
+        const b = BAND[result.load.band]
+        return (
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <span className="num text-display font-medium text-fg-1">{result.load.ratio.toFixed(2)}</span>
+              <span className="text-body font-medium" style={{ color: onRaised(b.tone) }}>{b.word}</span>
+            </div>
+            <p className="text-body text-fg-2">{b.line}</p>
+            <div className="grid grid-cols-2 gap-3">
+              <StatTile label="This week" value={result.load.acute} />
+              <StatTile label="Weekly normal" value={result.load.chronic} />
+            </div>
+            <p className="text-label text-fg-2">{result.load.scored} of {result.load.total} sessions in four weeks carry an effort score.</p>
+          </div>
+        )
+      })()}
     </Card>
   )
 }

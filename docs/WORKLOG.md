@@ -26,6 +26,23 @@ Rules the three share:
 
 ---
 
+## 2026-12-13: Training load on Fitness (COD-665)
+
+Third gap from the web research (Strava Fitness & Freshness, Garmin).
+`lib/trainingLoad.ts`: session load is minutes x RPE (Foster's session-RPE,
+no device needed); this week's load against the 28-day weekly average, as a
+ratio with four bands (below 0.8, to 1.3, to 1.5, above). Same scope as
+"Minutes per week" beside it: the sessions of one mode, never a mix (the
+target-over-other-rows trap). A floor: under three sessions with an effort
+score in four weeks, the card says how many are scored and shows no ratio.
+
+`TrainingLoadCard` in `fitness/Cards.tsx`, on Fitness' Volume panel. Demo
+journal: **1.61, a spike** (654 this week against a 407 weekly normal, 7 of
+7 sessions scored), which the weekly bars beside it agree with (123 minutes
+in the last block against 24 to 103 before). Five tests.
+
+---
+
 ## 2026-12-13: Habit repeat every N days, and one due-day rule (COD-664)
 
 Second gap from the web research. `habit.everyDays` (2 = every other day),

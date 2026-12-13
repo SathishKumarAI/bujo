@@ -12,7 +12,8 @@ import { ShowMore } from '../ShowMore'
 import { useCappedList } from '../../lib/useCappedList'
 import { FITNESS_PANELS } from './panels'
 import { FitnessHistory } from './History'
-import { ActivityMixCard, BestsCard, CadenceCard, MilestonesCard, WeekdayLoadCard, WeeklyLoadCard } from './Cards'
+import { ActivityMixCard, BestsCard, CadenceCard, MilestonesCard, TrainingLoadCard, WeekdayLoadCard, WeeklyLoadCard } from './Cards'
+import { trainingLoad } from '../../lib/trainingLoad'
 import type { DistanceUnit, Workout } from '../../lib/types'
 
 /**
@@ -88,6 +89,7 @@ export function FitnessReview({ sessions, mode, unit, panel, onPanel }: {
   // One pass each over a list of sessions, and `sessions` is a fresh array
   // every render — see the no-`useMemo` note in `lib/fitnessReview.ts`.
   const weeks = weeklyLoad(sessions, 8, today)
+  const load = trainingLoad(sessions, today)
   const pace = cadence(sessions, 8, today)
   const mix = activityMix(sessions)
   const weekdays = weekdayLoad(sessions)
@@ -158,6 +160,7 @@ export function FitnessReview({ sessions, mode, unit, panel, onPanel }: {
                 <StatGrid>
                   <WeeklyLoadCard rows={weeks} scope={mode === 'sport' ? 'Games' : 'Cardio sessions'} />
                   <CadenceCard cadence={pace} noun={noun} />
+                  <TrainingLoadCard result={load} scope={mode === 'sport' ? 'Games' : 'Cardio sessions'} />
                 </StatGrid>
               </div>
               {/* `fluid` and half a year: a 188×107px table in a 708px column

@@ -1,13 +1,16 @@
 # STATUS
 
-**Stopped:** 2026-12-13, after COD-664 (`feat/habit-every-n-days`): habits
+**Stopped:** 2026-12-13, after COD-665 (`feat/training-load`): a Training
+load card on Fitness (this week against your four-week normal, minutes x
+effort). Before it, COD-664: habits
 can repeat every N days (`habit.everyDays`), and every due-day decision in
 the app goes through `isScheduledOn` (eight inline copies removed). Before
 it, COD-663: `habitStreak` now counts scheduled days
 (a Mon/Wed/Fri habit done all three read 1, now 3) and habits gain an opt-in
 "Never miss twice" (`habit.grace`, toggle in HabitEditor). Next, from two web-research
-reports (2026-12-13): training load (this week
-vs four-week normal from minutes x RPE), recipes from library foods.
+reports (2026-12-13): recipes built from library foods (the last gap with
+evidence; micronutrients, a readiness score and anything needing a server
+were not taken, reasons in `docs/WORKLOG.md`).
 
 Before that, COD-662 (`feat/log-receipts`): the stateful
 button on Strength's Finish session and Home workout's Log workout; every
