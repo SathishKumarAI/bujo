@@ -263,7 +263,7 @@
 }
 
 :root[data-theme='latte'] .seg > button[aria-checked='true'],
-:root[data-theme='dawn'] .seg > button[aria-checked='true'] {
+:root[data-theme='clay'] .seg > button[aria-checked='true'], :root[data-theme='dawn'] .seg > button[aria-checked='true'] {
   background: var(--color-ink-1);
 }
 

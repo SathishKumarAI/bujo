@@ -127,7 +127,7 @@ export function SideRail({
          `w-48` (192px) since 2026-12-13, from 208px: the density tier took the
          rows to 32px and the body to 14px, so the labels need less room and
          the 16px goes to the page. Not yet measured for wrapped labels. */
-      className="sticky top-0 hidden h-screen w-48 shrink-0 flex-col gap-1 self-start overflow-y-auto border-r border-line p-3 md:flex"
+      className="side-rail sticky top-0 hidden h-screen w-48 shrink-0 flex-col gap-1 self-start overflow-y-auto border-r border-line p-3 md:flex"
     >
       {/* NO WORDMARK HERE.
 

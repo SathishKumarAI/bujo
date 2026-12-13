@@ -273,7 +273,7 @@ const VIEWPORTS = [
  */
 const NAV_TIMEOUT = Number(process.env.BUJO_A11Y_NAV_TIMEOUT ?? 60000)
 
-const THEMES = (process.env.BUJO_THEMES ?? 'mocha,latte,neon,vscode,dawn').split(',')
+const THEMES = (process.env.BUJO_THEMES ?? 'mocha,latte,neon,vscode,dawn,clay').split(',')
 
 /**
  * Themes to re-scan at phone width. Not all five, by default.
