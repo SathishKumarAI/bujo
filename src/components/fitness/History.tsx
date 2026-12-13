@@ -1,11 +1,12 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useJournal } from '../../store'
 import { Empty, Input } from '../ui'
 import { Button } from '../ui/button'
 import { useConfirm } from '../ConfirmDialog'
-import { ActivityForm, DefList, PanelCard, PanelGrid, Tag, draftOf, workoutOf, type ActivityDraft } from '../page'
+import { ActivityForm, DefList, PanelCard, Tag, draftOf, workoutOf, type ActivityDraft } from '../page'
+import { Timeline, type TimelineGroup } from '../ui/timeline'
 import { fullLabelOf, modeOf } from '../../domain/activities'
-import { prettyDay } from '../../lib/date'
+import { prettyDay, prettyMonth } from '../../lib/date'
 import { pace } from '../../lib/fitness'
 import { displayDistance } from '../../lib/units'
 import { justCapturedProps, useJustCaptured } from '../CaptureReceipt'
@@ -56,80 +57,99 @@ export function FitnessHistory({ list, unit }: {
   const [editing, setEditing] = useState<string | null>(null)
   const justCaptured = useJustCaptured()
 
+  // One card per session, the same card the grid drew before the timeline.
+  const sessionCard = (w: Workout) => {
+    const fresh = justCaptured.has(WORKOUT_KEY(w.id))
+    const name = fullLabelOf(w.activity, w.subActivity)
+    const speed = pace(w.distanceKm, w.durationMin, unit)
+    return (
+      <PanelCard
+        key={w.id}
+        title={name}
+        right={
+          <span className="flex items-center gap-1.5" {...justCapturedProps(fresh)}>
+            {w.durationMin != null && <Tag>{w.durationMin}m</Tag>}
+            {w.distanceKm != null && <Tag>{displayDistance(w.distanceKm, unit)} {unit}</Tag>}
+            {/* Edit before delete, and both named. */}
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setEditing(editing === w.id ? null : w.id)}
+              aria-expanded={editing === w.id}
+              /* The name follows the WORD ON THE BUTTON. It says
+                 "Close" once the editor is open, and a name still
+                 saying "Edit…" then fails WCAG 2.5.3 — which only ever
+                 shows up in a gate that opens folds before it scans. */
+              aria-label={editing === w.id ? `Close the editor for ${name} on ${prettyDay(w.date)}` : `Edit ${name} on ${prettyDay(w.date)}`}
+              className="h-auto p-0 text-label text-fg-2 hover:text-fg-1"
+            >{editing === w.id ? 'Close' : 'Edit'}</Button>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              onClick={async () => {
+                if (await confirm({
+                  title: 'Delete this session?',
+                  description: `${name} on ${prettyDay(w.date)} is removed from your history. This cannot be undone.`,
+                  confirmLabel: 'Delete session',
+                  destructive: true,
+                })) removeWorkout(w.id)
+              }}
+              aria-label={`Delete ${name} on ${prettyDay(w.date)}`}
+              className="text-fg-2 reveal hover:text-red"
+            >×</Button>
+          </span>
+        }
+      >
+        {editing === w.id ? (
+          <SessionEdit
+            workout={w}
+            unit={unit}
+            onSave={(patch) => { updateWorkout(w.id, patch); setEditing(null) }}
+            onCancel={() => setEditing(null)}
+          />
+        ) : (
+          <>
+            {/* The facts a row could not hold. Pace only when both
+                halves of it were logged — `pace()` returns '' rather
+                than a made-up number, and a blank row is not a fact. */}
+            <DefList rows={[
+              ['When', prettyDay(w.date)],
+              ...(speed ? [['Pace', speed] as [string, string]] : []),
+              ...(w.rpe != null ? [['Effort', `RPE ${w.rpe}`] as [string, string]] : []),
+              ...(w.calories != null ? [['Burned', `${w.calories} kcal`] as [string, string]] : []),
+            ]} />
+            {w.notes && <p className="mt-2 border-t border-line pt-2 text-label italic text-fg-2">“{w.notes}”</p>}
+          </>
+        )}
+      </PanelCard>
+    )
+  }
+
   return (
     <>
       {list.total === 0 ? (
         <Empty>Log a session and it appears here, newest first.</Empty>
       ) : (
-        <PanelGrid>
-          {list.shown.map((w) => {
-            const fresh = justCaptured.has(WORKOUT_KEY(w.id))
-            const name = fullLabelOf(w.activity, w.subActivity)
-            const speed = pace(w.distanceKm, w.durationMin, unit)
-            return (
-              <PanelCard
-                key={w.id}
-                title={name}
-                right={
-                  <span className="flex items-center gap-1.5" {...justCapturedProps(fresh)}>
-                    {w.durationMin != null && <Tag>{w.durationMin}m</Tag>}
-                    {w.distanceKm != null && <Tag>{displayDistance(w.distanceKm, unit)} {unit}</Tag>}
-                    {/* Edit before delete, and both named. */}
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => setEditing(editing === w.id ? null : w.id)}
-                      aria-expanded={editing === w.id}
-                      /* The name follows the WORD ON THE BUTTON. It says
-                         "Close" once the editor is open, and a name still
-                         saying "Edit…" then fails WCAG 2.5.3 — which only ever
-                         shows up in a gate that opens folds before it scans. */
-                      aria-label={editing === w.id ? `Close the editor for ${name} on ${prettyDay(w.date)}` : `Edit ${name} on ${prettyDay(w.date)}`}
-                      className="h-auto p-0 text-label text-fg-2 hover:text-fg-1"
-                    >{editing === w.id ? 'Close' : 'Edit'}</Button>
-                    <Button
-                      variant="ghost"
-                      size="icon-sm"
-                      onClick={async () => {
-                        if (await confirm({
-                          title: 'Delete this session?',
-                          description: `${name} on ${prettyDay(w.date)} is removed from your history. This cannot be undone.`,
-                          confirmLabel: 'Delete session',
-                          destructive: true,
-                        })) removeWorkout(w.id)
-                      }}
-                      aria-label={`Delete ${name} on ${prettyDay(w.date)}`}
-                      className="text-fg-2 reveal hover:text-red"
-                    >×</Button>
-                  </span>
-                }
-              >
-                {editing === w.id ? (
-                  <SessionEdit
-                    workout={w}
-                    unit={unit}
-                    onSave={(patch) => { updateWorkout(w.id, patch); setEditing(null) }}
-                    onCancel={() => setEditing(null)}
-                  />
-                ) : (
-                  <>
-                    {/* The facts a row could not hold. Pace only when both
-                        halves of it were logged — `pace()` returns '' rather
-                        than a made-up number, and a blank row is not a fact. */}
-                    <DefList rows={[
-                      ['When', prettyDay(w.date)],
-                      ...(speed ? [['Pace', speed] as [string, string]] : []),
-                      ...(w.rpe != null ? [['Effort', `RPE ${w.rpe}`] as [string, string]] : []),
-                      ...(w.calories != null ? [['Burned', `${w.calories} kcal`] as [string, string]] : []),
-                    ]} />
-                    {w.notes && <p className="mt-2 border-t border-line pt-2 text-label italic text-fg-2">“{w.notes}”</p>}
-                  </>
-                )}
-              </PanelCard>
-            )
-          })}
-        </PanelGrid>
+        /* A TIMELINE, NOT A GRID (owner, 2026-12-13: build the Aceternity
+           Timeline where it is good). A history is read down, newest first,
+           and a grid of cards put February beside March with nothing saying
+           which was which. One sticky month label per group, the sessions
+           under it, the spine filling as you read. `list.shown` is newest
+           first already, so the groups come out in order. */
+        <Timeline label="Sessions by month" groups={(() => {
+          const groups: TimelineGroup[] = []
+          for (const w of list.shown) {
+            const ym = w.date.slice(0, 7)
+            let g = groups[groups.length - 1]
+            if (!g || g.id !== ym) { g = { id: ym, label: prettyMonth(ym), caption: '', items: [] as ReactNode[] }; groups.push(g) }
+            ;(g.items as ReactNode[]).push(sessionCard(w))
+          }
+          for (const g of groups) { const n = (g.items as ReactNode[]).length; g.caption = `${n} session${n === 1 ? '' : 's'}` }
+          return groups
+        })()} />
       )}
+
+
 
       {/* THE WEEKLY TARGET LIVES HERE, and until now it lived NOWHERE.
           `fitnessGoalMin` is read by this page's headline fact, by

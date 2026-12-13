@@ -340,5 +340,7 @@ Not taken, with the reason: Animated Tooltip (a Radix tooltip already
 exists), Multi Step Loader (the backup import takes under 100 ms; a loader
 would be theatre), Placeholders-and-Vanish (the capture bar already cycles
 its hints; the canvas particle effect is 200 lines for a flourish on the
-eager path), Timeline (Coaching already draws a spine with nodes), Bento
-(the Insights redesign, COD-657, put the answer row first instead).
+eager path), Bento (the Insights redesign, COD-657, put the answer row
+first instead). Timeline: asked for by name on 2026-12-13 and built as
+COD-659 on the Fitness session history, where a history is read down by
+month; not on Coaching, whose spine's fill already means "done".
