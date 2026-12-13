@@ -140,3 +140,26 @@ describe('checkOnly', () => {
     expect(habitsDueOn(data, '2026-06-20').map((h) => h.id)).toEqual(['read', 'water'])
   })
 })
+
+describe('every N days', () => {
+  const h = { id: 'w', name: 'Water plants', startedOn: '2026-12-01', everyDays: 3 } as Habit
+
+  it('is due on the start day and every third day after, nothing between', () => {
+    expect(['2026-12-01', '2026-12-04', '2026-12-07'].map((d) => isScheduledOn(h, d))).toEqual([true, true, true])
+    expect(['2026-12-02', '2026-12-03', '2026-12-05'].map((d) => isScheduledOn(h, d))).toEqual([false, false, false])
+  })
+
+  it('replaces the weekday rule rather than combining with it', () => {
+    const both = { ...h, activeDays: [1] } // Mondays only, plus every 3 days
+    expect(isScheduledOn(both, '2026-12-04')).toBe(true) // a Friday, on the interval
+    expect(isScheduledOn(both, '2026-12-08')).toBe(false) // a Monday, off the interval
+  })
+
+  it('1 means the weekday rule is back in charge', () => {
+    expect(isScheduledOn({ ...h, everyDays: 1 }, '2026-12-02')).toBe(true)
+  })
+
+  it('is never due before it started', () => {
+    expect(isScheduledOn(h, '2026-11-28')).toBe(false)
+  })
+})

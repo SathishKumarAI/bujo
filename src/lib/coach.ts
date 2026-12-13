@@ -1,4 +1,5 @@
 import type { JournalData } from './types'
+import { isScheduledOn } from './schedule'
 import { todayISO, dayDiff, addDays } from './date'
 import { weeklyHabitCount, habitDoneOn } from './stats'
 import { weeklyActiveMinutes } from './fitness'
@@ -36,8 +37,7 @@ function scheduledRate(
   for (let i = 0; i < window; i++) {
     const day = addDays(today, -i)
     if (day < h.startedOn) continue
-    const dow = new Date(day + 'T00:00:00').getDay()
-    if (h.activeDays?.length && !h.activeDays.includes(dow)) continue
+    if (!isScheduledOn(h, day)) continue
     due += 1
     if (habitDoneOn(data, h, day)) done += 1
   }
@@ -46,12 +46,11 @@ function scheduledRate(
 
 export function coachTips(data: JournalData, today = todayISO()): CoachTip[] {
   const tips: CoachTip[] = []
-  const dow = new Date(today + 'T00:00:00').getDay()
 
   // 1. Habits with a weekly goal that are behind pace and due today.
   for (const h of data.habits) {
     if (h.archived || !h.weeklyGoal) continue
-    const scheduledToday = !h.activeDays || h.activeDays.length === 0 || h.activeDays.includes(dow)
+    const scheduledToday = isScheduledOn(h, today)
     const doneToday = (data.habitLog[today] ?? []).includes(h.id)
     const cnt = weeklyHabitCount(data, h.id, today)
     if (cnt < h.weeklyGoal && scheduledToday && !doneToday) {

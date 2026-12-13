@@ -15,9 +15,9 @@
  * those, and decides the visible date range.
  */
 import { DotsSixVertical, Flame, Prohibit, ShieldCheck } from '@/components/icons'
+import { isScheduledOn } from '../../lib/schedule'
 import { Icon } from '@/components/Icon'
 import { useState } from 'react'
-import { fromISODay } from '../../lib/date'
 import { cat, onAccent, onRaised } from '../../lib/colors'
 import { habitConsistency, habitTarget, isNumericHabit, nextHabitValue } from '../../lib/stats'
 import { goalTier } from '../../lib/streak'
@@ -146,7 +146,7 @@ export function CategoryRows({
             {days.map((d) => {
               const future = d > today
               const before = d < h.startedOn
-              const scheduled = !h.activeDays?.length || h.activeDays.includes(fromISODay(d).getDay())
+              const scheduled = isScheduledOn(h, d)
               const disabled = future || before || !scheduled
               if (numeric) {
                 const val = data.habitValues?.[d]?.[h.id] ?? 0

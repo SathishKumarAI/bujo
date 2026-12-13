@@ -1,4 +1,5 @@
 import type { JournalData, Habit } from './types'
+import { isScheduledOn } from './schedule'
 import { habitDoneOn, currentStreak, taskCompletion, habitStreak, dayCompletion } from './stats'
 import { addDays, prettyDay, todayISO, dayDiff, ymOf, prettyMonth, WEEKDAYS } from './date'
 
@@ -520,8 +521,7 @@ export function habitConsistencyScore(
   for (let i = 0; i < window; i++) {
     const day = addDays(today, -i)
     if (day < h.startedOn) continue
-    const wd = new Date(day + 'T00:00:00').getDay()
-    if (h.activeDays?.length && !h.activeDays.includes(wd)) continue
+    if (!isScheduledOn(h, day)) continue
     const weight = window - i // today heaviest, oldest lightest
     den += weight
     if (habitDoneOn(data, h, day)) num += weight
@@ -681,7 +681,7 @@ export function weekdayWeekendSplit(data: JournalData, today = todayISO()): Week
     for (let i = 0; i <= span; i++) {
       const day = addDays(h.startedOn, i)
       const wd = new Date(day + 'T00:00:00').getDay()
-      if (h.activeDays?.length && !h.activeDays.includes(wd)) continue
+      if (!isScheduledOn(h, day)) continue
       const weekend = wd === 0 || wd === 6
       const done = habitDoneOn(data, h, day)
       if (weekend) {

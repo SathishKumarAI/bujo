@@ -330,12 +330,10 @@ export function reminderMessage(
  * `ratio` is 0–1, or null when nothing was scheduled (renders blank, not "missed").
  */
 export function dayCompletion(data: JournalData, date: string): { done: number; total: number; ratio: number | null } {
-  const dow = new Date(date + 'T00:00').getDay()
   const scheduled = data.habits.filter((h) =>
     !h.archived &&
     (h.type ?? 'check') === 'check' &&
-    date >= h.startedOn &&
-    (!h.activeDays?.length || h.activeDays.includes(dow)),
+    isScheduledOn(h, date),
   )
   if (scheduled.length === 0) return { done: 0, total: 0, ratio: null }
   const log = data.habitLog[date] ?? []
