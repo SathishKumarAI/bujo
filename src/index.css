@@ -1121,7 +1121,7 @@ body.handwriting textarea {
   --color-mantle: #ffffff;
   --color-crust: #ece9df;
   --color-mauve: #a8502c;
-  --color-lavender: #7c3aed;
+  --color-lavender: #6d5a8f; /* muted plum: dawn's vivid violet read as a stray purple on ivory */
   --color-blue: #235edf;
   --color-sapphire: #1e40af;
   --color-sky: #0369a1;
