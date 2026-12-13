@@ -1,6 +1,14 @@
 # STATUS
 
-**Stopped:** 2026-12-12, after two increments of the owner's "all the UI, UX,
+**Stopped:** 2026-12-13, after COD-658 (`feat/stateful-actions`): the
+Stateful Log button (Aceternity port on `Button`, `motion` lazy) on
+ActivityForm, Pull-ups, Pickleball and Focus. Q12 step 2 done; Q12 is
+closed (see `docs/QUESTIONS.md`). **Next:** nothing queued from the owner.
+`npm i` wipes the no-save playwright; reinstall `playwright@1.64.1
+@axe-core/playwright@4.14.0` (CI's pins, which match a Chromium already on
+this machine) before any gate.
+
+Earlier today, five increments merged of the owner's "all the UI, UX,
 frontend and backend, optimised and mobile friendly" ask, run "all in order":
 
 - COD-651 (#589): utility shell on desktop. Book cover and page-turn gone,

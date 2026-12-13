@@ -3,7 +3,7 @@ import { VideoLink } from '../VideoLink'
 import { activityQuery } from '../../lib/video'
 import { Input, Textarea } from '../ui'
 import { NumField } from './NumField'
-import { Button } from '../ui/button'
+import { StatefulButton } from '../ui/stateful'
 import { ChipPick } from '../ui/quickpick'
 import { DisclosureRow } from './DisclosureRow'
 import type { ActivityDraft } from './draft'
@@ -94,7 +94,8 @@ export function ActivityForm({
   mode: Mode
   draft: ActivityDraft
   onChange: (patch: Partial<ActivityDraft>) => void
-  onSubmit: () => void
+  /** `false` means nothing was saved (the button then shows no check). */
+  onSubmit: () => void | boolean
   unit: DistanceUnit
   submitLabel?: string
   /**
@@ -268,9 +269,11 @@ export function ActivityForm({
       </DisclosureRow>
 
       {/* The page's one accent-filled control. */}
-      <Button variant="secondary" onClick={onSubmit} className="press-3d w-full">
+      {/* Shows its own receipt: a ring, then a check, on the button the thumb
+          is already on (`ui/stateful`). */}
+      <StatefulButton variant="secondary" onClick={onSubmit} className="press-3d w-full">
         {submitLabel}
-      </Button>
+      </StatefulButton>
       <p className="sr-only">Logging {labelOf(activity)}</p>
     </section>
   )

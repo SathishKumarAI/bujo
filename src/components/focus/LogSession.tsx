@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { SegmentScale } from '../fields/SegmentScale'
-import { Button } from '../ui/button'
+import { StatefulButton } from '../ui/stateful'
 import { ChipPick, Stepper } from '../ui/quickpick'
 import { DayStrip } from '../ui/dayStrip'
 import { focusMark } from '../../lib/focusDraft'
@@ -56,7 +56,7 @@ export function LogSession({
   function log() {
     // Focus and stress are pre-filled, so a form with a project, tags and
     // notes LOOKS complete and used to discard silently on submit.
-    if (!f.durationMin) { notify.info('How long was the session?', 'Minutes is the one field a focus session needs.'); return }
+    if (!f.durationMin) { notify.info('How long was the session?', 'Minutes is the one field a focus session needs.'); return false }
     onLog({
       date: f.date,
       durationMin: Number(f.durationMin),
@@ -182,9 +182,9 @@ export function LogSession({
         </label>
         {/* The page's one primary action. `lg` because it is the button a phone
             user aims at, and the only one on this screen that must be hit. */}
-        <Button variant="primary" size="lg" onClick={log} className="w-full">
+        <StatefulButton variant="primary" size="lg" onClick={log} className="w-full">
           Log session
-        </Button>
+        </StatefulButton>
       </div>
     </>
   )
