@@ -1180,7 +1180,7 @@ body.handwriting textarea {
 :root[data-theme='claydark'] {
   --color-text: #eeece4;
   --color-subtext1: #d6d3c9;
-  --color-subtext0: #b8b4a8;
+  --color-subtext0: #c6c2b6; /* 5.05 on the raised ground (#4a4947); #b8b4a8 was 4.33 */
   --color-overlay2: #a7a397;
   --color-overlay1: #9e9a8e;
   --color-overlay0: #9c988c;
@@ -1209,7 +1209,7 @@ body.handwriting textarea {
   --border: var(--border-hairline);
   --input: #3d3c36;
   --fg-3: var(--color-overlay2);
-  --brand-text: #e8977a;
+  --brand-text: #f1ab91; /* 5.40 on the brand wash (#493e39), 4.86 on its hover (#53443c); #e8977a was 4.49 / 4.04 */
   --danger-text: #f39494;
   --edge-light: color-mix(in srgb, var(--color-text) 5%, transparent);
   --edge-light-hover: color-mix(in srgb, var(--color-text) 8%, transparent);
