@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { isScheduledOn } from '../lib/schedule'
 import { useJournal } from '../store'
 import { notify } from '../lib/notify'
 import { monthDays, prettyDay, prettyMonth, todayISO, weekColumn, weekdayLabels } from '../lib/date'
@@ -59,9 +60,8 @@ function MonthlyPage() {
   // helper so numeric (count/timer/rating) habits — which log to habitValues,
   // not habitLog — count toward completion and can reach 100% (BUJO-207).
   function habitProgress(d: string): { done: number; total: number } {
-    const dow = new Date(d + 'T00:00').getDay()
     const scheduled = data.habits.filter(
-      (h) => !h.archived && d >= h.startedOn && (!h.activeDays?.length || h.activeDays.includes(dow)),
+      (h) => !h.archived && isScheduledOn(h, d),
     )
     const done = scheduled.filter((h) => habitDoneOn(data, h, d)).length
     return { done, total: scheduled.length }

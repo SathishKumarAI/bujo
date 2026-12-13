@@ -2,6 +2,7 @@
 // intentions (habits, journaling, mood check-in, a workout) so the UI can show
 // exactly what was missed, especially for yesterday and across the week.
 import type { JournalData } from './types'
+import { isScheduledOn } from './schedule'
 import { addDays, todayISO } from './date'
 import { dayCompletion } from './stats'
 
@@ -25,10 +26,8 @@ function didJournal(data: JournalData, date: string): boolean {
 }
 
 export function dayCoverage(data: JournalData, date: string): DayCoverage {
-  const dow = new Date(date + 'T00:00').getDay()
   const scheduled = data.habits.filter((h) =>
-    !h.archived && (h.type ?? 'check') === 'check' && date >= h.startedOn &&
-    (!h.activeDays?.length || h.activeDays.includes(dow)),
+    !h.archived && (h.type ?? 'check') === 'check' && isScheduledOn(h, date),
   )
   const log = data.habitLog[date] ?? []
   const skips = (id: string) => (data.habitSkips?.[id] ?? []).includes(date)

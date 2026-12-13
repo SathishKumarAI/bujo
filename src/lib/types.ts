@@ -91,6 +91,12 @@ export interface Habit {
   unit?: string // e.g. "glasses", "min"
   /** Weekdays the habit is scheduled (0=Sun…6=Sat). Empty/undefined = every day. */
   activeDays?: number[]
+  /**
+   * Repeat every N days, counted from `startedOn` (2 = every other day).
+   * Set, it replaces the weekday rule: an interval does not land on fixed
+   * weekdays. Loop and Streaks offer it; App Store reviews ask for it.
+   */
+  everyDays?: number
   archived?: boolean
   order?: number // manual sort within a category
   /** Target completions per week (shows a weekly-goal meter when set). */

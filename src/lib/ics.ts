@@ -110,7 +110,9 @@ export function habitRemindersToICS(data: JournalData): string {
     const dt = toIcsDateTime(h.startedOn, time)
     if (!dt) continue
     const days = h.activeDays && h.activeDays.length > 0 && h.activeDays.length < 7
-    const rrule = days
+    const rrule = h.everyDays && h.everyDays > 1
+      ? `RRULE:FREQ=DAILY;INTERVAL=${h.everyDays}`
+      : days
       ? `RRULE:FREQ=WEEKLY;BYDAY=${[...h.activeDays!].sort((a, b) => a - b).map((d) => ICS_DAYS[d]).filter(Boolean).join(',')}`
       : 'RRULE:FREQ=DAILY'
     const summary = `${h.emoji ? `${h.emoji} ` : ''}${h.name}${h.target ? ` (${h.target}${h.unit ? ` ${h.unit}` : ''})` : ''}`

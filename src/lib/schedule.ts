@@ -1,5 +1,5 @@
 import type { Habit, JournalData } from './types'
-import { fromISODay } from './date'
+import { dayDiff, fromISODay } from './date'
 
 /**
  * WHEN IS A HABIT DUE · the one answer, and the only thing this file owns.
@@ -11,9 +11,10 @@ import { fromISODay } from './date'
  * put it that did not close a cycle.
  */
 
-/** Is the habit scheduled on this ISO day (started + active weekday)? */
+/** Is the habit scheduled on this ISO day (started + every-N-days or active weekday)? */
 export function isScheduledOn(h: Habit, day: string): boolean {
   if (day < h.startedOn) return false
+  if (h.everyDays && h.everyDays > 1) return dayDiff(h.startedOn, day) % h.everyDays === 0
   return !h.activeDays?.length || h.activeDays.includes(fromISODay(day).getDay())
 }
 

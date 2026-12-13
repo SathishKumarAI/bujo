@@ -268,7 +268,9 @@ export function HabitEditor({ habit, onClose }: { habit: Habit; onClose: () => v
             <p className="text-label text-fg-2">Logs a 1–5 rating per day (tap the stars in the activity view or today strip).</p>
           )}
 
-          <div>
+          {/* Every N days replaces the weekday rule (`lib/schedule.ts`). */}
+          <label className="block text-body text-fg-1">Repeat every <span className="text-fg-2">(days; 1 uses the weekdays below)</span><div className="mt-1"><Stepper value={habit.everyDays ?? 1} onChange={(v) => set({ everyDays: v && v > 1 ? v : undefined })} step={1} min={1} aria-label="Repeat every N days" /></div></label>
+          <div className={habit.everyDays && habit.everyDays > 1 ? 'opacity-60' : undefined}>
             <p className="mb-1 text-body text-fg-1">Scheduled days <span className="text-fg-2">(none = every day)</span></p>
             <div className="flex gap-1">
               {WEEKDAYS.map((w, i) => {
