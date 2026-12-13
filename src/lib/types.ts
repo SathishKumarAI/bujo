@@ -95,6 +95,13 @@ export interface Habit {
   order?: number // manual sort within a category
   /** Target completions per week (shows a weekly-goal meter when set). */
   weeklyGoal?: number
+  /**
+   * "Never miss twice": one missed scheduled day does not break the streak;
+   * two in a row do. The forgiven day does not count toward the streak.
+   * Streaks' 2-Day Rule; Finch's reviews name a reset long streak as the pain
+   * point. Opt-in per habit, so no existing streak changes meaning silently.
+   */
+  grace?: boolean
   /** Optional emoji shown beside the habit name. */
   emoji?: string
   /**

@@ -299,6 +299,9 @@ export function longestStreakEver(
   const skips = data.habitSkips?.[habit.id] ?? []
   let best = 0
   let run = 0
+  // `grace`: one missed scheduled day is bridged, two in a row reset the run
+  // (the same rule `habitStreak` applies, read in the other direction).
+  let missed = false
   for (let i = window - 1; i >= 0; i--) {
     const day = addDays(today, -i)
     if (day < habit.startedOn) continue
@@ -306,9 +309,13 @@ export function longestStreakEver(
     if (skips.includes(day)) continue // planned skip: neutral
     if (habitDoneOn(data, habit, day)) {
       run += 1
+      missed = false
       if (run > best) best = run
+    } else if (habit.grace && !missed && run > 0) {
+      missed = true
     } else {
       run = 0
+      missed = false
     }
   }
   return best

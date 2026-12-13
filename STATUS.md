@@ -1,6 +1,12 @@
 # STATUS
 
-**Stopped:** 2026-12-13, after COD-662 (`feat/log-receipts`): the stateful
+**Stopped:** 2026-12-13, after COD-663 (`feat/streak-grace`): `habitStreak` now counts scheduled days
+(a Mon/Wed/Fri habit done all three read 1, now 3) and habits gain an opt-in
+"Never miss twice" (`habit.grace`, toggle in HabitEditor). Next, from two web-research
+reports (2026-12-13): habit repeat every N days, training load (this week
+vs four-week normal from minutes x RPE), recipes from library foods.
+
+Before that, COD-662 (`feat/log-receipts`): the stateful
 button on Strength's Finish session and Home workout's Log workout; every
 record-saving primary that stays on screen after the save now shows its
 receipt (the editors and the weekly review close on save, which is theirs;

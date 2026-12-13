@@ -218,3 +218,48 @@ describe('loggedWeek', () => {
     expect(week.every((d) => !d.logged)).toBe(true)
   })
 })
+
+describe('habitStreak counts scheduled days, with optional grace', () => {
+  // 2026-12-07 is a Monday.
+  const base = () => {
+    const d = emptyJournal()
+    d.habits = [{ id: 'h', name: 'Run', startedOn: '2026-11-01', activeDays: [1, 3, 5] } as Habit]
+    return d
+  }
+
+  it('a Mon/Wed/Fri habit done all three is a streak of 3, not 1', () => {
+    const d = base()
+    d.habitLog = { '2026-12-07': ['h'], '2026-12-09': ['h'], '2026-12-11': ['h'] }
+    expect(habitStreak(d, 'h', '2026-12-11')).toBe(3)
+    // Saturday is unscheduled and unlogged: the run still stands.
+    expect(habitStreak(d, 'h', '2026-12-12')).toBe(3)
+  })
+
+  it('without grace, one missed scheduled day ends it', () => {
+    const d = base()
+    d.habitLog = { '2026-12-07': ['h'], '2026-12-11': ['h'] }
+    expect(habitStreak(d, 'h', '2026-12-11')).toBe(1)
+  })
+
+  it('with grace, one miss is bridged and does not count', () => {
+    const d = base()
+    d.habits[0].grace = true
+    d.habitLog = { '2026-12-07': ['h'], '2026-12-11': ['h'] }
+    expect(habitStreak(d, 'h', '2026-12-11')).toBe(2)
+  })
+
+  it('with grace, two misses in a row end it', () => {
+    const d = base()
+    d.habits[0].grace = true
+    d.habitLog = { '2026-12-04': ['h'], '2026-12-11': ['h'] } // missed Mon and Wed
+    expect(habitStreak(d, 'h', '2026-12-11')).toBe(1)
+  })
+
+  it('with grace, yesterday\'s miss keeps the run alive while today is open', () => {
+    const d = base()
+    d.habits[0].grace = true
+    d.habitLog = { '2026-12-07': ['h'], '2026-12-09': ['h'] } // Fri 11th missed
+    // Monday the 14th, unlogged: Friday is the forgiven miss.
+    expect(habitStreak(d, 'h', '2026-12-14')).toBe(2)
+  })
+})
