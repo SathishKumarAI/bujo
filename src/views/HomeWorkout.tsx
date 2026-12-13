@@ -100,7 +100,7 @@ export function HomeWorkout() {
 
   /** `sel`: the phone logs only the exercises you ticked, when you ticked any. */
   function logSession(sel: SessionItem[] = items) {
-    if (sel.length === 0) { notify.info('Nothing in this session', 'Pick a routine, or tap Add on an exercise.'); return }
+    if (sel.length === 0) { notify.info('Nothing in this session', 'Pick a routine, or tap Add on an exercise.'); return false }
     addWorkout({
       date,
       activity: 'homeWorkout',

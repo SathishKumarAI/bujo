@@ -26,6 +26,31 @@ Rules the three share:
 
 ---
 
+## 2026-12-13: Receipts on the last save actions (COD-662)
+
+From the census: the record-saving primaries still without a receipt.
+Strength's Finish session and Home workout's Log workout take
+`ui/stateful`; their bails return `false`. Probed: Finish session on the
+seeded empty rows toasts "No sets to finish" and shows no check.
+
+**Got wrong, caught by the probe:** Save reflection was wired too, and
+its typed save showed "Reflection saved" with no check, because the
+review panel closes on save and unmounts the button. Reverted. The rule
+that comes out of it: **a stateful button is for an action whose button
+stays on screen after it; a control that closes on save has its closing
+as the receipt.** That also covers the three editor Save buttons (gym
+History, homeworkout SessionEditor, pickleball Review). Nutrition, Cycle
+and Recovery have no Log button (per-row add, per-field save, a styled
+Held and Gave in pair).
+
+The census's other lead, five act zones heavy with paragraphs, did not
+hold up on reading: they are field hints and card subtitles under real
+forms (Help's "Start here" checklist, Coaching's roadmap, Pull-ups' set
+hints), not two headed cards around one control as Insights had. The
+Insights toolbar has no more adopters; a count of `<p>` is not a finding.
+
+---
+
 ## 2026-12-13: Timelines on Gym and Home workout, grouping shared (COD-661)
 
 Owner: "use this pattern on the other pages, better looks for each, more

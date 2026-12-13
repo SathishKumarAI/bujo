@@ -1,15 +1,21 @@
 # STATUS
 
-**Stopped:** 2026-12-13, after COD-661 (`feat/history-timelines`): the
+**Stopped:** 2026-12-13, after COD-662 (`feat/log-receipts`): the stateful
+button on Strength's Finish session and Home workout's Log workout; every
+record-saving primary that stays on screen after the save now shows its
+receipt (the editors and the weekly review close on save, which is theirs;
+Nutrition adds per row, Cycle saves per field, Recovery's Held and Gave in
+are a styled pair).
+Before it, COD-661 (`feat/history-timelines`): the
 timeline on the Gym and Home workout histories too, with the month
 grouping in `lib/timeline.ts` and `src/components/ui/README.md` as the
 change-to-file table for the new blocks. Owner's standing ask: use the new
 blocks on every page that fits and keep the code modular. Census of 20
-desktop pages (`scripts/.tmp/census.mjs`, not committed) says what is
-left: the stateful button on the Log actions not yet wired (Strength,
-Home workout, Nutrition, Cycle, Recovery), and act zones that are prose on
-Help (11 paragraphs), Coaching (10), Home workout (7), Pull-ups (6), Focus
-(6), where the Insights toolbar pattern applies. Before it, COD-659: the
+desktop pages (`scripts/.tmp/census.mjs`, not committed) counted five act
+zones with many paragraphs (Help 11, Coaching 10, Home workout 7, Pull-ups
+6, Focus 6); read, they are field hints and card subtitles under real
+forms, not blurbs around one control, so the Insights toolbar has no more
+adopters. The new blocks are on every page they fit. Nothing queued. Before it, COD-659: the
 timeline (`ui/timeline.tsx`, scroll fill lazy in `timeline-impl.tsx`) on
 the Fitness session history.
 Before it, COD-658: the Stateful Log button on ActivityForm, Pull-ups,

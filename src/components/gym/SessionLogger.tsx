@@ -3,6 +3,7 @@ import { Icon as AppIcon } from '@/components/Icon'
 import type { Dispatch, SetStateAction } from 'react'
 import { Input } from '../ui'
 import { Button } from '../ui/button'
+import { StatefulButton } from '../ui/stateful'
 import { ExercisePicker } from '../ExercisePicker'
 import { VideoLink } from '../VideoLink'
 import { cat, onAccent, onRaised, washStyle } from '../../lib/colors'
@@ -126,7 +127,8 @@ export function SessionLogger({
   unit: string
   defaultBar: number
   warmStep: number
-  onFinish: () => void
+  /** `false` means nothing was saved (the button then shows no check). */
+  onFinish: () => void | boolean
   /** The view's `DayStrip` — the day the session is filed under. Gym once had
    *  no date control at all; then Today/Yesterday chips; now the shared strip. */
   day: React.ReactNode
@@ -363,7 +365,7 @@ export function SessionLogger({
       {/* The page's single primary button. Everything beside it is secondary —
           "Add set" and "Save routine" are not why anyone opened this page. */}
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        <Button variant="primary" onClick={onFinish} className="press-3d">Finish session</Button>
+        <StatefulButton variant="primary" onClick={onFinish} className="press-3d">Finish session</StatefulButton>
         <Button variant="secondary" onClick={() => addRow()} className="press-3d inline-flex items-center gap-1.5">
           <AppIcon as={Plus} size="sm" /> Add set
         </Button>
