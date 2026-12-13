@@ -26,6 +26,30 @@ Rules the three share:
 
 ---
 
+## 2026-12-13: Recipes from library foods (COD-666)
+
+Owner: "build recipes too". The last gap from the web research
+(Cronometer, MyFitnessPal). A recipe is saved as an ordinary custom food
+whose numbers are one portion: ingredients x servings, summed, divided by
+the portions it makes (`lib/recipes.ts`). That choice is the whole design:
+no new collection and no new sync rule (`settings.customFoods`, last write
+wins, as it already was), and every logged row keeps its own copy of the
+numbers, so changing or deleting a recipe never rewrites a day.
+
+`nutrition/RecipeForm.tsx` sits beside "Add a food of your own" on both
+drawings (desktop act column; phone Add-food sheet). The ingredient field
+is an input with a `datalist` of the library and your own foods, not a chip
+picker: a chip picker inside a phone sheet draws as squashed circles (the
+CLAUDE.md trap). A preview line says what one portion will log before it
+is logged.
+
+Driven in the built app at 1440 and 390: white rice x2 and dal x2 making 2
+portions previewed "whole 770 kcal, one portion 385", saved as the chip
+"Dal rice, 1 of 2 portions", logged once at 385 kcal; page width 390 on the
+phone. Four tests.
+
+---
+
 ## 2026-12-13: Training load on Fitness (COD-665)
 
 Third gap from the web research (Strava Fitness & Freshness, Garmin).
