@@ -1,9 +1,12 @@
 # STATUS
 
-**Stopped:** 2026-12-13, after COD-658 (`feat/stateful-actions`): the
-Stateful Log button (Aceternity port on `Button`, `motion` lazy) on
-ActivityForm, Pull-ups, Pickleball and Focus. Q12 step 2 done; Q12 is
-closed (see `docs/QUESTIONS.md`). **Next:** nothing queued from the owner.
+**Stopped:** 2026-12-13, after COD-659 (`feat/history-timeline`): the
+Aceternity Timeline (`ui/timeline.tsx`, scroll fill lazy in
+`timeline-impl.tsx`) on the Fitness session history, grouped by month.
+Before it, COD-658: the Stateful Log button on ActivityForm, Pull-ups,
+Pickleball and Focus. Q12 is closed (see `docs/QUESTIONS.md`). **Next:**
+nothing queued from the owner. Production is still the #586 build; deploy
+needs the owner's word.
 `npm i` wipes the no-save playwright; reinstall `playwright@1.64.1
 @axe-core/playwright@4.14.0` (CI's pins, which match a Chromium already on
 this machine) before any gate.

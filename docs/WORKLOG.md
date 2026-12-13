@@ -26,6 +26,32 @@ Rules the three share:
 
 ---
 
+## 2026-12-13: Timeline on the Fitness history (COD-659)
+
+Owner: "timeline, is that good? if so build it." Good for a history, not
+for Coaching: Coaching's twelve-week spine is green up to the last week
+done, and a line that fills with the scroll would contradict it. The Fitness
+session history was a grid of cards that put February beside March with
+nothing saying which was which.
+
+Shipped: `ui/timeline.tsx` (the frame: a sticky month label per group under
+`--header-h`, a node on the spine, the records on the right, a quiet track)
+and `ui/timeline-impl.tsx` (the scroll-driven fill, `motion` `useScroll`,
+lazy behind a Suspense door with the plain frame as fallback; reduced motion
+draws it full). `fitness/History.tsx` groups `list.shown` by month and draws
+the same session card it drew before. Measured in the built app: 2 groups,
+7 cards, node and spine centred on the same x (240), fill 595px at the top
+of the list and 801px scrolled to the end; timeline-impl 4.65 KB gzipped,
+its own chunk.
+
+**Got wrong, caught by the full a11y run:** the frame was a `div role=list`
+with the decorative spine as a child (axe `list`: one serious per theme,
+five), then `PanelCard`'s `<li>` sat in a `div` (axe `listitem`). The frame
+is an `<ol>` of `<li>` groups, each holding a `<ul>` of cards, with the
+spine a sibling of the list. The gate saw what a screenshot could not.
+
+---
+
 ## 2026-12-13: Stateful Log button (COD-658), Aceternity step 2
 
 Owner: use Aceternity UI "wherever needed". The one component that is a
