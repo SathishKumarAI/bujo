@@ -1,5 +1,7 @@
 import { useState } from 'react'
-import { SectionRail, SummaryStrip, CalendarHeatmap, EmptyFrame, PanelGrid, PanelCard, Tag } from '../page'
+import { SectionRail, SummaryStrip, CalendarHeatmap, EmptyFrame, PanelCard, Tag } from '../page'
+import { Timeline } from '../ui/timeline'
+import { byMonth } from '../../lib/timeline'
 import { useConfirm } from '../ConfirmDialog'
 import { SessionEditor } from './SessionEditor'
 import { Button } from '../ui/button'
@@ -96,67 +98,66 @@ export function Review({ sessions, history, heat, totalExercises, onAdd, onRemov
                      per session; at three rows there is nothing to save by
                      hiding six lines of text. */
                   <div className="mt-3">
-                    <PanelGrid>
-                      {history.shown.map((w) => (
-                        <PanelCard
-                          key={w.id}
-                          title={prettyDay(w.date)}
-                          right={
-                            <span className="flex items-center gap-2">
-                              <Tag>{w.sets.length} exercise{w.sets.length === 1 ? '' : 's'}</Tag>
-                              {w.durationMin != null && <Tag>{w.durationMin}m</Tag>}
-                              {/* Edit before delete, and both named. The row used
-                                  to offer a bare `×` and nothing else, so the only
-                                  way to fix one wrong rep count was to destroy the
-                                  session and retype it. */}
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => setEditing(editing === w.id ? null : w.id)}
-                                aria-expanded={editing === w.id}
-                                /* Follows the word on the button — see
-                                   `fitness/History`. */
-                                aria-label={editing === w.id ? `Close the editor for the home workout on ${prettyDay(w.date)}` : `Edit home workout on ${prettyDay(w.date)}`}
-                                className="h-auto p-0 text-label text-fg-2 hover:text-fg-1"
-                              >{editing === w.id ? 'Close' : 'Edit'}</Button>
-                              <Button
-                                variant="ghost"
-                                size="icon-sm"
-                                onClick={async () => {
-                                  /* It had no confirmation at all. Fitness has
-                                     asked before deleting a session since it was
-                                     written; this row deleted on the first click,
-                                     with nothing to undo it. */
-                                  if (await confirm({
-                                    title: 'Delete this session?',
-                                    description: `The ${w.sets.length} exercise${w.sets.length === 1 ? '' : 's'} logged on ${prettyDay(w.date)} are removed from your history. This cannot be undone.`,
-                                    confirmLabel: 'Delete session',
-                                    destructive: true,
-                                  })) onRemove(w.id)
-                                }}
-                                aria-label={`Delete home workout on ${prettyDay(w.date)}`}
-                                className="text-fg-2 reveal hover:text-red"
-                              >×</Button>
-                            </span>
-                          }
-                        >
-                          {editing === w.id ? (
-                            <SessionEditor
-                              workout={w}
-                              onSave={(patch) => { onEdit(w.id, patch); setEditing(null) }}
-                              onCancel={() => setEditing(null)}
-                            />
-                          ) : (
-                            <>
-                              <ul className="list-disc space-y-0.5 pl-5 text-label text-fg-2">
-                                {w.sets.map((line, i) => <li key={i}>{plain(line.replace(/\s+(\d+\s*[x×])/i, ', $1'))}</li>)}
-                              </ul>
-                              {w.notes && <p className="mt-2 border-t border-line pt-2 text-label text-fg-2 italic">“{w.notes}”</p>}
-                            </>
-                          )}
-                        </PanelCard>
-                      ))}
-                    </PanelGrid>
+                    {/* A timeline, not a grid: read down by month (COD-659). */}
+                    <Timeline label="Workouts by month" groups={byMonth(history.shown, 'workout', (w) => (
+          <PanelCard
+            key={w.id}
+            title={prettyDay(w.date)}
+            right={
+              <span className="flex items-center gap-2">
+                <Tag>{w.sets.length} exercise{w.sets.length === 1 ? '' : 's'}</Tag>
+                {w.durationMin != null && <Tag>{w.durationMin}m</Tag>}
+                {/* Edit before delete, and both named. The row used
+                    to offer a bare `×` and nothing else, so the only
+                    way to fix one wrong rep count was to destroy the
+                    session and retype it. */}
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setEditing(editing === w.id ? null : w.id)}
+                  aria-expanded={editing === w.id}
+                  /* Follows the word on the button — see
+                     `fitness/History`. */
+                  aria-label={editing === w.id ? `Close the editor for the home workout on ${prettyDay(w.date)}` : `Edit home workout on ${prettyDay(w.date)}`}
+                  className="h-auto p-0 text-label text-fg-2 hover:text-fg-1"
+                >{editing === w.id ? 'Close' : 'Edit'}</Button>
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  onClick={async () => {
+                    /* It had no confirmation at all. Fitness has
+                       asked before deleting a session since it was
+                       written; this row deleted on the first click,
+                       with nothing to undo it. */
+                    if (await confirm({
+                      title: 'Delete this session?',
+                      description: `The ${w.sets.length} exercise${w.sets.length === 1 ? '' : 's'} logged on ${prettyDay(w.date)} are removed from your history. This cannot be undone.`,
+                      confirmLabel: 'Delete session',
+                      destructive: true,
+                    })) onRemove(w.id)
+                  }}
+                  aria-label={`Delete home workout on ${prettyDay(w.date)}`}
+                  className="text-fg-2 reveal hover:text-red"
+                >×</Button>
+              </span>
+            }
+          >
+            {editing === w.id ? (
+              <SessionEditor
+                workout={w}
+                onSave={(patch) => { onEdit(w.id, patch); setEditing(null) }}
+                onCancel={() => setEditing(null)}
+              />
+            ) : (
+              <>
+                <ul className="list-disc space-y-0.5 pl-5 text-label text-fg-2">
+                  {w.sets.map((line, i) => <li key={i}>{plain(line.replace(/\s+(\d+\s*[x×])/i, ', $1'))}</li>)}
+                </ul>
+                {w.notes && <p className="mt-2 border-t border-line pt-2 text-label text-fg-2 italic">“{w.notes}”</p>}
+              </>
+            )}
+          </PanelCard>
+                    ))} />
                   </div>
                 )}
               </>

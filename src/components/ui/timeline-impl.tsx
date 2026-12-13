@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
-import { TimelineFrame, type TimelineGroup } from './timeline'
+import { TimelineFrame } from './timeline'
+import type { TimelineGroup } from '../../lib/timeline'
 
 /**
  * The scroll-driven fill of `ui/timeline.tsx`. The line grows from the top
