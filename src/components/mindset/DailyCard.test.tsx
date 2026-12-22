@@ -8,23 +8,17 @@ const tap = (name: string | RegExp) => fireEvent.click(screen.getByRole('button'
 
 describe('DailyCard', () => {
   // The failure it was written for: 365 cards in the data and one reachable.
-  it('reaches every card: All 365 lists them and picking one shows it', () => {
+  it('reaches every card: All 365 cards lists them and picking one shows it', () => {
     render(<DailyCard n={318} />)
-    expect(screen.getByText(DAILY_CARDS[317].quote)).toBeTruthy()
-    tap('All 365')
+    expect(screen.getByText(DAILY_CARDS[317].practice)).toBeTruthy()
+    tap('All 365 cards')
     const list = within(screen.getByRole('dialog')).getAllByRole('listitem')
     expect(list).toHaveLength(365)
+    // The quotation lives in the sheet now, not on the page.
+    expect(within(list[9]).getByText(DAILY_CARDS[9].quote)).toBeTruthy()
     fireEvent.click(within(list[9]).getByRole('button'))
-    expect(screen.getByText(DAILY_CARDS[9].quote)).toBeTruthy()
+    expect(screen.getByText(DAILY_CARDS[9].practice)).toBeTruthy()
     tap("Today's card")
-    expect(screen.getByText(DAILY_CARDS[317].quote)).toBeTruthy()
-  })
-
-  it('steps one card and wraps at both ends of the year', () => {
-    render(<DailyCard n={365} />)
-    tap('Next card')
-    expect(screen.getByText(DAILY_CARDS[0].quote)).toBeTruthy()
-    tap('Previous card')
-    expect(screen.getByText(DAILY_CARDS[364].quote)).toBeTruthy()
+    expect(screen.getByText(DAILY_CARDS[317].practice)).toBeTruthy()
   })
 })

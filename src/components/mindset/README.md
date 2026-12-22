@@ -1,17 +1,20 @@
-# `mindset/` — the Mindset page's bands
+# `mindset/`: the Mindset page's header and cards
 
-One band per file. `views/Mindset.tsx` composes them and owns the state
-(search text, category filter); nothing here reaches into the store except
-through the callbacks it is handed.
+One part per file. `views/Mindset.tsx` composes them and owns the state
+(search text, category filter, which of history and library is open);
+nothing here reaches into the store except through the callbacks it is
+handed. Round two (2026-12-22): the principle in the header, then three
+cards; history and the library open in place behind two links.
 
 | Change | File |
 |---|---|
-| The big opening statement, its meta row, the empty state | `LeadingPrinciple.tsx` |
-| Today's card: quotation, source, Try today; ‹ ›, All 365 sheet, Today's card | `DailyCard.tsx` |
+| Today's principle in the colored header, Mark practiced, Watch a talk, the empty state | `PrincipleHeader.tsx` |
+| Try today; the All 365 cards sheet (quotations live there); Today's card | `DailyCard.tsx` |
 | The 365 cards, their order, which card a date gets | `lib/mindsetDaily/` (one file per theme) |
 | The 100 principles (54 of them, incl. Leadership and Self-development, in `lib/mindsetLibraryMore.ts`) | `lib/mindset.ts` |
-| Slot layout, the cue textarea, Clear, Mark practised | `FocusSlots.tsx` |
-| The 12-week grid, the category-balance bars | `PracticeBand.tsx` |
+| Also in focus: checkbox rows, Your reminder, Swap, Choose a third principle | `FocusSlots.tsx` |
+| Where you practice: top three categories, Practice history and All principles links | `WherePractice.tsx` |
+| Practice history: the 26-week grid, the category-balance bars | `PracticeBand.tsx` |
 | Search field, category filters, "N of 100 shown" | `LibraryBar.tsx` |
 | Grouped principle rows, Add / In focus, no-match line | `LibraryList.tsx` |
 | Which principles are visible, the focus cap, the full-slots toast | `views/Mindset.tsx` |
@@ -20,8 +23,6 @@ through the callbacks it is handed.
 
 ## Rules with a reason
 
-- **The slot row never wraps** (`BandRow wrap={false}`). The handoff records a
-  build where it wrapped and left a dead half-row.
 - **The filter row scrolls, never wraps.** Wrapping cost 107px of pinned height
   in the handoff's earlier build.
 - **`LibraryBar` pins to `--header-h`**, the height the shell measures. A literal

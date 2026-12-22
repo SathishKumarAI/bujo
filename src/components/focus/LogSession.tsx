@@ -70,7 +70,7 @@ export function LogSession({
     setF(blankOf())
   }
 
-  const field = 'w-full border-0 border-b border-line bg-transparent py-1 text-label text-fg-1 placeholder:text-fg-3 focus-visible:border-brand focus-visible:outline-none'
+  const field = 'mt-1 h-12 w-full rounded-control border border-line-strong bg-transparent px-3 text-body text-fg-1 placeholder:text-fg-2'
 
   return (
     <>
@@ -111,7 +111,7 @@ export function LogSession({
               onChange={(e) => set({ durationMin: e.target.value })}
               placeholder="Other"
               aria-label="Minutes"
-              className="w-20 border-0 border-b border-line bg-transparent py-1 text-label text-fg-1 placeholder:text-fg-3 focus-visible:border-brand focus-visible:outline-none"
+              className="w-24 h-11 rounded-control border border-line-strong bg-transparent px-3 text-body text-fg-1 placeholder:text-fg-2"
             />
           }
         />
@@ -129,7 +129,7 @@ export function LogSession({
                 onChange={(e) => set({ project: e.target.value })}
                 placeholder="Something else"
                 aria-label="Project"
-                className="w-32 border-0 border-b border-line bg-transparent py-1 text-label text-fg-1 placeholder:text-fg-3 focus-visible:border-brand focus-visible:outline-none"
+                className="w-36 h-11 rounded-control border border-line-strong bg-transparent px-3 text-body text-fg-1 placeholder:text-fg-2"
               />
             }
           />
@@ -182,7 +182,7 @@ export function LogSession({
         </label>
         {/* The page's one primary action. `lg` because it is the button a phone
             user aims at, and the only one on this screen that must be hit. */}
-        <StatefulButton variant="primary" size="lg" onClick={log} className="w-full">
+        <StatefulButton variant="secondary" size="lg" onClick={log} className="w-full">
           Log session
         </StatefulButton>
       </div>

@@ -1,111 +1,99 @@
-import { Band, BandCell, BandRow, Eyebrow, Statement } from '../mod'
+import { useState } from 'react'
+import { Card } from '../ui'
+import { Button } from '../ui/button'
+import { BookCover, BookDetails } from './BookRow'
 import { progressPct, estimatedFinish } from '../../lib/reading'
 import { prettyDay, todayISO } from '../../lib/date'
 import type { Book } from '../../lib/types'
 
 /**
- * The opening band: the book you are actually reading, and the year's goal.
+ * "Now reading": the one book you are reading, said once (round two,
+ * "Mind: Reading"). Title and cover, progress, the finish date, a page field
+ * with minus and plus 10, and Update page, the screen's one primary.
  *
- * Owns the two orient cells. Which book leads is decided by the view (the
- * first book on the Reading shelf), the same way Mindset's leading principle is
- * `focus[0]` — one rule, stated once, not a "featured" flag to maintain.
- *
- * The old page opened with six stat tiles. Five of them were things you could
- * not act on, and the one that mattered — what am I reading, how far in — was
- * three sections down inside a card in a column.
+ * Owns the card and the page draft. Which book leads is the view's decision
+ * (the first on the Reading shelf). The page field is a draft until Update
+ * page, so a half-typed number never lands in the journal.
  */
-export function NowReading({
-  book,
-  goal,
-  finishedThisYear,
-  projected,
-  onGoal,
-}: {
-  book: Book | undefined
-  goal: number
-  finishedThisYear: number
-  /** Books this pace lands on by year end; `null` when there is no pace yet. */
-  projected: number | null
-  onGoal: (books: number) => void
-}) {
-  const pct = book ? progressPct(book) : 0
-  const est = book ? estimatedFinish(book, todayISO()) : null
+export function NowReading({ book, onUpdatePage }: { book: Book | undefined; onUpdatePage: (id: string, page: number) => void }) {
+  return (
+    <Card title="Now reading" hideInfo>
+      {book ? (
+        // Keyed on the book and its stored page, so the draft resets when
+        // either changes elsewhere.
+        <Reading key={`${book.id}:${book.currentPage ?? 0}`} book={book} onUpdatePage={onUpdatePage} />
+      ) : (
+        <p className="text-body text-fg-2">Nothing on the go. Open a book on the shelf below and set its shelf to Reading.</p>
+      )}
+    </Card>
+  )
+}
+
+function Reading({ book, onUpdatePage }: { book: Book; onUpdatePage: (id: string, page: number) => void }) {
+  const [page, setPage] = useState(String(book.currentPage ?? 0))
+  const [saved, setSaved] = useState(false)
+  const [notesOpen, setNotesOpen] = useState(false)
+  const pct = progressPct(book)
+  const est = estimatedFinish(book, todayISO())
+  const notes = (book.learnings?.length ?? 0) + (book.notes ? 1 : 0)
+  const total = book.totalPages
+  const n = Number(page)
+  const valid = page !== '' && Number.isFinite(n) && n >= 0 && (!total || n <= total)
+  const step = (d: number) => setPage(String(Math.max(0, Math.min(total ?? Infinity, (Number(page) || 0) + d))))
+
+  function update() {
+    if (!valid) return
+    onUpdatePage(book.id, n)
+    setSaved(true)
+  }
 
   return (
-    <Band>
-      <BandRow>
-        <BandCell className="basis-[24rem] pt-4">
-          <Eyebrow>Reading now</Eyebrow>
-          {book ? (
-            <>
-              <Statement as="h2" className="mt-3">{book.title}</Statement>
-              {book.author && <p className="mt-3 text-body text-fg-2">{book.author}</p>}
-              <div className="mt-5 max-w-[24rem]">
-                <div className="h-1.5 bg-ink-2">
-                  <div className="h-full bg-brand transition-[width]" style={{ width: `${pct}%` }} />
-                </div>
-                <div className="mt-2 flex flex-wrap justify-between gap-x-6 text-label text-fg-2">
-                  <span className="num">{pct}%</span>
-                  {book.totalPages && (
-                    <span className="num">
-                      {book.currentPage ?? 0} / {book.totalPages} pages
-                    </span>
-                  )}
-                </div>
-              </div>
-              {est && (
-                <p className="mt-3 border-t border-line pt-3 text-label text-fg-2">
-                  At this pace, done by {prettyDay(est.iso)} · ~{est.daysLeft}d left
-                </p>
-              )}
-            </>
-          ) : (
-            <>
-              <Statement as="h2" className="mt-3 text-fg-3">Nothing on the go</Statement>
-              <p className="mt-3 max-w-[46ch] text-body text-fg-2">
-                Move a book to the Reading shelf below and it leads here, with its progress and pace.
-              </p>
-            </>
-          )}
-        </BandCell>
+    <div className="flex flex-wrap gap-6">
+      <BookCover book={book} size="lg" />
+      <div className="min-w-0 flex-1 basis-64">
+        <p className="text-title font-bold text-fg-1">{pct}% read</p>
+        <div className="mt-2 h-2.5 rounded-pill bg-ink-2" aria-hidden>
+          <div className="h-full rounded-pill bg-sec-fill" style={{ width: `${pct}%` }} />
+        </div>
+        {est && <p className="mt-2 text-body text-fg-2">At this pace you finish around {prettyDay(est.iso)}.</p>}
 
-        <BandCell className="basis-[18rem] pt-4">
-          <Eyebrow>This year</Eyebrow>
-          <div className="mt-3 flex items-baseline gap-2">
-            <span className="num font-display text-display font-medium text-fg-1">{finishedThisYear}</span>
-            <span className="text-body text-fg-2">finished</span>
-          </div>
-          <label className="mt-4 flex items-center gap-2 text-label text-fg-2">
-            Goal
-            <input
-              type="number"
-              min={0}
-              value={goal || ''}
-              placeholder="0"
-              onChange={(e) => onGoal(Math.max(0, Number(e.target.value) || 0))}
-              className="w-16 border-0 border-b border-line bg-transparent py-0.5 text-right text-fg-1 focus-visible:border-brand focus-visible:outline-none"
-            />
-            books
-          </label>
-          {goal > 0 && (
-            <>
-              <div className="mt-3 h-1.5 max-w-[18rem] bg-ink-2">
-                <div
-                  className="h-full bg-fg-1 transition-[width]"
-                  style={{ width: `${Math.min(100, Math.round((finishedThisYear / goal) * 100))}%` }}
-                />
-              </div>
-              {/* Pace as words, not a coloured chip: "ahead" and "behind" is the
-                  whole message, and colour was carrying it alone before. */}
-              {projected != null && (
-                <p className="mt-2 text-label text-fg-2">
-                  On pace for {projected} · {projected >= goal ? 'ahead of goal' : 'behind goal'}
-                </p>
-              )}
-            </>
-          )}
-        </BandCell>
-      </BandRow>
-    </Band>
+        <label htmlFor="now-page" className="mt-4 block text-body font-medium text-fg-1">
+          Page{total ? `, of ${total}` : ''}
+        </label>
+        <div className="mt-1 flex flex-wrap items-center gap-2">
+          <Button variant="secondary" size="lg" onClick={() => step(-10)} aria-label="−10 pages">−10</Button>
+          <input
+            id="now-page"
+            type="number"
+            inputMode="numeric"
+            min={0}
+            max={total}
+            value={page}
+            aria-invalid={!valid}
+            aria-describedby={valid ? undefined : 'now-page-error'}
+            onChange={(e) => { setPage(e.target.value); setSaved(false) }}
+            onKeyDown={(e) => e.key === 'Enter' && update()}
+            className="h-12 w-28 rounded-control border border-line-strong bg-transparent px-3 text-body text-fg-1"
+          />
+          <Button variant="secondary" size="lg" onClick={() => step(10)} aria-label="+10 pages">+10</Button>
+          <Button variant="primary" size="lg" onClick={update}>{saved ? 'Saved' : 'Update page'}</Button>
+        </div>
+        {!valid && (
+          <p id="now-page-error" className="mt-1 text-label text-danger-text">
+            {total ? `Type a page from 0 to ${total}.` : 'Type a page number.'}
+          </p>
+        )}
+
+        <button
+          type="button"
+          aria-expanded={notesOpen}
+          onClick={() => setNotesOpen((v) => !v)}
+          className="mt-3 min-h-11 text-body font-medium text-sec-text hover:underline"
+        >
+          {notes ? `${notes} ${notes === 1 ? 'note' : 'notes'}` : 'Notes and details'}
+        </button>
+      </div>
+      {notesOpen && <div className="basis-full"><BookDetails book={book} /></div>}
+    </div>
   )
 }

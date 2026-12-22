@@ -1,96 +1,99 @@
-import { Band, BandRow } from '../components/mod'
 import { useState } from 'react'
 import { useJournal } from '../store'
 import { Page } from '../components/shell/Page'
-import { IndexBand } from '../components/collections/IndexBand'
-import { InboxBand } from '../components/collections/InboxBand'
-import { CustomCollections } from '../components/collections/CustomCollections'
-import { FutureAndMemories } from '../components/collections/FutureAndMemories'
-import { TagPages } from '../components/collections/TagPages'
+import { PageHeaderSlot } from '../components/shell/PageHeaderSlot'
+import { Card } from '../components/ui'
+import { Button } from '../components/ui/button'
+import { ListTiles, type OpenList } from '../components/collections/ListTiles'
+import { CollectionPanel, ComingUp, InboxPanel, Memories, TagPanel } from '../components/collections/ListPanels'
 import { People } from '../components/collections/People'
 import { collectionBreakdown, inboxEntries, memoryBullets, tagIndex } from '../lib/bullets'
 import { todayISO } from '../lib/date'
-import { useDevice } from '../components/shell/device'
 
 /**
- * Collections — the journal's own pages: the Index, the inbox, your collections,
- * what is coming, what you tagged, and who you know.
+ * Collections · find things that do not belong to a day (round two,
+ * "Mind: Collections").
  *
- * Composition and cross-band state only. Two pieces of state live here rather
- * than in a band because the Index jumps *into* another band: which collection
- * is open, and which tag is open.
+ * Composition and the one piece of cross-card state: which list is open.
  *
- * The People and Auto-pages sections used to be collapsed folds. They are bands
- * now — `npm run a11y` walks the rendered page, so a fold is also a section
- * that never gets scanned, and this page had two of them.
+ * - Header: one line, and New collection (opens a one-field form).
+ * - Your lists: a tile per collection, Inbox, People and birthdays, then the
+ *   tags as chips. A tile or chip opens its list in place, under the cards.
+ * - Coming up (was "Future log"), and Memories once the first one exists.
  */
 export function Collections() {
   const { data, addCollection, removeCollection, addEntry } = useJournal()
-  const [openCollection, setOpenCollection] = useState<string | null>(null)
-  const [openTag, setOpenTag] = useState<string | null>(null)
-  // On a phone the Index is a second copy of the Collections and Tag pages
-  // bands below it (with bars), so the page opens on the inbox instead.
-  const phone = useDevice() === 'mobile'
+  const [open, setOpen] = useState<OpenList>(null)
+  const [creating, setCreating] = useState(false)
 
   const today = todayISO()
   const tags = tagIndex(data.entries)
   const index = collectionBreakdown(data.entries, data.collections)
+  const inbox = inboxEntries(data.entries)
   const future = data.entries.filter((e) => e.date > today).sort((a, b) => (a.date < b.date ? -1 : 1))
+  const people = new Set([...(data.friends ?? []).map((f) => f.name), ...(data.birthdays ?? []).map((b) => b.name)]).size
+  const openCollection = open?.kind === 'collection' ? data.collections.find((c) => c.id === open.id) : undefined
+  const openTag = open?.kind === 'tag' ? tags.find((t) => t.tag === open.tag) : undefined
+  const close = () => setOpen(null)
 
-  const scrollTo = (id: string) =>
-    // Deferred a frame: the target band may have just been given content by the
-    // same click (an opened collection), and scrolling to it before React has
-    // laid it out lands short of it.
-    setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 0)
+  const openList = (o: OpenList) => {
+    setOpen(o)
+    // A frame later, once the panel exists.
+    if (o) setTimeout(() => document.getElementById('collections-open')?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' }), 0)
+  }
 
   return (
-    <Page width="wide" className="gap-0 sm:gap-0">
-      {!phone && <IndexBand
-        collections={index}
-        tags={tags.map((t) => ({ tag: t.tag, count: t.entries.length }))}
-        onOpenCollection={(id) => {
-          setOpenCollection(id)
-          scrollTo('bujo-collections')
-        }}
-        onOpenTag={(tag) => {
-          setOpenTag(tag)
-          scrollTo('bujo-tags')
-        }}
-      />}
-
-      {/* INBOX AND TAG PAGES SHARE A ROW.
-
-          Measured at a 1368px shell: Inbox is 1368x105 at **41% fill** and
-          Tag pages 1368x121 — two short bands each spending the full width of
-          the page on a row’s worth of content, which `npm run space` reports
-          as "1 thin". Neither is a long list, so the container-query fix that
-          took Mindset from 4.2 to 3.7 screens has nothing to work on here.
-
-          Paired because they are the same KIND of thing — two indexes into
-          entries that have no date of their own — so reading them side by
-          side is how you would ask the question. `BandRow` wraps below 44rem,
-          so a phone still gets them stacked. */}
-      <Band>
-        <BandRow>
-          <InboxBand entries={inboxEntries(data.entries)} />
-          <TagPages tags={tags} openTag={openTag} onOpen={setOpenTag} />
-        </BandRow>
-      </Band>
-
-      <CustomCollections
-        collections={data.collections}
-        entries={data.entries}
-        openId={openCollection}
-        onOpen={setOpenCollection}
-        onCreate={addCollection}
-        onRemove={removeCollection}
-        onAddEntry={(text, collectionId) => addEntry(today, text, collectionId)}
+    <Page width="wide">
+      <PageHeaderSlot
+        status="Lists, tags and people in one place."
+        action={<Button variant="secondary" size="lg" aria-expanded={creating} onClick={() => setCreating((v) => !v)}>New collection</Button>}
       />
 
-      <FutureAndMemories future={future} memories={memoryBullets(data.entries)} />
+      <div className="@container/coll">
+        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 @3xl/coll:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+          <ListTiles
+            collections={index}
+            inboxCount={inbox.length}
+            peopleCount={people}
+            tags={tags.map((t) => ({ tag: t.tag, count: t.entries.length }))}
+            open={open}
+            onOpen={openList}
+            creating={creating}
+            onCreating={setCreating}
+            onCreate={(name) => {
+              addCollection(name, '📄')
+              setCreating(false)
+            }}
+          />
+          <div className="flex min-w-0 flex-col gap-5">
+            <ComingUp future={future} onAddPerson={() => openList({ kind: 'people' })} />
+            <Memories memories={memoryBullets(data.entries)} />
+          </div>
+        </div>
+      </div>
 
-
-      <People />
+      <div id="collections-open" className="scroll-mt-[calc(var(--header-h,3.5rem)+1rem)]">
+        {openCollection && (
+          <CollectionPanel
+            collection={openCollection}
+            entries={data.entries}
+            onAddEntry={(text) => addEntry(today, text, openCollection.id)}
+            onRemove={() => { removeCollection(openCollection.id); close() }}
+            onClose={close}
+          />
+        )}
+        {open?.kind === 'inbox' && <InboxPanel entries={inbox} onClose={close} />}
+        {openTag && <TagPanel tag={openTag.tag} entries={openTag.entries} onClose={close} />}
+        {open?.kind === 'people' && (
+          <Card
+            title="People and birthdays"
+            right={<button type="button" onClick={close} className="min-h-11 px-2 text-label text-sec-text hover:underline">Close</button>}
+            hideInfo
+          >
+            <People />
+          </Card>
+        )}
+      </div>
     </Page>
   )
 }

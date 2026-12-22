@@ -1,23 +1,22 @@
-# `collections/` — the Collections page's bands
+# `collections/`: the Collections page's cards
 
-One band per file, composed by `views/Collections.tsx`. Entry rendering is
-`components/EntryRow.tsx`, shared with the journal — an entry must not look like
-a different object depending on which page found it.
+Composed by `views/Collections.tsx` (round two, 2026-12-22). Entry rendering
+is `components/EntryRow.tsx`, shared with the journal: an entry must not look
+like a different object depending on which page found it.
 
 | Change | File |
 |---|---|
-| The table of contents and its jump links | `IndexBand.tsx` |
-| Dateless-item triage | `InboxBand.tsx` |
-| Create / open / delete a collection, add to one | `CustomCollections.tsx` |
-| Future-dated entries, ▲ memories | `FutureAndMemories.tsx` |
-| Tag pages and the open tag's entries | `TagPages.tsx` |
+| Your lists: collection, Inbox and People tiles, tag chips, the New collection form | `ListTiles.tsx` |
+| A list opened in place: one collection, the inbox, one tag | `ListPanels.tsx` |
+| Coming up (was Future log), Memories (drawn once one exists) | `ListPanels.tsx` |
 | Friends and birthdays | `People.tsx` |
-| Which collection and which tag are open, jump scrolling | `views/Collections.tsx` |
+| Which list is open, the header line and New collection | `views/Collections.tsx` |
 
 ## Decisions worth keeping
 
-- **Two `QuietSection` folds are gone** (People, Auto-pages). A fold hides
-  content from `npm run a11y` as well as from the reader.
+- **One open list at a time, under the cards** (round two). Trade-off kept
+  on purpose: a list's contents are scanned by `npm run a11y` only when the
+  gate opens its tile (`aria-expanded`, which `openFolds()` clicks).
 - **`People.tsx` absorbed `components/FriendsCard.tsx`**, which had one call
   site and existed only because the page was made of cards. Friends and
   birthdays are two cells of one band because they are one subject; the

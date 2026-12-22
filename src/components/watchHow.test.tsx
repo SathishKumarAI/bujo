@@ -14,8 +14,7 @@ import { videoUrl } from '../lib/video'
 import { NavProvider } from './shell/nav'
 import { JournalProvider } from '../store'
 import { TodayDrill } from './pickleball/TodayDrill'
-import { LeadingPrinciple } from './mindset/LeadingPrinciple'
-import { PrincipleSpotlight } from './mindset/PrincipleSpotlight'
+import { PrincipleHeader } from './mindset/PrincipleHeader'
 import { MINDSET_LIBRARY } from '../lib/mindset'
 import { todayISO } from '../lib/date'
 import { useProgram } from './program/useProgram'
@@ -37,15 +36,9 @@ describe('watch-how links reach every page that names a thing', () => {
     expect(searchOf(a)).toBe(`pickleball ${drill} drill`)
   })
 
-  it("Mindset's leading principle searches for a talk on it", () => {
+  it("Mindset's header principle searches for a talk on it", () => {
     const p = MINDSET_LIBRARY[0]
-    render(<LeadingPrinciple principle={p} daysPracticed={0} />)
-    expect(searchOf(screen.getByRole('link', { name: `Watch a talk: ${p.title}` }))).toBe(`${p.title} explained`)
-  })
-
-  it("Mindset's daily spotlight carries the same link", () => {
-    const p = MINDSET_LIBRARY[1]
-    render(<PrincipleSpotlight principle={p} today={todayISO()} practisedToday={false} onPractise={() => {}} />)
+    render(<PrincipleHeader principle={p} practisedToday={false} onPractise={() => {}} onChoose={() => {}} />)
     expect(searchOf(screen.getByRole('link', { name: `Watch a talk: ${p.title}` }))).toBe(`${p.title} explained`)
   })
 })

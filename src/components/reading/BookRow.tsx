@@ -1,38 +1,81 @@
-import { ArrowSquareOut, CaretDown, Link, NotePencil, Star, Trash } from '@/components/icons'
-import { Icon } from '@/components/Icon'
 import { useState } from 'react'
 import { useJournal } from '../../store'
+import { useConfirm } from '../ConfirmDialog'
 import { Button } from '../ui/button'
-import { progressPct, estimatedFinish } from '../../lib/reading'
 import { prettyDay, todayISO } from '../../lib/date'
 import type { Book, BookStatus } from '../../lib/types'
 
+const SHELF_LABEL: Record<BookStatus, string> = {
+  reading: 'Reading',
+  want: 'Want to read',
+  finished: 'Finished',
+}
+
+const field = 'mt-1 w-full rounded-control border border-line-strong bg-transparent px-3 py-2 text-body text-fg-1'
+
 /**
- * One book, as a row on a shelf.
- *
- * Owns everything you can do to a single book: move it between shelves, set its
- * page count, rate it, and open its notes (link, review, dated learnings). The
- * shelf owns which books are listed; this owns what a book is.
- *
- * Was a bordered card inside a bordered column inside a bordered page. It is a
- * row divided by a 1px rule now — the same controls, three fewer boxes. Number
- * fields keep only a bottom rule for the same reason the Mindset cue does: a
- * boxed input on a page with no other boxes reads as a form that wandered in.
+ * A book's small cover: its title and author on the section's deep color.
+ * Drawn, not fetched: the app stores no cover images.
  */
-export function BookRow({ book }: { book: Book }) {
-  const store = useJournal()
-  const pct = progressPct(book)
-  const est = estimatedFinish(book, todayISO())
+export function BookCover({ book, size = 'sm' }: { book: Book; size?: 'sm' | 'lg' }) {
+  return (
+    <div
+      aria-hidden
+      className={`flex shrink-0 flex-col justify-between rounded-control bg-sec-deep p-3 text-white ${
+        size === 'lg' ? 'h-48 w-34' : 'h-24 w-17'
+      }`}
+    >
+      <span className={`line-clamp-4 wrap-anywhere font-bold ${size === 'lg' ? 'text-heading' : 'text-label'} leading-tight`}>{book.title}</span>
+      {size === 'lg' && book.author && <span className="line-clamp-2 text-label">{book.author}</span>}
+    </div>
+  )
+}
+
+/**
+ * One book on the Shelves list: the book on the left, its shelf on the right
+ * (round two, "Mind: Reading"). A tap opens `BookDetails` under it.
+ */
+export function BookRow({ book, idleDays }: { book: Book; idleDays?: number }) {
   const [open, setOpen] = useState(false)
+  const notes = (book.learnings?.length ?? 0) + (book.notes ? 1 : 0)
+  return (
+    <li className="py-3">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+        className="flex w-full items-center gap-4 rounded-control text-left hover:bg-ink-2"
+      >
+        <BookCover book={book} />
+        <span className="min-w-0 flex-1">
+          <span className="block text-body font-medium text-fg-1">{book.title}</span>
+          {book.author && <span className="block text-label text-fg-2">{book.author}</span>}
+          {idleDays != null && <span className="block text-label text-fg-2">No new page in {idleDays} days</span>}
+        </span>
+        <span className="shrink-0 text-right text-label text-fg-2">
+          <span className="block">
+            {SHELF_LABEL[book.status]}
+            {book.status === 'finished' && book.rating ? `, ${book.rating} of 5` : ''}
+          </span>
+          {notes > 0 && <span className="block">{notes} {notes === 1 ? 'note' : 'notes'}</span>}
+        </span>
+      </button>
+      {open && <BookDetails book={book} />}
+    </li>
+  )
+}
+
+/**
+ * Everything you can do to one book: its shelf, its pages, its rating, its
+ * notes and learnings, and delete. The shelf menu replaces the three
+ * "→ Want / → Reading / → Finished" links; the rating is asked once a book
+ * is finished.
+ */
+export function BookDetails({ book }: { book: Book }) {
+  const store = useJournal()
+  const confirm = useConfirm()
   const [learn, setLearn] = useState('')
   const learnings = book.learnings ?? []
-
-  function addLearning() {
-    const t = learn.trim()
-    if (!t) return
-    store.addBookLearning(book.id, t, todayISO())
-    setLearn('')
-  }
 
   function move(status: BookStatus) {
     const patch: Partial<Book> = { status }
@@ -44,172 +87,138 @@ export function BookRow({ book }: { book: Book }) {
     store.updateBook(book.id, patch)
   }
 
-  return (
-    <li className="group border-t border-line py-3">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="truncate text-label font-medium text-fg-1">{book.title}</p>
-          {book.author && <p className="truncate text-label text-fg-2">{book.author}</p>}
-        </div>
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          onClick={() => store.removeBook(book.id)}
-          aria-label={`Remove ${book.title}`}
-          className="shrink-0 text-fg-2 reveal hover:text-danger-text"
-        >
-          <Icon as={Trash} size="sm" />
-        </Button>
-      </div>
+  function addLearning() {
+    const t = learn.trim()
+    if (!t) return
+    store.addBookLearning(book.id, t, todayISO())
+    setLearn('')
+  }
 
-      {book.status === 'reading' && (
-        <div className="mt-2">
-          <div className="flex items-center gap-2 text-label text-fg-2">
-            <input
-              type="number"
-              min={0}
-              value={book.currentPage ?? ''}
-              placeholder="0"
-              aria-label={`Current page of ${book.title}`}
-              onChange={(e) => store.updateBook(book.id, { currentPage: Math.max(0, Number(e.target.value) || 0) })}
-              className="w-14 border-0 border-b border-line bg-transparent py-0.5 text-right text-fg-1 focus-visible:border-brand focus-visible:outline-none"
-            />
-            <span aria-hidden>/</span>
-            <input
-              type="number"
-              min={0}
-              value={book.totalPages ?? ''}
-              placeholder="pages"
-              aria-label={`Total pages of ${book.title}`}
-              onChange={(e) => {
-                // `Number(v) || 0` then `|| undefined` collapsed THREE states
-                // into two: an empty box, a typed 0 and junk all stored
-                // `undefined`. So typing 0 into a book that had 320 pages
-                // deleted the page count, and the progress bar it feeds went
-                // with it. Empty means "not set"; a number means that number.
-                const raw = e.target.value
-                if (raw === '') return store.updateBook(book.id, { totalPages: undefined })
-                const n = Number(raw)
-                if (Number.isFinite(n)) store.updateBook(book.id, { totalPages: Math.max(0, n) })
-              }}
-              className="w-16 border-0 border-b border-line bg-transparent py-0.5 text-right text-fg-1 focus-visible:border-brand focus-visible:outline-none"
-            />
-            <span className="num ml-auto text-brand-text">{pct}%</span>
-          </div>
-          <div className="mt-1.5 h-1.5 bg-ink-2">
-            <div className="h-full bg-brand transition-[width]" style={{ width: `${pct}%` }} />
-          </div>
-          {est && (
-            <p className="mt-1 text-caption text-fg-2">
-              At this pace, done by {prettyDay(est.iso)} · ~{est.daysLeft}d left
-            </p>
-          )}
-        </div>
-      )}
+  return (
+    <div className="mt-3 grid gap-3 rounded-control bg-ink-0 p-4 @container">
+      <div className="grid gap-3 @md:grid-cols-3">
+        <label className="text-label text-fg-2">
+          Shelf
+          <select value={book.status} onChange={(e) => move(e.target.value as BookStatus)} className={`${field} min-h-11`}>
+            {(Object.keys(SHELF_LABEL) as BookStatus[]).map((s) => (
+              <option key={s} value={s}>{SHELF_LABEL[s]}</option>
+            ))}
+          </select>
+        </label>
+        <label className="text-label text-fg-2">
+          Current page
+          <input
+            type="number"
+            min={0}
+            inputMode="numeric"
+            value={book.currentPage ?? ''}
+            onChange={(e) => store.updateBook(book.id, { currentPage: Math.max(0, Number(e.target.value) || 0) })}
+            className={`${field} min-h-11`}
+          />
+        </label>
+        <label className="text-label text-fg-2">
+          Total pages
+          <input
+            type="number"
+            min={0}
+            inputMode="numeric"
+            value={book.totalPages ?? ''}
+            onChange={(e) => {
+              // Empty means "not set"; a typed 0 is a number. Collapsing the
+              // two once deleted a 320-page count on a typed 0.
+              const raw = e.target.value
+              if (raw === '') return store.updateBook(book.id, { totalPages: undefined })
+              const n = Number(raw)
+              if (Number.isFinite(n)) store.updateBook(book.id, { totalPages: Math.max(0, n) })
+            }}
+            className={`${field} min-h-11`}
+          />
+        </label>
+      </div>
 
       {book.status === 'finished' && (
-        <div className="mt-2 flex items-center gap-1">
-          {/* Weight, not fill, carries the state: these glyphs are drawn at two
-              weights only, so filling an outline star colours the ring and a
-              5-star book looked identical to an unrated one. */}
-          {[1, 2, 3, 4, 5].map((n) => (
-            <button
-              key={n}
-              onClick={() => store.updateBook(book.id, { rating: n })}
-              aria-label={`Rate ${book.title} ${n} star${n === 1 ? '' : 's'}`}
-              aria-pressed={n <= (book.rating ?? 0)}
-              className="grid size-6 place-items-center"
-            >
-              <Icon as={Star} size="sm" active={n <= (book.rating ?? 0)} className={n <= (book.rating ?? 0) ? 'text-yellow' : 'text-fg-3'} />
-            </button>
-          ))}
-        </div>
+        <fieldset>
+          <legend className="text-label text-fg-2">Your rating</legend>
+          <div className="mt-1 flex flex-wrap gap-2">
+            {[1, 2, 3, 4, 5].map((n) => (
+              <button
+                key={n}
+                type="button"
+                onClick={() => store.updateBook(book.id, { rating: n })}
+                aria-pressed={book.rating === n}
+                className={`min-h-11 min-w-11 rounded-pill border px-3 text-body ${
+                  book.rating === n ? 'border-transparent bg-sec-fill text-sec-on-fill' : 'border-line-strong text-fg-1 hover:bg-ink-2'
+                }`}
+              >
+                {n} of 5
+              </button>
+            ))}
+          </div>
+        </fieldset>
       )}
 
-      <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-label">
-        {book.status !== 'want' && <Move label="Want" onClick={() => move('want')} />}
-        {book.status !== 'reading' && <Move label="Reading" onClick={() => move('reading')} />}
-        {book.status !== 'finished' && <Move label="Finished" onClick={() => move('finished')} />}
-        <button
-          onClick={() => setOpen((v) => !v)}
-          aria-expanded={open}
-          className="ml-auto inline-flex items-center gap-1 text-caption text-fg-2 hover:text-fg-1"
-        >
-          <Icon as={NotePencil} size="sm" /> Notes{learnings.length ? ` (${learnings.length})` : ''}
-          <Icon as={CaretDown} size="sm" className={open ? 'rotate-180 transition' : 'transition'} />
-        </button>
+      <label className="text-label text-fg-2">
+        Link
+        <input
+          value={book.link ?? ''}
+          onChange={(e) => store.updateBook(book.id, { link: e.target.value || undefined })}
+          className={`${field} min-h-11`}
+        />
+      </label>
+      {book.link && (
+        <a href={book.link} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center text-label text-sec-text">
+          Open the link for {book.title}
+        </a>
+      )}
+      <label className="text-label text-fg-2">
+        Notes
+        <textarea
+          value={book.notes ?? ''}
+          onChange={(e) => store.updateBook(book.id, { notes: e.target.value || undefined })}
+          rows={2}
+          className={`${field} resize-none field-sizing-content`}
+        />
+      </label>
+
+      <div>
+        <p className="text-label text-fg-2">What you learned</p>
+        {learnings.length > 0 && (
+          <ul className="mt-1 divide-y divide-line">
+            {learnings.map((l, i) => (
+              <li key={i} className="flex items-center gap-3 py-1 text-body text-fg-1">
+                <span className="shrink-0 text-label text-fg-2">{prettyDay(l.date)}</span>
+                <span className="min-w-0 flex-1">{l.text}</span>
+                <Button variant="danger" size="lg" onClick={() => store.removeBookLearning(book.id, i)} aria-label={`Delete learning: ${l.text}`}>
+                  Delete
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className="mt-1 flex gap-2">
+          <input
+            value={learn}
+            onChange={(e) => setLearn(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && addLearning()}
+            aria-label={`Add a learning to ${book.title}`}
+            className={`${field} mt-0 min-h-11 flex-1`}
+          />
+          <Button variant="secondary" size="lg" onClick={addLearning}>Add</Button>
+        </div>
       </div>
 
-      {open && (
-        <div className="mt-2.5 space-y-2 border-t border-line pt-2.5">
-          <div className="flex items-center gap-1.5">
-            <Icon as={Link} size="sm" className="shrink-0 text-fg-3" />
-            <input
-              value={book.link ?? ''}
-              onChange={(e) => store.updateBook(book.id, { link: e.target.value || undefined })}
-              placeholder="Link (summary, buy page, author…)"
-              aria-label={`Link for ${book.title}`}
-              className="w-full border-0 border-b border-line bg-transparent py-1 text-label text-fg-1 placeholder:text-fg-3 focus-visible:border-brand focus-visible:outline-none"
-            />
-            {book.link && (
-              <a href={book.link} target="_blank" rel="noreferrer" aria-label={`Open link for ${book.title}`} className="text-brand-text">
-                <Icon as={ArrowSquareOut} size="sm" />
-              </a>
-            )}
-          </div>
-          <textarea
-            value={book.notes ?? ''}
-            onChange={(e) => store.updateBook(book.id, { notes: e.target.value || undefined })}
-            placeholder="Your review / overall takeaways…"
-            aria-label={`Review of ${book.title}`}
-            rows={2}
-            className="w-full resize-none border-0 border-b border-line bg-transparent py-1 text-label text-fg-1 placeholder:text-fg-3 focus-visible:border-brand focus-visible:outline-none"
-          />
-          <div>
-            <p className="mb-1 text-caption tracking-[0.08em] text-fg-3 uppercase">What I learned</p>
-            {learnings.length > 0 && (
-              <ul className="mb-1.5 space-y-1">
-                {learnings.map((l, i) => (
-                  <li key={i} className="group/l flex items-start gap-1.5 text-label text-fg-2">
-                    <span className="shrink-0 text-fg-3">{prettyDay(l.date)}:</span>
-                    <span className="flex-1">{l.text}</span>
-                    <Button
-                      variant="ghost"
-                      size="icon-sm"
-                      onClick={() => store.removeBookLearning(book.id, i)}
-                      aria-label="Remove learning"
-                      className="text-fg-2 reveal hover:text-danger-text"
-                    >
-                      ×
-                    </Button>
-                  </li>
-                ))}
-              </ul>
-            )}
-            <div className="flex gap-2">
-              <input
-                value={learn}
-                onChange={(e) => setLearn(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && addLearning()}
-                placeholder="What did you learn today?"
-                aria-label={`Add a learning to ${book.title}`}
-                className="w-full border-0 border-b border-line bg-transparent py-1 text-label text-fg-1 placeholder:text-fg-3 focus-visible:border-brand focus-visible:outline-none"
-              />
-              <Button variant="secondary" onClick={addLearning} size="sm" className="shrink-0">
-                Add
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
-    </li>
-  )
-}
-
-function Move({ label, onClick }: { label: string; onClick: () => void }) {
-  return (
-    <button onClick={onClick} className="text-fg-2 hover:text-brand-text">
-      → {label}
-    </button>
+      <div>
+        <Button
+          variant="danger"
+          size="lg"
+          onClick={async () => {
+            if (!(await confirm({ title: `Delete “${book.title}”?`, description: 'Its pages, rating, notes and learnings go with it.', confirmLabel: 'Delete', destructive: true }))) return
+            store.removeBook(book.id)
+          }}
+        >
+          Delete book
+        </Button>
+      </div>
+    </div>
   )
 }

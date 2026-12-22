@@ -1,6 +1,10 @@
 import { useJournal } from '../store'
 import { Card } from '../components/ui'
-import { PageLayout, SectionRail, StatBar, SummaryStrip } from '../components/page'
+import { SectionRail } from '../components/page'
+import { Page } from '../components/shell/Page'
+import { PageHeaderSlot } from '../components/shell/PageHeaderSlot'
+import { Button } from '../components/ui/button'
+import { useEffect, useState } from 'react'
 import { CardGrid, SPAN_2 } from '../components/shell/CardGrid'
 import { useNav } from '../components/shell/nav'
 import { useStickyState } from '../lib/useStickyState'
@@ -18,9 +22,9 @@ import {
 } from '../components/focus/FocusCharts'
 import { todayISO } from '../lib/date'
 import {
-  avgWeighted, cumulativeHours, dailyCodingMinutes, deepWorkHeatmap, focusByDuration, focusByWeekday,
-  focusFindings, focusStreak, formatMinutes, interruptionCost, interruptionsTrend, longestSession,
-  minutesByProject, minutesByWeekday, projectedWeeklyMinutes, qualityByTag, topTags,
+  cumulativeHours, dailyCodingMinutes, deepWorkHeatmap, focusByDuration, focusByWeekday,
+  focusFindings, formatMinutes, interruptionCost, interruptionsTrend, longestSession,
+  minutesByProject, minutesByWeekday, qualityByTag, topTags,
   weeklyCodingMinutes, weeklyVolume,
 } from '../lib/focus'
 import {
@@ -28,48 +32,19 @@ import {
 } from '../lib/focusCards'
 
 /**
- * FOCUS · deep-work time, on the three-zone contract, with a rail over the
- * analytics.
+ * FOCUS · start a timer (round two redesign, "Mind: Focus").
  *
- * **What it was.** Six bands in a fixed vertical order inside `shell/Page`:
- * the week's headline, a log form beside a timer, three charts, four
- * breakdowns, the typing tracker, and the session history. Measured on `main`,
- * `?demo=1`: `space-audit` **3.5 screens shipped / 3.5 open** at 1440 and
- * **5.7 / 5.7** at 390; `page-census` **0 folds · 0 charts · 1 column** at 1440.
+ * Owns the page's composition. The header says the week's minutes and holds
+ * "Log a past session", which opens the form in place. Then three cards: the
+ * work timer (the only timer drawing on a desktop since the side rail's went;
+ * completion is `useFocusTimerRunner` in the shell), the three strongest
+ * findings, and the all-time figures. Below them, the rail of analytics that
+ * the All time card links to: `lib/focusCards.ts` is its registry and
+ * `Focus.test.tsx` binds it to what renders.
  *
- * The unusual part is `open == shipped` with zero folds — nothing was hidden,
- * because there was nothing to hide it behind. That made it the one page on the
- * list a primitive could not fix, and `docs/NEXT-SESSION.md` carried it for
- * three stretches as "needs a decision, not a primitive". The decision is that
- * this page does three different jobs, and they were sharing one scroll:
- *
- * Zone 1 · four figures — this week, streak, average focus, longest block.
- * Zone 2 · **the timer, then the log form.** `styles/layout.css` puts the act
- *          column on the RIGHT above a 900px container, against DOM order and
- *          deliberately, so the timer is big and on the right for the same
- *          reason: it is what the page is *for*. Below the split it comes first,
- *          which is also right — you open Focus to start a block.
- * Zone 3 · **a rail over six groups** — This week, Rhythm, Depth, Projects &
- *          tools, Typing, Sessions. `lib/focusCards.ts` is the registry and
- *          `Focus.test.tsx` binds it to what renders, in both directions.
- *
- * **Not `tier={1440}` and not `stacked`**, which is the interesting constraint.
- * Both look like the obvious follow-up to a rail, because Insights uses both —
- * and both are measured losses on a page that has a real act column
- * (`docs/PAGE-WORKFLOW.md`: Cycle **+732px**, Recovery **1.7 → 3.3 screens**,
- * each measured *after* its rail landed). Insights has no act column to pay for;
- * this page's is a 240px timer and a nine-field form. The shell grows fluidly
- * past 1440 on its own (#293), which is where the extra width on a big monitor
- * comes from.
- *
- * **Reading of the brief, stated because it was ambiguous.** "Make this into
- * Insights-like pages, inside the Insights page" could mean moving this content
- * *into* `?view=insights`. It does not, here: Insights is already 24 cards over
- * six domains and absorbing a Pomodoro timer plus two log forms would break its
- * own contract (it has no act column), while `PRODUCT.md` ranks logging a
- * session as a daily task with its own destination in the nav. So Focus gets the
- * Insights *treatment* — registry, rail, contract test — and keeps its page. The
- * alternative is a real option and is named in the PR.
+ * Measured before (main, `?demo=1`): 3.5 desktop screens, a StatBar, a timer
+ * in a right act column and the rail. The old three-zone reasoning is in git
+ * history (`git log -p src/views/Focus.tsx`).
  */
 export function Focus() {
   const { data, addDevSession, updateDevSession, removeDevSession } = useJournal()
@@ -82,9 +57,14 @@ export function Focus() {
      cannot resurrect from a stale localStorage key. */
   const [group, setGroup] = useStickyState<FocusGroup>('focus.group', FOCUS_DEFAULT_GROUP, FOCUS_GROUPS)
   const phone = useDevice() === 'mobile'
+  // "Log a past session" opens the form in place, under the header.
+  const [logging, setLogging] = useState(false)
+  // …and moves focus to its first field (the brief's "More" rule).
+  useEffect(() => {
+    if (logging) document.querySelector<HTMLElement>('#focus-log header ~ * :is(input, select, textarea, button)')?.focus()
+  }, [logging])
 
   const weekMin = weeklyCodingMinutes(data, today)
-  const projected = projectedWeeklyMinutes(data, today)
   const longest = longestSession(data)
   const findings = focusFindings(data, today)
   const cost = interruptionCost(data)
@@ -273,69 +253,81 @@ export function Focus() {
     )
   }
 
+  // Total hours and the longest block: the two all-time figures the brief keeps.
+  const allHours = cum.length ? cum[cum.length - 1].hours : 0
+
   return (
-    <PageLayout
-      tier={1180}
-      zone1={
-        <StatBar
-          facts={[
-            { label: 'this week', value: formatMinutes(weekMin) },
-            { label: 'day streak', value: `${focusStreak(data, today)}d` },
-            { label: 'avg focus', value: `${avgWeighted(data, 'focus')}/10` },
-            /* The fourth fact is the one that is not a total. `projectedWeeklyMinutes`
-               returns null once the week is fully elapsed or nothing is logged, and
-               the longest session is the fallback rather than a fake projection —
-               `count ? x : 0` in orientation-bar form. */
-            projected != null && projected > weekMin
-              ? { label: 'on pace for', value: formatMinutes(projected) }
-              : { label: 'longest block', value: longest ? formatMinutes(longest.durationMin) : '—' },
-          ]}
-        />
-      }
-      zone2={
-        <>
-          {/* THE TIMER IS FIRST, and on a wide screen that puts it at the top of
-              the right-hand column. It is the page's primary control and the
-              thing you came to start; the form below it is what you use when the
-              block is already over. */}
-          <Card band title="Timer" subtitle="Work, break, repeat — a finished block logs itself" hideInfo>
+    <Page width="wide">
+      <PageHeaderSlot
+        status={`${formatMinutes(weekMin)} this week. A finished block logs itself.`}
+        action={
+          <Button variant="secondary" size="lg" aria-expanded={logging} onClick={() => setLogging((v) => !v)}>
+            Log a past session
+          </Button>
+        }
+      />
+
+      {logging && (
+        <div id="focus-log">
+        <Card title="Log a past session" right={<button type="button" onClick={() => setLogging(false)} className="min-h-11 px-2 text-label text-sec-text hover:underline">Close</button>} hideInfo>
+          <LogSession
+            onLog={addDevSession}
+            // The same two tables the breakdowns read, so the chips are the
+            // projects and tags you actually use. "(no project)" is a bucket.
+            recentProjects={byProject.map((p) => p.project).filter((p) => p !== '(no project)')}
+            recentTags={topTags(data, 8).map((t) => t.tag)}
+            sessions={sessions}
+          />
+        </Card>
+        </div>
+      )}
+
+      {/* Timer left and wide, the two figures right. A container query on the
+          WRAPPER: an element cannot query itself. */}
+      <div className="@container/focus">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-5 @3xl/focus:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+          <Card title="Work timer" hideInfo>
             <FocusTimer />
           </Card>
 
-          <Card band title="Log a session" subtitle="Coding or deep-work time, however you spent it" hideInfo>
-            <LogSession
-              onLog={addDevSession}
-              // The same two tables the breakdowns read, so the chips are the
-              // projects and tags you actually use, in the order you use them.
-              // "(no project)" is a bucket label, not a project.
-              recentProjects={byProject.map((p) => p.project).filter((p) => p !== '(no project)')}
-              recentTags={topTags(data, 8).map((t) => t.tag)}
-              sessions={sessions}
-            />
-          </Card>
-        </>
-      }
-      zone3={
-        <>
-          <SummaryStrip items={[
-            { label: 'Sessions logged', value: sessions.length, empty: sessions.length === 0 },
-            { label: 'All-time', value: cum.length ? `${cum[cum.length - 1].hours}h` : '—', empty: cum.length === 0 },
-            { label: 'Avg stress', value: sessions.length ? `${avgWeighted(data, 'stress')}/10` : '—', empty: sessions.length === 0 },
-          ]} />
+          <div className="flex min-w-0 flex-col gap-5">
+            <Card title="What works for you" right={<span className="text-label text-fg-2">{sessions.length} {sessions.length === 1 ? 'session' : 'sessions'}</span>} hideInfo>
+              {/* The three strongest findings, each with its numbers; the
+                  whole list is "What the log says" in the section below. */}
+              <FindingsList findings={findings.filter((f) => /\d/.test(f.text)).slice(0, 3)} />
+            </Card>
 
-          {rail}
+            <Card title="All time" hideInfo>
+              <dl className="flex flex-wrap gap-x-10 gap-y-3">
+                <div>
+                  <dd className="num text-display font-bold text-fg-1">{allHours} h</dd>
+                  <dt className="text-body text-fg-2">focused</dt>
+                </div>
+                <div>
+                  <dd className="num text-display font-bold text-fg-1">{longest ? formatMinutes(longest.durationMin) : 'None yet'}</dd>
+                  <dt className="text-body text-fg-2">longest block</dt>
+                </div>
+              </dl>
+              <a href="#focus-more" className="mt-4 inline-flex min-h-11 items-center text-body font-medium text-sec-text hover:underline">
+                Rhythm, projects and typing
+              </a>
+            </Card>
+          </div>
+        </div>
+      </div>
 
-          {/* Outside the rail. Mood and sleep are the other half of every finding
-              on this page and they live on another one; a pointer behind a row
-              you have to select is a pointer nobody follows. */}
-          <p className="text-label text-fg-2">
-            Focus against mood and sleep lives in{' '}
-            <button onClick={() => nav('insights')} className="text-brand-text underline decoration-line underline-offset-2 hover:decoration-current">
-              Insights →
-            </button>
-          </p>
-        </>
-      }
-    />
+      <section id="focus-more" aria-labelledby="focus-more-h" className="scroll-mt-[calc(var(--header-h,3.5rem)+1rem)]">
+        <h2 id="focus-more-h" className="text-title font-bold text-fg-1">Rhythm, projects and typing</h2>
+        {rail}
+        {/* Mood and sleep are the other half of every finding here, and they
+            live on Insights. */}
+        <p className="mt-4 text-label text-fg-2">
+          Focus against mood and sleep lives in{' '}
+          <button onClick={() => nav('insights')} className="text-sec-text underline decoration-line underline-offset-2 hover:decoration-current">
+            Insights
+          </button>
+        </p>
+      </section>
+    </Page>
   )
 }

@@ -1,4 +1,4 @@
-import { ArrowSquareOut, At, UserPlus } from '@/components/icons'
+import { ArrowSquareOut } from '@/components/icons'
 import { Icon } from '@/components/Icon'
 import { useState } from 'react'
 import { useJournal } from '../../store'
@@ -95,84 +95,61 @@ export function People() {
 
   /* On a phone each add form lives in a sheet behind an Add beside its
      heading — two always-open forms were most of this page's phone height. */
+  // Boxed 48px fields with visible labels (round two: a placeholder is not a
+  // label), and one labelled secondary button per form.
+  const field = 'mt-1 h-12 w-full rounded-control border border-line-strong bg-transparent px-3 text-body text-fg-1'
   const friendForm = (
-    <>
-    <div className="flex flex-wrap items-center gap-3">
-      <input
-        value={name}
-        onChange={(e) => setName(e.target.value)}
-        placeholder="Name"
-        aria-label="Friend name"
-        className="min-w-[8rem] flex-1 border-0 border-b border-line bg-transparent py-1 text-label text-fg-1 placeholder:text-fg-3 focus-visible:border-brand focus-visible:outline-none"
-      />
-      <div className="flex min-w-[9rem] flex-1 items-center gap-1.5 border-b border-line">
-        <Icon as={At} size="sm" className="shrink-0 text-fg-3" />
-        <input
-          value={gh}
-          onChange={(e) => setGh(e.target.value)}
-          placeholder="github (optional)"
-          aria-label="GitHub username"
-          className="w-full border-0 bg-transparent py-1 text-label text-fg-1 placeholder:text-fg-3 focus-visible:outline-none"
-        />
+    <div className="grid gap-3">
+      <div className="flex flex-wrap items-end gap-3">
+        <label className="min-w-[8rem] flex-1 text-label text-fg-2">
+          Friend's name
+          <input value={name} onChange={(e) => setName(e.target.value)} className={field} />
+        </label>
+        <label className="min-w-[9rem] flex-1 text-label text-fg-2">
+          GitHub username, if any
+          <input value={gh} onChange={(e) => setGh(e.target.value)} className={field} />
+        </label>
       </div>
-      <Button variant="secondary" onClick={add} className="shrink-0">
-        <Icon as={UserPlus} size="sm" /> {busy ? '…' : 'Add'}
-      </Button>
+      <div className="flex flex-wrap items-end gap-3">
+        <label className="min-w-[9rem] flex-1 text-label text-fg-2">
+          Birthday, if you know it
+          <input type="date" value={bday} onChange={(e) => setBday(e.target.value)} className={field} />
+        </label>
+        <Button variant="secondary" size="lg" onClick={add} disabled={busy}>
+          {busy ? 'Adding' : 'Add friend'}
+        </Button>
+      </div>
+      <p className="text-label text-fg-2">The GitHub pull uses the official public API and only data they have made public.</p>
     </div>
-    <label className="mt-2 flex items-center gap-2 text-label text-fg-2">
-      Birthday
-      <input
-        type="date"
-        value={bday}
-        onChange={(e) => setBday(e.target.value)}
-        className="border-0 border-b border-line bg-transparent py-1 text-fg-1 focus-visible:border-brand focus-visible:outline-none"
-      />
-    </label>
-    <p className="mt-2 text-label text-fg-3">
-      The GitHub pull uses the official public API and only data they have made public.
-    </p>
-    </>
   )
   const bdayForm = (
-    <div className="flex flex-wrap items-center gap-3">
-      <input
-        value={bName}
-        onChange={(e) => setBName(e.target.value)}
-        placeholder="Name"
-        aria-label="Birthday name"
-        className="min-w-[7rem] flex-1 border-0 border-b border-line bg-transparent py-1 text-label text-fg-1 placeholder:text-fg-3 focus-visible:border-brand focus-visible:outline-none"
-      />
-      <select
-        aria-label="Birthday month"
-        value={month}
-        onChange={(e) => setMonth(Number(e.target.value))}
-        className="border-0 border-b border-line bg-transparent py-1 text-label text-fg-1 focus-visible:border-brand focus-visible:outline-none"
-      >
-        {MONTHS.map((m, i) => (
-          <option key={m} value={i + 1}>
-            {m.slice(0, 3)}
-          </option>
-        ))}
-      </select>
-      <input
-        type="number"
-        min={1}
-        max={31}
-        value={day}
-        onChange={(e) => setDay(Number(e.target.value))}
-        aria-label="Birthday day"
-        className="w-14 border-0 border-b border-line bg-transparent py-1 text-right text-label text-fg-1 focus-visible:border-brand focus-visible:outline-none"
-      />
+    <div className="flex flex-wrap items-end gap-3">
+      <label className="min-w-[7rem] flex-1 text-label text-fg-2">
+        Whose birthday
+        <input value={bName} onChange={(e) => setBName(e.target.value)} className={field} />
+      </label>
+      <label className="text-label text-fg-2">
+        Month
+        <select value={month} onChange={(e) => setMonth(Number(e.target.value))} className={`${field} w-auto`}>
+          {MONTHS.map((m, i) => (
+            <option key={m} value={i + 1}>{m}</option>
+          ))}
+        </select>
+      </label>
+      <label className="text-label text-fg-2">
+        Day
+        <input type="number" inputMode="numeric" min={1} max={31} value={day} onChange={(e) => setDay(Number(e.target.value))} className={`${field} w-20`} />
+      </label>
       <Button
         variant="secondary"
-        className="shrink-0"
+        size="lg"
         onClick={() => {
           if (!bName.trim()) return
           addBirthday({ name: bName.trim(), month, day })
           setBName('')
         }}
       >
-        Add
+        Add birthday
       </Button>
     </div>
   )
@@ -184,7 +161,7 @@ export function People() {
           {phone ? (
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-heading font-medium text-fg-1">Friends</h2>
-              <Button variant="secondary" onClick={() => setAddingFriend(true)} className="shrink-0"><Icon as={UserPlus} size="sm" /> Add</Button>
+              <Button variant="secondary" size="lg" onClick={() => setAddingFriend(true)} className="shrink-0">Add friend</Button>
             </div>
           ) : <h2 className="text-heading font-medium text-fg-1">Friends</h2>}
           <p className="mt-1 mb-3 text-label text-pretty text-fg-2">Manual contacts, with an optional public GitHub pull.</p>
@@ -192,50 +169,52 @@ export function People() {
           {phone ? <Sheet open={addingFriend} onOpenChange={setAddingFriend} title="Add a friend" description="Name, and an optional public GitHub"><div className="flex flex-col gap-3">{friendForm}</div></Sheet> : friendForm}
 
           {friends.length === 0 ? (
-            <p className="mt-4 text-label text-fg-3">No friends added yet.</p>
+            <p className="mt-4 text-body text-fg-2">Friends you add show here, with their birthdays.</p>
           ) : (
             <ul className="mt-4">
               {friends.map((f) => {
                 const d = daysToBirthday(f.birthday)
                 return (
-                  <li key={f.id} className="group flex items-start gap-3 border-t border-line py-2.5">
+                  <li key={f.id} className="flex items-start gap-3 border-t border-line py-2.5">
                     {f.avatar ? (
-                      <img src={f.avatar} alt="" className="size-9 shrink-0" />
+                      <img src={f.avatar} alt="" className="size-9 shrink-0 rounded-pill" />
                     ) : (
-                      <span className="grid size-9 shrink-0 place-items-center border border-line text-label text-fg-2">
+                      <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-pill bg-sec-soft text-label text-sec-text">
                         {f.name.slice(0, 1).toUpperCase()}
                       </span>
                     )}
-                    <div className="min-w-0 flex-1 text-label">
+                    <div className="min-w-0 flex-1 text-body">
                       <p className="truncate text-fg-1">
                         {f.name}
                         {d != null && <span className="ml-2 text-fg-2">🎂 {d === 0 ? 'today' : `${d}d`}</span>}
                       </p>
                       {f.bio && <p className="truncate text-fg-2">{f.bio}</p>}
                       {f.company && <p className="truncate text-fg-2">{f.company}</p>}
-                      <div className="mt-0.5 flex flex-wrap gap-3 text-caption">
+                      <div className="mt-0.5 flex flex-wrap items-center gap-x-4 text-label">
                         {(f.links ?? []).map((l) => (
-                          <a key={l} href={l} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-brand-text hover:underline">
+                          <a key={l} href={l} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-1 text-sec-text hover:underline">
                             <Icon as={ArrowSquareOut} size="sm" /> {new URL(l).hostname.replace('www.', '')}
                           </a>
                         ))}
                         {f.github && (
-                          <button onClick={() => reEnrich(f.id, f.github!)} className="text-fg-2 hover:text-brand-text">
-                            refresh
+                          <button onClick={() => reEnrich(f.id, f.github!)} className="min-h-11 text-label font-medium text-sec-text hover:underline">
+                            Refresh profile
                           </button>
                         )}
                       </div>
                     </div>
-                    <button
+                    {/* A labelled Delete, always visible (was a hover-only ×). */}
+                    <Button
+                      variant="danger"
+                      size="lg"
                       onClick={async () => {
                         // It removed on the first tap, with the birthday and profile.
-                        if (await confirm({ title: `Remove ${f.name}?`, description: 'Their birthday and profile go with them.', confirmLabel: 'Remove', destructive: true })) removeFriend(f.id)
+                        if (await confirm({ title: `Delete ${f.name}?`, description: 'Their birthday and profile go with them.', confirmLabel: 'Delete', destructive: true })) removeFriend(f.id)
                       }}
-                      aria-label={`Remove ${f.name}`}
-                      className="shrink-0 text-fg-2 reveal hover:text-danger-text"
+                      aria-label={`Delete ${f.name}`}
                     >
-                      ×
-                    </button>
+                      Delete
+                    </Button>
                   </li>
                 )
               })}
@@ -247,7 +226,7 @@ export function People() {
           {phone ? (
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-heading font-medium text-fg-1">Birthdays</h2>
-              <Button variant="secondary" onClick={() => setAddingBday(true)} className="shrink-0">Add</Button>
+              <Button variant="secondary" size="lg" onClick={() => setAddingBday(true)} className="shrink-0">Add birthday</Button>
             </div>
           ) : <h2 className="text-heading font-medium text-fg-1">Birthdays</h2>}
           <p className="mt-1 mb-3 text-label text-fg-2">Friends' dates and anyone else you add.</p>
@@ -255,27 +234,28 @@ export function People() {
           {phone ? <Sheet open={addingBday} onOpenChange={setAddingBday} title="Add a birthday" description="It comes back every year">{bdayForm}</Sheet> : bdayForm}
 
           {birthdays.length === 0 ? (
-            <p className="mt-4 text-label text-fg-3">Add a birthday and it comes back every year.</p>
+            <p className="mt-4 text-body text-fg-2">Add a birthday and it comes back every year.</p>
           ) : (
             <ul className="mt-4">
               {birthdays.map((b) => (
-                <li key={b.id} className="group flex items-center gap-3 border-t border-line py-2 text-label">
+                <li key={b.id} className="flex min-h-11 items-center gap-3 border-t border-line py-1 text-body">
                   <span className="min-w-0 flex-1 truncate text-fg-1">{b.name}</span>
                   <span className="num shrink-0 text-fg-2">
                     {MONTHS[b.month - 1].slice(0, 3)} {b.day}
                   </span>
                   {b.fromFriend ? (
-                    <span className="shrink-0 text-caption text-fg-3">friend</span>
+                    <span className="shrink-0 text-label text-fg-2">Friend</span>
                   ) : (
-                    <button
+                    <Button
+                      variant="danger"
+                      size="lg"
                       onClick={async () => {
-                        if (await confirm({ title: `Remove ${b.name}'s birthday?`, description: `${MONTHS[b.month - 1]} ${b.day} stops coming back each year.`, confirmLabel: 'Remove', destructive: true })) removeBirthday(b.id)
+                        if (await confirm({ title: `Delete ${b.name}'s birthday?`, description: `${MONTHS[b.month - 1]} ${b.day} stops coming back each year.`, confirmLabel: 'Delete', destructive: true })) removeBirthday(b.id)
                       }}
-                      aria-label={`Remove ${b.name}`}
-                      className="shrink-0 text-fg-2 reveal hover:text-danger-text"
+                      aria-label={`Delete ${b.name}'s birthday`}
                     >
-                      ×
-                    </button>
+                      Delete
+                    </Button>
                   )}
                 </li>
               ))}
