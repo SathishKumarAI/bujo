@@ -377,16 +377,18 @@ describe('Coaching on a phone', () => {
 describe('Collections on a phone', () => {
   // The failures: three always-open add forms (one wrapped into a jumble
   // around its heading), and deletes that removed on the first tap.
-  it('adds a collection from a sheet, and deleting it asks first', async () => {
+  it('adds a collection from a one-field form, and deleting it asks first', async () => {
     phone()
     vi.stubGlobal('confirm', () => false)
     wrap(<Collections />)
-    expect(screen.queryByRole('textbox', { name: 'Collection name' })).toBeNull()
+    expect(screen.queryByRole('textbox', { name: 'Name of the new collection' })).toBeNull()
     await userEvent.click(screen.getByRole('button', { name: 'New collection' }))
-    await userEvent.type(screen.getByRole('textbox', { name: 'Collection name' }), 'Packing list{Enter}')
-    await userEvent.click(screen.getByRole('button', { name: 'Delete Packing list' }))
+    await userEvent.type(screen.getByRole('textbox', { name: 'Name of the new collection' }), 'Packing list{Enter}')
+    // The new list is a tile; opening it shows its panel with Delete.
+    await userEvent.click(screen.getByRole('button', { name: /Packing list/, expanded: false }))
+    await userEvent.click(screen.getByRole('button', { name: 'Delete' }))
     // The confirm said no, so it is still there.
-    expect(screen.getByRole('button', { name: /Packing list/, expanded: false })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /Packing list/, expanded: true })).toBeTruthy()
   })
 })
 

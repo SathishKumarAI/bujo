@@ -39,7 +39,7 @@ export function Collections() {
   const openList = (o: OpenList) => {
     setOpen(o)
     // A frame later, once the panel exists.
-    if (o) setTimeout(() => document.getElementById('collections-open')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 0)
+    if (o) setTimeout(() => document.getElementById('collections-open')?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' }), 0)
   }
 
   return (

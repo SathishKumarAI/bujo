@@ -188,7 +188,7 @@ export function BookDetails({ book }: { book: Book }) {
               <li key={i} className="flex items-center gap-3 py-1 text-body text-fg-1">
                 <span className="shrink-0 text-label text-fg-2">{prettyDay(l.date)}</span>
                 <span className="min-w-0 flex-1">{l.text}</span>
-                <Button variant="ghost" size="sm" onClick={() => store.removeBookLearning(book.id, i)} aria-label={`Remove learning: ${l.text}`}>
+                <Button variant="ghost" size="lg" onClick={() => store.removeBookLearning(book.id, i)} aria-label={`Remove learning: ${l.text}`}>
                   Remove
                 </Button>
               </li>

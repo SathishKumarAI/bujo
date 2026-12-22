@@ -62,7 +62,7 @@ export function Mindset() {
   const openLibrary = () => {
     setLibraryOpen(true)
     // A frame later, once the section exists.
-    setTimeout(() => document.getElementById('mindset-library')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 0)
+    setTimeout(() => document.getElementById('mindset-library')?.scrollIntoView?.({ behavior: 'smooth', block: 'start' }), 0)
   }
 
   const toggleFocus = (principleId: string) => {
@@ -88,7 +88,7 @@ export function Mindset() {
       {/* Three across where there is room. A container query on the WRAPPER:
           an element cannot query itself. */}
       <div className="@container/mind">
-        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 @3xl/mind:grid-cols-3">
+        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 @3xl/mind:grid-cols-2 @5xl/mind:grid-cols-3">
           <DailyCard key={today} n={dailyCardFor(today).n} />
           <FocusSlots
             focus={focus}
