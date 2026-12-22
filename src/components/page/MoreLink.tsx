@@ -10,14 +10,19 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
  * `aria-expanded`, so `npm run a11y`'s `openFolds()` opens it before a scan
  * (a raw `<details>` would be invisible to the gate).
  */
-export function MoreLink({ label, openLabel, children, className = '' }: {
+export function MoreLink({ label, openLabel, children, className = '', open: openProp, onOpenChange }: {
   label: ReactNode
   /** What the link says while open. Defaults to `label`. */
   openLabel?: ReactNode
   children: ReactNode
   className?: string
+  /** Drive it from the parent, when another control on the page opens it too. */
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
 }) {
-  const [open, setOpen] = useState(false)
+  const [openState, setOpenState] = useState(false)
+  const open = openProp ?? openState
+  const setOpen = (next: boolean) => { setOpenState(next); onOpenChange?.(next) }
   const id = useId()
   const panel = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -30,7 +35,7 @@ export function MoreLink({ label, openLabel, children, className = '' }: {
         type="button"
         aria-expanded={open}
         aria-controls={id}
-        onClick={() => setOpen((o) => !o)}
+        onClick={() => setOpen(!open)}
         className="inline-flex min-h-11 items-center text-left text-body font-semibold text-sec-text underline-offset-4 hover:underline"
       >
         {open ? openLabel ?? label : label}
