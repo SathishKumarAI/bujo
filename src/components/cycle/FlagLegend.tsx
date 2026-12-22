@@ -128,7 +128,7 @@ export function FlagLegend() {
               width the act column takes. The count is the honest short form
               of the list that used to wrap here: five flags, five mucus
               stages, three LH results. */}
-          <span className="ml-auto min-w-0 truncate text-label text-fg-2">
+          <span className="ml-auto min-w-0 text-right text-label text-fg-2">
             {open ? 'tap to close' : 'what every mark means'}
           </span>
         </button>

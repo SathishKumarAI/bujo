@@ -1,5 +1,11 @@
 # One chrome: the top bar comes down, the rail takes everything
 
+> **Superseded on desktop, 2026-12-22.** The round two redesign put a top
+> bar back (`shell/SectionBar.tsx`) with a colored page header
+> (`shell/PageHeader.tsx`), and `SideRail` is no longer rendered. This page
+> records why the rail was chosen in December; `shell/README.md` has the
+> current map.
+
 Asked for directly: *"take down the top nav bar and move all features to the
 sidebar."* Written before any code, because three things about this are not
 obvious from looking at the screen, and one of them is a hard blocker that has

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { OPEN_QUICK_ADD, OPEN_RELAY } from '../../lib/panelEvents'
 import { TooltipProvider } from '../ui/tooltip'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog'
@@ -8,14 +8,13 @@ import { BottomNav } from './BottomNav'
 import { CaptureBar } from '../CaptureBar'
 import { MilestoneToast } from '../MilestoneToast'
 import { ServerSync } from '../ServerSync'
-import { SideRail } from './SideRail'
+import { SectionBar } from './SectionBar'
 import { AccountSync } from '../AccountSync'
 import { Toasts } from '../Toasts'
 import { VoiceAgent } from '../VoiceAgent'
 import { CaptureReceipt } from '../CaptureReceipt'
 import { ShortcutHelp } from '../ShortcutHelp'
 import { useHotkeys, useLeaderKey } from '../../lib/useHotkeys'
-import { useJournal } from '../../store'
 import { useCursor } from './cursor'
 import { useDevice } from './device'
 import { useHeaderHeight } from './useHeaderHeight'
@@ -68,7 +67,6 @@ export function AppShell({
   const [quickText, setQuickText] = useState('')
   const [talkOpen, setTalkOpen] = useState(false)
   const [helpOpen, setHelpOpen] = useState(false)
-  const { data, setSettings } = useJournal()
   const { day } = useCursor()
   // The focus timer's single completion owner. Mounted here because the
   // shell is the one place guaranteed to exist exactly once — both the rail
@@ -82,13 +80,9 @@ export function AppShell({
   // still go anywhere; the bar's 5rem goes back to the exercises.
   const tabBar = isMobile && !NO_TAB_BAR.includes(view)
 
-  // Desktop rail visibility. `useJournal` rather than local state: the whole
-  // point is that the choice survives a reload.
-  const railHidden = !!data.settings.railHidden
-  const toggleRail = useCallback(
-    () => setSettings({ railHidden: !data.settings.railHidden }),
-    [data.settings.railHidden, setSettings],
-  )
+  // No rail since the round two top bar (`SectionBar`, 2026-12-22), so no
+  // rail toggle and no Ctrl+B. `settings.railHidden` stays in the saved
+  // format, unread.
   useHeaderHeight()
 
   // `<html data-section>` picks the section color (`styles/sections.css`).
@@ -101,24 +95,6 @@ export function AppShell({
   // Single-key shortcuts. ⌘K (palette) and ⌘Z (undo) are chords, so they stay
   // where they are — these are the bare keys, which need the typing/dialog
   // guards that useHotkeys provides.
-  // ⌘B / Ctrl-B toggles the rail. A CHORD, so it cannot live in `useHotkeys`
-  // — that hook deliberately ignores anything with a modifier, because its
-  // keys are bare letters that must not fire while you are typing. Bound the
-  // way the palette binds ⌘K, next to it.
-  //
-  // ⌘B is the VS Code / Notion convention for exactly this control. It does
-  // not collide with the `g b` leader chord: that is a bare `g` then a bare
-  // `b`, and this is a modified `b`.
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'b') {
-        e.preventDefault()
-        toggleRail()
-      }
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [toggleRail])
 
   // Search or add opens the two older tools it does not replace on its own:
   // Quick add's templates and field editor, and Ask Relay's several-at-once.
@@ -183,7 +159,6 @@ export function AppShell({
           Below `md` this is unchanged: the rail is `hidden md:flex`, so the
           row has one child and the header spans it exactly as before. */}
       <div className="flex min-h-screen">
-        {!railHidden && <SideRail view={view} gates={gates} onNavigate={onNavigate} onCommand={onCommand} onToggleRail={toggleRail} />}
 
         {/* `min-w-0` is load-bearing and was not needed before this row
             existed. A flex item’s `min-width: auto` resolves to its
@@ -195,9 +170,8 @@ export function AppShell({
             horizontal scrollbar on every view, with `overflow-x-clip`
             clipping nothing because the box it clips had itself grown. */}
         <div className="flex min-w-0 flex-1 flex-col">
+          <SectionBar view={view} gates={gates} onNavigate={onNavigate} onCommand={onCommand} />
           <TopBar
-            railHidden={railHidden}
-            onToggleRail={toggleRail}
             view={view}
             gates={gates}
             onNavigate={onNavigate}
@@ -213,7 +187,7 @@ export function AppShell({
               is `md:hidden` now. It carries the page title, the date cursor
               and, while the rail is away, the control that brings it back.
               See docs/SHELL-ONE-CHROME.md. */}
-          <PageHeader view={view} railHidden={railHidden} onToggleRail={toggleRail} />
+          <PageHeader view={view} gates={gates} onNavigate={onNavigate} />
 
           <CaptureReceipt />
 

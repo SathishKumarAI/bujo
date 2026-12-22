@@ -3,7 +3,6 @@ import { Icon } from '@/components/Icon'
 import { SHELL_SCOPE } from '../../lib/onePrimary'
 import { Button } from '../ui/button'
 import { Brand } from './Brand'
-import { RailToggle } from './RailToggle'
 import { AccountMenu } from './AccountMenu'
 import { SectionTabs } from './SectionTabs'
 import { HeaderRail } from './topbar/HeaderRail'
@@ -59,17 +58,12 @@ export function TopBar({
   onNavigate,
   onQuickAdd,
   onCommand,
-  railHidden,
-  onToggleRail,
 }: {
   view: ViewId
   gates: SectionGates
   onNavigate: (id: ViewId) => void
   onQuickAdd: () => void
   onCommand: () => void
-  /** Desktop only: whether `SideRail` is collapsed away right now. */
-  railHidden: boolean
-  onToggleRail: () => void
 }) {
   const chrome = VIEW_CHROME[view]
   const current = sectionOf(view)
@@ -116,17 +110,6 @@ export function TopBar({
             Plain `1fr` is `minmax(auto,1fr)`, which floors each outer column
             at its content. */}
         <div className="flex items-center gap-3 px-4 pb-2">
-          {/* The rail toggle, ONLY while the rail is away.
-
-              When the rail is open it carries its own copy in its head, next
-              to Search — a control belongs on the thing it operates. This is
-              the other half: once the rail is `display: none` so is that copy,
-              and something has to be able to bring it back. Same component,
-              same label, same `aria-pressed`; `railHidden` decides which of
-              the two renders, so they cannot both appear.
-
-              Desktop only — there is no rail below `md`. */}
-          {railHidden && <RailToggle hidden onToggle={onToggleRail} className="hidden md:inline-flex" />}
 
           {/* Phone only: on desktop the rail’s head carries it. One component,
               two placements, never both visible — see `Brand.tsx`. */}

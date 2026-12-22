@@ -11,13 +11,14 @@ The header's individual controls live one level down in
 | Which sections exist, which tabs they hold, what a gate hides | `sections.ts` |
 | A page's title, subtitle, ⓘ help text, whether it has a date cursor | `viewChrome.ts` |
 | Page frame, `<main>`, quick-add dialog, global hotkeys | `AppShell.tsx` |
-| The desktop left rail — width, what it stacks, where it sticks | `SideRail.tsx` |
-| Hiding the rail by clicking its empty column or over-scrolling it | `railGestures.ts` — the thresholds; `SideRail.tsx` wires them |
-| The five section links, active treatment, where a section click lands | `SectionNav.tsx` — the rail’s upper half |
+| The desktop top bar: Cadence, the five sections, Search or add, Settings, the corner menu | `SectionBar.tsx` |
+| The desktop colored page header: title, subtitle, tabs, date cursor | `PageHeader.tsx` (colors: `.page-banner`, `.banner-tab` in `styles/sections.css`) |
+| Which section color a page uses | `AppShell.tsx` sets `<html data-section>` from `sectionOf(view)` |
+| The five section links, active treatment, where a section click lands | `SectionNav.tsx` (`horizontal` in the top bar) |
 | The two header rows and their order | `TopBar.tsx` (+ `topbar/`) |
 | The PHONE header: ☰ · tab strip · Search or add; `TopBar` hands off to it on `useDevice() === 'mobile'` | `PhoneTopBar.tsx` (strip + 44px floor: `.phone-bar`, `.phone-strip` in `styles/phone.css`) |
 | What the phone ☰ sheet holds | `PhoneMenu.tsx` — a row the desktop `AccountMenu` gains that a phone needs goes in BOTH |
-| The section’s tabs — stacked in the rail, a scrolling row on a phone | `SectionTabs.tsx` |
+| The section’s tabs: pills in the page header (`banner`), a scrolling row on a phone | `SectionTabs.tsx` |
 | The phone tab bar | `BottomNav.tsx` |
 | When either bar hides on scroll | `useHideOnScroll.ts` |
 | Publishing the header's height as `--header-h` | `useHeaderHeight.ts` |
@@ -31,6 +32,15 @@ The header's individual controls live one level down in
 | Year/month jump popover behind the date label | `DateJumpPicker.tsx` |
 
 ## Decisions worth keeping
+
+- **The top bar replaced the rail (2026-12-22, round two redesign step 3).**
+  `SideRail` is no longer rendered; the brief moves its sections to
+  `SectionBar`, its tabs into the colored `PageHeader`, its focus timer to
+  Mind, Focus, its sync pill to Settings and its streak to Insights. The
+  boundary is CSS `md`, not `useDevice()`: a touch tablet at 768 to 1023px is
+  "mobile" to `useDevice()`, and `PhoneTopBar` is `md:hidden`, so a device
+  gate left that tablet with no navigation (measured at 800px, coarse
+  pointer). The bullet below is the history it supersedes.
 
 - **The rail is back, and it replaced the nav rows rather than joining them.**
   Desktop navigation is `SideRail` (sections + the section’s tabs, 208px,

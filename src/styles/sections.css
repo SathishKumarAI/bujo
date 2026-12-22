@@ -65,3 +65,27 @@
   --color-sec-fill: var(--sec-fill);
   --color-sec-on-fill: var(--sec-on-fill);
 }
+
+/* ── The colored page header (`shell/PageHeader.tsx`) ───────────────────────
+   White text on the section's deep color in every theme. Its tabs are 14%
+   white over the deep color (20% on hover), the current one white with the
+   deep color as text. `npm run contrast` checks white on the hover mix, the
+   lightest of the three: 5.01:1 at worst (Body). */
+.page-banner {
+  background: var(--sec-deep);
+  color: #ffffff;
+}
+.banner-tab {
+  background: color-mix(in oklab, #ffffff 14%, var(--sec-deep));
+  color: #ffffff;
+}
+.banner-tab:hover {
+  background: color-mix(in oklab, #ffffff 20%, var(--sec-deep));
+}
+.banner-tab.banner-tab-on {
+  background: #ffffff;
+  color: var(--sec-deep);
+}
+.page-banner :focus-visible {
+  outline-color: #ffffff;
+}

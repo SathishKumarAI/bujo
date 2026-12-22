@@ -94,7 +94,7 @@ export function DayMore({ entry, onPatch, fertilityFirst = false }: {
             asked for by name, and energy sits beside mood in the panel and in
             the summary, so it is the one word that costs nothing to drop. */}
         <span className="shrink-0 text-body font-medium text-fg-1">Mood, mucus, LH &amp; more</span>
-        <span className="ml-auto min-w-0 truncate text-label text-fg-2">
+        <span className="ml-auto min-w-0 text-right text-label text-fg-2">
           {isOpen && !phone ? 'tap to close' : (summary(entry, phone) || 'tap to add')}
         </span>
 

@@ -38,12 +38,16 @@ export function SectionTabs({
   gates,
   onNavigate,
   vertical = false,
+  banner = false,
 }: {
   view: ViewId
   gates: SectionGates
   onNavigate: (id: ViewId) => void
   /** Stack the tabs - the rail form. Same list, same hrefs, one source. */
   vertical?: boolean
+  /** Inside the colored `PageHeader`: pills that wrap, the current one white
+   *  (round two redesign, `.banner-tab` in `styles/sections.css`). */
+  banner?: boolean
 }) {
   const rowRef = useRef<HTMLElement>(null)
   const activeRef = useRef<HTMLAnchorElement>(null)
@@ -120,12 +124,12 @@ export function SectionTabs({
     const ro = new ResizeObserver(reveal)
     ro.observe(sc)
     return () => { live = false; cancelAnimationFrame(id); ro.disconnect() }
-  }, [vertical, view, gates.cycle, gates.nofap])
+  }, [vertical, banner, view, gates.cycle, gates.nofap])
 
   useEffect(() => {
     const row = rowRef.current
     const a = activeRef.current
-    if (!row || !a || vertical) return
+    if (!row || !a || vertical || banner) return
     const centre = () => {
       const rr = row.getBoundingClientRect()
       const ar = a.getBoundingClientRect()
@@ -144,7 +148,7 @@ export function SectionTabs({
     const ro = new ResizeObserver(centre)
     ro.observe(row)
     return () => { live = false; cancelAnimationFrame(id); ro.disconnect() }
-  }, [vertical, view, gates.cycle, gates.nofap])
+  }, [vertical, banner, view, gates.cycle, gates.nofap])
 
   const section = sectionOf(view)
   if (!section) return null
@@ -169,7 +173,9 @@ export function SectionTabs({
       // and `-ml-3`, which cancels the first tab's own `px-3` so its label
       // starts on the header's 16px gutter, level with the content beneath it.
       className={
-        vertical
+        banner
+          ? 'flex min-w-0 flex-wrap gap-2'
+          : vertical
           // `border-t` here rather than in `SideRail`: the rule has to exist
           // exactly when this list does, and this component returns null
           // below two tabs.
@@ -241,13 +247,17 @@ export function SectionTabs({
             // resolve to 0 the moment free space is negative; `justify-center`
             // does not. Reach for the margins if you ever centre an
             // overflowing row again.
-            className={`inline-flex flex-none items-center rounded-control px-3 text-body font-medium whitespace-nowrap transition-colors ${
-              vertical ? 'min-h-8' : 'my-1 min-h-11'
-            } ${
-              active
-                ? 'bg-ink-2 text-foreground shadow-raise'
-                : 'text-fg-2 hover:bg-ink-2 hover:text-fg-1'
-            }`}
+            className={
+              banner
+                ? `banner-tab inline-flex min-h-11 flex-none items-center rounded-pill px-4 font-medium whitespace-nowrap transition-colors${active ? ' banner-tab-on' : ''}`
+                : `inline-flex flex-none items-center rounded-control px-3 text-body font-medium whitespace-nowrap transition-colors ${
+                    vertical ? 'min-h-8' : 'my-1 min-h-11'
+                  } ${
+                    active
+                      ? 'bg-ink-2 text-foreground shadow-raise'
+                      : 'text-fg-2 hover:bg-ink-2 hover:text-fg-1'
+                  }`
+            }
           >
             {t.label}
           </a>

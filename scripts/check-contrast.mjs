@@ -350,6 +350,8 @@ for (const theme of themes) {
     const r = light
       ? { header: ratio('#ffffff', deep), button: ratio('#ffffff', deep), 'text/soft': ratio(deep, soft), 'text/card': ratio(deep, card) }
       : { header: ratio('#ffffff', deep), button: ratio(deep, tint), 'text/soft': ratio(tint, mixOklab(deep, card, 40)), 'text/card': ratio(tint, card) }
+    // The page header's tabs, every theme: white on 20% white over deep (hover).
+    r['header tab'] = ratio('#ffffff', mixOklab('#ffffff', deep, 20))
     const [pair, worst] = Object.entries(r).sort((a, b) => a[1] - b[1])[0]
     if (worst < FLOOR) problems.push(`${theme} · ${sec} section: ${pair} is ${worst.toFixed(2)}:1 — needs ${FLOOR}`)
     cells.push(`${sec} ${worst.toFixed(2)}${worst < FLOOR ? '!' : ''}`)
