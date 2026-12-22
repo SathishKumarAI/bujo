@@ -1,0 +1,21 @@
+# src/styles
+
+Global CSS, imported once from `src/index.css`. Each file says in its header
+what it owns and what it does not.
+
+| Change | File |
+|---|---|
+| A theme's palette, a new theme, the card and control surfaces | `../index.css` (one `:root[data-theme]` block per theme) and `../lib/colors.ts` (the same palette for `cat()`) |
+| A section's color (Today, Plan, Body, Mind, Insights) in every theme | `sections.css` |
+| What a color, size, radius or shadow is FOR (`fg-1`, `brand`, `text-body`, `rounded-card`) | `tokens.css` |
+| The three-zone page layout of the Body pages | `layout.css` |
+| One section per screen | `section-screen.css` |
+| Phone forms, inset groups, segmented controls, sheets | `phone.css` |
+| The phone exercise card | `phone-exercise.css` |
+| Settings rows on every device | `phone-settings.css` |
+| The phone Help page | `phone-help.css` |
+| Rest clock and interval timer controls | `phone-timer.css` |
+| Tap feedback and reveal motion | `touch-motion.css` |
+
+`npm run contrast` checks `index.css`, `lib/colors.ts` and `sections.css`
+together: change a color in one and run it.

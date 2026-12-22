@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { cat, setActiveTheme, washStyle, onAccent, readableOn, cardSurface, HABIT_COLORS } from './colors'
 
-const THEMES = ['mocha', 'latte', 'neon', 'vscode', 'dawn', 'clay', 'claydark']
+const THEMES = ['mocha', 'latte', 'neon', 'vscode', 'dawn', 'clay', 'claydark', 'cadence']
 const ACCENTS = ['rosewater', 'flamingo', 'pink', 'mauve', 'red', 'maroon', 'peach', 'yellow', 'green', 'teal', 'sky', 'sapphire', 'blue', 'lavender']
 
 const rgb = (hex: string): [number, number, number] => {

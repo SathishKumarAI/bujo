@@ -101,7 +101,7 @@
 }
 
 :root[data-theme='latte'] .seg.settings-tabs > button[data-state='active'],
-:root[data-theme='clay'] .seg.settings-tabs > button[data-state='active'], :root[data-theme='dawn'] .seg.settings-tabs > button[data-state='active'] {
+:root[data-theme='cadence'] .seg.settings-tabs > button[data-state='active'], :root[data-theme='clay'] .seg.settings-tabs > button[data-state='active'], :root[data-theme='dawn'] .seg.settings-tabs > button[data-state='active'] {
   background: var(--color-ink-1);
 }
 

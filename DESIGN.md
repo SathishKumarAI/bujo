@@ -132,6 +132,26 @@ accent for Strength's set markers) and the fix moved maroon to rose, by
 hue, not lightness. Lavender in Clay is a muted plum: dawn's vivid violet
 read as a stray purple on ivory.
 
+## Cadence, the round two redesign (2026-12-22)
+
+Phase 2, step 1 of `docs/cadence-redesign.zip`: the color, type and spacing
+values, as an eighth theme (`cadence`), the default for new journals. A
+journal that chose a theme keeps it. The pages themselves change in the
+later steps.
+
+| Part | Value | Where |
+|---|---|---|
+| Ground | page `#f1f4f3`, white cards with no border and no shadow | `index.css` cadence block |
+| Text | `#16201d`, quiet `#53605b`, row line `#e4e9e7`, field border `#76837e` | same |
+| Accent | the current section's color, not one brand color | `styles/sections.css`, `<html data-section>` from `AppShell` |
+| Type | Figtree for everything; body 15, card title 19, nothing under 13 | cadence block (chart axis ticks are still 11px, fixed per page) |
+| Corners | cards 20px, controls 12px, on every width | same |
+
+Section colors exist in **every** theme, so the page header and main button
+built in the next steps work in all eight. Dark themes fill the main button
+with a light tint and deep text, because a deep fill on a dark card measured
+1.0 to 1.8:1. `npm run contrast` checks every section pair in every theme.
+
 ## Colour discipline
 
 One accent per theme. The other eight palette hues exist to **name a thing**

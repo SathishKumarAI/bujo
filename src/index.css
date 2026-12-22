@@ -11,8 +11,10 @@
 @import '@fontsource-variable/instrument-sans';
 @import '@fontsource-variable/jetbrains-mono';
 @import '@fontsource-variable/caveat';
+@import '@fontsource-variable/figtree';
 @import 'tailwindcss';
 @import './styles/tokens.css';
+@import './styles/sections.css';
 @import './styles/layout.css';
 @import './styles/section-screen.css';
 @import './styles/phone.css';
@@ -1226,6 +1228,101 @@ body.handwriting textarea {
 :root[data-theme='claydark'] :is(.text-answer, .text-display, .text-title) {
   font-family: var(--font-display);
   letter-spacing: -0.01em;
+}
+
+/* ── Cadence (light) ──────────────────────────────────────────────────────
+   Owner, 2026-12-22: "start phase 2" of the round two redesign
+   (`docs/cadence-redesign.zip`, design-tokens.css). A cool grey-green page,
+   white cards with no border and no shadow, one font (Figtree), 20px card
+   and 12px control corners, nothing under 13px. The accent is not one color:
+   it is the current section's (`styles/sections.css`), so the main button and
+   the focus ring follow Today, Plan, Body, Mind or Insights.
+   The other accents are latte's, which clear 4.5 on this page and card. */
+:root[data-theme='cadence'] {
+  --color-text: #16201d;
+  --color-subtext1: #33403b;
+  --color-subtext0: #53605b;
+  --color-overlay2: #8a9692;
+  --color-overlay1: #5d6a65;
+  --color-overlay0: #53605b;
+  --color-surface2: #cfd8d4;
+  --color-surface1: #e4e9e7;
+  --color-surface0: #f1f4f3;
+  --color-base: #f1f4f3;
+  --color-mantle: #ffffff;
+  --color-crust: #e4e9e7;
+  --color-mauve: #6c4cf0;
+  --color-lavender: #7053e6;
+  --color-blue: #165fc1;
+  --color-sapphire: #1967d2;
+  --color-sky: #165fc1;
+  --color-teal: #006d62;
+  --color-green: #187232;
+  --color-red: #b8291f;
+  --color-maroon: #c5221f;
+  --color-peach: #9b4c07;
+  --color-yellow: #816c03;
+  --color-pink: #d01884;
+  --color-rosewater: #985f4b;
+  --color-flamingo: #b54a58;
+
+  --border-hairline: #e4e9e7;
+  --border: var(--border-hairline);
+  /* The brief's field border: 3.9:1 on the white card, over the 3.0 floor. */
+  --input: #76837e;
+  --card: var(--color-mantle);
+  --popover: var(--color-mantle);
+  --muted: var(--color-surface0);
+  --accent: var(--color-surface1);
+  --ctl-ring: var(--color-surface2);
+  --edge-light: transparent;
+  --edge-light-hover: transparent;
+  --shadow-ink: rgb(22 32 29 / 0.12);
+  --shadow-ink-strong: rgb(22 32 29 / 0.08);
+  --fg-3: var(--color-overlay1);
+  --danger-text: #ae261d;
+
+  /* The section is the accent. A chosen accent in Settings still wins: it is
+     an inline `--primary` on the root. */
+  --primary: var(--sec-fill);
+  --primary-foreground: var(--sec-on-fill);
+  --brand-text: var(--sec-text);
+  --ring: var(--sec-deep);
+  --color-brand-wash: var(--sec-soft);
+  --color-brand-wash-hover: color-mix(in oklab, var(--sec-deep) 10%, var(--sec-soft));
+
+  --font-sans: 'Figtree Variable', system-ui, 'Segoe UI', Roboto, sans-serif;
+  --font-display: var(--font-sans);
+  --font-mono: var(--font-sans);
+
+  /* One size set on every width (over the desktop density tier): body 15,
+     card title 19, and the caption step lifted to the 13px floor. */
+  --radius-card: 1.25rem;
+  --radius-control: 0.75rem;
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.55;
+  --text-heading: 1.1875rem;
+  --text-heading--line-height: 1.35;
+  --text-caption: 0.8125rem;
+  --text-caption--line-height: 1.45;
+  --text-micro: 0.8125rem;
+  --text-micro--line-height: 1.3;
+}
+/* Cards carry no border and no shadow; the white on grey separates them. */
+:root[data-theme='cadence'] .card-3d,
+:root[data-theme='cadence'] .card-3d:hover {
+  box-shadow: none;
+  transform: none;
+}
+:root[data-theme='cadence'] .press-3d {
+  box-shadow: 0 1px 2px 0 rgb(22 32 29 / 0.10);
+}
+:root[data-theme='cadence'] .press-3d:active {
+  box-shadow: 0 1px 1px 0 rgb(22 32 29 / 0.08);
+}
+:root[data-theme='cadence'] .side-rail {
+  background-color: var(--color-card);
+  border-right-color: transparent;
 }
 /* Readable long-form "doc" typography — GitHub-pages-style prose for Help and
    other content pages. Comfortable measure, generous line-height, styled

@@ -1,0 +1,67 @@
+/*
+  ── Section colors ──────────────────────────────────────────────────────────
+
+  Owns: one color per section (Today, Plan, Body, Mind, Insights), in every
+  theme. Does NOT own the theme palettes (`index.css`) or what a color is for
+  elsewhere (`tokens.css`).
+
+  From the round two redesign (`docs/cadence-redesign.zip`, design-tokens.css):
+  the selected section, the page header and the main button use the section's
+  color. `AppShell` writes `<html data-section>` from `sectionOf(view)`;
+  Settings and every page outside the five sections use the Insights color,
+  as the brief says.
+
+  Five roles, so a call site never picks a light or dark value itself:
+
+  | Token | For | Light themes | Dark themes |
+  |---|---|---|---|
+  | `sec-deep` | page header ground, white text on it | deep | deep |
+  | `sec-fill` / `sec-on-fill` | the one filled main button | deep / white | light tint / deep |
+  | `sec-soft` | second buttons, tiles, selected rows | soft | deep mixed into the card |
+  | `sec-text` | links and text on the card or on `sec-soft` | deep | light tint |
+  | `sec-mid` | chart bars | mid | mid |
+
+  Why dark themes differ: a deep fill on a dark card measured 1.0 to 1.8:1,
+  so the button would not read as a button. The light tint with deep text is
+  5.5 to 9.0:1. `npm run contrast` checks every pair below in every theme; a
+  new section or a new value here needs no other edit for that check.
+*/
+:root {
+  --today-deep: #1f3a8a;    --today-soft: #e8edfb;    --today-mid: #8fa3dd;
+  --plan-deep: #7c3d00;     --plan-soft: #fbeedd;     --plan-mid: #c9996a;
+  --body-deep: #0b5a48;     --body-soft: #e0f1ec;     --body-mid: #6fae9b;
+  --mind-deep: #4a2a8a;     --mind-soft: #eee8fb;     --mind-mid: #a993d8;
+  --insights-deep: #20302b; --insights-soft: #e7ecea; --insights-mid: #8a9e97;
+
+  --sec-deep: var(--today-deep);
+  --sec-soft-light: var(--today-soft);
+  --sec-mid: var(--today-mid);
+
+  /* Dark by default, because `:root` is mocha. The light themes are below. */
+  --sec-tint: color-mix(in oklab, var(--sec-mid) 45%, white);
+  --sec-soft: color-mix(in oklab, var(--sec-deep) 40%, var(--card));
+  --sec-text: var(--sec-tint);
+  --sec-fill: var(--sec-tint);
+  --sec-on-fill: var(--sec-deep);
+}
+
+:root[data-section='plan'] { --sec-deep: var(--plan-deep); --sec-soft-light: var(--plan-soft); --sec-mid: var(--plan-mid); }
+:root[data-section='body'] { --sec-deep: var(--body-deep); --sec-soft-light: var(--body-soft); --sec-mid: var(--body-mid); }
+:root[data-section='mind'] { --sec-deep: var(--mind-deep); --sec-soft-light: var(--mind-soft); --sec-mid: var(--mind-mid); }
+:root[data-section='insights'] { --sec-deep: var(--insights-deep); --sec-soft-light: var(--insights-soft); --sec-mid: var(--insights-mid); }
+
+:root:is([data-theme='latte'], [data-theme='dawn'], [data-theme='clay'], [data-theme='cadence']) {
+  --sec-soft: var(--sec-soft-light);
+  --sec-text: var(--sec-deep);
+  --sec-fill: var(--sec-deep);
+  --sec-on-fill: #ffffff;
+}
+
+@theme {
+  --color-sec-deep: var(--sec-deep);
+  --color-sec-soft: var(--sec-soft);
+  --color-sec-mid: var(--sec-mid);
+  --color-sec-text: var(--sec-text);
+  --color-sec-fill: var(--sec-fill);
+  --color-sec-on-fill: var(--sec-on-fill);
+}

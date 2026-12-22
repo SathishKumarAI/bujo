@@ -19,7 +19,7 @@ import { useJournal } from '../../store'
 import { useCursor } from './cursor'
 import { useDevice } from './device'
 import { useHeaderHeight } from './useHeaderHeight'
-import { EXTRA_JUMPS, SECTIONS, landingOf, type SectionGates } from './sections'
+import { EXTRA_JUMPS, SECTIONS, landingOf, sectionOf, type SectionGates } from './sections'
 import type { ViewId } from './viewChrome'
 
 /** Phone pages drawn without the bottom tab bar: the workout days. */
@@ -90,6 +90,13 @@ export function AppShell({
     [data.settings.railHidden, setSettings],
   )
   useHeaderHeight()
+
+  // `<html data-section>` picks the section color (`styles/sections.css`).
+  // A page outside the five sections, Settings among them, uses Insights'.
+  const section = sectionOf(view) ?? 'insights'
+  useEffect(() => {
+    document.documentElement.dataset.section = section
+  }, [section])
 
   // Single-key shortcuts. ⌘K (palette) and ⌘Z (undo) are chords, so they stay
   // where they are — these are the bare keys, which need the typing/dialog
