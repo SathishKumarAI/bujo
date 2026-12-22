@@ -33,7 +33,10 @@ export function PageHeaderSlot({ status, action }: { status?: ReactNode; action?
   if (!status && !action) return null
   const body = (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-      {status && <p className="min-w-0 flex-1 text-body">{status}</p>}
+      {/* A 16rem basis, not `flex-1` alone: beside a wide action (Mindset's
+          two buttons) a zero basis squeezed the status to 66px on a phone and
+          its words overflowed (CI clipped-text). Now the action wraps below. */}
+      {status && <p className="min-w-0 flex-[1_1_16rem] text-body">{status}</p>}
       {action && <div className="banner-action shrink-0">{action}</div>}
     </div>
   )
