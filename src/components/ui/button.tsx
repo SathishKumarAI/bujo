@@ -6,9 +6,17 @@ import { cn } from "@/lib/cn"
 import { registerPrimary } from "@/lib/onePrimary"
 
 /**
- * BUTTON · four variants, three heights, no solid accent fill anywhere.
+ * BUTTON · four variants, three heights.
  *
- * The fill is gone on purpose. This app had 37 solid-accent buttons, an accent
+ * **Since 2026-12-22 (the round two redesign, `styles/sections.css`) the
+ * primary IS a solid fill again, in the section's color**, and secondary is
+ * the section's soft fill with its color as text. What made the old solid
+ * fill wrong was 37 of them per screen plus an accent rail; the one-primary
+ * budget (`registerPrimary`) and a section color that also names where you
+ * are answer that. Neither carries a shadow: the redesign is flat, and the
+ * fill is the boundary. The history below is why the fill was retired once.
+ *
+ * The fill was gone on purpose. This app had 37 solid-accent buttons, an accent
  * nav rail, accent icons and accent pills all on screen at once — the accent
  * was competing with itself, so nothing read as *the* action. The one loud
  * button on a screen is **tonal**: accent wash background, accent-as-text
@@ -64,14 +72,18 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        primary: "bg-brand-wash text-brand-text shadow-raise hover:bg-brand-wash-hover",
+        // Hover lifts rather than recolors: a lighter fill would spend the
+        // label's contrast in the dark themes, where the fill is a light tint.
+        primary: "bg-sec-fill text-sec-on-fill hover:shadow-lift",
         // A FILL, not an outline. This was `border border-line-strong
         // bg-transparent` — a hairline rectangle on the page colour, which is
         // the single most-repeated control in the app and the one that made
         // every screen read as a 1990s form. It now sits a rung above whatever
         // contains it and carries the same raise as a card, so it looks like
         // something you can press. No border: the fill separates it.
-        secondary: "bg-ink-2 text-fg-1 shadow-raise hover:bg-ink-3",
+        // Since 2026-12-22 the soft section fill, with the section's color as
+        // text (`npm run contrast` checks the pair in every theme).
+        secondary: "bg-sec-soft text-sec-text hover:shadow-raise",
         ghost: "bg-transparent text-fg-2 hover:bg-ink-2 hover:text-fg-1",
         danger: "bg-transparent text-danger-text hover:bg-danger-wash",
       },

@@ -268,10 +268,10 @@ export function ActivityForm({
         />
       </DisclosureRow>
 
-      {/* The page's one accent-filled control. */}
+      {/* The page's one filled main button (redesign round two). */}
       {/* Shows its own receipt: a ring, then a check, on the button the thumb
           is already on (`ui/stateful`). */}
-      <StatefulButton variant="secondary" onClick={onSubmit} className="press-3d w-full">
+      <StatefulButton variant="primary" size="lg" onClick={onSubmit} className="press-3d w-full">
         {submitLabel}
       </StatefulButton>
       <p className="sr-only">Logging {labelOf(activity)}</p>

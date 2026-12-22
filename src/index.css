@@ -1299,6 +1299,8 @@ body.handwriting textarea {
      card title 19, and the caption step lifted to the 13px floor. */
   --radius-card: 1.25rem;
   --radius-control: 0.75rem;
+  /* The brief's 48px button; `md` and `sm` stay, so dense rows keep fitting. */
+  --h-control-lg: 3rem;
   --text-body: 0.9375rem;
   --text-body--line-height: 1.55;
   --text-heading: 1.1875rem;
