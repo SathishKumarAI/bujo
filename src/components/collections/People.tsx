@@ -12,7 +12,8 @@ import { useDevice } from '../shell/device'
 import { useConfirm } from '../ConfirmDialog'
 
 /**
- * People — friends and birthdays, as one band with two cells.
+ * People: friends and birthdays, as one band with two cells and ONE add
+ * form ("Add a person") that writes both records.
  *
  * This replaces `components/FriendsCard.tsx`, which had exactly one call site
  * (this page) and existed only because the page was made of cards.
@@ -22,21 +23,19 @@ import { useConfirm } from '../ConfirmDialog'
  * scraping, no people-search, nothing fetched unless you ask.
  */
 export function People() {
-  const { data, addFriend, updateFriend, removeFriend, addBirthday, removeBirthday } = useJournal()
+  const { data, addFriend, updateFriend, removeFriend, addBirthday, removeBirthday, undo } = useJournal()
   const friends = [...(data.friends ?? [])].sort((a, b) => a.name.localeCompare(b.name))
 
   const [name, setName] = useState('')
+  const [month, setMonth] = useState(0) // 0 = no birthday given
+  const [day, setDay] = useState(1)
+  const [notes, setNotes] = useState('')
   const [gh, setGh] = useState('')
-  const [bday, setBday] = useState('')
   const [busy, setBusy] = useState(false)
 
   const phone = useDevice() === 'mobile'
   const confirm = useConfirm()
-  const [addingFriend, setAddingFriend] = useState(false)
-  const [addingBday, setAddingBday] = useState(false)
-  const [bName, setBName] = useState('')
-  const [month, setMonth] = useState(1)
-  const [day, setDay] = useState(1)
+  const [adding, setAdding] = useState(false)
 
   /** Days until a friend's next birthday, from "MM-DD" or "YYYY-MM-DD". */
   function daysToBirthday(b?: string): number | null {
@@ -51,6 +50,13 @@ export function People() {
     return Math.round((next.getTime() - startOfToday.getTime()) / 86_400_000)
   }
 
+  /**
+   * ONE form for a person (owner, 2026-12-22), and no new saved shape: the
+   * friend record the old "Add friend" wrote, plus, when a birthday is given,
+   * the birthday record the old "Add birthday" wrote. Both, because the
+   * calendar export (`lib/ics.ts`) reads only `birthdays`. The list dedupes
+   * the pair on person + date. Two store changes, so Undo steps back two.
+   */
   async function add() {
     if (!name.trim()) return
     setBusy(true)
@@ -61,14 +67,39 @@ export function People() {
         if (p) enrich = { avatar: p.avatar, bio: p.bio, company: p.company, links: p.htmlUrl ? [p.htmlUrl] : undefined }
         else notify.info('Added without a GitHub profile', 'That public profile could not be found, or GitHub rate-limited the lookup.')
       }
-      addFriend({ name: name.trim(), github: gh.trim() || undefined, birthday: bday || undefined, ...enrich })
+      const who = name.trim()
+      const md = month ? `${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}` : undefined
+      addFriend({ name: who, github: gh.trim() || undefined, birthday: md, notes: notes.trim() || undefined, ...enrich })
+      if (month) addBirthday({ name: who, month, day })
+      const steps = month ? 2 : 1
+      notify.undo(`${who} added`, () => { for (let i = 0; i < steps; i++) undo() })
       setName('')
+      setMonth(0)
+      setDay(1)
+      setNotes('')
       setGh('')
-      setBday('')
-      setAddingFriend(false)
+      setAdding(false)
     } finally {
       setBusy(false)
     }
+  }
+
+  /** The birthday record the one form wrote beside this friend, if any. */
+  function pairedBirthday(f: { name: string; birthday?: string }) {
+    if (!f.birthday) return undefined
+    const [m, d] = (f.birthday.length === 5 ? f.birthday : f.birthday.slice(5)).split('-').map(Number)
+    return data.birthdays.find((b) => b.name.trim().toLowerCase() === f.name.trim().toLowerCase() && b.month === m && b.day === d)
+  }
+
+  async function deletePerson(f: (typeof friends)[number]) {
+    // It removed on the first tap, with the birthday and profile.
+    if (!(await confirm({ title: `Delete ${f.name}?`, description: 'Their birthday and profile go with them.', confirmLabel: 'Delete', destructive: true }))) return
+    const paired = pairedBirthday(f)
+    removeFriend(f.id)
+    if (!paired) return
+    // The list shows one birthday for the pair, so the delete takes both.
+    removeBirthday(paired.id)
+    notify.undo(`${f.name} deleted`, () => { undo(); undo() })
   }
 
   async function reEnrich(id: string, handle: string) {
@@ -93,64 +124,47 @@ export function People() {
     .filter((b, i, all) => all.findIndex((o) => key(o) === key(b)) === i)
     .sort((a, b) => a.month - b.month || a.day - b.day)
 
-  /* On a phone each add form lives in a sheet behind an Add beside its
-     heading — two always-open forms were most of this page's phone height. */
+  /* On a phone the form lives in a sheet behind one Add beside the heading:
+     an always-open form was most of this page's phone height. */
   // Boxed 48px fields with visible labels (round two: a placeholder is not a
-  // label), and one labelled secondary button per form.
+  // label), and one labelled secondary button.
   const field = 'mt-1 h-12 w-full rounded-control border border-line-strong bg-transparent px-3 text-body text-fg-1'
-  const friendForm = (
+  const personForm = (
     <div className="grid gap-3">
+      <label className="text-label text-fg-2">
+        Name
+        <input value={name} onChange={(e) => setName(e.target.value)} className={field} />
+      </label>
       <div className="flex flex-wrap items-end gap-3">
-        <label className="min-w-[8rem] flex-1 text-label text-fg-2">
-          Friend's name
-          <input value={name} onChange={(e) => setName(e.target.value)} className={field} />
-        </label>
         <label className="min-w-[9rem] flex-1 text-label text-fg-2">
-          GitHub username, if any
-          <input value={gh} onChange={(e) => setGh(e.target.value)} className={field} />
+          Birthday month, if you know it
+          <select value={month} onChange={(e) => setMonth(Number(e.target.value))} className={field}>
+            <option value={0}>No birthday</option>
+            {MONTHS.map((m, i) => (
+              <option key={m} value={i + 1}>{m}</option>
+            ))}
+          </select>
+        </label>
+        <label className="text-label text-fg-2">
+          Day
+          <input type="number" inputMode="numeric" min={1} max={31} value={day} disabled={!month}
+            onChange={(e) => setDay(Number(e.target.value))} className={`${field} w-20`} />
         </label>
       </div>
-      <div className="flex flex-wrap items-end gap-3">
-        <label className="min-w-[9rem] flex-1 text-label text-fg-2">
-          Birthday, if you know it
-          <input type="date" value={bday} onChange={(e) => setBday(e.target.value)} className={field} />
-        </label>
+      <label className="text-label text-fg-2">
+        Notes, if any
+        <input value={notes} onChange={(e) => setNotes(e.target.value)} className={field} />
+      </label>
+      <label className="text-label text-fg-2">
+        GitHub username, if any
+        <input value={gh} onChange={(e) => setGh(e.target.value)} className={field} />
+      </label>
+      <div className="flex flex-wrap items-center gap-3">
         <Button variant="secondary" size="lg" onClick={add} disabled={busy}>
-          {busy ? 'Adding' : 'Add friend'}
+          {busy ? 'Adding' : 'Add person'}
         </Button>
+        <p className="min-w-0 flex-1 text-label text-fg-2">The GitHub pull uses the official public API and only data they have made public.</p>
       </div>
-      <p className="text-label text-fg-2">The GitHub pull uses the official public API and only data they have made public.</p>
-    </div>
-  )
-  const bdayForm = (
-    <div className="flex flex-wrap items-end gap-3">
-      <label className="min-w-[7rem] flex-1 text-label text-fg-2">
-        Whose birthday
-        <input value={bName} onChange={(e) => setBName(e.target.value)} className={field} />
-      </label>
-      <label className="text-label text-fg-2">
-        Month
-        <select value={month} onChange={(e) => setMonth(Number(e.target.value))} className={`${field} w-auto`}>
-          {MONTHS.map((m, i) => (
-            <option key={m} value={i + 1}>{m}</option>
-          ))}
-        </select>
-      </label>
-      <label className="text-label text-fg-2">
-        Day
-        <input type="number" inputMode="numeric" min={1} max={31} value={day} onChange={(e) => setDay(Number(e.target.value))} className={`${field} w-20`} />
-      </label>
-      <Button
-        variant="secondary"
-        size="lg"
-        onClick={() => {
-          if (!bName.trim()) return
-          addBirthday({ name: bName.trim(), month, day })
-          setBName('')
-        }}
-      >
-        Add birthday
-      </Button>
     </div>
   )
 
@@ -161,12 +175,17 @@ export function People() {
           {phone ? (
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-heading font-medium text-fg-1">Friends</h2>
-              <Button variant="secondary" size="lg" onClick={() => setAddingFriend(true)} className="shrink-0">Add friend</Button>
+              <Button variant="secondary" size="lg" onClick={() => setAdding(true)} className="shrink-0">Add a person</Button>
             </div>
           ) : <h2 className="text-heading font-medium text-fg-1">Friends</h2>}
-          <p className="mt-1 mb-3 text-label text-pretty text-fg-2">Manual contacts, with an optional public GitHub pull.</p>
+          <p className="mt-1 mb-3 text-label text-pretty text-fg-2">A name, and a birthday or notes if you have them.</p>
 
-          {phone ? <Sheet open={addingFriend} onOpenChange={setAddingFriend} title="Add a friend" description="Name, and an optional public GitHub"><div className="flex flex-col gap-3">{friendForm}</div></Sheet> : friendForm}
+          {phone ? <Sheet open={adding} onOpenChange={setAdding} title="Add a person" description="A name; the rest is optional">{personForm}</Sheet> : (
+            <>
+              <h3 className="mb-2 text-body font-medium text-fg-1">Add a person</h3>
+              {personForm}
+            </>
+          )}
 
           {friends.length === 0 ? (
             <p className="mt-4 text-body text-fg-2">Friends you add show here, with their birthdays.</p>
@@ -188,6 +207,7 @@ export function People() {
                         {f.name}
                         {d != null && <span className="ml-2 text-fg-2">🎂 {d === 0 ? 'today' : `${d}d`}</span>}
                       </p>
+                      {f.notes && <p className="text-pretty text-fg-2">{f.notes}</p>}
                       {f.bio && <p className="truncate text-fg-2">{f.bio}</p>}
                       {f.company && <p className="truncate text-fg-2">{f.company}</p>}
                       <div className="mt-0.5 flex flex-wrap items-center gap-x-4 text-label">
@@ -207,10 +227,7 @@ export function People() {
                     <Button
                       variant="danger"
                       size="lg"
-                      onClick={async () => {
-                        // It removed on the first tap, with the birthday and profile.
-                        if (await confirm({ title: `Delete ${f.name}?`, description: 'Their birthday and profile go with them.', confirmLabel: 'Delete', destructive: true })) removeFriend(f.id)
-                      }}
+                      onClick={() => deletePerson(f)}
                       aria-label={`Delete ${f.name}`}
                     >
                       Delete
@@ -223,18 +240,11 @@ export function People() {
         </BandCell>
 
         <BandCell className="basis-[18rem]">
-          {phone ? (
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="text-heading font-medium text-fg-1">Birthdays</h2>
-              <Button variant="secondary" size="lg" onClick={() => setAddingBday(true)} className="shrink-0">Add birthday</Button>
-            </div>
-          ) : <h2 className="text-heading font-medium text-fg-1">Birthdays</h2>}
-          <p className="mt-1 mb-3 text-label text-fg-2">Friends' dates and anyone else you add.</p>
-
-          {phone ? <Sheet open={addingBday} onOpenChange={setAddingBday} title="Add a birthday" description="It comes back every year">{bdayForm}</Sheet> : bdayForm}
+          <h2 className="text-heading font-medium text-fg-1">Birthdays</h2>
+          <p className="mt-1 mb-3 text-label text-fg-2">Every year, from the people you add.</p>
 
           {birthdays.length === 0 ? (
-            <p className="mt-4 text-body text-fg-2">Add a birthday and it comes back every year.</p>
+            <p className="mt-4 text-body text-fg-2">Add a person with a birthday and it comes back every year.</p>
           ) : (
             <ul className="mt-4">
               {birthdays.map((b) => (

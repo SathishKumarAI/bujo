@@ -9,7 +9,7 @@ like a different object depending on which page found it.
 | Your lists: collection, Inbox and People tiles, tag chips, the New collection form | `ListTiles.tsx` |
 | A list opened in place: one collection, the inbox, one tag | `ListPanels.tsx` |
 | Coming up (was Future log), Memories (drawn once one exists) | `ListPanels.tsx` |
-| Friends and birthdays | `People.tsx` |
+| Friends and birthdays, the one Add a person form | `People.tsx` |
 | Which list is open, the header line and New collection | `views/Collections.tsx` |
 
 ## Decisions worth keeping
