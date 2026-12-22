@@ -49,7 +49,7 @@ export function SearchField({ value, onChange, placeholder, label, className = '
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         aria-label={label}
-        className="min-w-0 flex-1 bg-transparent py-2 text-body text-fg-1 placeholder:text-fg-2 focus:outline-none"
+        className="min-h-11 min-w-0 flex-1 bg-transparent py-2 text-body text-fg-1 placeholder:text-fg-2 focus:outline-none"
       />
       {/* Inside the box, and gone when there is nothing to clear — a disabled
           clear teaches people the control does not work (`ShowMore`'s rule). */}
@@ -59,7 +59,7 @@ export function SearchField({ value, onChange, placeholder, label, className = '
           onClick={() => onChange('')}
           aria-label={`Clear ${label.toLowerCase()}`}
           title="Clear"
-          className="grid h-7 w-7 shrink-0 place-items-center rounded-control text-fg-2 transition-colors hover:bg-ink-2 hover:text-fg-1"
+          className="-mr-2.5 grid size-11 shrink-0 place-items-center rounded-control text-fg-2 transition-colors hover:bg-ink-2 hover:text-fg-1"
         >
           <Icon as={X} size="sm" />
         </button>

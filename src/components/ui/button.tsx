@@ -31,7 +31,8 @@ import { registerPrimary } from "@/lib/onePrimary"
  * | `danger`    | Destructive, in menus and confirmations |
  *
  * Heights are the three control tokens (28 / 36 / 44) in rem, so they track the
- * global text-size setting. `lg` is the only one that meets the 44px touch
+ * global text-size setting. Under Cadence, the default theme, they are
+ * 28 / 44 / 48 (`index.css`): the round two brief's 44px floor for `md`. `lg` is the only one that meets the 44px touch
  * floor, so it is used for empty-state calls to action **and for the full-width
  * submit at the foot of a form** — the button a phone user actually aims at.
  * Radius is `--radius-control`.
