@@ -46,3 +46,16 @@ describe('duplicate detection', () => {
     expect(findDuplicates('buy groceries', items)).toEqual([])
   })
 })
+
+describe('suggest · one row per item', () => {
+  // A daily task is one recent per day, and a habit can share its text.
+  const ctx = { tags: [], habits: ['Take vitamins'], recents: Array(5).fill('Take vitamins').concat('take Vitamins', 'Read') }
+
+  it('lists each recent once when the field is empty', () => {
+    expect(suggest('', ctx).map((s) => s.value)).toEqual(['Take vitamins', 'Read'])
+  })
+
+  it('lists a habit and its matching recents once while typing', () => {
+    expect(suggest('vita', ctx)).toHaveLength(1)
+  })
+})

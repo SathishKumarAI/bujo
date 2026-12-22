@@ -32,7 +32,9 @@ export function dayCoverage(data: JournalData, date: string): DayCoverage {
   const log = data.habitLog[date] ?? []
   const skips = (id: string) => (data.habitSkips?.[id] ?? []).includes(date)
   const doneHabits = scheduled.filter((h) => log.includes(h.id) || skips(h.id))
-  const missed = scheduled.filter((h) => !log.includes(h.id) && !skips(h.id)).map((h) => h.name)
+  // An avoid habit left unlogged is a clean day, not a miss: Weekly review's
+  // "Most missed" listed Caffeine, Sugar and Alcohol for staying off them.
+  const missed = scheduled.filter((h) => !h.avoid && !log.includes(h.id) && !skips(h.id)).map((h) => h.name)
 
   const c = dayCompletion(data, date)
   const journaled = didJournal(data, date)

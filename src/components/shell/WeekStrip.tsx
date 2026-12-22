@@ -32,33 +32,38 @@ export function WeekStrip() {
   const streak = currentStreak(data, today)
 
   return (
-    <div className="hidden items-center gap-2 pr-1 lg:flex">
-      <table className="border-separate" style={{ borderSpacing: 2 }}>
-        <caption className="sr-only">
-          This week's logging: {days.filter((d) => d.logged).length} of 7 days logged
-        </caption>
-        <tbody>
-          <tr>
-            {days.map(({ date, logged, future }) => {
-              const state = logged ? 'logged' : future ? 'still to come' : 'nothing logged'
-              return (
-                <td key={date} className="p-0">
-                  <span className={`block size-2 border border-line ${logged ? 'bg-fg-1' : ''}`} title={`${prettyDay(date)} — ${state}`}>
-                    <span className="sr-only">
-                      {prettyDay(date)}: {state}
+    // The rail leaves this strip ~91px: seven cells are 72, so a 2-digit streak
+    // was cut ("9" of "90d"). The streak never shrinks; past 3 digits the
+    // OLDEST day clips instead (`justify-end`), never the number.
+    <div className="hidden min-w-0 items-center gap-1.5 lg:flex">
+      <div className="flex min-w-0 justify-end overflow-hidden">
+        <table className="shrink-0 border-separate" style={{ borderSpacing: 2 }}>
+          <caption className="sr-only">
+            This week's logging: {days.filter((d) => d.logged).length} of 7 days logged
+          </caption>
+          <tbody>
+            <tr>
+              {days.map(({ date, logged, future }) => {
+                const state = logged ? 'logged' : future ? 'still to come' : 'nothing logged'
+                return (
+                  <td key={date} className="p-0">
+                    <span className={`block size-2 border border-line ${logged ? 'bg-fg-1' : ''}`} title={`${prettyDay(date)} — ${state}`}>
+                      <span className="sr-only">
+                        {prettyDay(date)}: {state}
+                      </span>
                     </span>
-                  </span>
-                </td>
-              )
-            })}
-          </tr>
-        </tbody>
-      </table>
+                  </td>
+                )
+              })}
+            </tr>
+          </tbody>
+        </table>
+      </div>
       {/* Not `font-display`: a 10px streak counter in the header is the exact
           case the size floor added in #346 exists to stop. The rule shipped red
           on `main` — this call site predates it and nothing failed loudly,
           because `npm run design` is in CI and not in `npm run verify`. */}
-      <span className="text-micro font-medium whitespace-nowrap text-fg-2 tabular-nums">
+      <span className="shrink-0 text-micro font-medium whitespace-nowrap text-fg-2 tabular-nums">
         {streak}d
       </span>
     </div>

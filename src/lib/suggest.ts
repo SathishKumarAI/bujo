@@ -30,6 +30,11 @@ const COMMANDS: Suggestion[] = [
 ]
 
 const dedupe = (xs: string[]) => [...new Set(xs)]
+/** One row per text, case-insensitive: a repeating task is one recent per day. */
+const uniqueByValue = (xs: Suggestion[]) => {
+  const seen = new Set<string>()
+  return xs.filter((s) => !seen.has(s.value.toLowerCase()) && !!seen.add(s.value.toLowerCase()))
+}
 
 /**
  * Suggestions for the current query. The "active token" is the last
@@ -38,7 +43,7 @@ const dedupe = (xs: string[]) => [...new Set(xs)]
  */
 export function suggest(query: string, ctx: SuggestContext, limit = 6): Suggestion[] {
   const q = query.trimStart()
-  if (q === '') return ctx.recents.slice(0, limit).map((r) => ({ kind: 'recent', value: r }))
+  if (q === '') return uniqueByValue(ctx.recents.map((r) => ({ kind: 'recent' as const, value: r }))).slice(0, limit)
 
   const token = q.split(/\s+/).pop() ?? ''
 
@@ -67,7 +72,7 @@ export function suggest(query: string, ctx: SuggestContext, limit = 6): Suggesti
     ...ctx.recents.filter((r) => r.toLowerCase().includes(ql) && r.toLowerCase() !== ql).map((r) => ({ kind: 'recent' as const, value: r })),
   ]
   const rank = (s: Suggestion) => (s.value.toLowerCase().startsWith(ql) ? 0 : 1)
-  return pool.sort((a, b) => rank(a) - rank(b)).slice(0, limit)
+  return uniqueByValue(pool.sort((a, b) => rank(a) - rank(b))).slice(0, limit)
 }
 
 // ── Duplicate detection ──────────────────────────────────────────────────────

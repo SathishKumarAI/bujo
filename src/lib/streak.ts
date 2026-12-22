@@ -95,6 +95,8 @@ export const STREAK_MILESTONES: Milestone[] = [
 export interface StreakStats {
   current: number
   best: number
+  /** The record before the current run: `best` without the live streak in it. */
+  prevBest: number
   /** Lifetime clean days across every streak (not just the current one). */
   totalClean: number
   relapseCount: number
@@ -168,6 +170,7 @@ export function streakStatsFor(
   // sentence under this came out as "best null".
   const seed = Number.isFinite(storedBest) ? storedBest : 0
   const best = Math.max(seed, current, longestGap)
+  const prevBest = Math.max(seed, longestGap)
 
   const gaps = dates.length - 1
   const avgGap = gaps >= 1 ? Math.round(completed / gaps) : 0
@@ -204,7 +207,7 @@ export function streakStatsFor(
     .sort((a, b) => b.count - a.count)
     .slice(0, 5)
 
-  return { current, best, totalClean, relapseCount: relapses.length, urges, next, prevDay, progressPct, daysToNext, avgGap, topTriggers }
+  return { current, best, prevBest, totalClean, relapseCount: relapses.length, urges, next, prevDay, progressPct, daysToNext, avgGap, topTriggers }
 }
 
 /** Per-addiction streak stats (BUJO-199). Shares the global urge log, so urges=0 here. */

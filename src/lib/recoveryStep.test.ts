@@ -151,3 +151,24 @@ describe('recoveryStep · the no-history case', () => {
     }
   })
 })
+
+/**
+ * `best` holds the live run, so it cannot be the OLD record. The page said
+ * "past your old record" when the streak only equalled it.
+ */
+describe('recoveryStep · level with versus past the record', () => {
+  // Two resets ten days apart: the record before this run is 10.
+  const relapses = [{ id: 'a', date: '2026-09-01' }, { id: 'b', date: '2026-09-11' }]
+
+  it('equal to the old record is level with it', () => {
+    const step = recoveryStep(journal({ startedOn: '2026-10-06', best: 10, relapses }), TODAY)
+    expect(step.id).toBe('record')
+    expect(step.text).toMatch(/level with your record/)
+    expect(step.text).not.toMatch(/past/)
+  })
+
+  it('above the old record is past it, and names the old number', () => {
+    const step = recoveryStep(journal({ startedOn: '2026-10-01', best: 10, relapses }), TODAY)
+    expect(step.text).toMatch(/past your old record of 10\./)
+  })
+})
