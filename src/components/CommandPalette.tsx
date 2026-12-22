@@ -6,7 +6,7 @@ import { todayISO, prettyDay } from '../lib/date'
 import { THEMES, themeLabel } from '../lib/themes'
 import { parseCapture, captureProblem, type CaptureResult } from '../lib/capture'
 import { landingForCapture } from '../lib/captureLanding'
-import { searchJournal, MIN_QUERY } from '../lib/journalSearch'
+import { searchJournal, searchLeads, MIN_QUERY } from '../lib/journalSearch'
 import { useSpeechInput } from '../lib/speech'
 import { useConfirm } from './ConfirmDialog'
 import { useCursor } from './shell/cursor'
@@ -128,9 +128,8 @@ export function CommandPalette({
   const parsed: CaptureResult | null = text ? parseCapture(text, ctx) : null
   const hits = searchJournal(data, text)
   const matching = commands.filter((c) => !text || c.label.toLowerCase().includes(text.toLowerCase()))
-  // A plain note with something to find or run leads with that instead:
-  // "theme: mocha" is the theme command, not a task called "theme: mocha".
-  const lead = parsed && !(parsed.kind === 'bullet' && (hits.length > 0 || matching.length > 0)) && !searching ? parsed : null
+  // "theme: mocha" runs the command and "push" finds; a sentence saves.
+  const lead = parsed && !searching && !searchLeads(text, parsed.kind === 'bullet', hits.length, matching.length) ? parsed : null
   const problem = lead ? captureProblem(lead) : null
   const landing = lead ? landingForCapture(lead) : null
   const when = day === todayISO() ? 'today' : prettyDay(day)

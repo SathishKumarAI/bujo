@@ -59,3 +59,20 @@ export function searchJournal(data: JournalData, query: string, limit = 8): Hit[
 
   return hits.slice(0, limit)
 }
+
+/**
+ * Does the panel lead with FINDING rather than SAVING? Only for a plain note
+ * (nothing structured was read) that is short, a word or two like "push", and
+ * has something to find, or when a command matches ("theme: mocha").
+ *
+ * Not for a sentence: "called mum about the weekend" written twice is two
+ * notes. When search led on any hit, the second one opened the first instead
+ * of saving (caught by the a11y gate's receipt scan, theme two of five).
+ */
+export const SEARCH_WORDS = 2
+
+export function searchLeads(text: string, plainNote: boolean, hits: number, commands: number): boolean {
+  if (!plainNote) return false
+  if (commands > 0) return true
+  return hits > 0 && text.trim().split(/\s+/).length <= SEARCH_WORDS
+}

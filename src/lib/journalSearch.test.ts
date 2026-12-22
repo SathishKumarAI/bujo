@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { searchJournal } from './journalSearch'
+import { searchJournal, searchLeads } from './journalSearch'
 import { emptyJournal } from './storage'
 
 describe('searchJournal', () => {
@@ -25,5 +25,24 @@ describe('searchJournal', () => {
   it('finds nothing for one character, and nothing for a miss', () => {
     expect(searchJournal(d, 'p')).toEqual([])
     expect(searchJournal(d, 'zzzz')).toEqual([])
+  })
+})
+
+describe('searchLeads', () => {
+  it('a word or two with hits searches: "push"', () => {
+    expect(searchLeads('push', true, 5, 0)).toBe(true)
+    expect(searchLeads('push day', true, 5, 0)).toBe(true)
+  })
+  it('a sentence saves even when it was written before', () => {
+    expect(searchLeads('called mum about the weekend', true, 1, 0)).toBe(false)
+  })
+  it('a matching command leads at any length', () => {
+    expect(searchLeads('go to today', true, 0, 1)).toBe(true)
+  })
+  it('anything the parser read (a run, a mood) saves', () => {
+    expect(searchLeads('mood 7', false, 3, 1)).toBe(false)
+  })
+  it('nothing to find or run saves the note', () => {
+    expect(searchLeads('push', true, 0, 0)).toBe(false)
   })
 })
