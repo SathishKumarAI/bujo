@@ -54,25 +54,24 @@ describe('Challenges · a day opens the day', () => {
     // review, and the count is the challenge's own duration. A test keyed to
     // the heading would break on the next rewording and say nothing about the
     // behaviour.
-    const cells = container.querySelectorAll('.zone-review ul button[aria-pressed]')
+    const cells = container.querySelectorAll('[data-challenge-days] button[aria-pressed]')
     expect(cells).toHaveLength(c.durationDays)
   })
 
-  it('stands on the rule-by-rule panel until a day is picked', () => {
+  it('gives each of today’s rules its own count, in one list (round two merged the two)', () => {
     const { container } = mount()
     const c = demoChallenge()
-    // SCOPED to the panel. The act column names every rule too, so an
-    // unscoped `getAllByText(rule)` passes with this panel missing entirely —
-    // a scan that matches the wrong thing passes.
+    // SCOPED to Today's rule list: the picked-day panel names the rules too,
+    // and an unscoped `getAllByText(rule)` would pass with this list missing.
     const panel = container.querySelector('[data-day-panel="rules"]')!
-    expect(panel, 'the review stands on the rule list, not on a placeholder').toBeTruthy()
+    expect(panel, 'Today shows the rules, not a placeholder').toBeTruthy()
     for (const rule of c.rules) {
       expect(within(panel as HTMLElement).getByText(rule)).toBeInTheDocument()
     }
-    // Each rule carries its own count over the elapsed window — the question
-    // the page could not answer: how many days were complete, but never which
-    // rule broke the rest.
-    expect(within(panel as HTMLElement).getAllByText(/^of \d+$/)).toHaveLength(c.rules.length)
+    // Each rule carries its count over the elapsed window — which rule broke
+    // the days, not only how many days broke.
+    expect(within(panel as HTMLElement).getAllByText(/^\d+ of \d+ days$/)).toHaveLength(c.rules.length)
+    expect(within(panel as HTMLElement).getAllByRole('checkbox')).toHaveLength(c.rules.length)
   })
 
   it('shows a past day its own saved note — the one nothing could read', async () => {
@@ -84,7 +83,7 @@ describe('Challenges · a day opens the day', () => {
     const saved = d.challengeNotes[challengeRuleKey(c.id, day, 0)]
     expect(saved, 'the demo seeds a note on this day').toBeTruthy()
 
-    const cells = [...container.querySelectorAll<HTMLButtonElement>('.zone-review ul button[aria-pressed]')]
+    const cells = [...container.querySelectorAll<HTMLButtonElement>('[data-challenge-days] button[aria-pressed]')]
     // Find the cell by the date in its accessible name rather than by index:
     // the index is arithmetic this test should not be repeating.
     const cell = cells.find((b) => (b.textContent ?? '').includes(day))!
@@ -104,11 +103,11 @@ describe('Challenges · a day opens the day', () => {
     const day = addDays(todayISO(), -3)
     const before = JSON.parse(localStorage.getItem('bujo:data')!).challengeLog[c.id]
 
-    const cell = [...container.querySelectorAll<HTMLButtonElement>('.zone-review ul button[aria-pressed]')]
+    const cell = [...container.querySelectorAll<HTMLButtonElement>('[data-challenge-days] button[aria-pressed]')]
       .find((b) => (b.textContent ?? '').includes(day))!
     await user.click(cell)
 
-    const panel = container.querySelector('.zone-review [role="checkbox"]')!.closest('ul')!
+    const panel = container.querySelector('[data-day-panel]:not([data-day-panel="rules"]) [role="checkbox"]')!.closest('ul')!
     const boxes = within(panel as HTMLElement).getAllByRole('checkbox')
     // The last rule is the one the demo leaves unticked on a short day; either
     // way, flipping it must land on `day` and leave today alone.
@@ -123,12 +122,34 @@ describe('Challenges · a day opens the day', () => {
     const user = userEvent.setup()
     const { container } = mount()
     const ahead = addDays(todayISO(), 5)
-    const cell = [...container.querySelectorAll<HTMLButtonElement>('.zone-review ul button[aria-pressed]')]
+    const cell = [...container.querySelectorAll<HTMLButtonElement>('[data-challenge-days] button[aria-pressed]')]
       .find((b) => (b.textContent ?? '').includes(ahead))!
     await user.click(cell)
     // "Not done yet" and "missed" are different claims, and a tickable box on
     // a day that has not happened invites the first to be recorded as the
     // second.
-    expect(container.querySelector('.zone-review [role="checkbox"]')).toBeNull()
+    expect(container.querySelector('[data-day-panel]:not([data-day-panel="rules"]) [role="checkbox"]')).toBeNull()
+  })
+})
+
+describe('Challenges · Mark all done', () => {
+  it('ticks every open rule for today and nothing on any other day', async () => {
+    const user = userEvent.setup()
+    const { container } = mount()
+    const c = demoChallenge()
+    // Leave at least two rules open today, whatever the demo ticked.
+    const today = container.querySelector('[data-day-panel="rules"]') as HTMLElement
+    for (const box of within(today).getAllByRole('checkbox').slice(0, 2)) {
+      if (box.getAttribute('aria-checked') === 'true') await user.click(box)
+    }
+    const log = () => JSON.parse(localStorage.getItem('bujo:data')!).challengeLog[c.id] as Record<string, number[]>
+    const before = log()
+    // No header slot in a component test, so PageHeaderSlot draws it inline.
+    await user.click(screen.getByRole('button', { name: 'Mark all done' }))
+    const after = log()
+    expect([...after[todayISO()]].sort()).toEqual(c.rules.map((_: string, i: number) => i))
+    const others = (l: Record<string, number[]>) => Object.entries(l).filter(([d]) => d !== todayISO())
+    expect(others(after)).toEqual(others(before))
+    expect(screen.queryByRole('button', { name: 'Mark all done' }), 'nothing left to mark').toBeNull()
   })
 })

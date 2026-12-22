@@ -8,6 +8,7 @@ import type { Entry } from '../../lib/types'
 import { Cell, Cells } from '../ui/cells'
 import { Sheet } from '../ui/sheet'
 import { DayStrip } from '../ui/dayStrip'
+import { OverdueCard } from './OverdueCard'
 
 const GLYPH: Record<Entry['type'], string> = { task: '·', event: '○', note: '–' }
 const RULE_PRESETS = ['Take vitamins', 'Journal', 'Stretch 10 min']
@@ -17,17 +18,17 @@ const RULE_PRESETS = ['Take vitamins', 'Journal', 'Stretch 10 min']
  * to that day, clear what is overdue.
  *
  * OWNS: the phone page: a seven-chip week strip (arrows step whole weeks),
- * the chosen day as rows you tick, an add field for that day, the overdue
- * queue as rows with "→ Today", and recurring rules in a sheet.
- * DOES NOT OWN: the overdue sort or ICS import (the view's, passed in).
+ * the chosen day as rows you tick, an add field for that day, and recurring
+ * rules in a sheet.
+ * DOES NOT OWN: the overdue decisions (`OverdueCard`, the same card as the
+ * desktop's) or the ICS import (the view's, passed in).
  *
  * The desktop week is a seven-column table; at 390px it showed four and a
  * half columns with every title wrapped a word per line. A phone reads one
  * day at a time, the way Program now reads one training day.
  */
-export function PlanPhone({ today, overdue, onImport, importNote }: {
+export function PlanPhone({ today, onImport, importNote }: {
   today: string
-  overdue: Entry[]
   onImport: () => void
   importNote: string | null
 }) {
@@ -36,12 +37,10 @@ export function PlanPhone({ today, overdue, onImport, importNote }: {
   const [draft, setDraft] = useState('')
   const [editing, setEditing] = useState<Entry | null>(null)
   const [rules, setRules] = useState(false)
-  const [allOverdue, setAllOverdue] = useState(false)
   const onDay = (iso: string) => data.entries.filter((e) => e.date === iso)
   const items = onDay(sel)
   const openOn = (iso: string) => onDay(iso).filter((e) => e.type === 'task' && e.status === 'open').length
   const dayName = sel === today ? 'Today' : sel === addDays(today, 1) ? 'Tomorrow' : prettyDay(sel)
-  const shownOverdue = allOverdue ? overdue : overdue.slice(0, 5)
 
   function add() {
     if (!draft.trim()) return
@@ -79,21 +78,7 @@ export function PlanPhone({ today, overdue, onImport, importNote }: {
         {items.length === 0 && <p className="px-1 text-label text-fg-2">Nothing on this day yet.</p>}
       </section>
 
-      {overdue.length > 0 && (
-        <Cells title="Overdue" aside={`${overdue.length} waiting`}>
-          {shownOverdue.map((e) => (
-            <div key={e.id} className="cell">
-              <span className="min-w-0 flex-1">
-                <span className="block text-body text-fg-1">{e.text}</span>
-                <span className="block text-label text-fg-2">{prettyDay(e.date)}</span>
-              </span>
-              <button type="button" className="round-btn" aria-label={`Move "${e.text}" to today`} onClick={() => migrateEntry(e.id, today)}><Icon as={ArrowRight} size="sm" /></button>
-            </div>
-          ))}
-          {overdue.length > 5 && <Cell title={allOverdue ? 'Show fewer' : `Show all ${overdue.length}`} chevron={false} onPress={() => setAllOverdue((x) => !x)} />}
-          {overdue.length > 1 && <Cell icon={ArrowRight} tone="mauve" title={`Move all ${overdue.length} to today`} chevron={false} onPress={() => overdue.forEach((e) => migrateEntry(e.id, today))} />}
-        </Cells>
-      )}
+      <OverdueCard today={today} />
 
       <Cells>
         <Cell icon={ArrowsClockwise} tone="teal" title="Recurring" subtitle={`${data.recurrences.length} ${data.recurrences.length === 1 ? 'rule' : 'rules'} that repeat a task`} onPress={() => setRules(true)} />

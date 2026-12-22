@@ -1,19 +1,25 @@
 import { useEffect, useState } from 'react'
 import { isScheduledOn } from '../lib/schedule'
 import { useJournal } from '../store'
-import { notify } from '../lib/notify'
-import { monthDays, prettyDay, prettyMonth, todayISO, weekColumn, weekdayLabels } from '../lib/date'
-import { Card, Input, Textarea } from '../components/ui'
+import { fromISODay, monthDays, prettyDay, prettyMonth, todayISO, weekColumn, weekdayLabels } from '../lib/date'
+import { Card } from '../components/ui'
 import { Button } from '../components/ui/button'
 import { Page, useCursor } from '../components/shell/Page'
+import { PageHeaderSlot } from '../components/shell/PageHeaderSlot'
 import { useNav } from '../components/shell/nav'
-import { ImageUpload } from '../components/ImageUpload'
 import { QuietSection } from '../components/CollapsibleSection'
 import { useDevice } from '../components/shell/device'
+import { AboutMonth } from '../components/monthly/AboutMonth'
 import { cat, onRaised } from '../lib/colors'
-import { bulletTypeBreakdown, entriesPerDay, journalingStreak, monthlyEntryCounts, parseTags, taskCompletion, weekdayActivity } from '../lib/bullets'
+import { bulletTypeBreakdown, entriesPerDay, journalingStreak, monthlyEntryCounts, taskCompletion, weekdayActivity } from '../lib/bullets'
 import { habitDoneOn } from '../lib/stats'
-import { fetchWeather, getPosition, reverseGeocode } from '../lib/weather'
+
+const WEEKDAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+
+/** Mood said in a word, so the tint is never the only sign (round two brief). */
+function moodWord(mood: number | null | undefined) {
+  return mood == null ? null : mood >= 7 ? 'Good' : mood >= 4 ? 'Okay' : 'Low'
+}
 
 /** No month on a phone (owner, 2026-11-14, COD-590): a phone that lands here goes to Plan. */
 export function Monthly() {
@@ -23,38 +29,36 @@ export function Monthly() {
   return phone ? null : <MonthlyPage />
 }
 
+/**
+ * PLAN · MONTH (round two redesign): look back at a month at a glance.
+ *
+ * OWNS: the month's status line (in the colored header), the calendar, the
+ * picked day's details, and the folded month analytics.
+ * DOES NOT OWN: place, goals and photo (`monthly/AboutMonth.tsx`).
+ *
+ * The summary strip of five colored numbers and three tags is one status
+ * line; tags live in Collections. A day cell writes its mood (Good, Okay,
+ * Low) and one entry count, so its meaning no longer rests on color; the
+ * colored dots and the habit bar went (habits stay in the cell's name and the
+ * day card). A tap picks the day; "Open this day" opens it.
+ */
 function MonthlyPage() {
-  const { data, setMonthly, setWeather } = useJournal()
+  const { data } = useJournal()
   const { month: ym, setDay } = useCursor()
   const nav = useNav()
-  const [geoBusy, setGeoBusy] = useState(false)
-
-  async function autoFill() {
-    setGeoBusy(true)
-    try {
-      const pos = await getPosition()
-      const [w, city] = await Promise.all([
-        fetchWeather(pos.latitude, pos.longitude),
-        reverseGeocode(pos.latitude, pos.longitude).catch(() => ''),
-      ])
-      setWeather(todayISO(), w)
-      if (city) setMonthly(ym, { location: city })
-    } catch {
-      notify.error('No weather', 'Location permission was denied, or you are offline.')
-    } finally {
-      setGeoBusy(false)
-    }
-  }
-  const meta = data.monthly.find((m) => m.ym === ym)
+  const today = todayISO()
+  const [picked, setPicked] = useState<string | null>(null)
   const days = monthDays(ym)
   const weekStart = data.settings.weekStart ?? 0
   const firstWeekday = weekColumn(days[0], weekStart)
-  const today = todayISO()
+  // The day beside the calendar: the one you picked, else today when it is in
+  // this month, else the first of the month.
+  const shown = picked && picked.startsWith(ym) ? picked : today.startsWith(ym) ? today : days[0]
 
-  // Map each day → its entries (events shown on the calendar).
   function dayEvents(d: string) {
     return data.entries.filter((e) => e.date === d)
   }
+  const moodOn = (d: string) => data.metrics.find((m) => m.date === d)?.mood
 
   // Habit progress for a day: done / scheduled, using the shared habitDoneOn
   // helper so numeric (count/timer/rating) habits — which log to habitValues,
@@ -67,31 +71,28 @@ function MonthlyPage() {
     return { done, total: scheduled.length }
   }
 
-  // ── This-month summary ──────────────────────────────────────────────
+  // ── This month, said once in the header ─────────────────────────────
   const monthEntries = data.entries.filter((e) => e.date.startsWith(ym) && !e.collection)
   const tasks = monthEntries.filter((e) => e.type === 'task' && e.status !== 'dropped')
   const tasksDone = tasks.filter((e) => e.status === 'done').length
   const monthMetrics = data.metrics.filter((m) => m.date.startsWith(ym))
-  const journaledDays = new Set([...monthEntries.map((e) => e.date), ...monthMetrics.map((m) => m.date)]).size
   const moods = monthMetrics.map((m) => m.mood).filter((v): v is number => v != null)
   const moodAvg = moods.length ? Math.round(moods.reduce((a, b) => a + b, 0) / moods.length) : null
-  const tagCounts = monthEntries.reduce<Record<string, number>>((acc, e) => {
-    for (const t of e.tags.length ? e.tags : parseTags(e.text)) acc[t] = (acc[t] ?? 0) + 1
-    return acc
-  }, {})
-  const topTags = Object.entries(tagCounts).sort((a, b) => b[1] - a[1]).slice(0, 5)
+  const status = [
+    `${monthEntries.length} ${monthEntries.length === 1 ? 'entry' : 'entries'}`,
+    `${tasksDone} of ${tasks.length} tasks done`,
+    moodAvg == null ? 'no mood rated' : `average mood ${moodAvg} of 10`,
+  ].join(', ') + '.'
 
-  // ── Month pulse: per-day entry counts (sparkline), bullet-type mix, completion ──
+  // ── Month analytics, folded at the foot (the brief moves it to Insights) ──
   const perDay = entriesPerDay(monthEntries, days[0], days[days.length - 1])
   const maxPerDay = Math.max(1, ...perDay.map((p) => p.count))
   const mix = bulletTypeBreakdown(monthEntries)
   const completion = taskCompletion(monthEntries)
-  // Logging rhythm by weekday (this month) + all-time journaling streak.
   const weekdays = weekdayActivity(monthEntries)
   const maxWeekday = Math.max(1, ...weekdays.map((w) => w.count))
   const busiestWeekday = weekdays.reduce((a, b) => (b.count > a.count ? b : a))
   const streak = journalingStreak(data.entries, today)
-  // ── Trailing-year entry rhythm: entries per month across the last 12 months ──
   const monthlyCounts = monthlyEntryCounts(data.entries, ym, 12)
   const maxMonthly = Math.max(1, ...monthlyCounts.map((m) => m.count))
   const monthlyTotal = monthlyCounts.reduce((a, b) => a + b.count, 0)
@@ -101,115 +102,76 @@ function MonthlyPage() {
     { key: 'note' as const, label: 'notes', glyph: '–', color: 'mauve', n: mix.note },
   ]
 
-  return (
-    <Page width="wide" className="gap-0 sm:gap-0">
-      {/* Compact "this month" summary · a single thin bar. */}
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-card bg-ink-2/60 px-3 py-1.5 text-label text-fg-2">
-        <span className="font-medium text-fg-1">This month</span>
-        <span><b style={{ color: onRaised('mauve') }}>{monthEntries.length}</b> entries</span>
-        <span><b style={{ color: onRaised('green') }}>{tasksDone}/{tasks.length}</b> tasks</span>
-        <span><b style={{ color: onRaised('blue') }}>{journaledDays}</b> days</span>
-        <span>mood <b style={{ color: onRaised('peach') }}>{moodAvg == null ? '—' : `${moodAvg}/10`}</b></span>
-        {topTags.slice(0, 3).map(([t, n]) => <span key={t} style={{ color: onRaised('sapphire') }}>#{t} {n}</span>)}
-      </div>
+  const shownItems = dayEvents(shown)
+  const shownMood = moodOn(shown)
+  const shownHabits = habitProgress(shown)
+  const dt = fromISODay(shown)
 
-      <Card band>
-        <div className="grid grid-cols-7 gap-1 text-center text-label text-fg-2">
-            {weekdayLabels(weekStart).map((w) => <div key={w} className="pb-1">{w}</div>)}
+  return (
+    <Page width="wide" className="gap-5 sm:gap-5">
+      <PageHeaderSlot status={status} />
+
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <Card hideInfo title="Calendar">
+          <p className="mb-3 text-label text-fg-2">Mood is written as Good, Okay or Low. The number is how many entries the day has.</p>
+          <div className="grid grid-cols-7 gap-1.5 text-label">
+            {weekdayLabels(weekStart).map((w) => <div key={w} className="pb-1 text-center text-fg-2">{w}</div>)}
             {Array.from({ length: firstWeekday }).map((_, i) => <div key={`pad${i}`} />)}
             {days.map((d) => {
-              const events = dayEvents(d)
+              const n = dayEvents(d).length
               const isToday = d === today
-              const mood = data.metrics.find((m) => m.date === d)?.mood
-              const moodTint = mood == null ? undefined : `${cat(mood >= 7 ? 'green' : mood >= 4 ? 'yellow' : 'red')}22`
-              // Sighted users read the cell: a number, some dots, a progress
-              // bar. A screen reader got "2" and nothing else, so the whole
-              // month sounded like a list of bare numbers. Spell the cell out.
-              const cellHabits = habitProgress(d)
-              const cellLabel = [
+              const mood = moodOn(d)
+              const word = moodWord(mood)
+              const h = habitProgress(d)
+              const label = [
                 prettyDay(d),
                 isToday ? 'today' : null,
-                `${events.length} ${events.length === 1 ? 'item' : 'items'}`,
-                mood != null ? `mood ${mood} of 10` : null,
-                cellHabits.total > 0 && d <= today ? `${cellHabits.done} of ${cellHabits.total} habits` : null,
+                `${n} ${n === 1 ? 'entry' : 'entries'}`,
+                mood != null ? `mood ${word}, ${mood} of 10` : null,
+                h.total > 0 && d <= today ? `${h.done} of ${h.total} habits` : null,
               ].filter(Boolean).join(', ')
+              const ring = isToday ? 'outline-2 -outline-offset-2 outline-sec-text' : d === shown ? 'outline-2 -outline-offset-2 outline-fg-2' : ''
               return (
                 <button
                   key={d}
-                  onClick={() => { setDay(d); nav('today') }}
-                  aria-label={cellLabel}
+                  type="button"
+                  onClick={() => setPicked(d)}
+                  aria-label={label}
                   aria-current={isToday ? 'date' : undefined}
-                  title={`Open ${d}`}
-                  className="relative min-h-[5.5rem] rounded-card border p-1.5 pb-3 text-left transition-colors hover:border-mauve sm:min-h-24"
-                  style={{
-                    borderColor: isToday ? cat('mauve') : cat('surface0'),
-                    background: isToday ? cat('surface0') : moodTint ?? 'transparent',
-                  }}
+                  aria-pressed={d === shown}
+                  className={`flex min-h-20 flex-col rounded-[0.75rem] p-2 text-left ${ring} ${mood == null ? 'bg-ink-2' : ''}`}
+                  // The calibrated 13% wash ('22'); the text on it is fg-1, never the accent.
+                  style={mood == null ? undefined : { background: `${cat(mood >= 7 ? 'green' : mood >= 4 ? 'yellow' : 'red')}22` }}
                 >
-                  <div className={`text-body ${isToday ? 'font-medium text-mauve' : 'text-fg-1'}`}>
-                    {Number(d.slice(8))}
-                  </div>
-                  <div className="mt-1 flex flex-wrap gap-1">
-                    {events.slice(0, 6).map((e) => (
-                      <span
-                        key={e.id}
-                        title={e.text}
-                        className="h-2 w-2 rounded-control"
-                        style={{ background: e.important ? cat('yellow') : e.type === 'event' ? cat('blue') : cat('green') }}
-                      />
-                    ))}
-                  </div>
-                  {(() => {
-                    const { done, total } = cellHabits
-                    if (total === 0 || d > today) return null
-                    return (
-                      <div className="absolute right-1.5 bottom-1.5 left-1.5 h-1 overflow-hidden rounded-card bg-ink-2" title={`${done}/${total} habits`}>
-                        <div className="h-full rounded-pill" style={{ width: `${Math.min(100, (done / total) * 100)}%`, background: cat('green') }} />
-                      </div>
-                    )
-                  })()}
+                  <span className="flex flex-wrap items-baseline justify-between gap-x-1">
+                    <span className="text-body font-semibold text-fg-1">{Number(d.slice(8))}</span>
+                    {word && <span className="text-label text-fg-1">{word}</span>}
+                  </span>
+                  {n > 0 && <span className="mt-auto text-label text-fg-2">{n}</span>}
                 </button>
               )
             })}
           </div>
         </Card>
 
-      {/* Location · Goals · Photo · 3 across, below the calendar */}
-      <div className="grid items-start gap-5 lg:grid-cols-3">
-        <Card band title="Location" subtitle="Where are you this month?">
-          <Input
-            value={meta?.location ?? ''}
-            onChange={(e) => setMonthly(ym, { location: e.target.value })}
-            placeholder="e.g. Moab, Utah 🏜️" aria-label="Where you were this month"
-          />
-          {data.settings.weatherEnabled && (
-            <Button variant="secondary" onClick={autoFill} className="press-3d mt-2 w-full">
-              {geoBusy ? 'Locating…' : 'Auto-fill'}
-            </Button>
-          )}
-        </Card>
-        <Card band title="Goals" subtitle="What matters this month">
-          <Textarea
-            rows={3}
-            value={meta?.goals ?? ''}
-            onChange={(e) => setMonthly(ym, { goals: e.target.value })}
-            placeholder={'• Finish the trail map\n• Read 2 books'}
-            aria-label="Goals for this month"
-          />
-        </Card>
-        <Card band title="Photo of the month" subtitle="One image">
-          <ImageUpload
-            value={meta?.photo}
-            onChange={(photo) => setMonthly(ym, { photo })}
-            label="Upload photo"
-            className="mb-2"
-          />
-          <Input
-            value={meta?.photoCaption ?? ''}
-            onChange={(e) => setMonthly(ym, { photoCaption: e.target.value })}
-            placeholder="Caption…" aria-label="Caption for this month's photo"
-          />
-        </Card>
+        <div className="grid gap-5">
+          <Card hideInfo title={`${WEEKDAY_NAMES[dt.getDay()]} ${dt.getDate()}`} right={shown === today ? <span className="text-body text-fg-2">Today</span> : undefined}>
+            <ul className="space-y-1 text-body text-fg-1">
+              <li>{shownItems.length} {shownItems.length === 1 ? 'entry' : 'entries'}. {shownMood == null ? 'Mood not rated.' : `Mood ${moodWord(shownMood)}, ${shownMood} of 10.`}</li>
+              {shownHabits.total > 0 && shown <= today && <li>{shownHabits.done} of {shownHabits.total} habits done.</li>}
+            </ul>
+            {shownItems.length > 0 && (
+              <ul className="mt-2 space-y-1">
+                {shownItems.slice(0, 5).map((e) => (
+                  <li key={e.id} className={`text-body ${e.status === 'done' || e.status === 'dropped' ? 'text-fg-2 line-through' : 'text-fg-1'}`}>{e.text}</li>
+                ))}
+                {shownItems.length > 5 && <li className="text-label text-fg-2">{shownItems.length - 5} more</li>}
+              </ul>
+            )}
+            <Button className="mt-4 w-full" size="lg" onClick={() => { setDay(shown); nav('today') }}>Open this day</Button>
+          </Card>
+          <AboutMonth ym={ym} />
+        </div>
       </div>
 
       {/* Month analytics · deep charts, collapsed by default below the calendar + inputs */}
