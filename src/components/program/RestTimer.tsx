@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
 import { cat } from '../../lib/colors'
 import { Button } from '../ui/button'
+import { mmssOf, useCountdown } from './useCountdown'
 
 /**
  * The rest the program prescribes, counting down.
@@ -10,11 +10,8 @@ import { Button } from '../ui/button'
  * on screen as prose while you still counted on your phone's clock.
  * `restSeconds` turns a rep target into the seconds; this shows them.
  *
- * **Counts against a deadline, not by adding up ticks.** `setInterval` is not a
- * clock — it drifts, and a background tab throttles it to about once a minute,
- * so a decrement-per-tick timer comes back from a locked screen insisting four
- * seconds have passed. The interval here exists only to force a re-render; the
- * number displayed is always `end - now`.
+ * **Counts against a deadline, not by adding up ticks** (`useCountdown`, shared
+ * with workout mode's rest).
  *
  * Remount to restart. The call site keys it on the exercise, so ticking the next
  * lift is a new timer rather than a mutation of the old one.
@@ -33,39 +30,12 @@ export function RestTimer({ seconds, exercise, onDismiss, onExtend }: {
    */
   onExtend?: (seconds: number) => void
 }) {
-  const [end, setEnd] = useState(() => Date.now() + seconds * 1000)
-  /** Milliseconds left, frozen, while paused. `null` means running. */
-  const [held, setHeld] = useState<number | null>(null)
-  const [now, setNow] = useState(() => Date.now())
-
-  const left = held ?? Math.max(0, end - now)
-  const over = left === 0
-
-  useEffect(() => {
-    if (held !== null || over) return
-    // 250ms so the displayed second turns over promptly. It sets a number that
-    // changes once a second in the DOM, not a repaint per tick.
-    const id = setInterval(() => setNow(Date.now()), 250)
-    return () => clearInterval(id)
-  }, [held, over])
-
-  const mmss = `${Math.floor(left / 60000)}:${String(Math.floor((left % 60000) / 1000)).padStart(2, '0')}`
+  const { left, over, paused, toggle, add: addMs } = useCountdown(seconds)
+  const mmss = mmssOf(left)
   const pct = seconds === 0 ? 0 : Math.min(100, Math.round((left / (seconds * 1000)) * 100))
 
-  function toggle() {
-    if (held === null) setHeld(left)
-    else {
-      setEnd(Date.now() + held)
-      setNow(Date.now())
-      setHeld(null)
-    }
-  }
-
   function add(ms: number) {
-    if (held !== null) setHeld(held + ms)
-    // `max(end, now)` so +30s on a finished timer gives thirty more seconds
-    // rather than thirty minus however long it has been sitting at zero.
-    else setEnd(Math.max(end, Date.now()) + ms)
+    addMs(ms)
     onExtend?.(seconds + ms / 1000)
   }
 
@@ -91,7 +61,7 @@ export function RestTimer({ seconds, exercise, onDismiss, onExtend }: {
         <span role="timer" aria-live="off" className={`num text-h2 ${over ? 'text-green' : 'text-fg-1'}`}>{mmss}</span>
         <div className="flex flex-wrap gap-1.5">
           {!over && (
-            <Button variant="secondary" size="sm" onClick={toggle}>{held === null ? 'Pause' : 'Resume'}</Button>
+            <Button variant="secondary" size="sm" onClick={toggle}>{paused ? 'Resume' : 'Pause'}</Button>
           )}
           <Button variant="secondary" size="sm" onClick={() => add(30_000)}>+30s</Button>
           <Button variant="ghost" size="sm" onClick={onDismiss}>Dismiss</Button>
