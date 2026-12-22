@@ -20,7 +20,7 @@ import { nextUps } from './nextUp'
  * its button and "Not now". Does NOT own the header itself (`PageHeader`,
  * which draws the h1) or the choice of suggestion (`nextUp.ts`).
  *
- * A phone draws it as its own colored band above the cards, with no ring
+ * Below 48rem `PageHeaderSlot` draws it inline above the cards, with no ring
  * (a phone draws no charts) and no stepper (a phone logs today; CLAUDE.md).
  *
  * "Not now" remembers `day|key,key` under `bujo.ui.today.nextUp`, so a
@@ -119,21 +119,6 @@ export function TodayHeader() {
         </span>
   )
 
-  // A phone draws its own colored band. `PageHeaderSlot` would portal into
-  // `PageHeader`'s slot, which is mounted (and `display: none`) below `md`,
-  // so on a phone the status and the action vanished (measured at 390px).
-  // Same markup as the slot's, on the same `.page-banner` ground.
-  if (phone) {
-    return (
-      <div className="page-banner mb-5 rounded-[1.5rem] p-5">
-        {/* Stacked: beside the button the status wrapped every third word. */}
-        <div className="flex flex-col items-start gap-3">
-          <p className="text-body">{status}</p>
-          <div className="banner-action">{action}</div>
-        </div>
-      </div>
-    )
-  }
   return <PageHeaderSlot status={status} action={action} />
 }
 

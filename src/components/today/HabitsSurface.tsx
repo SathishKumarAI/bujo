@@ -24,7 +24,7 @@ import { addDays, monthDays, prettyMonth, todayISO, weekColumn } from '../../lib
 import { Card, Empty, Segmented } from '../ui'
 import { Button } from '../ui/button'
 import { useCursor } from '../shell/Page'
-import { DisclosureRow, PageLayout, StatBar } from '../page'
+import { PageLayout, StatBar } from '../page'
 import { SmartInput } from '../SmartInput'
 import { cat, HABIT_COLORS, onAccent, onRaised } from '../../lib/colors'
 import { habitStreak } from '../../lib/stats'
@@ -291,6 +291,7 @@ export function HabitsSurface({ slot }: { slot: 'capture' | 'review' }) {
                   dupItems={data.habits.map((h) => ({ id: h.id, text: h.name }))}
                   onGoToDuplicate={(id) => { setEditing(id); setNewHabit('') }}
                   placeholder="New habit / food / stimulant…"
+                  className="h-11"
                 />
               </div>
               {/* Named only by its options until COD-93 armed the a11y gate to
@@ -320,13 +321,23 @@ export function HabitsSurface({ slot }: { slot: 'capture' | 'review' }) {
                 <option value="cut">cut down on</option>
               </select>
               {/* Second style: the header holds the page's one primary. */}
-              <Button onClick={add} className="press-3d inline-flex items-center gap-1.5"><Icon as={Plus} size="sm" /> Add habit</Button>
+              <Button size="lg" onClick={add} className="press-3d inline-flex items-center gap-1.5"><Icon as={Plus} size="sm" /> Add habit</Button>
             </div>
 </div>
               </Sheet>
             </>
-          ) : (
-          <DisclosureRow label="Add a habit">
+          ) : (<>
+          {/* A link that opens the fields in place (brief, "More" links): it
+              was a 27px `DisclosureRow` in 13px grey under the tiles. */}
+          <button
+            type="button"
+            aria-expanded={adding}
+            onClick={() => setAdding((a) => !a)}
+            className="mt-1 min-h-11 text-body font-semibold text-sec-text hover:underline"
+          >
+            Add a habit
+          </button>
+          {adding && <div className="collapse-in space-y-3 pt-2">
             <div className="mb-2 flex flex-wrap items-center gap-1.5">
               <span className="text-body text-fg-2">Quick add:</span>
               {HABIT_PRESETS.map((p) => (
@@ -351,6 +362,7 @@ export function HabitsSurface({ slot }: { slot: 'capture' | 'review' }) {
                   dupItems={data.habits.map((h) => ({ id: h.id, text: h.name }))}
                   onGoToDuplicate={(id) => { setEditing(id); setNewHabit('') }}
                   placeholder="New habit / food / stimulant…"
+                  className="h-11"
                 />
               </div>
               {/* Named only by its options until COD-93 armed the a11y gate to
@@ -380,10 +392,10 @@ export function HabitsSurface({ slot }: { slot: 'capture' | 'review' }) {
                 <option value="cut">cut down on</option>
               </select>
               {/* Second style: the header holds the page's one primary. */}
-              <Button onClick={add} className="press-3d inline-flex items-center gap-1.5"><Icon as={Plus} size="sm" /> Add habit</Button>
+              <Button size="lg" onClick={add} className="press-3d inline-flex items-center gap-1.5"><Icon as={Plus} size="sm" /> Add habit</Button>
             </div>
-          </DisclosureRow>
-          )}
+          </div>}
+          </>)}
         </Card>
         </div>
       
@@ -405,8 +417,7 @@ export function HabitsSurface({ slot }: { slot: 'capture' | 'review' }) {
       {/* The one *region* fold. `CollapsibleSection` rather than a second
           `DisclosureRow`: the codebase distinguishes them deliberately — a
           disclosure is a quiet row for optional form fields, a section folds a
-          whole titled region with card chrome. Zone 2 spends the page's single
-          DisclosureRow on "Add a habit". */}
+          whole titled region with card chrome. */}
       {/* Folded by default, and the fold is remembered. `CollapsibleSection`'s
           `defaultOpen` prop is documented "Deep-analytics groups default to
           collapsed" and then defaults to `true`, so this section — five cards

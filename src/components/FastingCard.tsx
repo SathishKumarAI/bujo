@@ -7,7 +7,7 @@ import { Stepper } from './fields/Stepper'
 import { toISODay, todayISO } from '../lib/date'
 import { DEFAULT_FAST_TARGET, elapsedHours, fastHours, fmtDuration, fastingStreak, recentFasts } from '../lib/fasting'
 import { Button } from './ui/button'
-import { ChipPick } from './ui/quickpick'
+import { Seg } from './ui/seg'
 
 const timeOf = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
 const dayLabel = (iso: string) => new Date(iso).toLocaleDateString([], { month: 'short', day: 'numeric' })
@@ -78,12 +78,15 @@ export function FastingCard({ date = todayISO() }: {
       {/* Asked only once a fast has ended on this day, or already answered. */}
       {!active && (endedToday || metric?.fastBreak) && (
         <div className="mt-4 border-t border-line pt-3">
-          {/* Chips, the brief's control for a short choice. Tap the chosen one
-              again to clear it: this answer starts empty, so clearing is safe. */}
-          <ChipPick
+          {/* A two-way segmented choice at 44px (`ui/seg`). `allowNone`: this
+              answer starts empty each day, so tapping the chosen one again to
+              clear it cannot drop a carried-over value (CLAUDE.md). */}
+          <p aria-hidden className="mb-2 text-body text-fg-1">What broke your fast</p>
+          <Seg
             label="What broke your fast"
+            allowNone
             value={metric?.fastBreak ?? null}
-            onChange={(kind) => setMetric(date, { fastBreak: metric?.fastBreak === kind ? undefined : kind })}
+            onChange={(kind) => setMetric(date, { fastBreak: kind ?? undefined })}
             options={[{ value: 'food', label: 'Food' }, { value: 'drink', label: 'Drink' }]}
           />
         </div>

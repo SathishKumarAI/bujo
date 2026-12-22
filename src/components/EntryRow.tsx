@@ -75,7 +75,7 @@ export function EntryRow({ entry }: { entry: Entry }) {
             type="button"
             aria-expanded={open}
             onClick={() => { setDraft(entry.text); setOpen((o) => !o) }}
-            className={`w-full py-2 text-left text-body transition-colors ${
+            className={`min-h-11 w-full py-2 text-left text-body transition-colors ${
               entry.status === 'done' || dropped ? 'text-fg-2 line-through' : 'text-fg-1'
             } ${long && !expanded ? 'line-clamp-2' : ''}`}
           >
@@ -109,6 +109,7 @@ export function EntryRow({ entry }: { entry: Entry }) {
             autoFocus
             value={draft}
             aria-label="Edit this line"
+            className="h-11"
             onChange={(e) => setDraft(e.target.value)}
             onBlur={commit}
             onKeyDown={(e) => { if (e.key === 'Enter') { commit(); setOpen(false) } if (e.key === 'Escape') { setDraft(entry.text); setOpen(false) } }}
