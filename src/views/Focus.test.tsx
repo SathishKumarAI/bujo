@@ -95,28 +95,34 @@ describe('Focus · the registry is the review zone', () => {
   })
 
   /**
-   * The timer and the log form are zone 2, not rail rows.
-   *
-   * This is the structural claim of the whole pass — "a big timer on the right"
-   * is the same statement as "the timer is the act", since `styles/layout.css`
-   * puts the act column on the right above a 900px container. If either of these
-   * ever drifts into zone 3 it becomes reachable only by selecting a rail row,
-   * which is the opposite of what the page is for.
+   * The timer is the page's main card, outside the rail, in every group; the
+   * log form opens in place from "Log a past session". If either drifts into
+   * the rail it is reachable only by picking a rail row, which is the
+   * opposite of what the page is for.
    */
-  it('keeps the timer and the log form out of the rail, in every group', async () => {
+  it('keeps the timer out of the rail in every group, and opens the log form in place', async () => {
     const user = userEvent.setup()
     const { container } = mount()
     for (const g of FOCUS_GROUPS) {
       await user.click(railRow(FOCUS_GROUP_LABEL[g]))
       expect(screen.getByRole('button', { name: /^Start$/ })).toBeInTheDocument()
-      expect(screen.getByRole('button', { name: 'Log session' })).toBeInTheDocument()
-      const act = container.querySelector('.zone-act')!
-      expect(act.textContent).toContain('Timer')
-      expect(act.textContent).toContain('Log a session')
-      // …and they are not ALSO in the review column, which a copy-paste move
-      // would produce and which every other assertion here would still pass.
-      expect(container.querySelector('.zone-review')!.textContent).not.toContain('Log a session')
+      expect(container.querySelector('[data-domain]')!.textContent).not.toContain('Work timer')
     }
+    expect(screen.queryByRole('button', { name: 'Log session' })).toBeNull()
+    await user.click(screen.getByRole('button', { name: 'Log a past session' }))
+    expect(screen.getByRole('button', { name: 'Log session' })).toBeInTheDocument()
+    expect(container.querySelector('[data-domain]')!.textContent).not.toContain('Log a past session')
+  })
+
+  it('shows Pause, Start over and Skip only while the timer runs', async () => {
+    const user = userEvent.setup()
+    mount()
+    expect(screen.queryByRole('button', { name: 'Skip' })).toBeNull()
+    await user.click(screen.getByRole('button', { name: /^Start$/ }))
+    expect(screen.getByRole('button', { name: 'Pause' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Start over' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Start over' }))
+    expect(screen.getByRole('button', { name: /^Start$/ })).toBeInTheDocument()
   })
 
   /**
