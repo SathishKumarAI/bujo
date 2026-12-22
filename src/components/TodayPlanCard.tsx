@@ -28,7 +28,7 @@ export function TodayPlanCard({ date: day = todayISO() }: { date?: string }) {
   const isToday = day === todayISO()
 
   // `dayHabitSummary`, the reader the Habits card and the masthead use — not
-  // `dayCompletion`, which counts an AVOID habit as one still to do, so this
+  // `dayCompletion`, which counts AVOID habits too (kept or slipped), so this
   // card said "9 habits left" under a Habits card saying "0 of 8 done".
   const cov = dayHabitSummary(data, day, { includeArchived: data.settings.trackerShowArchived })
   const habitsLeft = cov.due - cov.done
