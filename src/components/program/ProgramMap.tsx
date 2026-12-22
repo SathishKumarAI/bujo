@@ -137,7 +137,7 @@ function DayCell({ s, week, day, focus }: { s: ProgramState; week: number; day: 
       // No width of its own any more: the grid track above sizes it, which is
       // what keeps the columns aligned across weeks. `min-w-0` so a long focus
       // name cannot push the track wider than its `6.5rem` cap.
-      className="min-w-0 rounded px-1.5 py-1 text-left transition-colors"
+      className="min-h-11 min-w-0 rounded px-1.5 py-1 text-left transition-colors"
       style={{
         background: fill,
         color: fg,

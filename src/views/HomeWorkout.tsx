@@ -246,7 +246,7 @@ export function HomeWorkout() {
         }
       />
       {guides && (
-        <section id="home-guides" aria-label="Home workout guides" className="shell-fluid mx-auto mt-6 w-full scroll-mt-24 rounded-card bg-card p-6">
+        <section id="home-guides" aria-label="Home workout guides" className="shell-fluid mx-auto mt-6 w-full scroll-mt-24 rounded-card bg-card p-6 [&_button]:min-h-11">
           {review}
         </section>
       )}

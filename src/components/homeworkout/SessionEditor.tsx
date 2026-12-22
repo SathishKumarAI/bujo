@@ -69,25 +69,29 @@ export function SessionEditor({ workout, onSave, onCancel }: {
                 aria-label={`${l.name} sets and reps`}
                 className="num w-40 shrink-0 py-1 text-left text-label"
               />
-              <Button
-                variant="ghost"
-                size="icon-sm"
+              <button
+                type="button"
                 onClick={() => setLines((cur) => cur.filter((_, n) => n !== i))}
                 aria-label={`Remove ${l.name} from this session`}
-                className="shrink-0 text-fg-2 hover:text-red"
-              >×</Button>
+                className="min-h-11 shrink-0 px-2 text-body font-semibold text-sec-text underline-offset-2 hover:underline"
+              >Remove</button>
             </div>
           ))}
         </div>
       )}
 
       <DayPick value={date} onChange={setDate} today={today} yesterday={addDays(today, -1)} />
-      <Input type="number" value={dur} onChange={(e) => setDur(e.target.value)} placeholder="Minutes" aria-label="Duration in minutes" />
-      <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="How did it go?" rows={2} />
+      {/* Visible labels: a placeholder is not a label (round two brief). */}
+      <label className="block text-body text-fg-2">Minutes, optional
+        <Input type="number" value={dur} onChange={(e) => setDur(e.target.value)} className="mt-1" />
+      </label>
+      <label className="block text-body text-fg-2">Notes, optional
+        <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="How did it go?" rows={2} className="mt-1" />
+      </label>
 
-      <div className="flex flex-wrap gap-2">
-        <Button onClick={save} className="press-3d flex-1">Save changes</Button>
-        <Button variant="secondary" onClick={onCancel}>Cancel</Button>
+      <div className="flex flex-wrap items-center gap-2">
+        <Button size="lg" onClick={save} className="press-3d flex-1">Save changes</Button>
+        <button type="button" onClick={onCancel} className="min-h-11 px-2 text-body font-semibold text-sec-text underline-offset-2 hover:underline">Cancel</button>
       </div>
     </div>
   )

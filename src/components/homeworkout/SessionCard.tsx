@@ -1,7 +1,6 @@
 import { Barbell } from '@/components/icons'
 import { Icon } from '@/components/Icon'
 import { Card, Input, Textarea } from '../ui'
-import { Button } from '../ui/button'
 import { StatefulButton } from '../ui/stateful'
 import { EmptyFrame } from '../page'
 import { onRaised } from '../../lib/colors'
@@ -110,15 +109,21 @@ export function SessionCard({
                     sets. The family tag drops below `sm`, where 324px cannot
                     hold name, tag, field and delete at once. */}
                 <Input value={i.reps} onChange={(e) => onReps(i.id, e.target.value)} aria-label={`${i.name} sets and reps`} className="num w-40 shrink-0 py-1 text-left text-label" />
-                <Button variant="ghost" size="icon-sm" onClick={() => onDrop(i.id)} aria-label={`Remove ${i.name}`} className="shrink-0 text-fg-2 hover:text-red">×</Button>
+                <button type="button" onClick={() => onDrop(i.id)} aria-label={`Remove ${i.name}`} className="min-h-11 shrink-0 px-2 text-body font-semibold text-sec-text underline-offset-2 hover:underline">Remove</button>
               </div>
               )
             })}
             {/* The day is the page's `DayStrip`, above this card (COD-558).
                 It was Today / Yesterday chips here — a second calendar. */}
-            <Input type="number" value={dur} onChange={(e) => onDur(e.target.value)} placeholder="Minutes" aria-label="Duration in minutes" />
-            <Textarea value={notes} onChange={(e) => onNotes(e.target.value)} placeholder="How did it go?" rows={2} />
-            <StatefulButton onClick={onLog} className="press-3d w-full">Log workout</StatefulButton>
+            {/* Visible labels: a placeholder is not a label (round two brief). */}
+            <label className="block text-body text-fg-2">Minutes, optional
+              <Input type="number" value={dur} onChange={(e) => onDur(e.target.value)} className="mt-1" />
+            </label>
+            <label className="block text-body text-fg-2">Notes, optional
+              <Textarea value={notes} onChange={(e) => onNotes(e.target.value)} placeholder="How did it go?" rows={2} className="mt-1" />
+            </label>
+            {/* The page's one filled button. */}
+            <StatefulButton variant="primary" size="lg" onClick={onLog} className="press-3d w-full">Log workout</StatefulButton>
             <p className="text-center text-label" style={{ color: onRaised('green') }}>
               {items.length} exercise{items.length === 1 ? '' : 's'} will be written to your journal
             </p>

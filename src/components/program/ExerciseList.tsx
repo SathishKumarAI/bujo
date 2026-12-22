@@ -116,7 +116,7 @@ export function ExerciseList({ s, onSet, rest }: {
                 <span className="sr-only">{did} of {sets} sets done</span>
                 <VideoLink name={e.name} label="Watch form" size="sm" className="min-h-11 shrink-0" />
                 {isCur && (
-                  <Button variant="primary" onClick={() => logSet(i)} className="shrink-0">
+                  <Button variant="primary" size="lg" onClick={() => logSet(i)} className="shrink-0">
                     Log set {did + 1}
                   </Button>
                 )}

@@ -72,6 +72,7 @@ export function ProgressionNudge({ rows, onAdd, max = 3 }: {
             </div>
             <Button
               variant="secondary"
+              size="lg"
               onClick={() => onAdd(r.to)}
               className="shrink-0"
               /* Leads with the painted "Add 3 sets of 12". */

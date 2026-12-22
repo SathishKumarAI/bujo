@@ -20,7 +20,6 @@ import { Sheet } from '../components/ui/sheet'
 import { DayStrip } from '../components/ui/dayStrip'
 import { buyingGuideUrl } from '../lib/video'
 import {
-  ActHide,
   PageLayout, SummaryStrip, CalendarHeatmap, EmptyFrame, SectionRail,
   PanelGrid, PanelCard, DefList, Tag,
 } from '../components/page'
@@ -198,7 +197,9 @@ export function Pullups() {
         zone2={
           <div className="flex flex-col gap-5">
             {logOpen && (
-              <div>
+              /* Every control in the log card at the 44px floor: its chips and
+                 segments come from shared primitives that draw 28 to 31px. */
+              <div className="[&_button]:min-h-11 [&_button]:min-w-11 [&_input]:min-h-11">
                 {/* The act column stacks its cards flush; the strip is not a
                     card, so it gets 12px before the one below it. */}
                 <div className="pb-3">{strip}</div>
@@ -220,7 +221,7 @@ export function Pullups() {
                   <p><span className="num block text-title font-bold text-fg-1">{weekReps}</span><span className="text-body text-fg-2">this week, goal {ability.weeklyLow} to {ability.weeklyHigh}</span></p>
                 </div>
                 {last
-                  ? <Button className="mt-4 w-full" onClick={repeat}>Repeat</Button>
+                  ? <Button size="lg" className="mt-4 w-full" onClick={repeat}>Repeat</Button>
                   : <p className="mt-3 text-body text-fg-2">Your first session shows here. Log one from the header.</p>}
                 <button type="button" onClick={() => openGuides('history')} className="mt-2 min-h-11 text-body font-semibold text-sec-text underline-offset-2 hover:underline">
                   History and calendar
@@ -239,7 +240,7 @@ export function Pullups() {
         zone3={<ExerciseList s={prog} />}
       />
       {guides && (
-        <section id="pullup-guides" aria-label="Pull-up guides" className="shell-fluid mx-auto mt-6 w-full scroll-mt-24 rounded-card bg-card p-6">
+        <section id="pullup-guides" aria-label="Pull-up guides" className="shell-fluid mx-auto mt-6 w-full scroll-mt-24 rounded-card bg-card p-6 [&_button]:min-h-11">
           <Review
             sessions={sessions}
             history={history}
@@ -541,19 +542,12 @@ function LogSessionCard({
 
   return (
     <Card
-      band
-      /* `right={<ActHide/>}` and NOT `collapsible`, which is the fault this
-         sweep is about. `Card collapsible` folds a card's BODY: on a desktop
-         that frees height and no width at all, because the act column is a
-         grid TRACK — a folded card left a ~400px empty lane beside the thing
-         you were reading. The strip is what takes the track away
-         (`ActStrip`'s docstring: review 678px → 1054px), and this is its
-         inverse. It also announced itself as `Collapse Log a pull-up
-         session`, a fifth name for a gesture seven other pages already had
-         four names for. */
-      right={<ActHide what="the log" onHide={onShut} />}
+      hideInfo
+      /* Opened from the header's "Log a session" (round two redesign), so it
+         closes the same way: a link, not the old act-column fold. */
+      right={<button type="button" onClick={onShut} className="min-h-11 px-1 text-body font-semibold text-sec-text underline-offset-2 hover:underline">Close</button>}
       title="Log a pull-up session"
-      subtitle="Steps for each method are under Training set"
+      subtitle="Steps for each method are in the guides, under Training set"
     >
       <div className="space-y-4">
         {/* The previous session, as a card rather than a button with a grey
@@ -728,7 +722,7 @@ function LogSessionCard({
           <Textarea rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Grip, how the last set felt…" className="mt-1" />
         </label>
 
-        <StatefulButton onClick={() => save()} disabled={reps.length === 0} className="press-3d w-full">Log session</StatefulButton>
+        <StatefulButton size="lg" onClick={() => save()} disabled={reps.length === 0} className="press-3d w-full">Log session</StatefulButton>
         {/* What pressing it writes, before it is pressed. The card already had
             a confirmation AFTER the fact (`justLogged`) and nothing before —
             and the home logger's equivalent line is the thing that makes a
@@ -886,6 +880,7 @@ function Chapter({
   id: chapter, sessions, history, heat, totalReps, best, max, maxInput, onMax, onRemove,
 }: ChapterProps & { id: string }) {
   const phone = useDevice() === 'mobile'
+  const [openId, setOpenId] = useState<string | null>(null)
   return (<>
           {chapter === 'history' && (<>
         {/* A phone reads the sessions, not a calendar (owner, 2026-11-13: no
@@ -907,26 +902,30 @@ function Chapter({
         ) : (
     <ul className="mt-3">
       {history.shown.map((w) => (
-        <li key={w.id} className="group flex items-center justify-between gap-2 border-b border-line py-2 last:border-b-0">
-          <span className="flex min-w-0 flex-1 flex-col">
-            <span className="flex min-w-0 items-baseline gap-2">
-              <span className="truncate font-medium text-fg-1">{w.notes.split('\n')[0] || 'Pull-ups'}</span>
-              <span className="shrink-0 text-label text-fg-2">{prettyDay(w.date)}</span>
+        <li key={w.id} className="border-b border-line last:border-b-0">
+          {/* Tap a session to open it; Delete is inside (round two redesign:
+              no bare × per row). The store's delete offers Undo. */}
+          <button type="button" aria-expanded={openId === w.id} onClick={() => setOpenId(openId === w.id ? null : w.id)}
+            className="flex min-h-11 w-full items-center justify-between gap-2 py-2 text-left">
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className="flex min-w-0 items-baseline gap-2">
+                <span className="truncate font-medium text-fg-1">{w.notes.split('\n')[0] || 'Pull-ups'}</span>
+                <span className="shrink-0 text-label text-fg-2">{prettyDay(w.date)}</span>
+              </span>
+              {/* A program day's lines: what you did, timer results included. */}
+              {w.notes.split('\n').slice(1).filter(Boolean).map((l) => <span key={l} className="text-label text-fg-2">{l}</span>)}
             </span>
-            {/* A program day's lines: what you did, timer results included. */}
-            {w.notes.split('\n').slice(1).filter(Boolean).map((l) => <span key={l} className="text-label text-fg-2">{l}</span>)}
-          </span>
-          <span className="num flex shrink-0 items-center gap-2 text-label text-fg-2">
-            <span>{repsOf(w.sets)} reps</span>
-            {w.durationMin != null && <span>{w.durationMin}m</span>}
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              onClick={() => onRemove(w.id)}
-              aria-label={`Delete pull-up session on ${prettyDay(w.date)}`}
-              className="text-fg-2 reveal hover:text-red"
-            >×</Button>
-          </span>
+            <span className="num flex shrink-0 items-center gap-2 text-label text-fg-2">
+              <span>{repsOf(w.sets)} reps</span>
+              {w.durationMin != null && <span>{w.durationMin} min</span>}
+            </span>
+          </button>
+          {openId === w.id && (
+            <Button variant="danger" size="lg" className="mb-2" aria-label={`Delete session, pull-ups on ${prettyDay(w.date)}`}
+              onClick={() => { setOpenId(null); onRemove(w.id) }}>
+              Delete session
+            </Button>
+          )}
         </li>
       ))}
     </ul>

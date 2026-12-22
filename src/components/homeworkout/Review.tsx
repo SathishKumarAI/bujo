@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { SectionRail, SummaryStrip, CalendarHeatmap, EmptyFrame, PanelCard, Tag } from '../page'
 import { Timeline } from '../ui/timeline'
 import { byMonth } from '../../lib/timeline'
-import { useConfirm } from '../ConfirmDialog'
 import { SessionEditor } from './SessionEditor'
 import { Button } from '../ui/button'
 import { ShowMore } from '../ShowMore'
@@ -55,7 +54,6 @@ export function Review({ sessions, history, heat, totalExercises, onAdd, onRemov
   onRemove: (id: string) => void
   onEdit: (id: string, patch: Partial<Workout>) => void
 }) {
-  const confirm = useConfirm()
   const [editing, setEditing] = useState<string | null>(null)
   const [panel, setPanel] = useStickyState<string>(
     HW_PANEL_KEY, 'history', HW_PANELS.map((p) => p.id),
@@ -103,43 +101,35 @@ export function Review({ sessions, history, heat, totalExercises, onAdd, onRemov
                     to offer a bare `×` and nothing else, so the only
                     way to fix one wrong rep count was to destroy the
                     session and retype it. */}
-                <Button
-                  variant="ghost"
-                  size="sm"
+                <button
+                  type="button"
                   onClick={() => setEditing(editing === w.id ? null : w.id)}
                   aria-expanded={editing === w.id}
                   /* Follows the word on the button — see
                      `fitness/History`. */
                   aria-label={editing === w.id ? `Close the editor for the home workout on ${prettyDay(w.date)}` : `Edit home workout on ${prettyDay(w.date)}`}
-                  className="h-auto p-0 text-label text-fg-2 hover:text-fg-1"
-                >{editing === w.id ? 'Close' : 'Edit'}</Button>
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  onClick={async () => {
-                    /* It had no confirmation at all. Fitness has
-                       asked before deleting a session since it was
-                       written; this row deleted on the first click,
-                       with nothing to undo it. */
-                    if (await confirm({
-                      title: 'Delete this session?',
-                      description: `The ${w.sets.length} exercise${w.sets.length === 1 ? '' : 's'} logged on ${prettyDay(w.date)} are removed from your history. This cannot be undone.`,
-                      confirmLabel: 'Delete session',
-                      destructive: true,
-                    })) onRemove(w.id)
-                  }}
-                  aria-label={`Delete home workout on ${prettyDay(w.date)}`}
-                  className="text-fg-2 reveal hover:text-red"
-                >×</Button>
+                  className="min-h-11 px-1 text-body font-semibold text-sec-text underline-offset-2 hover:underline"
+                >{editing === w.id ? 'Close' : 'Edit'}</button>
               </span>
             }
           >
             {editing === w.id ? (
-              <SessionEditor
-                workout={w}
-                onSave={(patch) => { onEdit(w.id, patch); setEditing(null) }}
-                onCancel={() => setEditing(null)}
-              />
+              <>
+                <SessionEditor
+                  workout={w}
+                  onSave={(patch) => { onEdit(w.id, patch); setEditing(null) }}
+                  onCancel={() => setEditing(null)}
+                />
+                {/* Delete lives inside the opened session (round two
+                    redesign), not as a bare × on every row. No confirm: the
+                    store's delete offers Undo for ten seconds
+                    (`removeWithUndo`), and the brief asks for a confirm only
+                    when an action cannot be undone. */}
+                <Button variant="danger" size="lg" className="mt-2" aria-label={`Delete session, home workout on ${prettyDay(w.date)}`}
+                  onClick={() => { setEditing(null); onRemove(w.id) }}>
+                  Delete session
+                </Button>
+              </>
             ) : (
               <>
                 <ul className="list-disc space-y-0.5 pl-5 text-label text-fg-2">
