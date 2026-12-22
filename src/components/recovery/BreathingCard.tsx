@@ -114,7 +114,9 @@ export function BreathingCard() {
 
         <div className="flex items-center gap-2">
           <Button
-            variant={running ? 'secondary' : 'primary'}
+            /* Secondary: the page's one filled button is Save on Log a moment. */
+            variant="secondary"
+            size="lg"
             onClick={() => (running ? stop() : (setCycles(0), setPhase(0), setRunning(true)))}
             className="press-3d"
           >

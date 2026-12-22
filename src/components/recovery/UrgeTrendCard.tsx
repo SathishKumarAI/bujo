@@ -74,14 +74,14 @@ export function UrgeTrendCard({ urgeTrend, relapses = [] }: {
               </linearGradient>
             </defs>
             <CartesianGrid {...chartGrid()} />
-            <XAxis dataKey="weekStart" {...chartAxis()}
+            <XAxis dataKey="weekStart" {...chartAxis()} tick={{ fill: cat('subtext0'), fontSize: 13 }}
               tickFormatter={(d) => prettyDay(d as string).replace(/^\w+, /, '')} />
             {/* THE Y AXIS IS VISIBLE NOW. It was `width={30}` behind a
                 `left: -24` margin, which pushed the ticks off the canvas — so
                 the chart had a scale nobody could read, and "add a light
                 y-axis or value labels" was a fair review note about a control
                 that was already there. */}
-            <YAxis allowDecimals={false} {...chartAxis()} width={28} />
+            <YAxis allowDecimals={false} {...chartAxis()} tick={{ fill: cat('subtext0'), fontSize: 13 }} width={28} />
             <Tooltip contentStyle={rechartsTooltip()} cursor={{ stroke: cat('surface1') }}
               labelFormatter={(d) => `Week of ${prettyDay(d as string)}`}
               formatter={(v) => [`${v} urge${v === 1 ? '' : 's'}`, 'Logged'] as [string, string]} />

@@ -55,6 +55,16 @@ export const flagTone = (name: string): ChipTone => FLAG_COLOR[name as Flag] ?? 
  * here. Why it is worth logging at all is `TRACKING_TIPS` in `lib/cycleGuide.ts`,
  * also once.
  */
+/** Each flag's full name, for the desktop editor's checkboxes (round two:
+ *  "five checkboxes with full names"). The stored value stays the key. */
+export const FLAG_NAME: Record<Flag, string> = {
+  period: 'Period',
+  spotting: 'Spotting',
+  ovulation: 'Ovulation signs',
+  pms: 'Premenstrual symptoms (PMS)',
+  cramps: 'Cramps or pain',
+}
+
 export const FLAG_MEANS: Record<Flag, string> = {
   period: 'bleeding. The first day of a run is cycle day 1, and every number here counts from it.',
   spotting: 'light bleeding outside the period — a different event, not a lighter one.',

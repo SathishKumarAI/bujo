@@ -9,8 +9,9 @@ renders it. None of them reads the store, which is what keeps
 | Which rail group a zone-3 card sits in, or its order | `../../lib/cycleCards.ts` |
 | A guide card's title, subtitle or width | `Guide.tsx` |
 | The phase list, the temperature rules, the logging tips | `../../lib/cycleGuide.ts` |
-| A flag, its colour, or what the mark means | `flags.ts` |
-| The hue key under the chips, and whether the meanings fold | `FlagLegend.tsx` |
+| The desktop's phase bar and the Now / Next rows (Where you are) | `WhereYouAre.tsx` |
+| A flag, its colour, its full name (`FLAG_NAME`, the desktop checkboxes) or what the mark means | `flags.ts` |
+| The hue and mark key, under Your log in Cycle details, and whether the meanings fold | `FlagLegend.tsx` |
 | The ring, phase arcs, the "you are here" marker | `CycleWheel.tsx` |
 | The ovulation / fertile-window timeline | `FertileWindow.tsx` |
 | Drive averages per phase | `DriveByPhase.tsx` |

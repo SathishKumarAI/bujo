@@ -5,7 +5,10 @@ import { useJournal } from '../store'
 import { addDays, dayDiff, monthDays, prettyDay, prettyMonth, todayISO, ymOf } from '../lib/date'
 import { Card, Pill } from '../components/ui'
 import { Abbr } from '../components/Abbr'
-import { ActHide, ActStrip, CardDeck, NextStepBlock, PageLayout, SectionRail, SPAN_PANEL, StatGrid, SummaryStrip, useActColumn } from '../components/page'
+import { ActStrip, CardDeck, NextStepBlock, PageLayout, SectionRail, SPAN_PANEL, StatGrid, SummaryStrip, useActColumn } from '../components/page'
+import { MoreLink } from '../components/page/MoreLink'
+import { PageHeaderSlot } from '../components/shell/PageHeaderSlot'
+import { WhereYouAre } from '../components/cycle/WhereYouAre'
 import { useCursor } from '../components/shell/Page'
 import { useStickyState } from '../lib/useStickyState'
 import {
@@ -30,7 +33,7 @@ import { cat } from '../lib/colors'
 import {
   BbtChart, CycleDataCard, CycleHistoryChart, CyclePrivacyLine, CycleWheel, CycleWelcome, DayLog,
   CycleMonth, DayEditor, DayMore, DriveByPhase, FertileWindow, FlagLegend, FoodCard, PhasesCard,
-  CycleGoalCard, DayWindow, FeelingsCard, InfoTip, LutealCard, Manual, MoodByPhase, PatternGrid, PhaseFoodCard, SymptomPattern, type BbtPoint,
+  CycleGoalCard, DayWindow, FeelingsCard, LutealCard, Manual, MoodByPhase, PatternGrid, PhaseFoodCard, SymptomPattern, type BbtPoint,
 } from '../components/cycle'
 
 /**
@@ -127,16 +130,8 @@ export function Cycle() {
      redesign — `allowed` is the registry, so a renamed group cannot resurrect
      from a stale localStorage key. */
   const [group, setGroup] = useStickyState<CycleGroup>('cycle.group', DEFAULT_GROUP, CYCLE_GROUPS)
-  /**
-   * Which manual section a ⓘ asked for, and the reason it is here at all.
-   *
-   * `InfoTip` has always taken an `onMore`, `lib/cycleHelp.ts` has always
-   * carried **18** `more:` targets, and **no call site has ever passed one** —
-   * so the "Learn more" link under every tip on this page has never rendered,
-   * on any theme, at any width, since the component was written. Not sticky:
-   * it is one journey's "take me to that section", not a preference.
-   */
-  const [manualSection, setManualSection] = useState<string | null>(null)
+  /** The desktop's "Cycle details" link: the rail of panels, opened in place. */
+  const [details, setDetails] = useState(false)
   /**
    * The day open in a window, or null.
    *
@@ -157,8 +152,6 @@ export function Cycle() {
    * just looking at rather than wherever it started.
    */
   const pickDay = (d: string) => { setMonth(d.slice(0, 7)); setSelected(d); setWindowDay(d) }
-  /** Open the manual on a section. The rail row and the deck move together. */
-  const showManual = (s: string) => { setGroup('manual'); setManualSection(s) }
   const sel = days.includes(selected) ? selected : days[0]
   const selEntry = log.find((x) => x.date === sel)
 
@@ -359,7 +352,9 @@ export function Cycle() {
     ),
     /* No wrapping `Card`: the manual IS nine cards now, in a deck, and a card
        of cards is the chrome this pass spent 5,435 phone pixels removing. */
-    manual: <Manual section={manualSection} />,
+    /* No section: the ⓘ tips that opened it on one went with zone 1's four
+       facts (round two: info icons become plain sentences). */
+    manual: <Manual section={null} />,
     goal: (
       <Card band title="What you are tracking for" subtitle="Picks what this page leads with — nothing is hidden either way" hideInfo>
         <CycleGoalCard
@@ -505,7 +500,17 @@ export function Cycle() {
                 calendar next to a list with no statement of how they differ —
                 and they do differ: the grid is ONE month, the list is every
                 day you have ever logged, newest first. */}
-            <p className="mb-1.5 text-label font-medium text-fg-1">{prettyMonth(ym)}</p>
+            {/* THE MONTH STEPPER, beside the month it steps. It was in zone 1's
+                box, which the round two desktop replaced with a phase bar. */}
+            <div className="mb-1.5 flex items-center gap-1">
+              <button type="button" onClick={() => shiftMonth(-1)} aria-label="Previous month" className="grid h-11 w-11 place-items-center rounded-control text-fg-2 hover:bg-ink-2 hover:text-fg-1">
+                <Icon as={CaretLeft} size="sm" />
+              </button>
+              <p className="num min-w-[9ch] text-center text-body font-medium text-fg-1">{prettyMonth(ym)}</p>
+              <button type="button" onClick={() => shiftMonth(1)} aria-label="Next month" className="grid h-11 w-11 place-items-center rounded-control text-fg-2 hover:bg-ink-2 hover:text-fg-1">
+                <Icon as={CaretRight} size="sm" />
+              </button>
+            </div>
             <CycleMonth
               days={days}
               entries={log}
@@ -530,6 +535,10 @@ export function Cycle() {
             />
           </div>
         </div>
+        {/* The key to the marks drawn above: the calendar's colors and the
+            list's day marks, behind one named row. It moved here from the old
+            act column, beside the marks it decodes. */}
+        <div className="mt-4"><FlagLegend /></div>
       </Card>
     ),
 
@@ -580,350 +589,9 @@ export function Cycle() {
       }} />
   )
 
-  return (
-    /* A phone draws cards that open nothing in place (COD-590). */
-    <FlatCards.Provider value={phone}>
-    {strip}
-    <PageLayout
-      tier={1180}
-      /* `actTop` · THE LOG STARTS AT THE TOP, beside zone 1.
-         Asked for directly, and it is the layout Nutrition, Fitness, Strength
-         and Recovery already use. (Home Workout, which the ask named, is not
-         one of them — it drives its act from a bare `useState`, which
-         `PAGE-ROLLOUT.md` says never to do. Filed, not fixed here.)
-
-         The note that stood here said actTop "buys nothing", on the grounds
-         that `This cycle` measures 1,306px either way. That was true and it
-         answered the wrong question: the ask is about WHERE the thing you
-         came to do sits, not how tall the page is. With zone 1 spanning both
-         columns the editor starts below a full-width band on every visit.
-         It is also what turns zone 1 from a wide shallow bar into a block
-         (REUSABLE-PATTERNS §22). */
-      actTop
-      onSplitChange={logCol.onSplitChange}
-      actShut={logCol.shut}
-      zone1={phone ? (
-        /* ON A PHONE, ONE LINE OF WHERE YOU ARE — the day, the phase, the
-           countdown — over a thin bar, then the promise. The four-fact box with
-           four ⓘ and a month switcher was ~330px above the log; the month
-           moves with the day strip now, and the sentence shows only when it
-           asks for something (late or due). Owner: "show the data from the
-           top, the focus is the data entry". */
-        <div className="cells px-4 py-2.5">
-          <div className="flex items-baseline justify-between gap-2">
-            <span className="text-title font-bold text-fg-1 tabular-nums">
-              {day} <span className="text-body font-medium text-fg-2">{day != null ? `of about ${length ?? 28} days` : 'Not started'}</span>
-            </span>
-            {phase && <Pill color={phase.color} size="micro" className="px-2">{phase.label}, {analysis.current.confidence}</Pill>}
-          </div>
-          {day != null && (
-            <div className="mt-1.5 h-1.5 overflow-hidden rounded-pill bg-ink-2" role="progressbar" aria-label="Cycle day against your average" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(Math.min(100, (day / (length ?? 28)) * 100))}>
-              <div className="h-full rounded-pill" style={{ width: `${Math.min(100, (day / (length ?? 28)) * 100)}%`, background: cat(phase?.color ?? 'mauve') }} />
-            </div>
-          )}
-          <p className="mt-1 text-label text-fg-2">
-            {nextPeriod && untilNext != null
-              ? untilNext === 0 ? 'Period due today' : untilNext > 0 ? `Next period in ${untilNext} days, about ${prettyDay(nextPeriod)}` : `${-untilNext} days late`
-              : 'Next period needs two logged periods'}
-          </p>
-          {(step.id === 'late' || step.id === 'due') && (
-            <div className="mt-2"><NextStepBlock text={step.text} tone={STEP_TONE[step.id]} icon={STEP_ICON[step.id]} destination="Log a day" onPick={() => logCol.open()} /></div>
-          )}
-          <CyclePrivacyLine />
-        </div>
-      ) : (
-        /* Not `StatBar`: three of these four are estimates and the phase is a
-           coloured pill, and a bar that renders every value in the mono face
-           would spell "Luteal · estimate" in the typewriter. The shape is the
-           contract's — one row, at most four facts, spanning both columns. */
-        /* ONE BLOCK (§22): the sentence, the four facts and the promise are
-           one bordered unit rather than a row with a rule under it — which is
-           what `actTop` makes possible, since zone 1 is now a 678px column
-           instead of the full 1,180px shell. */
-        /* ONE BOX · asked for directly: "for the cycles, could you please merge
-           them all into one box?", pasted with the summary strip, the
-           sentence and the four facts all in the quote. They were two
-           bordered things in two different ZONES saying one thing between
-           them — orientation — and the strip sat at the top of the review
-           where it read as the first panel.
-
-           Order is how it is asked: what to do, which month you are in, where
-           you are today, what the record adds up to, and the promise. The
-           same move Recovery made (REUSABLE-PATTERNS §22), which also deleted
-           its `SummaryStrip` rather than keeping one in each zone. */
-        <div className="rounded-card border border-line bg-ink-0 p-3">
-        {/* COLOUR IS URGENCY and nothing else — the edge and the glyph, with
-            `fg-1` text, because an accent as text on a wash of itself is the
-            calibration trap in CLAUDE.md. And it is a BUTTON into the row
-            that elaborates it: a sentence about the fertile window with no
-            way to reach the fertile-window card is a sentence that sends you
-            looking. */}
-        <NextStepBlock
-          text={step.text}
-          tone={STEP_TONE[step.id]}
-          icon={STEP_ICON[step.id]}
-          /* `late` and `due` point at the LOG, not at a review row: both ask
-             for something to be written down, and the thing that writes is
-             the act column. Everything else elaborates, so it points at the
-             row that elaborates it. */
-          destination={step.id === 'late' || step.id === 'due' ? 'Log a day' : GROUP_LABEL[step.group]}
-          onPick={step.id === 'late' || step.id === 'due'
-            ? () => logCol.open()
-            : () => setGroup(step.group)}
-        />
-        {/* THE MONTH, where the thing it changes is. It was in the app
-            header, two zones away from the only controls it affects. */}
-        <div className="mb-2 flex items-center gap-1 border-b border-line pb-2">
-          <button
-            type="button"
-            onClick={() => shiftMonth(-1)}
-            aria-label="Previous month"
-            className="grid h-8 w-8 place-items-center rounded-control text-fg-2 transition-colors hover:bg-ink-2 hover:text-fg-1"
-          >
-            <Icon as={CaretLeft} size="sm" />
-          </button>
-          <span className="num min-w-[9ch] text-center text-body text-fg-1">{prettyMonth(ym)}</span>
-          <button
-            type="button"
-            onClick={() => shiftMonth(1)}
-            aria-label="Next month"
-            className="grid h-8 w-8 place-items-center rounded-control text-fg-2 transition-colors hover:bg-ink-2 hover:text-fg-1"
-          >
-            <Icon as={CaretRight} size="sm" />
-          </button>
-          {!thisMonth && (
-            <button
-              type="button"
-              onClick={() => setMonth(todayISO().slice(0, 7))}
-              className="ml-auto text-label text-mauve underline underline-offset-2 hover:text-fg-1"
-            >
-              Back to today
-            </button>
-          )}
-        </div>
-
-        <div className="flex flex-wrap items-baseline gap-x-8 gap-y-2">
-          <Fact label={<>Cycle day<InfoTip tip="cycle-day" onMore={showManual} /></>} value={day != null ? <span className="num text-heading font-medium text-fg-1">{day}</span> : <span className="text-body text-fg-2">not started</span>} />
-          {/* The pill now says HOW it knows, not just what it thinks.
-              "estimate" is the calendar; "likely" means a temperature shift was
-              read in this cycle; "confirmed" means a second sign agreed with it.
-              A page that says "Luteal" identically whether it measured anything
-              or not is a page that cannot be trusted when it did. */}
-          <Fact
-            label={<>Phase<InfoTip tip="confidence" onMore={showManual} /></>}
-            value={phase
-              ? (
-                <Pill color={phase.color} size="micro" className="px-2">
-                  {phase.label} · {analysis.current.confidence}
-                </Pill>
-              )
-              : <span className="text-body text-fg-2">—</span>}
-          />
-          <Fact
-            label={<>Next period<InfoTip tip="next-period" onMore={showManual} /></>}
-            value={nextPeriod
-              ? (
-                <span className="text-body text-fg-1">
-                  {/* THE COUNTDOWN IS THE HEADLINE, in the same weight as the
-                      cycle day beside it. "in 10d" was `text-label text-fg-2`
-                      — the smallest, quietest thing in the box — and it is
-                      the one figure on this page a reader checks daily.
-                      Asked for as "next period, show that in highlight… the
-                      digits in a big font size so the user can understand
-                      what they are going through."
-
-                      The DATE stays small underneath it. A date is a lookup;
-                      a countdown is the answer. */}
-                  {untilNext != null && (
-                    <span className="block">
-                      <span className="num text-heading font-medium text-fg-1">
-                        {untilNext === 0 ? 'today' : Math.abs(untilNext)}
-                      </span>
-                      {untilNext !== 0 && (
-                        <span className="ml-1 text-label text-fg-2">
-                          {untilNext > 0 ? 'days away' : 'days late'}
-                        </span>
-                      )}
-                    </span>
-                  )}
-                  <span className="text-label text-fg-2">~{prettyDay(nextPeriod)}</span>
-                  {/* A RANGE, not a promise. The spread is the personal
-                      standard deviation, floored at a day and widened further
-                      when the log is irregular — narrowing a prediction the
-                      data does not support is the failure mode here. */}
-                  {prediction.spread > 0 && (
-                    <span className="ml-1 text-label text-fg-2">±{prediction.spread}d</span>
-                  )}
-                  {prediction.early && <span className="ml-1.5 text-label text-fg-2">· early estimate</span>}
-                </span>
-              )
-              : <span className="text-body text-fg-2">needs two periods</span>}
-          />
-          <Fact
-            label={<>Your average<InfoTip tip="your-average" onMore={showManual} /></>}
-            value={length != null
-              ? <span className="text-body text-fg-1"><span className="num font-medium">{length}</span> days</span>
-              : <span className="text-body text-fg-2">—</span>}
-          />
-        </div>
-        {/* THE THREE TOTALS, which were a `SummaryStrip` at the top of zone
-            3. They are orientation, not record — "how much do I have" is the
-            same question as "where am I", asked of the whole log instead of
-            today — so they belong in this box and not at the head of the
-            review, where the strip read as the first panel. */}
-        {/* Not on a phone: three totals to read, above the day you came to
-            log — the log moved up ~110px without them. */}
-        {!phone && <div className="mt-3 border-t border-line pt-3">
-          <SummaryStrip items={[
-            { label: 'Cycles logged', value: finished.length, empty: finished.length === 0 },
-            { label: 'Avg period', value: periodLen != null ? `${periodLen} days` : '—', empty: periodLen == null },
-            { label: 'Temp shift', value: shift != null ? `seen · ${shift}°` : 'not yet', empty: shift == null },
-          ]} />
-        </div>}
-
-        {/* The promise, kept in view. It was made once on a screen the user
-            saw before they had any data; this is where it stays true. */}
-        <CyclePrivacyLine />
-        </div>
-      )}
-      zone2={logCol.shut ? (
-        /* Shut, the act is a 40px rail and the review takes the width back —
-           and stacked, `layout.css` lays the same button down into a 44px bar
-           rather than a tower of rotated text. The summary names the day it
-           would open on, because a shut panel with no summary is a mystery. */
-        <ActStrip
-          label="Log a day"
-          summary={selEntry?.temp != null ? `${prettyDay(sel)} · logged` : prettyDay(sel)}
-          onOpen={logCol.open}
-        />
-      ) : (
-        <Card
-          band
-          title="Log a day"
-          /* IT SAYS WHICH MONTH IT IS WRITING TO.
-             The month cursor lives in the app header, far from this card, so
-             a reader who paged back to August was editing August with nothing
-             here saying so — while zone 1 still read "Cycle day 20", because
-             that fact is about today and should not move. Naming the month
-             here is what makes the two honest together, and it is half of the
-             "it still needs to be saved for every month" report: the entries
-             were always saved, and nothing said which month you were in. */
-          subtitle={phone ? undefined : thisMonth
-            ? 'Tap a day, set a temperature, flag what happened, rate the drive'
-            : `Writing to ${prettyMonth(ym)} — not this month`}
-          hideInfo
-          /* THE HINT IS DRAWN, not left in a `title` (§27). A phone cannot
-             hover, and an affordance nobody finds is an affordance nobody
-             uses — which is how this page shipped with no way to put the
-             editor away at all. In `right` rather than wrapped around the
-             heading because `Card` already owns the header row and already
-             names its own controls after the card. */
-          right={
-            <div className="flex items-center gap-3">
-            {!thisMonth && (
-              <button
-                type="button"
-                onClick={() => setMonth(todayISO().slice(0, 7))}
-                className="shrink-0 text-label text-mauve underline underline-offset-2 hover:text-fg-1"
-              >
-                Back to today
-              </button>
-            )}
-{/* A phone stacks: hiding the log there is a fold (COD-590). */}
-{!phone && <ActHide what="the log" onHide={logCol.close} />}
-            </div>
-          }
-        >
-          <DayEditor
-            date={sel}
-            entry={selEntry}
-            unit={unit}
-            cycleDay={cycleDayOf(sel)}
-            onTemp={(temp) => setCycle(sel, { temp })}
-            onToggleFlag={(f) => toggleFlag(sel, f)}
-            onDrive={(drive) => setCycle(sel, { drive })}
-          />
-
-          {/* The optional half, folded. The fast path above is unchanged:
-              temperature, five flags, drive — the ten-second habit this page
-              was built around stays exactly as long. */}
-          <DayMore entry={selEntry} onPatch={(patch) => setCycle(sel, patch)} fertilityFirst={goal === 'conceive'} />
-
-          {/* The legend belongs to the act, not to the review: it decodes the
-              chips six pixels above it, and the dead column beside a form is
-              exactly where PAGE-SHAPE says to put the thing you need while
-              doing the thing. Not folded — the report was that the colours are
-              undecipherable, and a closed fold is the same page. */}
-          {/* Reference, not logging: the flags carry their own colours, and the
-              manual explains every mark. Desktop only. */}
-          {!phone && <FlagLegend />}
-
-          {/* COD-230 · the month list is 956px of a 3,703px phone page — two
-              15-row columns that stack below `sm`, because the rows cannot be
-              made narrower: 24 + 40 + 56px of columns plus gaps and five dots
-              is ~227px of min-content against 167px of available column at
-              390. So it folds on a phone instead, closed, with the day editor
-              (which is what you opened the page to use) left in the open.
-              Measured: 4.1 → 3.0 screens shipped, open unchanged at 6.3 before
-              the new content, and the desktop page does not fold at all
-              because there is nothing to win there — the column is dead space
-              either way. `useDevice` rather than a CSS-hidden second copy: two
-              copies of a thirty-row list is how the two come to disagree. */}
-          {/* WHERE THE OTHER TWO THINGS ARE.
-              Asked directly: "where is the history and how can I edit it? How
-              it works?" Both exist and neither is reachable from the card you
-              are standing in — `Your log` and `Manual` are rail rows in the
-              review, and a reader logging a temperature has no reason to look
-              there. Two buttons, in the act, where the question is asked.
-
-              Real buttons and not links: they move the rail, which is state
-              on this page rather than a destination. */}
-          {/* The strip above picks the day on a phone; this says where the days are on a desktop. */}
-          {!phone &&           <p className="mt-3 border-t border-line pt-2 text-label text-fg-2">
-            {/* "Tap any day below to edit it" went when the calendar did.
-                There is nothing below this line to tap any more, and the
-                sentence now says where the days ARE — which is the half of
-                the original report this paragraph was written for: *"where is
-                the history and how can I edit it?"* */}
-            <button
-              type="button"
-              onClick={() => setGroup('log')}
-              className="text-mauve underline underline-offset-2 hover:text-fg-1"
-            >
-              Your log
-            </button>{' '}
-            has the calendar and every day you logged — tap any day there to edit
-            it, in a window. And{' '}
-            <button
-              type="button"
-              onClick={() => setGroup('manual')}
-              className="text-mauve underline underline-offset-2 hover:text-fg-1"
-            >
-              the manual
-            </button>{' '}
-            says how the page works.
-          </p>}
-
-          {/* THE CALENDAR IS NOT HERE, AND THAT IS THE POINT.
-              It shipped at the BOTTOM of this column, under the editor, the
-              optional panel and the legend — so a tap on a cell selected the
-              day in a form **~900px above it**, inside a panel that is itself
-              an 868px scroller. Reported exactly: *"what is the use of that
-              staying in this low place? If I click on it I need to scroll up
-              and again make the changes."*
-
-              It lives beside `Your log` now, where a tap opens that day in
-              `DayWindow` — a dialog over the page, so the gesture ends where
-              it started. This column keeps what it is for: **today**. The
-              editor opens on today and writes to today, and any other day is
-              a day you are correcting, which is a review job.
-
-              Measured on the move: this card **938px → 652px** against its
-              868px sticky cap, so the act stops scrolling inside a scrolling
-              page for the first time since it gained a column. */}
-        </Card>
-      )}
-      zone3={
+  /* THE RECORD · the rail, the day window and the disclaimer. Shared by both
+     drawings; on a desktop it sits behind "Cycle details". */
+  const review = (
         <>
           {/* `@container/page` on the OUTER div and the grid on the inner one:
               an element cannot query itself, so putting both on one div means
@@ -1037,18 +705,240 @@ export function Cycle() {
             </ul>
           </section>
         </>
+  )
+
+  /* THE DESKTOP, round two (2026-12-22): where you are in the colored header
+     and as one phase bar, then Log today on the left and Learn more on the
+     right. The rail of panels (this cycle, history, guides, your log, the
+     manual) is behind one link; the disclaimer stays in view. Every date is
+     called an estimate. */
+  if (!phone) {
+    const spread = prediction.spread > 0 ? `, give or take ${prediction.spread}` : ''
+    const status = day == null
+      ? 'Log a period to start. Estimates come after two.'
+      : `Day ${day} of about ${length ?? 28}. ${phase ? `${phase.label}, an estimate. ` : ''}` + (
+        untilNext == null ? 'The next period needs two logged periods to estimate.'
+          : untilNext === 0 ? 'The next period is due about today.'
+            : untilNext > 0 ? `About ${untilNext} days to the next period${spread}.`
+              : `${-untilNext} days past the estimate.`)
+    const openDetails = () => {
+      setDetails(true)
+      requestAnimationFrame(() => document.getElementById('cycle-details')?.scrollIntoView({ block: 'start' }))
+    }
+    return (<>
+      <PageHeaderSlot status={status} />
+      <PageLayout
+        tier={1180}
+        stacked
+        zone1={
+          <div className="flex flex-col gap-5">
+            <WhereYouAre bands={bands} day={day} untilNext={untilNext}>
+              {/* Only when it asks for something: otherwise the header and the
+                  two rows above already say it. */}
+              {(step.id === 'late' || step.id === 'due') && (
+                <NextStepBlock text={step.text} tone={STEP_TONE[step.id]} icon={STEP_ICON[step.id]} />
+              )}
+            </WhereYouAre>
+            <div className="@container/cyc">
+              <div className="grid grid-cols-[minmax(0,1fr)] gap-5 @min-[52rem]/cyc:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+                <Card
+                  hideInfo
+                  title={sel === today ? 'Log today' : `Log ${prettyDay(sel)}`}
+                  right={!thisMonth && (
+                    <button type="button" onClick={() => setMonth(today.slice(0, 7))} className="inline-flex min-h-11 items-center text-body font-semibold text-sec-text underline-offset-4 hover:underline">
+                      Back to today
+                    </button>
+                  )}
+                >
+                  {!thisMonth && <p className="mb-3 text-body text-fg-2">Writing to {prettyMonth(ym)}, not this month.</p>}
+                  <div className="@container/act">
+                    <DayEditor
+                      date={sel}
+                      entry={selEntry}
+                      unit={unit}
+                      cycleDay={cycleDayOf(sel)}
+                      onTemp={(temp) => setCycle(sel, { temp })}
+                      onToggleFlag={(f) => toggleFlag(sel, f)}
+                      onDrive={(drive) => setCycle(sel, { drive })}
+                    />
+                  </div>
+                  {/* Mood, energy, fertility signs and tests: the optional half. */}
+                  <DayMore entry={selEntry} onPatch={(patch) => setCycle(sel, patch)} fertilityFirst={goal === 'conceive'} />
+                  <p className="mt-3 text-body text-fg-2">Saved as you go.</p>
+                </Card>
+                <Card hideInfo title="Learn more">
+                  <SummaryStrip items={[
+                    { label: 'Cycles logged', value: finished.length, empty: finished.length === 0 },
+                    { label: 'Avg period', value: periodLen != null ? `${periodLen} days` : 'not yet', empty: periodLen == null },
+                    { label: 'Temp shift', value: shift != null ? `seen, ${shift}°` : 'not yet', empty: shift == null },
+                  ]} />
+                  <ul className="mt-4 space-y-1 text-body text-fg-2">
+                    <li>This cycle, food focus and fertility</li>
+                    <li>Patterns and your full log</li>
+                    <li>How the page works</li>
+                  </ul>
+                  <button type="button" onClick={openDetails} className="mt-2 inline-flex min-h-11 items-center text-body font-semibold text-sec-text underline-offset-4 hover:underline">
+                    Open cycle details
+                  </button>
+                  <CyclePrivacyLine />
+                </Card>
+              </div>
+            </div>
+          </div>
+        }
+        zone3={
+          <div id="cycle-details" className="mt-2 scroll-mt-24">
+            <MoreLink label="Cycle details" openLabel="Hide cycle details" open={details} onOpenChange={setDetails}>
+              {review}
+            </MoreLink>
+            {!details && (
+              <section aria-labelledby="cycle-caveat" className="mt-4 rounded-card bg-red/10 p-3 text-label text-fg-2">
+                <h3 id="cycle-caveat" className="mb-1 flex items-center gap-1.5 font-medium text-fg-1">
+                  <Icon as={ShieldWarning} size="sm" className="shrink-0 text-red" />Before you rely on this
+                </h3>
+                <ul className="list-disc space-y-0.5 pl-9">
+                  {CYCLE_DISCLAIMER.map((p) => <li key={p}>{p}</li>)}
+                </ul>
+              </section>
+            )}
+          </div>
+        }
+      />
+    </>)
+  }
+
+  return (
+    /* A phone draws cards that open nothing in place (COD-590). */
+    <FlatCards.Provider value={phone}>
+    {strip}
+    <PageLayout
+      tier={1180}
+      /* `actTop` · THE LOG STARTS AT THE TOP, beside zone 1.
+         Asked for directly, and it is the layout Nutrition, Fitness, Strength
+         and Recovery already use. (Home Workout, which the ask named, is not
+         one of them — it drives its act from a bare `useState`, which
+         `PAGE-ROLLOUT.md` says never to do. Filed, not fixed here.)
+
+         The note that stood here said actTop "buys nothing", on the grounds
+         that `This cycle` measures 1,306px either way. That was true and it
+         answered the wrong question: the ask is about WHERE the thing you
+         came to do sits, not how tall the page is. With zone 1 spanning both
+         columns the editor starts below a full-width band on every visit.
+         It is also what turns zone 1 from a wide shallow bar into a block
+         (REUSABLE-PATTERNS §22). */
+      actTop
+      onSplitChange={logCol.onSplitChange}
+      actShut={logCol.shut}
+      zone1={
+        /* ON A PHONE, ONE LINE OF WHERE YOU ARE — the day, the phase, the
+           countdown — over a thin bar, then the promise. The four-fact box with
+           four ⓘ and a month switcher was ~330px above the log; the month
+           moves with the day strip now, and the sentence shows only when it
+           asks for something (late or due). Owner: "show the data from the
+           top, the focus is the data entry". */
+        <div className="cells px-4 py-2.5">
+          <div className="flex items-baseline justify-between gap-2">
+            <span className="text-title font-bold text-fg-1 tabular-nums">
+              {day} <span className="text-body font-medium text-fg-2">{day != null ? `of about ${length ?? 28} days` : 'Not started'}</span>
+            </span>
+            {phase && <Pill color={phase.color} size="micro" className="px-2">{phase.label}, {analysis.current.confidence}</Pill>}
+          </div>
+          {day != null && (
+            <div className="mt-1.5 h-1.5 overflow-hidden rounded-pill bg-ink-2" role="progressbar" aria-label="Cycle day against your average" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(Math.min(100, (day / (length ?? 28)) * 100))}>
+              <div className="h-full rounded-pill" style={{ width: `${Math.min(100, (day / (length ?? 28)) * 100)}%`, background: cat(phase?.color ?? 'mauve') }} />
+            </div>
+          )}
+          <p className="mt-1 text-label text-fg-2">
+            {nextPeriod && untilNext != null
+              ? untilNext === 0 ? 'Period due today' : untilNext > 0 ? `Next period in ${untilNext} days, about ${prettyDay(nextPeriod)}` : `${-untilNext} days late`
+              : 'Next period needs two logged periods'}
+          </p>
+          {(step.id === 'late' || step.id === 'due') && (
+            <div className="mt-2"><NextStepBlock text={step.text} tone={STEP_TONE[step.id]} icon={STEP_ICON[step.id]} destination="Log a day" onPick={() => logCol.open()} /></div>
+          )}
+          <CyclePrivacyLine />
+        </div>
       }
+      zone2={logCol.shut ? (
+        /* Shut, the act is a 40px rail and the review takes the width back —
+           and stacked, `layout.css` lays the same button down into a 44px bar
+           rather than a tower of rotated text. The summary names the day it
+           would open on, because a shut panel with no summary is a mystery. */
+        <ActStrip
+          label="Log a day"
+          summary={selEntry?.temp != null ? `${prettyDay(sel)} · logged` : prettyDay(sel)}
+          onOpen={logCol.open}
+        />
+      ) : (
+        <Card
+          band
+          title="Log a day"
+          /* IT SAYS WHICH MONTH IT IS WRITING TO.
+             The month cursor lives in the app header, far from this card, so
+             a reader who paged back to August was editing August with nothing
+             here saying so — while zone 1 still read "Cycle day 20", because
+             that fact is about today and should not move. Naming the month
+             here is what makes the two honest together, and it is half of the
+             "it still needs to be saved for every month" report: the entries
+             were always saved, and nothing said which month you were in. */
+          subtitle={undefined}
+          hideInfo
+          /* THE HINT IS DRAWN, not left in a `title` (§27). A phone cannot
+             hover, and an affordance nobody finds is an affordance nobody
+             uses — which is how this page shipped with no way to put the
+             editor away at all. In `right` rather than wrapped around the
+             heading because `Card` already owns the header row and already
+             names its own controls after the card. */
+          right={
+            <div className="flex items-center gap-3">
+            {!thisMonth && (
+              <button
+                type="button"
+                onClick={() => setMonth(todayISO().slice(0, 7))}
+                className="shrink-0 text-label text-mauve underline underline-offset-2 hover:text-fg-1"
+              >
+                Back to today
+              </button>
+            )}
+            </div>
+          }
+        >
+          <DayEditor
+            date={sel}
+            entry={selEntry}
+            unit={unit}
+            cycleDay={cycleDayOf(sel)}
+            onTemp={(temp) => setCycle(sel, { temp })}
+            onToggleFlag={(f) => toggleFlag(sel, f)}
+            onDrive={(drive) => setCycle(sel, { drive })}
+          />
+
+          {/* The optional half, folded. The fast path above is unchanged:
+              temperature, five flags, drive — the ten-second habit this page
+              was built around stays exactly as long. */}
+          <DayMore entry={selEntry} onPatch={(patch) => setCycle(sel, patch)} fertilityFirst={goal === 'conceive'} />
+
+          {/* THE CALENDAR IS NOT HERE, AND THAT IS THE POINT.
+              It shipped at the BOTTOM of this column, under the editor, the
+              optional panel and the legend — so a tap on a cell selected the
+              day in a form **~900px above it**, inside a panel that is itself
+              an 868px scroller. Reported exactly: *"what is the use of that
+              staying in this low place? If I click on it I need to scroll up
+              and again make the changes."*
+
+              It lives beside `Your log` now, where a tap opens that day in
+              `DayWindow` — a dialog over the page, so the gesture ends where
+              it started. This column keeps what it is for: **today**. The
+              editor opens on today and writes to today, and any other day is
+              a day you are correcting, which is a review job.
+
+              Measured on the move: this card **938px → 652px** against its
+              868px sticky cap, so the act stops scrolling inside a scrolling
+              page for the first time since it gained a column. */}
+        </Card>
+      )}
+      zone3={review}
     />
     </FlatCards.Provider>
-  )
-}
-
-/** One zone-1 fact. Local because its value is a node, not a formatted string. */
-function Fact({ label, value }: { label: React.ReactNode; value: React.ReactNode }) {
-  return (
-    <div className="min-w-0">
-      <p className="text-caption uppercase tracking-wide text-fg-2">{label}</p>
-      <div className="mt-0.5">{value}</div>
-    </div>
   )
 }

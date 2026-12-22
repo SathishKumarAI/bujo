@@ -3,8 +3,7 @@ import { ChipPick } from '../ui/quickpick'
 import { SearchField } from '../page'
 import { ShowMore } from '../ShowMore'
 import { useCappedList } from '../../lib/useCappedList'
-import { cat } from '../../lib/colors'
-import { FOODS, KCAL_BANDS, foodMatches, kcalBand, type Food } from '../../lib/foods'
+import { FOODS, foodMatches, type Food } from '../../lib/foods'
 
 /**
  * PICKING A FOOD · search across everything, or scan the group you know.
@@ -23,10 +22,9 @@ import { FOODS, KCAL_BANDS, foodMatches, kcalBand, type Food } from '../../lib/f
  * | "I know you shrank them, but what if I want to see them?" | ten chips and a Show all, with no way to ask for a specific food |
  * | "eggs are my most favourite" | seven egg foods spread across two cuisine rows |
  *
- * **The band is drawn as three vertical bars, filled one, two or three.** That
- * is the "height" the report asks for, and it means the weight survives
- * someone who cannot separate the hues: light is one short bar, heavy is three
- * tall ones, in the band's colour. A single dot could only ever be colour.
+ * **No light, moderate or heavy marks any more** (round two brief, 2026-12-22):
+ * the calorie number on every chip already says it, so three coloured bars and
+ * a key under the rows were a second drawing of one fact.
  *
  * **Search is the answer to the cap, not a bigger cap.** The library is 103
  * foods; two uncapped rows measured **2,258px of act column on a phone**, and a
@@ -112,10 +110,11 @@ export function FoodPicker({ usual, mine, onAdd }: {
                 type="button"
                 onClick={() => setGroup(group === id ? null : id)}
                 aria-expanded={group === id}
-                className={`flex min-h-11 items-center justify-between gap-2 rounded-control border px-3 text-label transition-colors ${
+                /* A round chip (round two): soft section color when open. */
+                className={`flex min-h-11 items-center justify-between gap-2 rounded-pill px-4 text-body transition-colors ${
                   group === id
-                    ? 'border-line-strong bg-ink-3 text-fg-1'
-                    : 'border-line bg-ink-2 text-fg-2 hover:border-line-strong hover:text-fg-1'
+                    ? 'bg-sec-soft font-semibold text-sec-text'
+                    : 'bg-ink-2 text-fg-1 hover:bg-sec-soft hover:text-sec-text'
                 }`}
               >
                 {label}
@@ -138,42 +137,7 @@ export function FoodPicker({ usual, mine, onAdd }: {
         </>
       )}
 
-      {/* The scale, once, in the same vertical shape the chips use. */}
-      <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 text-micro text-fg-2">
-        {(Object.keys(KCAL_BANDS) as (keyof typeof KCAL_BANDS)[]).map((b) => (
-          <li key={b} className="inline-flex items-center gap-1.5">
-            <BandBars band={b} />
-            {KCAL_BANDS[b].label} <span className="text-fg-3">{KCAL_BANDS[b].hint}</span>
-          </li>
-        ))}
-      </ul>
     </div>
-  )
-}
-
-/**
- * The calorie weight as three vertical bars.
- *
- * Height AND colour, so the band is never carried by hue alone — the chip's
- * own `sr-only` text names it as well, which is the third channel and the one
- * a screen reader uses.
- */
-function BandBars({ band }: { band: keyof typeof KCAL_BANDS }) {
-  const filled = band === 'light' ? 1 : band === 'moderate' ? 2 : 3
-  const color = cat(KCAL_BANDS[band].color)
-  return (
-    <span aria-hidden className="inline-flex h-3 shrink-0 items-end gap-px">
-      {[0, 1, 2].map((i) => (
-        <span
-          key={i}
-          className="block w-[3px] rounded-[1px]"
-          style={{
-            height: `${4 + i * 4}px`,
-            background: i < filled ? color : cat('surface2'),
-          }}
-        />
-      ))}
-    </span>
   )
 }
 
@@ -204,14 +168,13 @@ function ChipRow({ label, tone, foods, cap, onAdd, empty }: {
         hint: `${f.serving} · ${f.kcal} kcal · ${f.protein} g protein`,
         label: (
           <span className="inline-flex items-center gap-1.5">
-            <BandBars band={kcalBand(f.kcal)} />
             {f.name}
             {/* The calories, set apart from the name rather than trailing it:
                 its own column, in the mono face, so a row of chips can be
                 scanned down the number instead of read word by word. */}
             <span className="num border-l border-line/60 pl-1.5 text-fg-2">{f.kcal}</span>
             <span className="sr-only">
-              kcal, {KCAL_BANDS[kcalBand(f.kcal)].label.toLowerCase()}, {f.serving}. Adds to this day.
+              kcal, {f.serving}. Adds to this day.
             </span>
           </span>
         ),

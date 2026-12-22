@@ -4,7 +4,8 @@ import { Input } from '../ui'
 import { prettyDay } from '../../lib/date'
 import type { CyclePoint } from '../../lib/types'
 import { glossaryTerm } from '../../lib/glossary'
-import { FLAGS, FLAG_COLOR } from './flags'
+import { FLAGS, FLAG_COLOR, FLAG_NAME } from './flags'
+import { CheckRow } from '../ui/checkbox'
 import { cat } from '../../lib/colors'
 import { useDevice } from '../shell/device'
 
@@ -105,7 +106,7 @@ export function DayEditor({ date, entry, unit, cycleDay, onTemp, onToggleFlag, o
             onChange={(e) => onTemp(e.target.value ? Number(e.target.value) : undefined)}
             placeholder="—"
             aria-label={`Waking temperature on ${prettyDay(date)}, degrees ${unit}`}
-            className="num w-28 py-1.5 text-heading"
+            className="num min-h-11 w-28 py-1.5 text-heading"
           />
           <span className="num text-body text-fg-2">°{unit}</span>
         </span>
@@ -143,34 +144,22 @@ export function DayEditor({ date, entry, unit, cycleDay, onTemp, onToggleFlag, o
             })}
           </div>
         </fieldset>
-      ) : <ChipPick
-        className="mt-3"
-        label="What happened"
-        /* `dense`, and the measurement with its limit stated.
-           At the default `px-3` the five chips span **402px** against a
-           360px row at 1440, so they wrapped 4 + 1 — a single orphan chip,
-           which reads as a mistake rather than as a row. Dense is **362px**
-           and fits that row exactly.
-           It does NOT fix the phone: the same 362px against a 300px column
-           still wraps 4 + 1, and five words of these lengths cannot be made
-           to fit 300px without shortening the words, which are the data. A
-           prop to control the split would be a control invented for one
-           cosmetic case. The desktop orphan is gone; the phone one is known
-           and left. */
-        dense
-        multi
-        value={flags}
-        onChange={onToggleFlag}
-        options={FLAGS.map((f) => {
-          const meaning = glossaryTerm(f)
-          return {
-            value: f,
-            label: f,
-            tone: FLAG_COLOR[f],
-            name: meaning ? `${meaning.term} — ${meaning.expansion}` : undefined,
-          }
-        })}
-      />}
+      ) : (
+        /* FIVE CHECKBOXES WITH FULL NAMES on a desktop (round two brief).
+           A flag records that something happened on a day, which is what a
+           checkbox says; the colored outline chips needed a key to read. The
+           stored value is still the short key. */
+        <fieldset className="mt-3">
+          <legend className="mb-1.5 text-body font-semibold text-fg-1">What happened</legend>
+          <div className="grid grid-cols-1 gap-1 @min-[30rem]/act:grid-cols-2">
+            {FLAGS.map((f) => (
+              <CheckRow key={f} checked={flags.includes(f)} onCheckedChange={() => onToggleFlag(f)}>
+                {FLAG_NAME[f]}
+              </CheckRow>
+            ))}
+          </div>
+        </fieldset>
+      )}
 
       {/* DRIVE · the same segmented track as Mood and Energy.
           It is a SCALE and the flags are booleans, so it is its own row: five

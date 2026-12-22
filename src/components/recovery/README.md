@@ -13,9 +13,11 @@ near 300; it is **358** now, and everything that left is below.
 |---|---|
 | Which group a panel belongs to, its search words, the group labels & blurbs | `../../lib/recoveryCards.ts` |
 | The group someone lands on | `../../lib/recoveryCards.ts` (`DEFAULT_GROUP`) |
-| Zone layout, the rail, the panel filter, which numbers get derived | `../../views/NoFap.tsx` |
-| The hero ring, the milestone bar, the "reset today" note | `StreakRingCard.tsx` |
-| The urge form's DRAWING on desktop — chips, intensity buttons, technique, HALT | `UrgeSurfingCard.tsx` |
+| Desktop layout, the header status line and Breathe now, which numbers get derived | `../../views/NoFap.tsx` |
+| Log a moment (desktop): two endings, what helped, what it was, Save, strength and feelings behind a link | `MomentCard.tsx` |
+| Progress, What works for you, Recent (desktop right column) | `RecoverySide.tsx` |
+| The hero ring, the milestone bar, the "reset today" note (not mounted since round two) | `StreakRingCard.tsx` |
+| The old urge form drawing (not mounted since round two; `MomentCard` replaced it) | `UrgeSurfingCard.tsx`, `LogCard.tsx` |
 | The urge draft and its write, for both drawings — a new urge field goes HERE | `useUrgeDraft.ts` |
 | The whole phone page — scoreboard, urge card, I held / I gave in dock, today rows, reset sheet | `RecoveryPhone.tsx` |
 | Which panels a phone is offered (`chart: true` panels are desktop-only) and the cards-not-folds wrapper (`FlatCards`) | `../../lib/recoveryCards.ts`, `Review.tsx` |

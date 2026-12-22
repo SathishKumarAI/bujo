@@ -204,28 +204,28 @@ export function UrgeHistoryCard() {
                 <span className="ml-auto shrink-0 text-label text-fg-2">
                   {prettyDay(u.date)}{fmtTime(u.at) ? ` · ${fmtTime(u.at)}` : ''}
                 </span>
-                {/* Edit before ×, and both named — `USER-CONTROL.md` rule 2. */}
+                {/* ONE LABELLED EDIT on a desktop row (round two). Delete moved
+                    inside the opened item and offers Undo for ten seconds
+                    (`removeUrge` is `removeWithUndo`), so it no longer asks. */}
                 <Button
-                  variant="ghost"
-                  size="sm"
+                  variant="secondary"
+                  size="lg"
                   onClick={() => setEditing(editing === u.id ? null : u.id)}
                   aria-expanded={editing === u.id}
                   aria-label={editing === u.id
                     ? `Close the editor for the urge on ${prettyDay(u.date)}`
                     : `Edit the urge on ${prettyDay(u.date)}`}
-                  className="h-auto shrink-0 p-0 text-label text-fg-2 hover:text-fg-1"
+                  className="shrink-0"
                 >{editing === u.id ? 'Close' : 'Edit'}</Button>
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  onClick={() => remove(u)}
-                  aria-label={`Delete the urge on ${prettyDay(u.date)}`}
-                  className="shrink-0 text-fg-2 reveal hover:text-red"
-                >×</Button>
               </div>
               )}
 
-              {!phone && editing === u.id && editor(u)}
+              {!phone && editing === u.id && (<>
+                {editor(u)}
+                <Button variant="ghost" size="lg" className="mt-2" onClick={() => { setEditing(null); removeUrge(u.id) }}>
+                  Delete this urge
+                </Button>
+              </>)}
             </li>
           ))}
         </ul>

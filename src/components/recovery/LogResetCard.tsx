@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { useJournal } from '../../store'
 import { Card, Input, Textarea } from '../ui'
 import { Button } from '../ui/button'
-import { onRaised } from '../../lib/colors'
 import { todayISO } from '../../lib/date'
 
 /**
@@ -20,7 +19,7 @@ export function LogResetCard({ best, totalClean, bare = false }: { best: number;
   const [err, setErr] = useState('')
 
   function relapse() {
-    if (!trigger.trim()) { setErr('Add the reason behind it first, patterns are data.'); return }
+    if (!trigger.trim()) { setErr('Add the reason first. It is what makes the patterns useful later.'); return }
     logRelapse({ date: todayISO(), trigger: trigger.trim(), note: note.trim() })
     setTrigger(''); setNote(''); setErr('')
   }
@@ -28,15 +27,17 @@ export function LogResetCard({ best, totalClean, bare = false }: { best: number;
   const body = (<>
       <div className="space-y-3">
         <label className="block text-body text-fg-1">
-          Reason <span style={{ color: onRaised('red') }}>*</span>
+          Reason <span className="text-fg-2">(needed)</span>
           <Input value={trigger} onChange={(e) => { setTrigger(e.target.value); if (err) setErr('') }} placeholder="What led to it? (required)" className="mt-1" />
         </label>
         <label className="block text-body text-fg-1">
           Reflection
           <Textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder="What will you do differently next time?" rows={4} className="mt-1" />
         </label>
-        {err && <p className="text-label" style={{ color: onRaised('red') }}>{err}</p>}
-        <Button variant="danger" size="lg" onClick={relapse} className="w-full">Log reset &amp; restart</Button>
+        {/* Never red on this page (round two brief): a reset is information,
+            not a failure. The error is said in words, next to the field. */}
+        {err && <p role="alert" className="text-body font-semibold text-fg-1">{err}</p>}
+        <Button variant="secondary" size="lg" onClick={relapse} className="w-full">Restart the counter</Button>
         <p className="text-label text-fg-2">Records the reason today, then restarts the days-clean counter. Your best ({best}d) and total ({totalClean}d) are kept.</p>
       </div>
 </>)
