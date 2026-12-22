@@ -78,7 +78,7 @@ export function PracticeTick({ kind, name, className = '', variant = 'pill' }: {
         setSettings({ practiceLog: togglePractice(data.settings.practiceLog ?? {}, key, today) })
       }}
       aria-pressed={stat.onDate}
-      className={`inline-flex shrink-0 items-center gap-1.5 rounded-pill border px-2 py-0.5 text-label transition-colors active:scale-95 ${
+      className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-pill border px-3 text-label transition-colors active:scale-95 ${
         stat.onDate
           ? 'border-green bg-green/15 text-fg-1'
           : 'border-line bg-ink-2 text-fg-2 hover:border-line-strong hover:text-fg-1'
