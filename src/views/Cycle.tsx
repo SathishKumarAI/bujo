@@ -13,7 +13,7 @@ import { useCursor } from '../components/shell/Page'
 import { useStickyState } from '../lib/useStickyState'
 import { useConfirm } from '../components/ConfirmDialog'
 import {
-  avgCycleLength, avgPeriodLength, calendarEstimates, coverline, NO_PERIOD, cycleDay, cycleHistory, daysUntilNextPeriod,
+  avgCycleLength, avgPeriodLength, calendarEstimates, coverline, NO_PERIOD, cycleDay, cycleHistory, daysUntilNextPeriod, earlyEstimate,
   driveByPhase, drivePeak, flagPatternByDay, nextPeriodEstimate, nextStep, periodStarts,
   phaseBands, phaseOf,
 } from '../lib/cycleInsights'
@@ -152,11 +152,15 @@ export function Cycle() {
    * Hoisted because the calendar and the list are two ways of asking the same
    * question and must answer it identically: a tap on `Fri, Oct 9` in the
    * grid and a tap on its row have to land in the same place, or the card is
-   * two features that look like one. It moves the month cursor as well as
-   * the selection, so closing the window leaves the page on the day you were
-   * just looking at rather than wherever it started.
+   * two features that look like one. (Superseded below: it no longer moves
+   * the month cursor or the selection.)
    */
-  const pickDay = (d: string) => { setMonth(d.slice(0, 7)); setSelected(d); setWindowDay(d) }
+  /* The window only (owner follow-up, 2026-12-22): the list and the "Pick a
+     day" calendar each keep their own place. Moving the month here paged the
+     calendar from the list, and paging the calendar moved the list's pressed
+     row, so one setting drove both. The list's pressed row is the day open in
+     the window; the calendar's month and selection are its own. */
+  const pickDay = (d: string) => setWindowDay(d)
   /* NEVER A DAY STILL TO COME. Paging to next month made `days[0]` the
      selection, and the desktop's Log card then wrote a period onto a future
      date, which `periodStarts` counts as a cycle start. */
@@ -307,6 +311,8 @@ export function Cycle() {
   // Completed cycles only, for both stats: the one in progress has no length
   // yet, and counting it would make "cycles logged" tick up mid-cycle.
   const finished = history.filter((c) => !c.current)
+  /** "Early estimate: based on 1 cycle", or null from three finished on. */
+  const early = day != null ? earlyEstimate(finished.length) : null
   const periodLen = avgPeriodLength(history)
   const shift = coverline(bbt)
   /** What the calendars draw as estimates — the same numbers the header says. */
@@ -502,11 +508,10 @@ export function Cycle() {
               unit={unit}
               cycleDayOf={cycleDayOf}
               today={today}
-              selected={sel}
+              selected={windowDay ?? ''}
               /* Opens the day OVER the list rather than sending the reader to
-                 the act column. The month still moves, so closing the window
-                 leaves the editor on the day you were just looking at rather
-                 than somewhere else. */
+                 the act column. It moves neither the calendar's month nor
+                 the editor's day: see `pickDay`. */
               onPick={pickDay}
             />
           </div>
@@ -694,7 +699,7 @@ export function Cycle() {
     const spread = prediction.spread > 0 ? `, give or take ${prediction.spread}` : ''
     const status = day == null
       ? 'Log a period to start. Estimates come after two.'
-      : `Day ${day} of about ${length ?? 28}. ${phase ? `${phase.label}, an estimate. ` : ''}` + (
+      : `Day ${day} of about ${length ?? 28}. ${early ? `${early}. ` : ''}${phase ? `${phase.label}, an estimate. ` : ''}` + (
         untilNext == null ? 'The next period needs two logged periods to estimate.'
           : untilNext === 0 ? 'The next period is due about today.'
             : untilNext > 0 ? `About ${untilNext} days to the next period${spread}.`
@@ -710,7 +715,7 @@ export function Cycle() {
         stacked
         zone1={
           <div className="flex flex-col gap-5">
-            <WhereYouAre bands={bands} day={day} untilNext={untilNext}>
+            <WhereYouAre bands={bands} day={day} untilNext={untilNext} early={early}>
               {/* Only when it asks for something: otherwise the header and the
                   two rows above already say it. */}
               {(step.id === 'late' || step.id === 'due') && (
@@ -849,6 +854,7 @@ export function Cycle() {
             </span>
             {phase && <Pill color={phase.color} size="micro" className="px-2">{phase.label}, {analysis.current.confidence}</Pill>}
           </div>
+          {early && <p className="text-label text-fg-2">{early}</p>}
           {day != null && (
             <div className="mt-1.5 h-1.5 overflow-hidden rounded-pill bg-ink-2" role="progressbar" aria-label="Cycle day against your average" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(Math.min(100, (day / (length ?? 28)) * 100))}>
               <div className="h-full rounded-pill" style={{ width: `${Math.min(100, (day / (length ?? 28)) * 100)}%`, background: cat(phase?.color ?? 'mauve') }} />

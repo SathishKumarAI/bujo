@@ -4,7 +4,7 @@ import { addDays } from './date'
 import {
   avgCycleLength, calendarEstimates, NO_PERIOD, coverline, cycleDay, cycleHistory, daysUntilNextPeriod,
   driveByPhase, drivePeak, flagPatternByDay, nextPeriodEstimate, periodStarts,
-  morningsSinceTemp, nextStep, phaseBands, phaseOf,
+  morningsSinceTemp, nextStep, phaseBands, phaseOf, earlyEstimate,
 } from './cycleInsights'
 
 const p = (date: string, flags: string[] = ['period']): CyclePoint => ({ date, flags })
@@ -414,5 +414,21 @@ describe('morningsSinceTemp distinguishes "none" from "none lately"', () => {
 
   it('counts the mornings since the last one inside the window', () => {
     expect(morningsSinceTemp([{ date: '2026-10-13', flags: [], temp: 36.5 }], '2026-10-16')).toBe(3)
+  })
+})
+
+describe('earlyEstimate says in words that the average is young', () => {
+  it('names the cycles it rests on below three, and says nothing from three on', () => {
+    expect(earlyEstimate(0)).toBe('Early estimate: no finished cycle yet, so a typical 28 days')
+    expect(earlyEstimate(1)).toBe('Early estimate: based on 1 cycle')
+    expect(earlyEstimate(2)).toBe('Early estimate: based on 2 cycles')
+    expect(earlyEstimate(3)).toBeNull()
+    expect(earlyEstimate(9)).toBeNull()
+  })
+
+  it('counts finished cycles the way the page does: two starts is one finished cycle', () => {
+    const log = [p('2026-10-01'), p('2026-10-29')]
+    const finished = cycleHistory(log, '2026-11-05').filter((c) => !c.current).length
+    expect(earlyEstimate(finished)).toBe('Early estimate: based on 1 cycle')
   })
 })
