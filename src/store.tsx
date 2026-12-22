@@ -37,7 +37,7 @@ import { encryptString, decryptString } from './lib/crypto'
 import { setSyncPassphrase, resealForNewPasscode, unsealSyncPassphrase } from './lib/syncSecret'
 import { LockScreen } from './components/LockScreen'
 import { parseQuickCapture, parseTags } from './lib/bullets'
-import { dayDiff, todayISO } from './lib/date'
+import { dayDiff, todayISO, prettyDay } from './lib/date'
 import { bumpLapseDay } from './lib/lapse'
 import { setActiveTheme } from './lib/colors'
 import { generateRecurring } from './lib/recurrence'
@@ -401,6 +401,19 @@ export function JournalProvider({ children }: { children: ReactNode }) {
     [patch],
   )
 
+  /**
+   * A save, check or move, with the way back — the non-delete half of
+   * `removeWithUndo`. `message` is said as it happened ("Vegetables done");
+   * pass null when the change is a no-op so nothing is announced.
+   */
+  const patchWithUndo = useCallback(
+    (message: string | null, fn: (d: JournalData) => JournalData) => {
+      patch(fn)
+      if (message) notify.undo(message, () => dispatch({ type: 'undo' }))
+    },
+    [patch],
+  )
+
   // Global undo/redo (Cmd/Ctrl+Z, Cmd/Ctrl+Shift+Z or Ctrl+Y). Skip while a text
   // field is focused so the browser's native in-field undo keeps working.
   useEffect(() => {
@@ -421,13 +434,16 @@ export function JournalProvider({ children }: { children: ReactNode }) {
     return {
       data,
 
-      addEntry: (date, raw, collection) =>
-        patch((d) => {
+      addEntry: (date, raw, collection) => {
+        const parsed = parseQuickCapture(raw)
+        const kind = parsed.type === 'task' ? 'Task' : parsed.type === 'event' ? 'Event' : 'Note'
+        patchWithUndo(parsed.text ? `${kind} added` : null, (d) => {
           const p = parseQuickCapture(raw)
           if (!p.text) return d
           const entry: Entry = { id: uid('e'), date, createdAt: todayISO(), collection, ...p }
           return { ...d, entries: [...d.entries, entry] }
-        }),
+        })
+      },
 
       updateEntry: (id, up) =>
         patch((d) => ({
@@ -453,8 +469,11 @@ export function JournalProvider({ children }: { children: ReactNode }) {
           }
         }),
 
-      cycleStatus: (id) =>
-        patch((d) => ({
+      cycleStatus: (id) => {
+        const order = ['open', 'done', 'migrated', 'dropped'] as const
+        const cur = data.entries.find((e) => e.id === id)
+        const after = cur?.type === 'task' ? order[(order.indexOf(cur.status as (typeof order)[number]) + 1) % order.length] : null
+        patchWithUndo(after && (after === 'open' ? 'Task reopened' : `Task ${after}`), (d) => ({
           ...d,
           entries: d.entries.map((e) => {
             if (e.id !== id || e.type !== 'task') return e
@@ -462,7 +481,8 @@ export function JournalProvider({ children }: { children: ReactNode }) {
             const next = order[(order.indexOf(e.status as (typeof order)[number]) + 1) % order.length]
             return { ...e, status: next }
           }),
-        })),
+        }))
+      },
 
       toggleImportant: (id) =>
         patch((d) => ({
@@ -476,7 +496,7 @@ export function JournalProvider({ children }: { children: ReactNode }) {
       // Real BuJo migration: mark the original ">" migrated and create a fresh
       // open copy on the target date, threaded back via originId.
       migrateEntry: (id, toDate) =>
-        patch((d) => {
+        patchWithUndo(data.entries.some((e) => e.id === id) ? `Moved to ${prettyDay(toDate)}` : null, (d) => {
           const orig = d.entries.find((e) => e.id === id)
           if (!orig) return d
           const copy: Entry = {
@@ -497,7 +517,7 @@ export function JournalProvider({ children }: { children: ReactNode }) {
         }),
 
       dropEntry: (id) =>
-        patch((d) => ({
+        patchWithUndo('Task dropped', (d) => ({
           ...d,
           entries: d.entries.map((e) => (e.id === id ? { ...e, status: 'dropped' as const } : e)),
         })),
@@ -560,8 +580,11 @@ export function JournalProvider({ children }: { children: ReactNode }) {
           return { ...d, habitValues: { ...(d.habitValues ?? {}), [date]: day } }
         }),
 
-      toggleHabit: (date, habitId) =>
-        patch((d) => {
+      toggleHabit: (date, habitId) => {
+        const h = data.habits.find((x) => x.id === habitId)
+        const on = !(data.habitLog[date] ?? []).includes(habitId)
+        const said = h ? `${h.name} ${h.avoid ? (on ? 'logged' : 'unlogged') : on ? 'done' : 'unchecked'}` : null
+        patchWithUndo(said, (d) => {
           const cur = d.habitLog[date] ?? []
           const adding = !cur.includes(habitId)
           const next = adding ? [...cur, habitId] : cur.filter((x) => x !== habitId)
@@ -578,7 +601,8 @@ export function JournalProvider({ children }: { children: ReactNode }) {
             habitLog: { ...d.habitLog, [date]: next },
             habitTimes: { ...(d.habitTimes ?? {}), [date]: dayTimes },
           }
-        }),
+        })
+      },
 
       setHabitNote: (date, habitId, text) =>
         patch((d) => {
@@ -1147,7 +1171,7 @@ export function JournalProvider({ children }: { children: ReactNode }) {
       canUndo: hist.past.length > 0,
       canRedo: hist.future.length > 0,
     }
-  }, [data, patch, removeWithUndo, hist.past.length, hist.future.length, encrypted])
+  }, [data, patch, removeWithUndo, patchWithUndo, hist.past.length, hist.future.length, encrypted])
 
   // Decrypt + hydrate on unlock. Throws on a wrong passcode (data never wiped).
   async function unlock(pc: string) {
