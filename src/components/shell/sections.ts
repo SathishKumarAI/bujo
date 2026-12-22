@@ -77,8 +77,8 @@ export interface Section {
   /**
    * The second key of the `g` leader chord that jumps here, e.g. `g` then `b`.
    *
-   * Here rather than in `AppShell` because it is rendered: `SideRail` draws it
-   * on the row, which is the only reason anyone finds out the chord exists.
+   * Here rather than in `AppShell` because it is rendered: the `?` sheet
+   * (`ShortcutHelp`) lists it, which is how anyone finds out the chord exists.
    * Two copies of the mapping would let the hint and the key disagree, and a
    * keyboard hint that lies is worse than none — so `AppShell` builds its
    * `useLeaderKey` table from this field instead of listing the keys again.

@@ -105,8 +105,8 @@ describe('the five sections', () => {
   })
 })
 
-describe('the `g` leader chords the rail advertises', () => {
-  // `SideRail` draws `SECTIONS[].jump` on each row, and `AppShell` builds its
+describe('the `g` leader chords the `?` sheet lists', () => {
+  // `ShortcutHelp` lists `SECTIONS[].jump`, and `AppShell` builds its
   // `useLeaderKey('g', …)` table from the same field. These assert the two can
   // never say different things — a hint that lies is worse than no hint, and
   // nothing at runtime would tell you.

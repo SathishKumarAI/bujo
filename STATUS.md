@@ -17,8 +17,7 @@ Challenges into Plan; Coaching one link from Pickleball; Insights' six
 categories as tabs. Old `?view=` addresses must keep working.
 
 Open: Recharts axis ticks are 11px (17 on Insights), fix in the Insights
-step. The unrendered rail files (`SideRail`, `RailToggle`, `railGestures`,
-`RailTimer`, `SyncPill` if unused) wait for the owner's OK to delete.
+step. The unrendered rail files were deleted with the owner's OK (COD-699).
 Trap: gate desktop chrome on CSS `md`, never `useDevice()`: a touch tablet
 at 768 to 1023px is "mobile" there while `PhoneTopBar` is `md:hidden`.
 

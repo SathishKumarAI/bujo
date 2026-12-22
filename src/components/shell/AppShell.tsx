@@ -28,17 +28,11 @@ import { useFocusTimerRunner } from '../../lib/useFocusTimerRunner'
 /**
  * Owns the page frame and the global quick-add dialog.
  *
- * **The frame is a row, not a column.** `SideRail` on the left from y=0 — the
- * brand, the five sections, the section’s tabs — and a content column on the
- * right holding the header, the capture receipt and `<main>`. Below `md` the
- * rail is `display: none`, so the row has one child and the frame is the single
- * column it has always been on a phone: `TopBar` plus `BottomNav`.
- *
- * The header being *inside* the content column is the point, not an accident.
- * Stacked above the row instead, it drew a band across the rail as well, so the
- * rail began 103px down with nothing in that space and the band itself was
- * ~1100px of nothing to the right of the page title. Two chrome layers, each
- * mostly empty, each saying where you are.
+ * **Desktop, since 2026-12-22 (round two):** `SectionBar` across the top,
+ * then the colored `PageHeader`, the capture receipt and `<main>`. Both are
+ * `hidden md:*`; below `md` the phone frame is unchanged: `TopBar` (which
+ * hands off to `PhoneTopBar`) plus `BottomNav`. `SideRail`, the left rail
+ * this frame was a row around, is deleted.
  *
  * What this frame still does NOT have, from PR #120, and should not grow back:
  *
@@ -114,9 +108,9 @@ export function AppShell({
   // `g` then a destination - jump without lifting your hands.
   //
   // The five section keys are BUILT FROM `SECTIONS`, not listed here, because
-  // `SideRail` now draws each one on its row: a hand-written table would let
-  // the hint and the key drift apart, and a keyboard hint that lies is worse
-  // than no hint. `landingOf` is the same resolver the rail row uses, so the
+  // the `?` sheet (`ShortcutHelp`) lists them from the same table: a
+  // hand-written copy drifted (it offered `g s` for a Stats page that has no
+  // chord). `landingOf` is the same resolver the top bar link uses, so the
   // chord and the click land on the same view, including when a gate hides the
   // section’s first tab.
   //
