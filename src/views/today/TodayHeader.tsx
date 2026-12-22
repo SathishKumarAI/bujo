@@ -10,6 +10,7 @@ import { PageHeaderSlot } from '../../components/shell/PageHeaderSlot'
 import { useCursor } from '../../components/shell/Page'
 import { useNav } from '../../components/shell/nav'
 import { requestSort } from '../../components/plan/overdue'
+import { requestReview } from '../../components/insights/reviewRequest'
 import { useDevice } from '../../components/shell/device'
 import { nextUps } from './nextUp'
 
@@ -62,6 +63,11 @@ export function TodayHeader() {
       const card = document.getElementById('today-checkin')
       card?.scrollIntoView({ behavior: 'smooth', block: 'center' })
       card?.querySelector<HTMLElement>('input, button')?.focus({ preventScroll: true })
+    } else if (next.action.does === 'show-log') {
+      document.querySelector('#today-log > *')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    } else if (next.action.does === 'weekly-review') {
+      requestReview()
+      navigate('insights')
     } else if (next.action.does === 'sort-tasks') {
       requestSort()
       navigate('plan')

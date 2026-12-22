@@ -1,3 +1,4 @@
+import { weekDaysOf } from '../../lib/date'
 import { DEFAULT_FAST_TARGET, elapsedHours, fmtDuration } from '../../lib/fasting'
 import { PROGRAMS } from '../../lib/programs'
 import type { JournalData } from '../../lib/types'
@@ -9,13 +10,14 @@ import type { ViewId } from '../../components/shell/viewChrome'
  * Owns the choice and its words. Does NOT own drawing it (`TodayHeader`) or
  * what "Not now" remembers (the header's sticky state).
  *
- * The order is the brief's, minus the two it names that have no record to
- * read yet (an event such as a tournament, and the weekly review):
+ * The order: what is running or fixed in time first, then what can wait.
  *
  * 1. Something running: a fast.
- * 2. The next day of a program in progress, when nothing is logged today.
- * 3. Old tasks, when more than ten are still open.
- * 4. The evening check-in, after 6 p.m.
+ * 2. An event on today's log ("Dentist at 3pm today"), open ones in log order.
+ * 3. The next day of a program in progress, when nothing is logged today.
+ * 4. The weekly review, on the last day of the week (`settings.weekStart`).
+ * 5. Old tasks, when more than ten are still open.
+ * 6. The evening check-in, after 6 p.m.
  *
  * Only on the calendar's today: a past day has nothing to do next.
  */
@@ -24,7 +26,7 @@ export type NextUp = {
   key: string
   title: string
   reason: string
-  action: { label: string; to?: ViewId; does?: 'end-fast' | 'check-in' | 'sort-tasks' }
+  action: { label: string; to?: ViewId; does?: 'end-fast' | 'check-in' | 'sort-tasks' | 'show-log' | 'weekly-review' }
 }
 
 export const OLD_TASK_LIMIT = 10
@@ -41,6 +43,16 @@ export function nextUps(data: JournalData, day: string, now: Date): NextUp[] {
       title: 'Fasting',
       reason: `${fmtDuration(elapsedHours(active, now.getTime()))} of ${target} hours so far.`,
       action: { label: 'End fast', does: 'end-fast' },
+    })
+  }
+
+  for (const e of data.entries) {
+    if (e.type !== 'event' || e.date !== day || e.collection || e.status !== 'open') continue
+    out.push({
+      key: `event-${e.id}`,
+      title: `${e.text} today`,
+      reason: 'An event on today’s log.',
+      action: { label: 'See the log', does: 'show-log' },
     })
   }
 
@@ -65,6 +77,15 @@ export function nextUps(data: JournalData, day: string, now: Date): NextUp[] {
         })
       }
     }
+  }
+
+  if (weekDaysOf(day, data.settings.weekStart ?? 0)[6] === day) {
+    out.push({
+      key: 'weekly-review',
+      title: 'Weekly review',
+      reason: 'The last day of the week. Three steps.',
+      action: { label: 'Start review', does: 'weekly-review' },
+    })
   }
 
   const old = data.entries.filter((e) => e.type === 'task' && e.status === 'open' && !e.collection && e.date && e.date < day).length

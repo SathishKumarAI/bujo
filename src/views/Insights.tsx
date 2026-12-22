@@ -14,6 +14,7 @@ import { useNav } from '../components/shell/nav'
 import { PageHeaderSlot } from '../components/shell/PageHeaderSlot'
 import { todayISO } from '../lib/date'
 import { WeeklyReview } from '../components/WeeklyReview'
+import { takeReviewRequest } from '../components/insights/reviewRequest'
 import { useStatsCards } from '../components/insights/StatsPanels'
 import { CorrelationMatrixCard, HabitConsistencyCard, JournalVolumeCard, TaskTrendCard } from '../components/insights/NewCharts'
 import { LapseLagCard, MoodBandRiskCard, MoodReasonsCard, MoodSwingCard } from '../components/insights/MoodPatterns'
@@ -48,7 +49,7 @@ import { useDevice } from '../components/shell/device'
 export function Insights({ tab = 'overview' }: { tab?: Domain }) {
   const { data } = useJournal()
   const nav = useNav()
-  const [reviewing, setReviewing] = useState(false)
+  const [reviewing, setReviewing] = useState(takeReviewRequest)
   const found = insights(data)
   const momentum = momentumIndicator(data)
   const stats = useStatsCards()
