@@ -10,10 +10,11 @@ import { useEffect, useState } from 'react'
  * seconds have passed. The interval only forces a re-render; the number is
  * always `end - now`.
  *
- * Remount to restart (a new `key`).
+ * Remount to restart (a new `key`). `endsAt` (epoch ms) resumes a rest that
+ * began before a reload (`workout/resume.ts`) instead of starting it again.
  */
-export function useCountdown(seconds: number) {
-  const [end, setEnd] = useState(() => Date.now() + seconds * 1000)
+export function useCountdown(seconds: number, endsAt?: number) {
+  const [end, setEnd] = useState(() => endsAt ?? Date.now() + seconds * 1000)
   /** Milliseconds left, frozen, while paused. `null` means running. */
   const [held, setHeld] = useState<number | null>(null)
   const [now, setNow] = useState(() => Date.now())

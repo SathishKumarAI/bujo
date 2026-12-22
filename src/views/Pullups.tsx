@@ -16,6 +16,11 @@ import { notify } from '../lib/notify'
 import { PullupQuickLog } from '../components/pullups/QuickLog'
 import { PullupProgramDay } from '../components/pullups/ProgramDay'
 import { PullupTodayGuide } from '../components/pullups/TodayGuide'
+import { logPullupDay } from '../components/pullups/logDay'
+import { WorkoutMode } from '../components/workout/WorkoutMode'
+import type { LoggedSet, WorkoutExercise } from '../components/workout/plan'
+import { readWorkout, type SavedWorkout } from '../components/workout/resume'
+import { plain } from '../lib/plain'
 import { Cell, Cells } from '../components/ui/cells'
 import { Sheet } from '../components/ui/sheet'
 import { DayStrip } from '../components/ui/dayStrip'
@@ -127,6 +132,61 @@ export function Pullups() {
       }} />
   )
 
+  /* WORKOUT MODE (8.4) on the program day, both devices. Sets are one tap
+     (the assessment takes its number), nothing is written until Finish or
+     Leave, and both save through `logPullupDay`, the path the phone's Log
+     day uses. Starting From Zero prescribes no rest, so the mode says so and
+     offers a clock to start by hand instead of a countdown. */
+  const [working, setWorking] = useState(false)
+  const saved = readWorkout('pullups', today, prog.cur.exercises.map((e) => e.name))
+  const [resume, setResume] = useState<SavedWorkout | null>(null)
+  function startWorkout(again: SavedWorkout | null) {
+    if (again) setLogDate((again.extra as { date: string }).date)
+    setResume(again)
+    setWorking(true)
+  }
+  const assessAt = prog.cur.exercises.findIndex((e) => /assessment/i.test(e.name))
+  function saveDay(log: LoggedSet[]) {
+    const counts = prog.cur.exercises.map((_, i) => log.filter((l) => l.i === i).length)
+    // What you did: the assessment's number typed here, else what is stored.
+    const did = (i: number) => (i === assessAt ? log.findLast((l) => l.i === i)?.reps : '') || (prog.actuals[prog.key(i)] ?? '')
+    if (log.length) logPullupDay(prog, addWorkout, logDate, counts, did)
+    setWorking(false)
+  }
+  if (working && prog.cur.exercises.length) {
+    const plan: WorkoutExercise[] = prog.cur.exercises.map((e, i) => {
+      const was = prog.actuals[prog.key(i)] ?? ''
+      return {
+        name: e.name, sets: Math.max(1, Number.parseInt(e.sets, 10) || 1), done: 0, aim: plain(e.qty), weight: '',
+        reps: i === assessAt && /^\d+$/.test(was) ? was : '', input: i === assessAt ? 'reps' : 'none',
+      }
+    })
+    const dayNo = prog.days.findIndex((d) => d.week === prog.week && d.day === prog.cur.day) + 1
+    return (
+      <WorkoutMode
+        page="pullups"
+        resume={resume}
+        keep={{ date: logDate }}
+        title={`${prog.cur.focus}, day ${dayNo}`}
+        exercises={plan}
+        unit={data.settings.weightUnit}
+        settings={data.settings}
+        noRest="Starting From Zero gives no rest time. Rest as long as you need."
+        effort={false}
+        onSet={() => undefined}
+        onUndo={() => {}}
+        onFinish={(_rpe, log) => saveDay(log)}
+        onExit={saveDay}
+      />
+    )
+  }
+  const workoutButtons = (variant?: 'secondary') => (
+    <>
+      {saved && <Button variant={variant} size="lg" onClick={() => startWorkout(saved)}>Resume workout</Button>}
+      <Button variant={variant} size="lg" onClick={() => startWorkout(null)}>Start workout</Button>
+    </>
+  )
+
   /* ON A PHONE THE PROGRAM IS THE PAGE (owner, 2026-10-30): Starting From
      Zero's day first (`PullupProgramDay`), a free session one row away in a
      sheet, then History & guide: one row per manual panel, each a sheet. No
@@ -136,6 +196,7 @@ export function Pullups() {
       <div className="flex flex-col gap-6 pb-4">
         <h1 className="sr-only">Pull-ups</h1>
         {strip}
+        <div className="flex flex-col gap-2 [&_button]:w-full">{workoutButtons('secondary')}</div>
         <PullupProgramDay date={logDate} />
         {/* A session outside the program — straight sets, a ladder, EMOM —
             is the second thing you log here, so it is one row away. */}
@@ -192,7 +253,12 @@ export function Pullups() {
     <>
       <PageHeaderSlot
         status={status}
-        action={<Button onClick={() => setLogOpen(true)} aria-expanded={logOpen}>Log a session</Button>}
+        action={
+          <div className="flex flex-wrap gap-2">
+            {workoutButtons()}
+            <Button onClick={() => setLogOpen(true)} aria-expanded={logOpen}>Log a session</Button>
+          </div>
+        }
       />
       <PageLayout
         tier={1180}
