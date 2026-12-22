@@ -399,6 +399,11 @@ function fromCapture(text: string, date: string, ctx: CaptureCtx): { records: Im
           rpe: c.rpe,
         }],
       }
+    case 'food':
+    case 'task':
+      // The voice path passes no `foods` or `today`, so these never parse
+      // here; its own matchers own food and tasks.
+      return null
     case 'bullet':
       return null // the caller decides; a bullet is the floor, not a match
   }

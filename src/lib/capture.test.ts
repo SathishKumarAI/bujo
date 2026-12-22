@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { parseCapture, normalizeExercise, normalizeSpoken, type CaptureCtx, type CaptureResult } from './capture'
+import { parseCapture, captureProblem, normalizeExercise, normalizeSpoken, type CaptureCtx, type CaptureResult } from './capture'
 
 const ctx: CaptureCtx = {
   exercises: ['Bench Press', 'Squat', 'Deadlift', 'Overhead Press', 'Lat Pulldown'],
@@ -194,5 +194,56 @@ describe('normalizeExercise', () => {
   })
   it('titlecases an unknown name', () => {
     expect(normalizeExercise('cable fly', ctx.exercises)).toBe('Cable Fly')
+  })
+})
+
+/**
+ * The seven sentences the cadence handoff's Search or add box must read.
+ * "push" is a search, not a save, so here it only has to stay a plain note
+ * (low confidence), which is what lets the panel rank search hits first.
+ */
+describe('parseCapture · Search or add sentences', () => {
+  const ctx = {
+    exercises: ['Bench press'], habits: ['Read'],
+    foods: ['Poha', 'Dal (lentil curry)', 'Curd / dahi'],
+    today: '2026-12-22', // a Tuesday
+    clampValues: false,
+  }
+
+  it('ran 5k in 28 minutes: a 5 km, 28 minute run', () => {
+    expect(parseCapture('ran 5k in 28 minutes', ctx)).toMatchObject({ kind: 'cardio', activity: 'run', distanceKm: 5, durationMin: 28 })
+  })
+
+  it('mood 7 saves; mood 14 is refused with the range, never clamped', () => {
+    const ok = parseCapture('mood 7', ctx)
+    expect(ok).toMatchObject({ kind: 'metric', mood: 7 })
+    expect(captureProblem(ok)).toBeNull()
+    const bad = parseCapture('mood 14', ctx)
+    expect(bad).toMatchObject({ kind: 'metric', mood: 14 })
+    expect(captureProblem(bad)).toBe('Mood goes from 0 to 10')
+  })
+
+  it('had poha: one serving of poha; a short name finds the full one', () => {
+    expect(parseCapture('had poha', ctx)).toMatchObject({ kind: 'food', food: 'Poha', servings: 1 })
+    expect(parseCapture('ate 2 dal', ctx)).toMatchObject({ kind: 'food', food: 'Dal (lentil curry)', servings: 2 })
+    expect(parseCapture('had a curd', ctx)).toMatchObject({ kind: 'food', food: 'Curd / dahi' })
+  })
+
+  it('an unknown food stays a note rather than inventing a food', () => {
+    expect(parseCapture('had a long day', ctx).kind).toBe('bullet')
+  })
+
+  it('slept 7.5 hours: sleep 7.5', () => {
+    expect(parseCapture('slept 7.5 hours', ctx)).toMatchObject({ kind: 'metric', sleep: 7.5 })
+  })
+
+  it('call mom Friday: a task for the coming Friday, never today', () => {
+    expect(parseCapture('call mom Friday', ctx)).toMatchObject({ kind: 'task', text: 'call mom', date: '2026-12-25' })
+    expect(parseCapture('call mom tuesday', ctx)).toMatchObject({ kind: 'task', date: '2026-12-29' })
+    expect(parseCapture('t pay rent tomorrow', ctx)).toMatchObject({ kind: 'task', text: 'pay rent', date: '2026-12-23' })
+  })
+
+  it('push stays a low-confidence note, so search can lead', () => {
+    expect(parseCapture('push', ctx)).toMatchObject({ kind: 'bullet', confidence: 0.3 })
   })
 })

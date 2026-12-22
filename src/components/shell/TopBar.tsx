@@ -1,4 +1,4 @@
-import { MagnifyingGlass, Microphone, Plus } from '@/components/icons'
+import { MagnifyingGlass } from '@/components/icons'
 import { Icon } from '@/components/Icon'
 import { SHELL_SCOPE } from '../../lib/onePrimary'
 import { Button } from '../ui/button'
@@ -58,7 +58,6 @@ export function TopBar({
   gates,
   onNavigate,
   onQuickAdd,
-  onTalk,
   onCommand,
   railHidden,
   onToggleRail,
@@ -67,7 +66,6 @@ export function TopBar({
   gates: SectionGates
   onNavigate: (id: ViewId) => void
   onQuickAdd: () => void
-  onTalk: () => void
   onCommand: () => void
   /** Desktop only: whether `SideRail` is collapsed away right now. */
   railHidden: boolean
@@ -159,35 +157,6 @@ export function TopBar({
           )}
 
           <div className="ml-auto flex items-center justify-end gap-1.5">
-            {/* SEARCH, PHONE ONLY — COD-260.
-
-                On a desktop the rail’s head carries a Search row that says
-                `⌘K`. A phone has no rail, so until now the palette was four
-                taps behind a twelve-item corner menu: the one control that
-                reaches every destination in the app was the hardest thing on
-                the screen to find.
-
-                It REPLACES the week strip here rather than joining it. Row 1
-                was already five controls at 390px and the repo has the scars
-                to prove it; a sixth would have been the one that pushed the
-                cluster over. Between an ambient seven-dot streak read in
-                passing and the door to every page, the door wins on a phone.
-                Desktop keeps both — the strip at the rail’s foot, Search at
-                its head.
-
-                Icon-only, like the microphone beside it: at 390px the word
-                "Search" costs more than it says, and `aria-label` carries the
-                name that `⌘K` cannot (there is no ⌘ on a phone). */}
-            <Button
-              variant="secondary"
-              size="icon-sm"
-              onClick={onCommand}
-              aria-label="Search and jump to anything"
-              className="md:hidden"
-            >
-              <Icon as={MagnifyingGlass} size="sm" />
-            </Button>
-
             {/* Help and Send feedback used to stand here as two more buttons.
                 They are items in the corner menu now — and feedback in
                 particular was `hidden sm:inline-flex`, so on a phone the app
@@ -202,21 +171,15 @@ export function TopBar({
                 decorative icon — announced as "button", on every screen, on
                 every phone. The label has to live on the element rather than in
                 the span, since the span is what disappears. */}
-            {/* The assistant sits beside Quick add because it is the same job
-                said out loud — capture — and the two belong together rather
-                than one of them being a page. Icon-only at every width: the
-                cluster is already five controls at 390px, and "Talk" as a word
-                buys nothing the microphone does not say. */}
-            <Button variant="secondary" size="icon-sm" onClick={onTalk} aria-label="Ask Relay" title="Ask Relay — say it, and it files it">
-              <Icon as={Microphone} size="sm" />
-            </Button>
-
+            {/* ONE door: Search or add (cadence handoff, change 3). It
+                replaced a phone-only Search icon, the Ask Relay microphone
+                and Quick add; the panel reaches all three. */}
             {/* `primaryScope`: this button mounts once and lives on every view,
                 so without it the dev one-primary guard charges it to whichever
                 page happened to load first — and then warns on any page with a
                 primary of its own. See `lib/onePrimary.ts`. */}
-            <Button variant="primary" primaryScope={SHELL_SCOPE} size="sm" onClick={onQuickAdd} aria-label="Quick add" className="gap-1.5">
-              <Icon as={Plus} size="sm" /> <span className="hidden sm:inline">Quick add</span>
+            <Button variant="primary" primaryScope={SHELL_SCOPE} size="sm" onClick={onQuickAdd} aria-label="Search or add" className="gap-1.5">
+              <Icon as={MagnifyingGlass} size="sm" /> <span className="hidden sm:inline">Search or add</span>
             </Button>
 
             {/* One menu. It was two — an avatar and a ⋯ — with two doors to

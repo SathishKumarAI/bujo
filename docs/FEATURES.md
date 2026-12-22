@@ -93,8 +93,14 @@ Signifiers stack: `* t book the campsite #travel`.
 
 ## Power tools
 
-- **Command palette** — `⌘K` / `Ctrl-K` opens a fuzzy launcher to jump to any
-  view or run actions (toggle theme/paper/handwriting, export JSON, load demo).
+- **Search or add**: `⌘K`, `Ctrl-K` or `n` opens one box. Type a sentence and
+  it shows what it will save and where ("ran 5k in 28 minutes", "mood 7",
+  "had poha", "call mom Friday"); nothing saves until Save or Enter. A word
+  like "push" finds the program day and past sessions instead. Every command
+  is still there: go to a view, theme, paper, handwriting, export, demo,
+  Quick add with templates, Ask Relay.
+- **Undo message**: a check, a new entry, a moved task or a delete shows a
+  message with Undo for 10 seconds; Undo restores exactly what was there.
 - **Demo data** — Settings → Load demo data, or visit with `?demo=1`, seeds ~30
   days of correlated sample entries, habits, moods, workouts and memories.
 

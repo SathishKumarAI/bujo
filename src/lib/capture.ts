@@ -7,8 +7,9 @@
 // value type by adding a matcher; nothing else changes.
 
 import type { ActivityKey } from '../domain/activities'
+import { addDays } from './date'
 
-export type CaptureKind = 'gym' | 'cardio' | 'metric' | 'habit' | 'bullet'
+export type CaptureKind = 'gym' | 'cardio' | 'metric' | 'habit' | 'food' | 'task' | 'bullet'
 
 interface Base {
   raw: string
@@ -43,6 +44,19 @@ export interface HabitCapture extends Base {
   /** Count for count-habits; absent = a simple done toggle. */
   value?: number
 }
+export interface FoodCapture extends Base {
+  kind: 'food'
+  /** The library or custom food's full name, exactly as `ctx.foods` lists it. */
+  food: string
+  servings: number
+}
+/** A task with a day named in it: "call mom Friday". */
+export interface TaskCapture extends Base {
+  kind: 'task'
+  text: string
+  /** ISO day: the NEXT such weekday after `ctx.today`, never today itself. */
+  date: string
+}
 export interface BulletCapture extends Base {
   kind: 'bullet'
 }
@@ -52,6 +66,8 @@ export type CaptureResult =
   | CardioCapture
   | MetricCapture
   | HabitCapture
+  | FoodCapture
+  | TaskCapture
   | BulletCapture
 
 export interface CaptureCtx {
@@ -75,6 +91,10 @@ export interface CaptureCtx {
    * for exactly this reason. See `lib/ingest/validate.ts`.
    */
   clampValues?: boolean
+  /** Known food names (library + custom), for "had poha". */
+  foods?: string[]
+  /** ISO today, for "call mom Friday". Without it a dated task stays a note. */
+  today?: string
 }
 
 // ── helpers ──────────────────────────────────────────────────────────────────
@@ -299,6 +319,48 @@ function matchHabit(text: string, habits: string[]): HabitCapture | null {
   }
 }
 
+/** "had poha", "ate 2 idli": a known food, by its short name or its full one. */
+function matchFood(text: string, foods: string[] = []): FoodCapture | null {
+  const m = /^(?:had|ate|eat|eating)\s+(?:(\d+)\s+|an?\s+|some\s+)?(.+)$/i.exec(text)
+  if (!m || !foods.length) return null
+  const want = m[2].trim().toLowerCase()
+  const short = (n: string) => n.replace(/\s+\(.*$/, '').replace(/\s+\/\s.*$/, '').trim().toLowerCase()
+  const food = foods.find((f) => short(f) === want) ?? foods.find((f) => f.toLowerCase() === want)
+  if (!food) return null
+  return { kind: 'food', raw: text, confidence: 0.85, food, servings: m[1] ? Number(m[1]) : 1 }
+}
+
+const WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat']
+
+/** "call mom Friday", "t pay rent tomorrow": a task for that day. */
+function matchDatedTask(text: string, today?: string): TaskCapture | null {
+  if (!today) return null
+  const m = /^(?:t\s+)?(.*\S)\s+(?:on\s+)?(today|tomorrow|(sun|mon|tue|wed|thu|fri|sat)[a-z]*)$/i.exec(text)
+  if (!m) return null
+  const word = m[2].toLowerCase()
+  let date: string
+  if (word === 'today') date = today
+  else if (word === 'tomorrow') date = addDays(today, 1)
+  else {
+    const want = WEEKDAYS.indexOf(m[3].toLowerCase())
+    const now = new Date(today + 'T00:00').getDay()
+    date = addDays(today, ((want - now + 7) % 7) || 7)
+  }
+  return { kind: 'task', raw: text, confidence: 0.7, text: m[1], date }
+}
+
+/**
+ * Why this parse must not be saved, or null when it may. Only ever set when
+ * `clampValues` is false: a clamped value is already in range.
+ */
+export function captureProblem(r: CaptureResult): string | null {
+  if (r.kind !== 'metric') return null
+  if (r.mood != null && (r.mood < 0 || r.mood > 10)) return 'Mood goes from 0 to 10'
+  if (r.stress != null && (r.stress < 0 || r.stress > 10)) return 'Stress goes from 0 to 10'
+  if (r.sleep != null && (r.sleep < 0 || r.sleep > 24)) return 'Sleep goes from 0 to 24 hours'
+  return null
+}
+
 /** Always matches — lossless fallback. Explicit bullet signifiers raise confidence. */
 function matchBullet(text: string): BulletCapture {
   const explicit = /^(?:[ten]|[*!^])\s+/i.test(text)
@@ -322,6 +384,8 @@ export function parseCapture(input: string, ctx: CaptureCtx): CaptureResult {
     matchCardio(norm) ??
     matchMetric(norm, ctx.clampValues ?? true) ??
     matchHabit(norm, ctx.habits) ??
+    matchFood(text, ctx.foods) ??
+    matchDatedTask(text, ctx.today) ??
     matchBullet(text)
   )
 }

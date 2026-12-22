@@ -10,7 +10,7 @@ const GROUPS: { title: string; items: { keys: string[]; desc: string }[] }[] = [
       { keys: [MOD, 'K'], desc: 'Command palette — jump to a view or run a command' },
       { keys: [MOD, 'Z'], desc: 'Undo the last change' },
       { keys: [MOD, '⇧', 'Z'], desc: 'Redo' },
-      { keys: ['n'], desc: 'Quick add — capture an entry' },
+      { keys: ['n'], desc: 'Search or add: find or capture anything' },
       { keys: ['?'], desc: 'This cheatsheet' },
       { keys: ['Esc'], desc: 'Close any dialog' },
     ],

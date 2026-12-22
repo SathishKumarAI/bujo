@@ -52,12 +52,14 @@ describe('PhoneTopBar menu', () => {
     expect(document.activeElement).toBe(btn)
   })
 
-  it('carries no search, microphone or logo', () => {
+  it('carries one Search or add door, and no separate search, microphone or logo', () => {
     mount()
-    expect(screen.queryByRole('button', { name: /search/i })).toBeNull()
+    // One door since the cadence handoff's change 3: Quick add became Search
+    // or add, so exactly one button may say "search".
+    expect(screen.getAllByRole('button', { name: /search/i })).toHaveLength(1)
+    expect(screen.getByRole('button', { name: 'Search or add' })).toBeTruthy()
     expect(screen.queryByRole('button', { name: /relay/i })).toBeNull()
     expect(screen.queryByText('Cadence')).toBeNull()
-    expect(screen.getByRole('button', { name: 'Quick add' })).toBeTruthy()
   })
 })
 

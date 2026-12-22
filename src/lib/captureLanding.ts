@@ -130,6 +130,10 @@ export function landingForCapture(r: CaptureResult): Landing {
       return { view: 'trackers', where: 'Tracking', what: [r.mood != null ? `mood ${r.mood}` : null, r.sleep != null ? `sleep ${r.sleep}h` : null, r.stress != null ? `stress ${r.stress}` : null].filter(Boolean).join(' · ') }
     case 'habit':
       return { view: 'trackers', where: 'Tracking', what: r.value != null ? `${r.habit} ${r.value}` : `${r.habit} ✓` }
+    case 'food':
+      return { view: 'nutrition', where: 'Nutrition', what: `${r.servings === 1 ? 'One serving' : `${r.servings} servings`} of ${r.food}` }
+    case 'task':
+      return { view: 'plan', where: 'Plan', what: r.text }
     case 'bullet':
       return { view: 'today', where: 'Today', what: r.raw }
   }
