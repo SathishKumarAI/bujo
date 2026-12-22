@@ -10,7 +10,11 @@ pure question about it ("which day am I on", "is this day finished") live in
 |---|---|
 | Where the cursor opens, what ticking writes, any derived count | `useProgram.ts` |
 | The block/day grid, the progress bar, cell states | `ProgramMap.tsx` |
-| An exercise row, the actual-result field | `DayChecklist.tsx` |
+| **Desktop:** this week's (block's) day tiles | `ProgramMap.tsx` `WeekTiles` |
+| **Desktop:** the day's numbered list, current lift, Log set, set circles, Mark all done | `ExerciseList.tsx` (Program and Pull-ups) |
+| An exercise row, the actual-result field (Pull-ups' phone page) | `DayChecklist.tsx` |
+| What the day works, the body map behind its link | `DayAnatomy.tsx` |
+| The program changes when the training row picks one | `useProgram.ts` (the `seen` check) |
 | The rest countdown, its controls | `RestTimer.tsx` |
 | The body map under a day | `DayAnatomy.tsx` |
 | The one-card layout Pull-ups uses | `ProgramTracker.tsx` |

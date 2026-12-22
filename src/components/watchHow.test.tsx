@@ -19,7 +19,7 @@ import { PrincipleSpotlight } from './mindset/PrincipleSpotlight'
 import { MINDSET_LIBRARY } from '../lib/mindset'
 import { todayISO } from '../lib/date'
 import { useProgram } from './program/useProgram'
-import { DayChecklist } from './program/DayChecklist'
+import { ExerciseList } from './program/ExerciseList'
 import { ProgramPhone } from './program/phone/ProgramPhone'
 
 // COD-479: a "watch how" link on every named thing. One test per CALL SITE,
@@ -57,7 +57,7 @@ function PhoneDay() {
   return <ProgramPhone s={s} onCheck={() => {}} rest={null} />
 }
 function DeskDay() {
-  return <DayChecklist s={useProgram('hyper12')} />
+  return <ExerciseList s={useProgram('hyper12')} />
 }
 
 describe('Program shows "Watch" beside every lift without opening it', () => {
@@ -73,13 +73,13 @@ describe('Program shows "Watch" beside every lift without opening it', () => {
     }
   })
 
-  it('desktop: each checklist row names its Watch link after the lift', () => {
+  it('desktop: each exercise row names its Watch form link after the lift', () => {
     render(<NavProvider navigate={() => {}}><JournalProvider><DeskDay /></JournalProvider></NavProvider>)
     const rows = screen.getAllByRole('listitem')
     expect(rows.length).toBeGreaterThan(0)
     for (const li of rows) {
-      const name = within(li).getByRole('checkbox').getAttribute('aria-label')!.replace(/^Did /, '')
-      expect(within(li).getByRole('link', { name: `Watch: ${name}` }).textContent).toContain('Watch')
+      const name = within(li).getByRole('checkbox').getAttribute('aria-label')!.replace(/^Done: /, '')
+      expect(within(li).getByRole('link', { name: `Watch form: ${name}` }).textContent).toContain('Watch form')
     }
   })
 })

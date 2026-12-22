@@ -181,7 +181,47 @@ function DayCell({ s, week, day, focus }: { s: ProgramState; week: number; day: 
         its background is how a 4.6:1 pair becomes 3.4:1 with nothing failing
         loudly; size carries the hierarchy instead.
       */}
-      <span aria-hidden className="hidden text-micro leading-tight @sm/map:block">{focus}</span>
+      <span aria-hidden className="hidden text-label leading-tight @sm/map:block">{focus}</span>
     </button>
+  )
+}
+
+/**
+ * ONE week (a block, on the hypertrophy program) as tiles: "Block 1 of 3",
+ * six days (round two redesign). The whole grid above sits behind "See all"
+ * on the page that draws this; this answers "where am I this week".
+ *
+ * Same three states as `DayCell`, each said twice: selected is the section
+ * fill, done is a tick on the soft fill, next up is an outline and a ▸. The
+ * accessible name leads with the painted "Day 3 Legs" (WCAG 2.5.3).
+ */
+export function WeekTiles({ s }: { s: ProgramState }) {
+  return (
+    <ul className="grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-2">
+      {s.curWeek.days.map((d) => {
+        const complete = s.dayComplete(s.week, d.day)
+        const selected = s.day === d.day
+        const next = s.resume.week === s.week && s.resume.day === d.day
+        const state = complete ? ', done' : next ? ', next up' : ''
+        return (
+          <li key={d.day}>
+            <button
+              type="button"
+              onClick={() => s.goTo(s.week, d.day)}
+              aria-pressed={selected}
+              aria-label={`Day ${d.day} ${d.focus}${state}`}
+              className={`flex min-h-11 w-full items-center justify-between gap-2 rounded-control px-3 text-left text-body transition-colors ${
+                selected ? 'bg-sec-fill text-sec-on-fill' : complete ? 'bg-sec-soft text-sec-text' : 'bg-ink-2 text-fg-1 hover:bg-sec-soft hover:text-sec-text'
+              } ${next && !selected ? 'shadow-[inset_0_0_0_2px_var(--sec-fill)]' : ''}`}
+            >
+              <span className="num shrink-0 font-semibold">
+                <span aria-hidden>{complete ? '✓ ' : next ? '▸ ' : ''}</span>Day {d.day}{' '}
+              </span>
+              <span className="min-w-0 truncate">{d.focus}</span>
+            </button>
+          </li>
+        )
+      })}
+    </ul>
   )
 }

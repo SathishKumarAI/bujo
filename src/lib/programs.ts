@@ -113,12 +113,18 @@ export const HYPERTROPHY_PROGRAM: Program = {
   short: 'Hypertrophy',
   home: 'program',
   source: '3 phases × 4 weeks · 6 days/week · push/pull/legs',
+  // Sentences, not code (round two redesign: "8–10→120s" became "8 to 10
+  // reps: rest 2 minutes"). Same prescription, one point per line; the author
+  // wrote "Rest: 12+ reps→30s · 8–10→120s · <8→180s" and "Sun: rest / 1-hr
+  // walk / 10K steps".
   note: [
-    'Cardio: 20 min fast walk post-workout daily',
-    'Sun: rest / 1-hr walk / 10K steps',
-    'Rest: 12+ reps→30s · 8–10→120s · <8→180s',
+    '12 reps or more: rest 30 seconds',
+    '8 to 10 reps: rest 2 minutes',
+    'Under 8 reps: rest 3 minutes',
+    'After every workout: a 20-minute fast walk',
+    'Sunday: rest, a 1-hour walk or 10,000 steps',
   ],
-  // The rest sentence above, as something the app can act on. Both stay: the
+  // The rest lines above, as something the app can act on. Both stay: the
   // note is the whole prescription in the author's words, `restRule` is the one
   // clause `restSeconds` implements.
   restRule: 'rep-range',
