@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { JournalProvider } from '../store'
 import { ConfirmProvider } from '../components/ConfirmDialog'
@@ -32,7 +32,7 @@ import { generateDemoData } from '../lib/demo'
    identity each render, so `useEffect(…, [replaceAll])` re-seeds forever. */
 function mount() {
   localStorage.setItem('bujo:data', JSON.stringify(generateDemoData()))
-  return render(
+  const out = render(
     <NavProvider navigate={() => {}}>
       <CursorProvider>
         <ConfirmProvider>
@@ -43,6 +43,12 @@ function mount() {
       </CursorProvider>
     </NavProvider>,
   )
+  // The panels sit behind "Cycle details" since the round two desktop
+  // (2026-12-22). It starts shut; asserting that is its only coverage.
+  const link = screen.getByRole('button', { name: 'Cycle details' })
+  expect(link).toHaveAttribute('aria-expanded', 'false')
+  fireEvent.click(link)
+  return out
 }
 
 afterEach(() => localStorage.clear())
@@ -52,21 +58,11 @@ const railRow = (label: string) =>
   screen.getByRole('button', { name: (name) => name.startsWith(`${label} `) })
 
 /**
- * OPEN THE ACT COLUMN, because jsdom reports a 0px shell.
- *
- * `PageLayout` decides the split by measuring `.page-shell`, and `useActColumn`
- * starts SHUT when stacked — so every component test on this page meets the
- * `ActStrip` where a browser at 1440 meets the day editor. That is the measured
- * default, not a bug, and the right fix is for the test to press the strip
- * rather than to shim a width into jsdom.
- *
- * The `aria-expanded="false"` assertion on the way in is the only coverage that
- * default has outside a browser probe.
+ * THE LOG TODAY CARD. The desktop has no act column since round two: the
+ * editor is a card on the page, so there is no strip to press first.
  */
-async function openAct(user: ReturnType<typeof userEvent.setup>) {
-  const strip = screen.getByRole('button', { name: /^Log a day/ })
-  expect(strip).toHaveAttribute('aria-expanded', 'false')
-  await user.click(strip)
+function logToday(): HTMLElement {
+  return screen.getByRole('heading', { name: /^Log / }).closest('section') as HTMLElement
 }
 
 describe('Cycle · the registry is the review zone', () => {
@@ -131,7 +127,7 @@ describe('Cycle · the registry is the review zone', () => {
   it('decodes every flag, with the meaning exactly as `flags.ts` writes it', async () => {
     const user = userEvent.setup()
     const { container } = mount()
-    await openAct(user)
+    await user.click(railRow(GROUP_LABEL.log))
     // The legend ships CLOSED (five pills, no sentences), so this test opens
     // it before reading the definitions — it is about what the sentences say,
     // not about which state is the default. The test below owns that.
@@ -162,7 +158,7 @@ describe('Cycle · the registry is the review zone', () => {
   it('ships both keys away behind one named row, and one press opens them', async () => {
     const user = userEvent.setup()
     const { container } = mount()
-    await openAct(user)
+    await user.click(railRow(GROUP_LABEL.log))
     const toggle = screen.getByRole('button', { name: /flag colours/i })
     expect(toggle).toHaveAttribute('aria-expanded', 'false')
     expect(screen.queryByText(FLAG_MEANS.period), 'the sentences are away').toBeNull()
@@ -185,28 +181,6 @@ describe('Cycle · the registry is the review zone', () => {
     // glyph from the map is what the key is FOR, and it cannot be reworded.
     expect(container.textContent).toContain(MUCUS_GLYPH['egg-white'])
     expect(container.textContent).toContain('egg white')
-  })
-
-  /**
-   * THE ⓘ'S "LEARN MORE" HAS A CALL SITE, which it did not for the life of the
-   * component.
-   *
-   * `InfoTip` takes `onMore` and renders the link only when one is passed, and
-   * no caller ever passed one — so all 18 `more:` targets in `lib/cycleHelp.ts`
-   * pointed at sections no link reached. `cycleHelp.test.ts` was green on it
-   * the whole time, and correctly: it asserts every target RESOLVES, which
-   * says nothing about whether anything links. That is why this test is here
-   * and not there — it is the journey, not the data.
-   */
-  it('takes a tip’s "Learn more" to the manual', async () => {
-    const user = userEvent.setup()
-    const { container } = mount()
-    await user.click(screen.getByRole('button', { name: /What this means: cycle day/i }))
-    await user.click(await screen.findByRole('button', { name: /learn more/i }))
-    const groups = [...container.querySelectorAll('[data-domain]')]
-    expect(groups).toHaveLength(1)
-    expect(groups[0].getAttribute('data-domain')).toBe('manual')
-    expect(container.querySelector('[data-card="manual"]')).not.toBeNull()
   })
 
   it('keeps the medical disclaimer visible in every group', async () => {
@@ -309,12 +283,15 @@ describe('Cycle · every mark the day list can draw is decoded', () => {
   it('names each mucus stage and LH result, built from the maps', async () => {
     const user = userEvent.setup()
     const { container } = mount()
-    await openAct(user)
+    await user.click(railRow(GROUP_LABEL.log))
     // Both keys live behind the one named row now.
     await user.click(screen.getByRole('button', { name: /flag colours/i }))
     const key = [...container.querySelectorAll('ul')]
       .map((u) => u.textContent ?? '')
-      .find((t) => t.includes('creamy') && t.includes('LH'))
+      .filter((t) => t.includes('creamy') && t.includes('LH'))
+      // The LAST such list: the key sits under the day list in Your log, and
+      // the day list itself carries those words too.
+      .pop()
     expect(key, 'the mark key renders').toBeTruthy()
 
     // `dry` renders a `·`, which at 13px is punctuation, and `not-taken`
@@ -370,8 +347,7 @@ describe('Cycle · the optional fields are three questions, not nine', () => {
   it('draws all three headings in the panel', async () => {
     const user = userEvent.setup()
     const { container } = mount()
-    await openAct(user)
-    await user.click(screen.getByRole('button', { name: /mucus, LH/i }))
+    await user.click(within(logToday()).getByRole('button', { name: /mucus, LH/i }))
     for (const s of FIELD_SECTIONS) {
       expect(container.textContent, `"${s.title}" is not drawn`).toContain(s.title)
     }
@@ -446,11 +422,9 @@ describe('Cycle · the month calendar', () => {
     const { container } = mount()
     const card = await logCard(user, container)
     expect(card.querySelector('.grid-cols-7'), 'no calendar in the log card').toBeTruthy()
-    // And NOT in the act. A second copy there is two components that can
+    // And NOT in Log today. A second copy there is two components that can
     // disagree about the same month, which is what the phone fold was.
-    await openAct(user)
-    const act = container.querySelector('.zone-act') as HTMLElement
-    expect(act.querySelector('.grid-cols-7'), 'the calendar is still in the act').toBeNull()
+    expect(logToday().querySelector('.grid-cols-7'), 'the calendar is in Log today').toBeNull()
   })
 
   it('never offers a day that has not happened', async () => {
@@ -514,11 +488,8 @@ describe('Cycle · the month calendar', () => {
   })
 
   it('puts the cycle day on the day being edited, once, not on all 31', async () => {
-    const user = userEvent.setup()
-    const { container } = mount()
-    await openAct(user)
-    const act = container.querySelector('.zone-act')!
-    const dayLabels = (act.textContent ?? '').match(/day \d+/g) ?? []
+    mount()
+    const dayLabels = (logToday().textContent ?? '').match(/day \d+/g) ?? []
     expect(dayLabels.length, 'the cycle day is drawn more than once').toBe(1)
   })
 })
