@@ -17,7 +17,16 @@ export const notify = {
    */
   undo: (message: string, onUndo: () => void) =>
     toast(message, {
-      duration: 7000,
+      // One id, so the next change replaces this message instead of stacking:
+      // Undo only ever pops the LAST step, and an older toast would lie.
+      id: 'undo',
+      duration: 10_000,
+      // Inverted ground, so a change reads as a receipt rather than a notice,
+      // and a 44px Undo (sonner draws its action button 24px tall).
+      classNames: {
+        toast: 'bg-fg-1! text-ink-0! border-fg-1!',
+        actionButton: 'min-h-11! px-4! text-body! bg-ink-1! text-fg-1!',
+      },
       action: { label: 'Undo', onClick: onUndo },
     }),
 

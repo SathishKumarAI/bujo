@@ -1,4 +1,5 @@
 import { Flame } from '@/components/icons'
+import { BackupNudge } from '../components/BackupNudge'
 import { Icon } from '@/components/Icon'
 import { useJournal } from '../store'
 import { isFutureDay, todayISO } from '../lib/date'
@@ -97,6 +98,7 @@ function TodayFocused() {
           mobile"): the bar's "Today" pill beside a page titled "Today" said
           one word twice. Backfilling a day lives on Plan and the log pages. */}
       <DayHeader date={date} />
+      <BackupNudge />
 
       {/* CONTAINER, NOT VIEWPORT. `lg:` fired at a 1024 viewport, where the
           content column under a 208px rail is 768px: 340 + 380 + two 20px
@@ -254,6 +256,7 @@ function TodayClassic() {
           (a prop on `DayLogCard` toggling its own header) is two shapes of the
           same page. */}
       <DayHeader date={date} />
+      <BackupNudge />
 
       {/* Capture first. This is a bullet journal; writing a line is the point
           of the page, so the log leads and everything that summarises it

@@ -19,7 +19,7 @@ export function Toasts() {
   return (
     <Sonner
       theme={theme}
-      position="bottom-right"
+      position="bottom-center"
       closeButton
       toastOptions={{
         classNames: {

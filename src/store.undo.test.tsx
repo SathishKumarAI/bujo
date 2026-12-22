@@ -68,3 +68,55 @@ describe('delete raises an undo toast', () => {
     expect(toasts).toEqual([])
   })
 })
+
+/**
+ * Phase 1 of the cadence handoff: a check, a new entry and a moved task each
+ * say what happened and offer Undo, and Undo restores exactly what was there.
+ */
+function DayProbe() {
+  const { data, addEntry, toggleHabit, migrateEntry } = useJournal()
+  const task = data.entries.find((e) => e.type === 'task' && e.status === 'open')
+  return (
+    <div>
+      <div data-testid="state">{JSON.stringify({ log: data.habitLog, entries: data.entries })}</div>
+      <button onClick={() => toggleHabit('2026-12-22', data.habits[0].id)}>check</button>
+      <button onClick={() => addEntry('2026-12-22', 't call mom')}>add task</button>
+      <button onClick={() => addEntry('2026-12-22', '   ')}>add nothing</button>
+      <button onClick={() => task && migrateEntry(task.id, '2026-12-25')}>move</button>
+    </div>
+  )
+}
+
+describe('a save, check or move raises an undo toast', () => {
+  beforeEach(() => { toasts.length = 0; localStorage.clear() })
+  const state = () => screen.getByTestId('state').textContent
+
+  it.each([
+    ['check', /^.+ (done|logged)$/],
+    ['add task', /^Task added$/],
+  ])('%s: says what happened, and Undo restores the journal exactly', (name, said) => {
+    render(<JournalProvider><DayProbe /></JournalProvider>)
+    const before = state()
+    click(name)
+    expect(state()).not.toBe(before)
+    expect(toasts.at(-1)?.message).toMatch(said)
+    act(() => toasts.at(-1)!.action!.onClick())
+    expect(state()).toBe(before)
+  })
+
+  it('a moved task names the day, and Undo takes the copy back', () => {
+    render(<JournalProvider><DayProbe /></JournalProvider>)
+    click('add task')
+    const before = state()
+    click('move')
+    expect(toasts.at(-1)?.message).toBe('Moved to Fri, Dec 25')
+    act(() => toasts.at(-1)!.action!.onClick())
+    expect(state()).toBe(before)
+  })
+
+  it('an empty capture saves nothing and announces nothing', () => {
+    render(<JournalProvider><DayProbe /></JournalProvider>)
+    click('add nothing')
+    expect(toasts).toEqual([])
+  })
+})
