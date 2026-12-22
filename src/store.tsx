@@ -402,7 +402,7 @@ export function JournalProvider({ children }: { children: ReactNode }) {
   )
 
   /**
-   * A save, check or move, with the way back — the non-delete half of
+   * A save, check or move, with the way back: the non-delete half of
    * `removeWithUndo`. `message` is said as it happened ("Vegetables done");
    * pass null when the change is a no-op so nothing is announced.
    */

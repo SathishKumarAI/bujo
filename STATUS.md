@@ -1,6 +1,25 @@
 # STATUS
 
-**Stopped:** 2026-12-13, after #602 (rail 192px) and #603 (Clay and Clay
+**Stopped:** 2026-12-22, phase 1 of the cadence redesign handoff
+(`docs/cadence-redesign.zip`, untracked, 12 MB; its `START-HERE.md` is the
+brief). Change 2, wrong messages: #605, merged. Change 1, Undo message and
+backup card: #606. Change 3, Search or add: #607, stacked on #606.
+**Next:** merge #606, retarget #607 to `main`, merge it. Then phase 2, the
+full redesign, only when the owner says so (the handoff says to wait).
+Traps from this session:
+- `npm run verify` fails locally on ESLint while the untracked
+  `bujo-wt-port/` copy exists (a second tsconfig root). Ignore it with
+  `--ignore-pattern "bujo-wt-port/**"` or move the folder; it is not in git.
+- `a11y` and `clipped` cannot run here: Playwright's Chromium is not
+  installed (`npx playwright install chromium`, a large download). CI runs
+  both on every PR.
+- Chrome would not shrink below 1552px for a 390px check; a same-origin
+  iframe at 390x844 gives the app a real phone viewport.
+Filed: COD-692 (`dayCompletion` counts a logged avoid habit as done),
+COD-695 (no change-to-file README in `src/components`, `src/lib`,
+`src/views`, `src`).
+
+Before it, 2026-12-13, after #602 (rail 192px) and #603 (Clay and Clay
 Dark, the Claude-app look; Clay is the default for new journals). Gates on
 the final commit: verify 2533 tests, design, contrast 7 themes, clipped
 clean, a11y 0 serious (full run plus a Clay and Clay Dark rescan after the

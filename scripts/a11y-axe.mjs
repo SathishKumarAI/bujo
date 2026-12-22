@@ -1070,11 +1070,14 @@ async function scanReceipt(w, t) {
    */
   await w.page.goto(`${BASE}?demo=1&view=today&surface=day`, { waitUntil: 'networkidle', timeout: NAV_TIMEOUT })
   await setTheme(w, t)
-  await w.page.getByRole('button', { name: 'Quick add' }).click()
+  // Through Search or add since the cadence handoff's change 3 (#607): the
+  // rail's Quick add button is gone and this is the one door to capture. A
+  // sentence with nothing to find previews as a note; Enter saves it.
+  await w.page.getByRole('button', { name: 'Search or add' }).first().click()
   await w.page.waitForTimeout(350)
-  const dialog = w.page.getByRole('dialog')
-  await dialog.getByLabel('Smart capture').fill('called mum about the weekend')
-  await dialog.getByRole('button', { name: 'Add', exact: true }).click()
+  const dialog = w.page.getByRole('dialog', { name: 'Search or add' })
+  await dialog.getByRole('textbox', { name: 'Search or add' }).fill('called mum about the weekend')
+  await dialog.getByRole('textbox', { name: 'Search or add' }).press('Enter')
   await w.page.waitForTimeout(700)
 
   // Assert, do not assume: a receipt that stopped rendering would otherwise

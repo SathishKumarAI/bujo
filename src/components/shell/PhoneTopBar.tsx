@@ -170,7 +170,7 @@ export function PhoneTopBar({ view, gates, onNavigate, onQuickAdd }: {
         <div ref={setBarSlot} className="bar-days" />
 
         {/* `primaryScope`: mounts once for every view — see `lib/onePrimary.ts`. */}
-        <Button variant="primary" primaryScope={SHELL_SCOPE} size="icon-lg" onClick={onQuickAdd} aria-label="Quick add" className="shrink-0">
+        <Button variant="primary" primaryScope={SHELL_SCOPE} size="icon-lg" onClick={onQuickAdd} aria-label="Search or add" className="shrink-0">
           <Icon as={Plus} size="md" />
         </Button>
       </div>

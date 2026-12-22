@@ -1,4 +1,4 @@
-import { Barbell, CheckCircle, Footprints, Heartbeat, PencilSimple, SlidersHorizontal } from '@/components/icons'
+import { Barbell, CheckCircle, Footprints, Heartbeat, PencilSimple, SlidersHorizontal, ForkKnife, ListChecks } from '@/components/icons'
 import { Icon as AppIcon } from '@/components/Icon'
 import { useState } from 'react'
 import { useJournal } from '../store'
@@ -8,14 +8,11 @@ import { MicButton } from './MicButton'
 import { Stepper } from './fields/Stepper'
 import { EmojiScale } from './fields/EmojiScale'
 import { parseTags } from '../lib/bullets'
-import { parseCapture, type CaptureResult } from '../lib/capture'
-import { labelOf } from '../domain/activities'
-import { EXERCISE_LIBRARY } from '../lib/fitness'
+import { parseCapture, captureProblem, type CaptureResult } from '../lib/capture'
 import { washStyle } from '../lib/colors'
-import type { DailyMetric } from '../lib/types'
 import { Button } from './ui/button'
 import { useCaptureReceipt } from './CaptureReceipt'
-import { isNumericHabit } from '../lib/stats'
+import { describeCapture as describe, useCaptureCommit } from './useCaptureCommit'
 
 // One smart capture bar: type or speak anything and it routes to the right
 // place · a gym set, a cardio session, a wellbeing metric, a habit tick, or a
@@ -28,36 +25,9 @@ const KIND: Record<CaptureResult['kind'], KindMeta> = {
   cardio: { label: 'Cardio', color: 'peach', icon: Footprints },
   metric: { label: 'Wellbeing', color: 'green', icon: Heartbeat },
   habit: { label: 'Habit', color: 'blue', icon: CheckCircle },
+  food: { label: 'Nutrition', color: 'yellow', icon: ForkKnife },
+  task: { label: 'Task', color: 'sky', icon: ListChecks },
   bullet: { label: 'Journal', color: 'subtext1', icon: PencilSimple },
-}
-
-/** Human summary of what a parsed result will create. */
-function describe(r: CaptureResult): string {
-  switch (r.kind) {
-    case 'gym':
-      return [
-        r.exercise,
-        r.weight != null ? `${r.weight}${r.unit}` : null,
-        r.reps != null ? `×${r.reps}` : null,
-        r.rpe != null ? `@${r.rpe}` : null,
-      ].filter(Boolean).join(' ')
-    case 'cardio':
-      return [
-        labelOf(r.activity),
-        r.distanceKm != null ? `${r.distanceKm}km` : null,
-        r.durationMin != null ? `${r.durationMin}min` : null,
-      ].filter(Boolean).join(' · ')
-    case 'metric':
-      return [
-        r.mood != null ? `mood ${r.mood}` : null,
-        r.sleep != null ? `sleep ${r.sleep}h` : null,
-        r.stress != null ? `stress ${r.stress}` : null,
-      ].filter(Boolean).join(' · ')
-    case 'habit':
-      return r.value != null ? `${r.habit} ${r.value}` : `${r.habit} ✓`
-    case 'bullet':
-      return r.raw
-  }
 }
 
 /**
@@ -82,13 +52,14 @@ const CAPTURE_HINTS = [
   'Capture… e.g. e dentist 3pm',
 ]
 
-export function CaptureBar({ date, onAdded }: { date: string; onAdded?: () => void }) {
+export function CaptureBar({ date, onAdded, initial = '' }: { date: string; onAdded?: () => void; initial?: string }) {
   // Keyed off the day being logged, not the clock: the hint must not change
   // under the cursor while someone is mid-sentence.
   const hintIndex = Math.abs(hashDate(date)) % CAPTURE_HINTS.length
-  const { data, addEntry, addWorkout, setMetric, setHabitValue, toggleHabit, setSettings } = useJournal()
+  const { data, setSettings } = useJournal()
+  const { ctx: captureCtx, commit } = useCaptureCommit(date)
   const receipt = useCaptureReceipt()
-  const [val, setVal] = useState('')
+  const [val, setVal] = useState(initial)
   // A frozen, hand-editable copy of the current parse (the "edit fields" panel).
   const [draft, setDraft] = useState<CaptureResult | null>(null)
   const templates = data.settings.quickTemplates ?? []
@@ -106,63 +77,12 @@ export function CaptureBar({ date, onAdded }: { date: string; onAdded?: () => vo
     .filter((e) => e.date === date && !e.collection && e.text)
     .map((e) => ({ id: e.id, text: e.text }))
 
-  // Recent exercise names sharpen gym-name matching beyond the static library.
-  const recentExercises = [...new Set(
-    data.workouts.flatMap((w) => (w.setRows ?? []).map((s) => s.exercise)).filter(Boolean),
-  )]
-  const captureCtx = {
-    exercises: [...new Set([...EXERCISE_LIBRARY, ...recentExercises])],
-    habits: habitNames,
-    unit: data.settings.weightUnit,
-  }
-
   const parsed = val.trim() ? parseCapture(val, captureCtx) : null
 
-  function commit(r: CaptureResult) {
-    switch (r.kind) {
-      case 'gym': {
-        const line = describe(r)
-        addWorkout({
-          date,
-          activity: 'strength',
-          sets: [line],
-          setRows: [{ exercise: r.exercise, weight: r.weight, reps: r.reps, rpe: r.rpe, kind: 'working' }],
-          rpe: r.rpe,
-          notes: '',
-        })
-        break
-      }
-      case 'cardio':
-        addWorkout({ date, activity: r.activity, distanceKm: r.distanceKm, durationMin: r.durationMin, sets: [], notes: '' })
-        break
-      case 'metric': {
-        const patch: Partial<DailyMetric> = {}
-        if (r.mood != null) patch.mood = r.mood
-        if (r.sleep != null) patch.sleep = r.sleep
-        if (r.stress != null) patch.stress = r.stress
-        setMetric(date, patch)
-        break
-      }
-      case 'habit': {
-        const h = data.habits.find((x) => x.name === r.habit)
-        if (h) {
-          // Numeric habits (count/timer/rating) are scored from habitValues, so
-          // toggleHabit (which writes habitLog) would never register them as done.
-          // Route them through setHabitValue; only plain 'check' habits toggle.
-          const numeric = isNumericHabit(h)
-          if (r.value != null) setHabitValue(date, h.id, r.value)
-          else if (numeric) setHabitValue(date, h.id, h.target ?? 1)
-          else toggleHabit(date, h.id)
-        }
-        break
-      }
-      case 'bullet':
-        addEntry(date, r.raw)
-        break
-    }
-  }
-
   function commitAndClear(r: CaptureResult) {
+    // Out of range is refused, not clamped: nothing is saved and the line
+    // under the field says why, with what was typed still in it.
+    if (captureProblem(r)) return
     commit(r)
     setVal('')
     setDraft(null)
@@ -238,6 +158,7 @@ export function CaptureBar({ date, onAdded }: { date: string; onAdded?: () => vo
             <AppIcon as={Icon} size="sm" /> {meta.label}
           </span>
           <span className="text-fg-1">{describe(draft ?? parsed) || '…'}</span>
+          {captureProblem(draft ?? parsed) && <span role="alert" className="text-danger-text">{captureProblem(draft ?? parsed)}. Nothing saved.</span>}
           {canEdit(parsed) && (
             <button
               type="button"

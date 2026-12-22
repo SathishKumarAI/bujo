@@ -1,12 +1,9 @@
 import { useRef } from 'react'
-import { MagnifyingGlass, Microphone, Plus } from '@/components/icons'
+import { MagnifyingGlass } from '@/components/icons'
 import { Icon } from '@/components/Icon'
-import { Kbd } from '../Kbd'
-import { Button } from '../ui/button'
 import { AccountMenu } from './AccountMenu'
 import { SyncPill } from './SyncPill'
 import { RailTimer } from './RailTimer'
-import { SHELL_SCOPE } from '../../lib/onePrimary'
 import { RailToggle } from './RailToggle'
 import { WeekStrip } from './WeekStrip'
 import { SectionNav } from './SectionNav'
@@ -95,19 +92,14 @@ export function SideRail({
   onNavigate,
   onCommand,
   onToggleRail,
-  onQuickAdd,
-  onTalk,
 }: {
   view: ViewId
   gates: SectionGates
   onNavigate: (id: ViewId) => void
-  /** Opens the command palette. The rail’s search row is its only visible door. */
+  /** Opens Search or add. The rail’s head row is its only visible door. */
   onCommand: () => void
   /** Collapse the rail. Its head carries the control while it is open. */
   onToggleRail: () => void
-  /** The shell’s single primary action, now at the rail’s foot. */
-  onQuickAdd: () => void
-  onTalk: () => void
 }) {
   /** Wheel travel spent after the list has stopped scrolling. Resets on any
       upward wheel, so only one continuous downward shove counts. */
@@ -163,13 +155,13 @@ export function SideRail({
         <button
           type="button"
           onClick={onCommand}
+          title="Search or add (Ctrl+K, or n)"
           className="flex min-h-9 flex-1 items-center gap-2 rounded-control border border-line bg-ink-2 px-2.5 text-body text-fg-2 transition-colors hover:border-line-strong hover:text-fg-1"
         >
           <Icon as={MagnifyingGlass} size="md" />
-          Search
-          <span aria-hidden className="ml-auto">
-            <Kbd>⌘K</Kbd>
-          </span>
+          {/* No ⌘K chip: beside "Search or add" it wrapped the label onto two
+              lines in the 192px rail. The keys live in the tooltip and in ?. */}
+          <span className="whitespace-nowrap">Search or add</span>
         </button>
         <RailToggle hidden={false} onToggle={onToggleRail} />
       </div>
@@ -253,28 +245,10 @@ export function SideRail({
             screen and never scrolls away, and "where is my journal" is
             ambient state rather than something you go and ask for. */}
         <SyncPill />
-        <Button
-          variant="primary"
-          primaryScope={SHELL_SCOPE}
-          size="sm"
-          onClick={onQuickAdd}
-          className="w-full justify-center gap-1.5"
-        >
-          <Icon as={Plus} size="sm" /> Quick add
-        </Button>
-
+        {/* Quick add and Ask Relay used to sit here. Both open from the one
+            Search or add button at the head of the rail now (cadence
+            handoff, change 3), so the rail has one door to capture. */}
         <div className="flex items-center gap-1.5">
-          {/* The assistant is the same job said out loud — capture — so it
-              belongs beside Quick add rather than being a page. */}
-          <Button
-            variant="secondary"
-            size="icon-sm"
-            onClick={onTalk}
-            aria-label="Ask Relay"
-            title="Ask Relay — say it, and it files it"
-          >
-            <Icon as={Microphone} size="sm" />
-          </Button>
           {/* Ambient, not an act: seven dots and a streak, read in passing.
               `min-w-0` so it yields to the two controls either side rather
               than pushing them out of the column. */}

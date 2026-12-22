@@ -32,9 +32,9 @@ with a middle that scrolls and a floor that does not.
 **Decision.** Three regions:
 
 ```
-head    search + collapse            fixed
+head    Search or add + collapse     fixed
 body    sections, section tabs       scrolls
-foot    Quick add, Relay, week, you  fixed
+foot    timer, sync, week, you       fixed
 ```
 
 `min-h-0 overflow-y-auto` on the body is what lets the foot stay put when Body's

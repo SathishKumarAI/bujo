@@ -140,7 +140,7 @@ notes app with charts.
 
 | Loop | When | What you do | Where |
 |---|---|---|---|
-| **Capture** | Whenever a thought lands | One line. Do not organise it, do not decide about it. | Today, or Quick add from anywhere |
+| **Capture** | Whenever a thought lands | One line. Do not organise it, do not decide about it. | Today, or Search or add from anywhere |
 | **Close the day** | Once, at a fixed time | Cycle the glyphs, rate mood/stress/sleep, one gratitude line, one memory | Today |
 | **Review the week** | Sunday-ish | Migrate → review → reflect | Insights → Weekly Review |
 | **Migrate the month** | Month end | Decide on every open task: move it or drop it. Set the new month up. | Plan, then Monthly |
@@ -191,8 +191,7 @@ becomes a pickleball session. It tells you what it wrote and offers an Undo.
 | Section rail / bottom bar | Left on desktop, bottom on phone | The five sections |
 | Tab row | Under the header | The surfaces inside a section |
 | Date arrows | Top bar, on date screens | Move through days or months |
-| **Quick add** | Top bar | Capture from anywhere, without leaving the page |
-| **⌘K / Ctrl-K** | Anywhere | Jump to any view, or run a command |
+| **Search or add** | Rail head, or the phone's top bar | Find, capture or jump from anywhere. `⌘K`, `Ctrl-K` or `n`. It shows what it will save before it saves |
 | **?** | Top bar | What this page is for, plus suggestions from your own data — and the full guide |
 | **⋯** | Top bar | Theme, zoom, undo/redo, paper and handwriting toggles |
 | **⛶** | On any chart | Enlarge it |

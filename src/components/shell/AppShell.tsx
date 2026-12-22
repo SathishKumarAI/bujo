@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import { OPEN_QUICK_ADD, OPEN_RELAY } from '../../lib/panelEvents'
 import { TooltipProvider } from '../ui/tooltip'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog'
 import { TopBar } from './TopBar'
@@ -62,6 +63,9 @@ export function AppShell({
   children: ReactNode
 }) {
   const [quickOpen, setQuickOpen] = useState(false)
+  // Text handed over by Search or add's "Change details", so the field editor
+  // opens on the sentence already typed.
+  const [quickText, setQuickText] = useState('')
   const [talkOpen, setTalkOpen] = useState(false)
   const [helpOpen, setHelpOpen] = useState(false)
   const { data, setSettings } = useJournal()
@@ -109,8 +113,18 @@ export function AppShell({
     return () => window.removeEventListener('keydown', onKey)
   }, [toggleRail])
 
+  // Search or add opens the two older tools it does not replace on its own:
+  // Quick add's templates and field editor, and Ask Relay's several-at-once.
+  useEffect(() => {
+    const quick = (e: Event) => { setQuickText(e instanceof CustomEvent && typeof e.detail === 'string' ? e.detail : ''); setQuickOpen(true) }
+    const talk = () => setTalkOpen(true)
+    window.addEventListener(OPEN_QUICK_ADD, quick)
+    window.addEventListener(OPEN_RELAY, talk)
+    return () => { window.removeEventListener(OPEN_QUICK_ADD, quick); window.removeEventListener(OPEN_RELAY, talk) }
+  }, [])
+
   useHotkeys({
-    n: () => setQuickOpen(true),
+    n: onCommand,
     '?': () => setHelpOpen(true),
   })
 
@@ -162,7 +176,7 @@ export function AppShell({
           Below `md` this is unchanged: the rail is `hidden md:flex`, so the
           row has one child and the header spans it exactly as before. */}
       <div className="flex min-h-screen">
-        {!railHidden && <SideRail view={view} gates={gates} onNavigate={onNavigate} onCommand={onCommand} onToggleRail={toggleRail} onQuickAdd={() => setQuickOpen(true)} onTalk={() => setTalkOpen(true)} />}
+        {!railHidden && <SideRail view={view} gates={gates} onNavigate={onNavigate} onCommand={onCommand} onToggleRail={toggleRail} />}
 
         {/* `min-w-0` is load-bearing and was not needed before this row
             existed. A flex item’s `min-width: auto` resolves to its
@@ -180,8 +194,7 @@ export function AppShell({
             view={view}
             gates={gates}
             onNavigate={onNavigate}
-            onQuickAdd={() => setQuickOpen(true)}
-            onTalk={() => setTalkOpen(true)}
+            onQuickAdd={onCommand}
             onCommand={onCommand}
           />
 
@@ -225,7 +238,7 @@ export function AppShell({
           <DialogHeader>
             <DialogTitle>Quick add</DialogTitle>
           </DialogHeader>
-          <CaptureBar date={day} onAdded={() => setQuickOpen(false)} />
+          <CaptureBar key={quickText} date={day} initial={quickText} onAdded={() => setQuickOpen(false)} />
         </DialogContent>
       </Dialog>
       <VoiceAgent open={talkOpen} onClose={() => setTalkOpen(false)} date={day} />
