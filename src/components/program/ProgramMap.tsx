@@ -169,6 +169,10 @@ function DayCell({ s, week, day, focus }: { s: ProgramState; week: number; day: 
         costs the thing the map was made small for: at 5rem the eighteen-day
         hypertrophy grid goes back to 377px on a phone.
 
+        `@2xl` (42rem), not `@sm`, since Figtree (2026-12-22): at 1024 a
+        Pull-ups cell was 80px and "Conditioning" needs 86 (CI clipped-text).
+        At 42rem even six cells clear it.
+
         The query is on the MAP, not the viewport. `?view=program` draws this
         same component in a ~300px card on a 1440 screen — 39px cells, where
         `sm:` would happily show a word needing 60.
@@ -181,7 +185,7 @@ function DayCell({ s, week, day, focus }: { s: ProgramState; week: number; day: 
         its background is how a 4.6:1 pair becomes 3.4:1 with nothing failing
         loudly; size carries the hierarchy instead.
       */}
-      <span aria-hidden className="hidden text-label leading-tight @sm/map:block">{focus}</span>
+      <span aria-hidden className="hidden text-label leading-tight @2xl/map:block">{focus}</span>
     </button>
   )
 }
