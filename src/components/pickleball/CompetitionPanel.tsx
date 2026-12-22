@@ -14,6 +14,7 @@ import type { PickleballFormat } from '../../lib/types'
 import { evtBlankOf, eventFrom, draftOf, ratingClash, PREP_CHECKLIST } from './competitionDraft'
 import { notify } from '../../lib/notify'
 import { useConfirm } from '../ConfirmDialog'
+import { CHART_FONT } from '../page/chartStyle'
 
 const tip = rechartsTooltip
 
@@ -145,8 +146,8 @@ export function CompetitionPanel() {
                   <ResponsiveContainer width="100%" height="100%">
                     <LineChart data={duprStats.points.map((p) => ({ date: p.date.slice(5), rating: p.rating }))} margin={{ top: 8, right: 8, bottom: 0, left: -20 }}>
                       <CartesianGrid stroke={cat('surface0')} strokeDasharray="3 3" />
-                      <XAxis dataKey="date" stroke={cat('overlay0')} fontSize={11} />
-                      <YAxis domain={['dataMin - 0.2', 'dataMax + 0.2']} tickFormatter={(v: number) => String(+v.toFixed(2))} stroke={cat('overlay0')} fontSize={11} />
+                      <XAxis dataKey="date" stroke={cat('overlay0')} fontSize={CHART_FONT} />
+                      <YAxis domain={['dataMin - 0.2', 'dataMax + 0.2']} tickFormatter={(v: number) => String(+v.toFixed(2))} stroke={cat('overlay0')} fontSize={CHART_FONT} />
                       <Tooltip contentStyle={tip()} />
                       <Line type="monotone" dataKey="rating" stroke={cat('mauve')} dot={{ r: 2 }} strokeWidth={2} />
                     </LineChart>

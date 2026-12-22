@@ -12,6 +12,7 @@ import {
 import { notify } from '../../lib/notify'
 import { VideoLink } from '../VideoLink'
 import { TYPING_QUERY } from '../../lib/video'
+import { CHART_FONT } from '../page/chartStyle'
 
 const SOURCES = ['Monkeytype', 'keybr', 'TypingClub', '10FastFingers', 'TypeRacer', 'Other'] as const
 const SITES = [
@@ -177,8 +178,8 @@ export function TypingStats() {
                   measures 2.57:1 and these tick labels are 11px — the partner
                   mistake CLAUDE.md names beside `cat('crust')`. It was on both
                   axes here, and `npm run contrast` cannot see a Recharts tick. */}
-              <XAxis dataKey="date" stroke={cat('subtext0')} fontSize={11} />
-              <YAxis domain={['auto', 'auto']} stroke={cat('subtext0')} fontSize={11} />
+              <XAxis dataKey="date" stroke={cat('subtext0')} fontSize={CHART_FONT} />
+              <YAxis domain={['auto', 'auto']} stroke={cat('subtext0')} fontSize={CHART_FONT} />
               <Tooltip contentStyle={rechartsTooltip()} />
               <Line type="monotone" dataKey="wpm" stroke={cat('mauve')} dot={{ r: 2 }} strokeWidth={2} />
             </LineChart>

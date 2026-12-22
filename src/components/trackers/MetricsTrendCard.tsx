@@ -5,6 +5,7 @@ import { Card } from '../ui'
 import { cardSurface, cat, over, rechartsTooltip } from '../../lib/colors'
 import { justCapturedProps } from '../CaptureReceipt'
 import { prettyMonth } from '../../lib/date'
+import { CHART_FONT } from '../page/chartStyle'
 
 type MetricsPoint = {
   day: number
@@ -85,8 +86,8 @@ export function MetricsTrendCard({ chartData, ym, just = null }: {
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={chartData} margin={{ top: 8, right: 8, bottom: 0, left: -24 }}>
             <CartesianGrid stroke={cat('surface0')} strokeDasharray="3 3" />
-            <XAxis dataKey="day" stroke={cat('overlay0')} fontSize={11} />
-            <YAxis domain={[0, 10]} stroke={cat('overlay0')} fontSize={11} />
+            <XAxis dataKey="day" stroke={cat('overlay0')} fontSize={CHART_FONT} />
+            <YAxis domain={[0, 10]} stroke={cat('overlay0')} fontSize={CHART_FONT} />
             <Tooltip contentStyle={rechartsTooltip()} />
             {/* The legend names the three, so identity is never colour alone —
                 and it carries only the AVERAGES. Six entries for three subjects
@@ -101,7 +102,7 @@ export function MetricsTrendCard({ chartData, ym, just = null }: {
               align="right"
               height={22}
               iconSize={10}
-              wrapperStyle={{ fontSize: 11 }}
+              wrapperStyle={{ fontSize: CHART_FONT }}
               itemSorter={() => 0}
               // The swatch carries identity; the WORD does not. recharts paints
               // each legend label in its series colour by default, which puts
@@ -150,7 +151,7 @@ export function MetricsTrendCard({ chartData, ym, just = null }: {
                   strokeWidth={2}
                   // The series name, not "new": read out on its own this says
                   // which reading was just taken, which is the useful half.
-                  label={{ value: `${key} ${y}`, position: 'top', fill: cat('text'), fontSize: 11 }}
+                  label={{ value: `${key} ${y}`, position: 'top', fill: cat('text'), fontSize: CHART_FONT }}
                 />
               )
             })}

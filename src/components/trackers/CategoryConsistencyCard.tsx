@@ -5,6 +5,7 @@ import {
 import { Card } from '../ui'
 import { cat, rechartsTooltip } from '../../lib/colors'
 import { habitConsistency } from '../../lib/stats'
+import { CHART_FONT } from '../page/chartStyle'
 import type { Habit, HabitCategory, JournalData } from '../../lib/types'
 
 /** Radar of 30-day average habit consistency, averaged per category. */
@@ -25,7 +26,7 @@ export function CategoryConsistencyCard({
             return { category, value: avg }
           })}>
             <PolarGrid stroke={cat('surface1')} />
-            <PolarAngleAxis dataKey="category" tick={{ fill: cat('overlay1'), fontSize: 10 }} />
+            <PolarAngleAxis dataKey="category" tick={{ fill: cat('overlay1'), fontSize: CHART_FONT }} />
             <Radar dataKey="value" stroke={cat('mauve')} fill={cat('mauve')} fillOpacity={0.35} />
             <Tooltip contentStyle={rechartsTooltip()} />
           </RadarChart>
