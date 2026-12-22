@@ -72,9 +72,9 @@ export function DayStrip({ value, onChange, today, mode = 'trailing', weekStart 
           return (
             <button key={d} type="button" role="radio" aria-checked={d === value} className="day-chip" disabled={!ok}
               data-today={d === today || undefined} onClick={() => onChange(d)}>
-              <span className="text-micro text-fg-2">{WEEKDAYS[dt.getDay()]}</span>
+              <span className="text-label text-fg-2">{WEEKDAYS[dt.getDay()]}</span>
               <span className="text-body font-bold leading-tight">{dt.getDate()}</span>
-              <span className="text-micro leading-tight text-fg-2 tabular-nums">{(ok ? mark(d) : null) ?? <span aria-hidden>·</span>}</span>
+              <span className="text-label leading-tight text-fg-2 tabular-nums">{(ok ? mark(d) : null) ?? <span aria-hidden>·</span>}</span>
             </button>
           )
         })}
