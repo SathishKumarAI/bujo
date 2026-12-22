@@ -14,7 +14,11 @@ import { habitTarget, habitValueOn, habitDoneOn, isNumericHabit, onThisDay } fro
 import { isScheduledOn } from '../lib/schedule'
 import { atRiskHabits, weeklyGoalProgress } from '../lib/streak'
 import { cat, washStyle } from '../lib/colors'
-import { DayHeader, DayLogCard, WellbeingCard, WritingCard } from './today/cards'
+import { DayHeader, DayLogCard } from './today/cards'
+import { TodayHeader } from './today/TodayHeader'
+import { LogCard } from './today/LogCard'
+import { CheckInCard } from './today/CheckInCard'
+import { OneLineCard } from './today/OneLineCard'
 import { HabitsSurface } from '../components/today/HabitsSurface'
 import { CollapsibleSection } from '../components/CollapsibleSection'
 import { useDevice } from '../components/shell/device'
@@ -41,143 +45,76 @@ export function Today() {
 }
 
 /**
- * THE DESKTOP SHAPE · three zones, spelled out, so the day fits one screen.
- *
- * This was `CardGrid` auto-packing six cards, and the note it replaced argued
- * for that: *"two columns that fill themselves cannot strand a column, because
- * nothing is promised to either one."* True, and it optimises the wrong thing.
- * A grid that packs decides placement from card HEIGHT, so what you get is
- * whatever tessellates — the capture box and the check-in could land in either
- * column on any given day, and the page had no stable shape to learn. At 1440
- * it ran past the fold with the day's two primary actions in different places
- * from one visit to the next.
- *
- * Three columns, assigned by ROLE instead:
+ * THE FOCUSED SHAPE · two jobs, check off on the left, check in on the right
+ * (redesign brief, Today).
  *
  * | Column | Holds | Why |
  * |---|---|---|
- * | 340px | Capture, then One line | What you write, in the order you write it |
- * | fluid | Habits | The only thing whose width is content-driven |
- * | 380px | Check-in, then Fasting | What you answer, then the timer |
+ * | fluid | Habits, then Today's log | What you tick, in the order you tick it |
+ * | 380px | How are you?, One line, Fasting | What you answer, then the timer |
  *
- * The cost is real and accepted: on a future day `FastingCard` is absent, so
- * the right column is short and nothing flows up to fill it. That is the price
- * of a page whose shape does not move, and it is paid in whitespace at the
- * bottom of one column rather than in the reader re-finding the capture box.
+ * The colored header above (`today/TodayHeader`) says the date, where the
+ * day stands and the one next step, so no card repeats them.
  *
- * **DOM order is the phone order** — capture, habits, check-in, one line,
- * fasting — and the desktop columns are `col-start`/`row-start` placements over
- * it. Ordering the DOM by column instead would put "one line" above habits on a
- * phone, which is the wrong thing second on a small screen.
+ * **DOM order is the phone order**: the left column first, so the action is
+ * always above the answers. The columns are a container query on a wrapper
+ * (an element cannot query itself), because the page column, not the
+ * window, decides whether 380px fits beside the habits.
  *
  * The phone column is spelled out (`grid-cols-1`) rather than left implicit:
- * a grid with no `grid-template-columns` gets one implicit `auto` track sized
- * to the widest item's min-content, and a grid track is shared, so one wide
- * card drags every sibling off the right edge. See the trap in CLAUDE.md.
+ * an implicit `auto` track sizes to the widest item's min-content and drags
+ * every sibling with it (CLAUDE.md).
  */
 function TodayFocused() {
   const { day: date } = useCursor()
   const future = isFutureDay(date)
-  // A phone logs (CLAUDE.md, COD-468): the goal rings and the review fold's
-  // trend cards are charts, so a phone draws neither — the plan stays.
+  // A phone logs (CLAUDE.md, COD-468): the review fold's trend cards are
+  // charts, so a phone draws only the plan.
   const phone = useDevice() === 'mobile'
 
   return (
-    // `wide`, not `read`: with a rail beside it the reading column still lands
-    // at ~808px, which is the measure `read` was protecting — the extra width
-    // goes to the rail rather than to the prose.
-    //
-    // `gap-0 sm:gap-0`: the bands are divided by their own 2px rules, and
-    // `Page`'s responsive `sm:gap-5` survives a base-only override (see the
-    // note in views/Mindset.tsx).
-    <Page width="wide" className="gap-0 sm:gap-0">
-      {/* ONE DATE. The page heads itself with the day, and the shell's top
-          bar already carries the day stepper (desktop) — the dateline is
-          drawn for screen readers only (`.day-masthead-date`). A phone logs
-          TODAY (owner, 2026-11-14: "I don't think we need the calendar in
-          mobile"): the bar's "Today" pill beside a page titled "Today" said
-          one word twice. Backfilling a day lives on Plan and the log pages. */}
-      <DayHeader date={date} />
+    <Page width="wide">
+      <TodayHeader />
       <BackupNudge />
 
-      {/* CONTAINER, NOT VIEWPORT. `lg:` fired at a 1024 viewport, where the
-          content column under a 208px rail is 768px: 340 + 380 + two 20px
-          gaps is 760, so Habits, the fluid middle column, got 8px and its
-          heading drew one letter per line (`clipped` at laptop width:
-          "Habits" 8px of 48px). The grid now asks the column it is in, which
-          is the rule in CLAUDE.md for any breakpoint under the rail. Two
-          columns from a 48rem container (writing on the left, answering on
-          the right), three from 70rem, which is 340 + 380 + 40 of gaps and
-          360 for the habit rows. The wrapper carries the container name; an
-          element cannot query itself. Measured after: 1024 viewport two
-          columns, 1440 three. */}
       <div className="@container/today">
-      <div className="mt-4 grid grid-cols-1 items-start gap-4 sm:mt-5 sm:gap-5 md:mt-0 @min-[48rem]/today:grid-cols-[minmax(0,1fr)_380px] @min-[70rem]/today:grid-cols-[340px_minmax(0,1fr)_380px]">
-        {/* THREE ROWS, so each side column stacks with no hole. Row 1 holds
-            only the log, so it is the log's height; the check-in spans 1–2
-            and "one line" spans 2–3, so writing starts right under the log
-            and fasting right under the check-in, whatever their heights.
-            With two rows, row 1 took the check-in's height and left 278px of
-            nothing under the log — once filled by weekly-goal rings, which
-            drew the week every habit row already draws as squares. */}
-        <div className="@min-[48rem]/today:col-start-1 @min-[48rem]/today:row-start-1">
-          <DayLogCard date={date} />
-        </div>
-
-        {/* Habits spans every row: it is the tallest card and the one whose
-            width the week squares actually care about. */}
-        <div className="@min-[48rem]/today:col-start-1 @min-[48rem]/today:row-start-2 @min-[70rem]/today:col-start-2 @min-[70rem]/today:row-span-3 @min-[70rem]/today:row-start-1">
-          <HabitsSurface slot="capture" />
-        </div>
-
-        <div className="@min-[48rem]/today:col-start-2 @min-[48rem]/today:row-span-2 @min-[48rem]/today:row-start-1 @min-[70rem]/today:col-start-3">
-          <WellbeingCard key={`w-${date}`} date={date} />
-        </div>
-
-        <div className="@min-[48rem]/today:col-start-1 @min-[48rem]/today:row-start-3 @min-[70rem]/today:row-span-2 @min-[70rem]/today:row-start-2">
-          <WritingCard key={`x-${date}`} date={date} />
-        </div>
-
-        {/* A future day has no fast to run, and the column simply ends. No
-            status strip under it: "No fast running" was this card's own state
-            and "1 session logged" is the plan's, each said twice. */}
-        <div className="@min-[48rem]/today:col-start-2 @min-[48rem]/today:row-start-3 @min-[70rem]/today:col-start-3">
-          {!future && <FastingCard date={date} />}
+        <div className="grid grid-cols-1 items-start gap-5 @min-[52rem]/today:grid-cols-[minmax(0,1fr)_380px]">
+          <div className="flex min-w-0 flex-col gap-5">
+            <HabitsSurface slot="capture" />
+            <LogCard date={date} />
+          </div>
+          <div className="flex min-w-0 flex-col gap-5">
+            <CheckInCard key={`w-${date}`} date={date} />
+            <OneLineCard date={date} />
+            {/* A future day has no fast to run. */}
+            {!future && <FastingCard date={date} />}
+          </div>
         </div>
       </div>
-      </div>
 
-      {/* EVERYTHING THAT REPORTS, behind one fold.
-          The four charts and the plan card are not capture — they are what the
-          capture adds up to, and they were the difference between a Today that
-          fits a 1440 viewport and one that does not.
+      {/* EVERYTHING THAT REPORTS, behind one fold: the plan, the habit month
+          grid (where each habit's history now lives) and the trends. The brief
+          moves this to Insights; until Insights carries the plan and the month
+          grid, it stays here so nothing is lost.
 
-          `CollapsibleSection`, specifically, and not a `SectionRail`: a rail is
-          a nav of single-select buttons with no `aria-expanded`, so
-          `openFolds()` in the a11y gate cannot find it and would quietly scan
-          one group of these instead of all of them (COD-237). A section folds a
-          whole titled region and announces itself, so the gate reaches inside.
-
-          `defaultOpen={false}` with a `stickyKey`: shut on a first visit, and
-          remembered for anyone who wants it open. */}
+          `CollapsibleSection`, not a `SectionRail`: a rail has no
+          `aria-expanded`, so the a11y gate's `openFolds()` could not reach
+          inside (COD-237). Shut on a first visit, remembered after. */}
       {phone ? (
-        /* A phone has no trend cards to fold away, so the plan stands on its
-           own — a fold titled "Today's plan" around a card titled "Today's
-           plan" says the same thing twice. */
-        <div className="mt-4"><TodayPlanCard date={date} /></div>
+        <div className="mt-5"><TodayPlanCard date={date} /></div>
       ) : (
-      <CollapsibleSection
-        title="How the day adds up"
-        subtitle="plan, trends and the month — none of it needs answering"
-        defaultOpen={false}
-        stickyKey="today.review"
-        className="mt-4 sm:mt-5"
-      >
-        <div className="flex flex-col gap-4 sm:gap-5">
-          <TodayPlanCard date={date} />
-          <HabitsSurface slot="review" />
-        </div>
-      </CollapsibleSection>
+        <CollapsibleSection
+          title="How the day adds up"
+          subtitle="Plan, habit history and trends"
+          defaultOpen={false}
+          stickyKey="today.review"
+          className="mt-5"
+        >
+          <div className="flex flex-col gap-4 sm:gap-5">
+            <TodayPlanCard date={date} />
+            <HabitsSurface slot="review" />
+          </div>
+        </CollapsibleSection>
       )}
     </Page>
   )
@@ -271,8 +208,8 @@ function TodayClassic() {
         <AtRiskNudge date={date} />
       </section>
 
-      <WellbeingCard key={date} date={date} />
-      <WritingCard key={date} date={date} />
+      <CheckInCard key={date} date={date} />
+      <OneLineCard date={date} />
     </Page>
   )
 }

@@ -1,28 +1,27 @@
 import { Check, Minus, Plus, Warning } from '@/components/icons'
 import { Icon } from '@/components/Icon'
-import { PageHint } from '../ui/pageHint'
 import { prettyDay, todayISO } from '../../lib/date'
 import { habitDoneOn, habitTarget, habitValueOn, isNumericHabit, isSteppableHabit, limitStatus, nextHabitValue } from '../../lib/stats'
-import { cat, onAccent, onRaised } from '../../lib/colors'
 import { HABIT_KEY } from '../../lib/recordKeys'
 import { justCapturedProps, useJustCaptured } from '../CaptureReceipt'
 import type { Habit, JournalData } from '../../lib/types'
 
 /**
- * TODAY'S HABITS ON A PHONE, AS CARDS — two to a row (owner, 2026-11-13:
- * "make them this all in mobile version into cards … animation").
+ * TODAY'S HABITS AS TILES, at every width (redesign brief, Today).
  *
- * OWNS: the phone drawing of `HabitRows`. A yes/no habit is ONE card you tap
- * anywhere; done, it takes the habit's colour as its border and the check
- * pops in once. A counted habit (water, minutes, a limit) has − value + at
- * full 44px size. No week squares: a phone shows no week or month (owner,
- * 2026-11-14, COD-590), and figures are words ("8 of 8"). No "●" before a name.
- * DOES NOT OWN: what a tap writes — `HabitRows`' props, the same helpers.
+ * OWNS: the drawing of one habit for the day. A yes/no habit is one tile you
+ * tap anywhere; a counted one (water, minutes, a limit) has minus and plus at
+ * 44px. Not done: the section's soft fill. Done: the section's solid fill and
+ * a check, and the line under the name says "Done", so color is never the
+ * only sign. A habit you avoid reads "Tap if you slipped" while clean and
+ * "Slipped" with a warning mark once logged, never the done fill, because a
+ * filled tile means success.
+ * DOES NOT OWN: which habits are drawn or how many (`HabitRows`), or what a
+ * tap writes (its props, the same helpers every reader uses).
  *
- * Accessible names keep `HabitRows`' wording ("Read — mark done today"),
- * which contains the card's only visible text, the name (axe 2.5.3).
- * Motion: `.habit-card` styles in `styles/phone.css`, off under
- * prefers-reduced-motion.
+ * No week squares: the history is the month grid in "How the day adds up".
+ * Accessible names keep the old wording ("Read — mark done today"), which
+ * starts with the tile's name (axe 2.5.3).
  */
 export function HabitCards({ habits, data, today, onToggle, onSetValue }: {
   habits: Habit[]
@@ -35,32 +34,31 @@ export function HabitCards({ habits, data, today, onToggle, onSetValue }: {
   const when = today === todayISO() ? 'today' : `on ${prettyDay(today)}`
 
   return (
-    <>
-    <PageHint id="habits" points={['Tap a card when the habit is done.', 'Use minus and plus for a count or minutes.', 'Tap it again to undo.']} />
-    <ul className="habit-cards">
+    <ul className="grid grid-cols-2 gap-3 @min-[40rem]/habits:grid-cols-4">
       {habits.map((h) => {
         const type = h.type ?? 'check'
         const target = habitTarget(h)
         const val = habitValueOn(data, h, today)
         const on = habitDoneOn(data, h, today)
-        const limit = limitStatus(data, h, today)
-        const accent = cat(h.color ?? 'mauve')
         const fresh = justCaptured.has(HABIT_KEY(today, h.id))
-        const fill = h.avoid ? cat('red') : accent
-        const name = <span className="habit-name">{h.emoji && <span aria-hidden className="mr-1">{h.emoji}</span>}{h.name}</span>
+        const win = on && !h.avoid
+        const tile = `flex h-full min-h-[5.5rem] w-full flex-col justify-between gap-2 rounded-[1rem] p-4 text-left ${
+          win ? 'bg-sec-fill text-sec-on-fill' : 'bg-sec-soft text-sec-text'
+        }`
+        const name = <span className="text-body leading-tight font-semibold break-words">{h.emoji && <span aria-hidden className="mr-1">{h.emoji}</span>}{h.name}</span>
 
         if (isSteppableHabit(h) && !h.avoid) {
           const step = type === 'timer' && target >= 20 ? 5 : 1
+          const unit = type === 'timer' ? ' min' : type === 'limit' ? ' max' : h.unit ? ` ${h.unit}` : ''
+          const over = limitStatus(data, h, today) === 'over'
           return (
-            <li key={h.id} {...justCapturedProps(fresh)} className="habit-card habit-count" data-on={on || undefined} style={{ ['--habit' as string]: accent }}>
+            <li key={h.id} {...justCapturedProps(fresh)} className={tile} data-on={on || undefined}>
               {name}
-              <div className="flex items-center justify-between gap-1">
-                <button type="button" className="round-btn" disabled={val <= 0} aria-label={`Decrease ${h.name}`} onClick={() => onSetValue(today, h.id, Math.max(0, val - step))}><Icon as={Minus} size="sm" /></button>
-                <span className="whitespace-nowrap font-sans text-label font-semibold tabular-nums" style={{ color: limit === 'over' ? onRaised('peach') : undefined }}>
-                  {val} of {target}{type === 'timer' ? ' min' : type === 'limit' ? ' max' : ''}
-                </span>
-                <button type="button" className="round-btn" aria-label={`Increase ${h.name}`} onClick={() => onSetValue(today, h.id, val + step)}><Icon as={Plus} size="sm" /></button>
-              </div>
+              <span className="text-body tabular-nums">{val} of {target}{unit}{over ? ', over the limit' : on ? ', done' : ''}</span>
+              <span className="flex items-center justify-between gap-1">
+                <button type="button" className="grid size-11 place-items-center rounded-pill bg-card text-fg-1 disabled:text-fg-3" disabled={val <= 0} aria-label={`Decrease ${h.name}`} onClick={() => onSetValue(today, h.id, Math.max(0, val - step))}><Icon as={Minus} size="sm" /></button>
+                <button type="button" className="grid size-11 place-items-center rounded-pill bg-card text-fg-1" aria-label={`Increase ${h.name}`} onClick={() => onSetValue(today, h.id, val + step)}><Icon as={Plus} size="sm" /></button>
+              </span>
             </li>
           )
         }
@@ -69,26 +67,26 @@ export function HabitCards({ habits, data, today, onToggle, onSetValue }: {
           <li key={h.id} {...justCapturedProps(fresh)} className="flex">
             <button
               type="button"
-              className="habit-card"
+              className={`${tile} motion-safe:transition-transform motion-safe:active:scale-[0.97]`}
               aria-pressed={on}
               data-on={on || undefined}
-              style={{ ['--habit' as string]: fill }}
-              aria-label={h.avoid ? `${h.name} — mark a slip ${when}` : `${h.name} — mark done ${when}`}
               onClick={() => (isNumericHabit(h) ? onSetValue(today, h.id, nextHabitValue(type, target, val)) : onToggle(today, h.id))}
             >
-              <span className="flex w-full items-start gap-2">
+              <span className="flex w-full items-start justify-between gap-2">
                 {name}
-                {/* Done: the check pops in on the habit's colour. A habit you
-                    avoid shows a plain check while clean, a warning on a slip. */}
-                <span aria-hidden className="habit-tick" style={on ? { background: fill, color: onAccent(fill) } : undefined}>
-                  {on ? <Icon as={h.avoid ? Warning : Check} size="sm" /> : h.avoid && <Icon as={Check} size="sm" />}
-                </span>
+                {on && <Icon as={h.avoid ? Warning : Check} size="md" />}
+              </span>{' '}
+              <span className="text-body">
+                {h.avoid ? (on ? 'Slipped' : 'Tap if you slipped') : on ? 'Done' : 'Tap when done'}
               </span>
+              {/* The visible words are the name (axe label-content-name-
+                  mismatch: an aria-label that replaced them failed in every
+                  theme); the day is said after them, never instead. */}
+              <span className="sr-only">, {when}</span>
             </button>
           </li>
         )
       })}
     </ul>
-    </>
   )
 }

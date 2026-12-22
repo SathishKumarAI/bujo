@@ -24,7 +24,7 @@ import { addDays, monthDays, prettyMonth, todayISO, weekColumn } from '../../lib
 import { Card, Empty, Segmented } from '../ui'
 import { Button } from '../ui/button'
 import { useCursor } from '../shell/Page'
-import { DisclosureRow, PageLayout, StatBar } from '../page'
+import { PageLayout, StatBar } from '../page'
 import { SmartInput } from '../SmartInput'
 import { cat, HABIT_COLORS, onAccent, onRaised } from '../../lib/colors'
 import { habitStreak } from '../../lib/stats'
@@ -222,7 +222,7 @@ export function HabitsSurface({ slot }: { slot: 'capture' | 'review' }) {
   // Both halves now live in `dayHabitSummary`, because Today's masthead prints
   // the same ratio and a third independent count was exactly how the first two
   // came to disagree.
-  const { due: dueToday, done: todayDone, pct: donePct } = dayHabitSummary(data, day, { includeArchived: s.trackerShowArchived })
+  const { due: dueToday, done: todayDone } = dayHabitSummary(data, day, { includeArchived: s.trackerShowArchived })
 
   return (
     <>
@@ -249,28 +249,14 @@ export function HabitsSurface({ slot }: { slot: 'capture' | 'review' }) {
         // `contents`: an anchor for Today's "streak at risk" / "habits left"
         // taps (COD-500) with no box of its own, so the layout is untouched.
         <div id="today-habits" className="contents">
-        <Card band
+        <Card
           hideInfo
           title="Habits"
-          subtitle="tap to mark the day"
-          right={dueToday ? <span className="text-label tabular-nums text-fg-2">{todayDone} of {dueToday} done</span> : undefined}
+          right={dueToday ? <span className="text-body tabular-nums text-fg-2">{todayDone} of {dueToday} done</span> : undefined}
         >
-          {/* A 4px rule, not a ring or a percentage. The ratio is already stated
-              in words beside the title; this is the same fact at a glance, and
-              it is `aria-hidden` for exactly that reason — a screen reader that
-              has just heard "3 of 8 done" does not need "38 percent" as well.
-
-              `donePct` is null when nothing is due, which is why this is a
-              `!= null` test and not a truthiness one: 0% is a real, renderable
-              answer (nothing done yet) and must still draw the empty track. */}
-          {donePct != null && (
-            <div className="mb-3 h-1 w-full overflow-hidden rounded-pill bg-ink-2" aria-hidden>
-              <div
-                className="h-full rounded-pill transition-[width] duration-300"
-                style={{ width: `${donePct}%`, background: cat('mauve') }}
-              />
-            </div>
-          )}
+          {/* No progress rule under the title: the header's habit ring
+              (`views/today/TodayHeader`) and the count beside the title
+              already say it (redesign brief, Today). */}
           <HabitRows habits={visibleHabits} data={data} today={day} onToggle={toggleHabit} onSetValue={setHabitValue} />
           {/* On a phone a row that opens a sheet, not a fold in the card
               (owner, 2026-11-13: nothing that opens in place). COD-594. */}
@@ -282,14 +268,14 @@ export function HabitsSurface({ slot }: { slot: 'capture' | 'review' }) {
               <Sheet open={adding} onOpenChange={setAdding} title="Add a habit">
                 <div>
             <div className="mb-2 flex flex-wrap items-center gap-1.5">
-              <span className="text-label text-fg-2">Quick add:</span>
+              <span className="text-body text-fg-2">Quick add:</span>
               {HABIT_PRESETS.map((p) => (
                 <button
                   key={p.name}
                   disabled={habitExists(p.name)}
                   title={habitExists(p.name) ? 'Already added' : undefined}
                   onClick={() => { if (habitExists(p.name)) return; addHabit({ name: p.name, emoji: p.emoji, category: p.category, color: p.color, type: p.type, target: p.target, unit: p.unit, weeklyGoal: p.weeklyGoal, avoid: p.avoid }) }}
-                  className="rounded-control border border-line-strong bg-ink-0 px-2.5 py-1 text-label text-fg-1 hover:border-mauve hover:text-fg-1 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-line-strong disabled:hover:text-fg-1"
+                  className="min-h-11 rounded-control border border-line-strong bg-ink-0 px-3 py-1 text-body text-fg-1 hover:border-mauve hover:text-fg-1 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-line-strong disabled:hover:text-fg-1"
                 >
                   {p.emoji} {p.name}
                 </button>
@@ -305,12 +291,13 @@ export function HabitsSurface({ slot }: { slot: 'capture' | 'review' }) {
                   dupItems={data.habits.map((h) => ({ id: h.id, text: h.name }))}
                   onGoToDuplicate={(id) => { setEditing(id); setNewHabit('') }}
                   placeholder="New habit / food / stimulant…"
+                  className="h-11"
                 />
               </div>
               {/* Named only by its options until COD-93 armed the a11y gate to
                   open folds. It sits inside a DisclosureRow, so axe had never
                   seen it — a screen reader announced "combo box" and nothing. */}
-              <select value={cat0} onChange={(e) => setCat0(e.target.value as HabitCategory)} aria-label="Category for the new habit" className="rounded-control border border-line-strong bg-ink-0 px-2 py-2 text-body text-fg-1">
+              <select value={cat0} onChange={(e) => setCat0(e.target.value as HabitCategory)} aria-label="Category for the new habit" className="min-h-11 rounded-control border border-line-strong bg-ink-0 px-2 py-2 text-body text-fg-1">
                 {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
               </select>
               {/* BUILD or CUT DOWN, asked at the moment it is decidable.
@@ -328,28 +315,38 @@ export function HabitsSurface({ slot }: { slot: 'capture' | 'review' }) {
                 value={avoid0 ? 'cut' : 'build'}
                 onChange={(e) => setAvoid0(e.target.value === 'cut')}
                 aria-label="Is this a habit to build or to cut down on?"
-                className="rounded-control border border-line-strong bg-ink-0 px-2 py-2 text-body text-fg-1"
+                className="min-h-11 rounded-control border border-line-strong bg-ink-0 px-2 py-2 text-body text-fg-1"
               >
                 <option value="build">do more of</option>
                 <option value="cut">cut down on</option>
               </select>
-              {/* The page's single primary button. */}
-              <Button onClick={add} className="press-3d inline-flex items-center gap-1.5"><Icon as={Plus} size="sm" /> Add habit</Button>
+              {/* Second style: the header holds the page's one primary. */}
+              <Button size="lg" onClick={add} className="press-3d inline-flex items-center gap-1.5"><Icon as={Plus} size="sm" /> Add habit</Button>
             </div>
 </div>
               </Sheet>
             </>
-          ) : (
-          <DisclosureRow label="Add a habit">
+          ) : (<>
+          {/* A link that opens the fields in place (brief, "More" links): it
+              was a 27px `DisclosureRow` in 13px grey under the tiles. */}
+          <button
+            type="button"
+            aria-expanded={adding}
+            onClick={() => setAdding((a) => !a)}
+            className="mt-1 min-h-11 text-body font-semibold text-sec-text hover:underline"
+          >
+            Add a habit
+          </button>
+          {adding && <div className="collapse-in space-y-3 pt-2">
             <div className="mb-2 flex flex-wrap items-center gap-1.5">
-              <span className="text-label text-fg-2">Quick add:</span>
+              <span className="text-body text-fg-2">Quick add:</span>
               {HABIT_PRESETS.map((p) => (
                 <button
                   key={p.name}
                   disabled={habitExists(p.name)}
                   title={habitExists(p.name) ? 'Already added' : undefined}
                   onClick={() => { if (habitExists(p.name)) return; addHabit({ name: p.name, emoji: p.emoji, category: p.category, color: p.color, type: p.type, target: p.target, unit: p.unit, weeklyGoal: p.weeklyGoal, avoid: p.avoid }) }}
-                  className="rounded-control border border-line-strong bg-ink-0 px-2.5 py-1 text-label text-fg-1 hover:border-mauve hover:text-fg-1 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-line-strong disabled:hover:text-fg-1"
+                  className="min-h-11 rounded-control border border-line-strong bg-ink-0 px-3 py-1 text-body text-fg-1 hover:border-mauve hover:text-fg-1 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-line-strong disabled:hover:text-fg-1"
                 >
                   {p.emoji} {p.name}
                 </button>
@@ -365,12 +362,13 @@ export function HabitsSurface({ slot }: { slot: 'capture' | 'review' }) {
                   dupItems={data.habits.map((h) => ({ id: h.id, text: h.name }))}
                   onGoToDuplicate={(id) => { setEditing(id); setNewHabit('') }}
                   placeholder="New habit / food / stimulant…"
+                  className="h-11"
                 />
               </div>
               {/* Named only by its options until COD-93 armed the a11y gate to
                   open folds. It sits inside a DisclosureRow, so axe had never
                   seen it — a screen reader announced "combo box" and nothing. */}
-              <select value={cat0} onChange={(e) => setCat0(e.target.value as HabitCategory)} aria-label="Category for the new habit" className="rounded-control border border-line-strong bg-ink-0 px-2 py-2 text-body text-fg-1">
+              <select value={cat0} onChange={(e) => setCat0(e.target.value as HabitCategory)} aria-label="Category for the new habit" className="min-h-11 rounded-control border border-line-strong bg-ink-0 px-2 py-2 text-body text-fg-1">
                 {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
               </select>
               {/* BUILD or CUT DOWN, asked at the moment it is decidable.
@@ -388,16 +386,16 @@ export function HabitsSurface({ slot }: { slot: 'capture' | 'review' }) {
                 value={avoid0 ? 'cut' : 'build'}
                 onChange={(e) => setAvoid0(e.target.value === 'cut')}
                 aria-label="Is this a habit to build or to cut down on?"
-                className="rounded-control border border-line-strong bg-ink-0 px-2 py-2 text-body text-fg-1"
+                className="min-h-11 rounded-control border border-line-strong bg-ink-0 px-2 py-2 text-body text-fg-1"
               >
                 <option value="build">do more of</option>
                 <option value="cut">cut down on</option>
               </select>
-              {/* The page's single primary button. */}
-              <Button onClick={add} className="press-3d inline-flex items-center gap-1.5"><Icon as={Plus} size="sm" /> Add habit</Button>
+              {/* Second style: the header holds the page's one primary. */}
+              <Button size="lg" onClick={add} className="press-3d inline-flex items-center gap-1.5"><Icon as={Plus} size="sm" /> Add habit</Button>
             </div>
-          </DisclosureRow>
-          )}
+          </div>}
+          </>)}
         </Card>
         </div>
       
@@ -419,8 +417,7 @@ export function HabitsSurface({ slot }: { slot: 'capture' | 'review' }) {
       {/* The one *region* fold. `CollapsibleSection` rather than a second
           `DisclosureRow`: the codebase distinguishes them deliberately — a
           disclosure is a quiet row for optional form fields, a section folds a
-          whole titled region with card chrome. Zone 2 spends the page's single
-          DisclosureRow on "Add a habit". */}
+          whole titled region with card chrome. */}
       {/* Folded by default, and the fold is remembered. `CollapsibleSection`'s
           `defaultOpen` prop is documented "Deep-analytics groups default to
           collapsed" and then defaults to `true`, so this section — five cards

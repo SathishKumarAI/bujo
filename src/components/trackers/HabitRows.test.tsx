@@ -18,12 +18,12 @@ describe('HabitRows', () => {
     const yesterday = addDays(todayISO(), -1)
     const onToggle = vi.fn()
     render(<HabitRows habits={[habit]} data={{ ...emptyJournal(), habits: [habit] }} today={yesterday} onToggle={onToggle} onSetValue={() => {}} />)
-    await userEvent.click(screen.getByRole('button', { name: /^Read — mark done on / }))
+    await userEvent.click(screen.getByRole('button', { name: /^Read .*, on / }))
     expect(onToggle).toHaveBeenCalledWith(yesterday, 'h1')
   })
 
   it('says today on today', () => {
     render(<HabitRows habits={[habit]} data={{ ...emptyJournal(), habits: [habit] }} today={todayISO()} onToggle={() => {}} onSetValue={() => {}} />)
-    expect(screen.getByRole('button', { name: 'Read — mark done today' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /^Read .*, today$/ })).toBeTruthy()
   })
 })
