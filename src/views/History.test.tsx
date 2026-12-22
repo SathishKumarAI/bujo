@@ -70,6 +70,44 @@ describe('History', () => {
     expect(screen.getByRole('button', { name: 'Delete' })).toBeTruthy()
   })
 
+  it('lists the other logs read only, each row opening its own page on the record', async () => {
+    const { demo, nav } = setup()
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'When' }), 'all')
+    const before = localStorage.getItem('bujo:data')
+
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Show' }), 'nutrition')
+    const nutrition = within(screen.getByRole('list', { name: 'Nutrition entries, newest first' })).getAllByRole('button')
+    const day = trainingHistory(demo, 'nutrition', 'all', todayISO())[0].date
+    await userEvent.click(nutrition[0])
+    expect(nav).toHaveBeenLastCalledWith('nutrition')
+    expect(new URLSearchParams(window.location.search).get('on')).toBe(day)
+
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Show' }), 'cycle')
+    await userEvent.click(within(screen.getByRole('list', { name: 'Cycle entries, newest first' })).getAllByRole('button')[0])
+    expect(nav).toHaveBeenLastCalledWith('cycle')
+
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Show' }), 'recovery')
+    const resets = within(screen.getByRole('list', { name: 'Recovery entries, newest first' })).getAllByRole('button')
+    await userEvent.click(resets.find((b) => b.textContent?.startsWith('Reset'))!)
+    expect(nav).toHaveBeenLastCalledWith('recovery')
+    expect(localStorage.getItem('bujo.ui.recovery.group')).toBe('reference')
+    expect(new URLSearchParams(window.location.search).get('guide')).toBe('1')
+
+    // Nothing here wrote to the journal: no row has an editor of its own.
+    expect(localStorage.getItem('bujo:data')).toBe(before)
+    expect(screen.queryByRole('button', { name: /Delete/ })).toBeNull()
+  })
+
+  it('answers each question in one sentence beside its link', () => {
+    setup()
+    const ask = screen.getByRole('heading', { name: 'Ask your data' }).closest('section') as HTMLElement
+    const items = within(ask).getAllByRole('listitem')
+    expect(items).toHaveLength(5)
+    for (const li of items) expect(li.querySelector('p')?.textContent).toMatch(/\.$/)
+    // The demo's games are under the floor, so that answer says so with its count.
+    expect(ask.textContent).toMatch(/Not enough data yet: \d+ games scored, 20 needed\./)
+  })
+
   it('arrives filtered from ?kind=', () => {
     window.history.replaceState(null, '', '/?view=history&kind=pullups')
     setup()

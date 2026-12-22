@@ -2,6 +2,7 @@ import { fullLabelOf } from '../domain/activities'
 import { splitMeta } from './fitness'
 import { repsOf } from './pullups'
 import { addDays } from './date'
+import { hasSomething } from './cycleInsights'
 import type { JournalData, PickleballSession, Workout } from './types'
 
 /**
@@ -34,7 +35,28 @@ export const KINDS = [
   { id: 'home', label: 'Home workout' },
   { id: 'pickleball', label: 'Pickleball' },
 ] as const
-export type Kind = (typeof KINDS)[number]['id']
+/**
+ * The other logs (owner follow-up, 2026-12-22): read-only rows, picked in the
+ * Show menu by name and never part of "All training". A row opens its own
+ * page on that record, which writes it there; this page writes nothing:
+ *
+ * | Kind | Rows | Opens |
+ * |---|---|---|
+ * | nutrition | a day with kcal or foods logged | Nutrition on that day (`?on=`) |
+ * | recovery | a reset of the main streak, an urge resisted | Recovery's details, at the reset history or the urge list |
+ * | cycle | a day with anything on it (`hasSomething`) | Cycle's day window (`?on=`) |
+ *
+ * Resets of the other addictions are not rows: their editor is the
+ * per-addiction card, not the reset history a row opens.
+ */
+export const LOG_KINDS = [
+  { id: 'nutrition', label: 'Nutrition', gate: null },
+  { id: 'recovery', label: 'Recovery', gate: 'nofap' },
+  { id: 'cycle', label: 'Cycle', gate: 'cycle' },
+] as const
+export type LogKind = (typeof LOG_KINDS)[number]['id']
+export type Kind = (typeof KINDS)[number]['id'] | LogKind
+type TrainKind = (typeof KINDS)[number]['id']
 
 /** The When menu. `null` days is all time. */
 export const WHEN = [
@@ -46,10 +68,15 @@ export const WHEN = [
 export type When = (typeof WHEN)[number]['id']
 
 export type HistoryRow =
-  | { kind: Exclude<Kind, 'pickleball'>; id: string; date: string; title: string; detail: string; workout: Workout }
+  | { kind: Exclude<TrainKind, 'pickleball'>; id: string; date: string; title: string; detail: string; workout: Workout }
   | { kind: 'pickleball'; id: string; date: string; title: string; detail: string; session: PickleballSession }
+  /** `panel`: which Recovery list holds the record (its group there). */
+  /* One member per kind, so `row.kind === 'cycle'` narrows the rest away. */
+  | { [K in LogKind]: { kind: K; id: string; date: string; title: string; detail: string; panel?: 'reference' | 'feedback' } }[LogKind]
 
-export function kindOf(w: Workout): Exclude<Kind, 'pickleball'> {
+export const isLogKind = (k: Kind | 'all'): k is LogKind => LOG_KINDS.some((x) => x.id === k)
+
+export function kindOf(w: Workout): Exclude<TrainKind, 'pickleball'> {
   if (w.activity === 'pullups') return 'pullups'
   if (w.activity === 'homeWorkout') return 'home'
   if (w.split) return 'strength'
@@ -77,8 +104,47 @@ function pickleRow(p: PickleballSession): HistoryRow {
   return { kind: 'pickleball', id: p.id, date: p.date, session: p, title: 'Pickleball', detail: score }
 }
 
+/** One other log's rows, unfiltered. Absent fields draw nothing (never a 0). */
+function logRows(data: JournalData, kind: LogKind): HistoryRow[] {
+  if (kind === 'nutrition') {
+    return (data.metrics ?? [])
+      .filter((m) => m.calories != null || (m.foodLog?.length ?? 0) > 0)
+      .map((m) => ({
+        kind, id: `n-${m.date}`, date: m.date, title: 'Nutrition',
+        detail: [
+          m.calories != null ? `${m.calories} kcal` : '',
+          m.protein != null ? `${m.protein} g protein` : '',
+          m.foodLog?.length ? plural(m.foodLog.length, 'food') : '',
+        ].filter(Boolean).join(', '),
+      }))
+  }
+  if (kind === 'recovery') {
+    const s = data.nofap
+    return [
+      ...(s?.relapses ?? []).map((r) => ({
+        kind, id: `r-${r.id}`, date: r.date, title: 'Reset', panel: 'reference' as const,
+        detail: [r.trigger?.trim() || 'No reason written', r.count && r.count > 1 ? `${r.count} times` : ''].filter(Boolean).join(', '),
+      })),
+      ...(s?.urgeLog ?? []).map((u) => ({
+        kind, id: `u-${u.id}`, date: u.date, title: 'Urge resisted', panel: 'feedback' as const,
+        detail: [u.trigger?.trim() || 'No trigger written', u.intensity ? `intensity ${u.intensity} of 5` : ''].filter(Boolean).join(', '),
+      })),
+    ]
+  }
+  // The index is in the id because a date is not unique in every journal: the
+  // demo seed writes three dates twice (COD-703).
+  return (data.cycle ?? []).filter(hasSomething).map((c, i) => ({
+    kind, id: `c-${c.date}-${i}`, date: c.date, title: 'Cycle',
+    detail: [
+      c.flags.map((f) => f.replace('-', ' ')).join(', '),
+      c.temp != null ? `${c.temp}°${data.settings.tempUnit}` : '',
+    ].filter(Boolean).join(', ') || 'Signs and notes',
+  }))
+}
+
 /**
- * Every training session, newest first, narrowed by kind and window.
+ * Every training session, newest first, narrowed by kind and window. A log
+ * kind (`LOG_KINDS`) gives that log's rows instead; "all" is training only.
  *
  * `today` is passed in so the window is testable. A session dated after today
  * (a typo, or a clock change) stays in every window rather than vanishing.
@@ -86,7 +152,9 @@ function pickleRow(p: PickleballSession): HistoryRow {
 export function trainingHistory(data: JournalData, kind: Kind | 'all', when: When, today: string): HistoryRow[] {
   const days = WHEN.find((w) => w.id === when)?.days ?? null
   const from = days == null ? '' : addDays(today, -(days - 1))
-  const rows = [...(data.workouts ?? []).map(workoutRow), ...(data.pickleball ?? []).map(pickleRow)]
+  const rows = isLogKind(kind)
+    ? logRows(data, kind)
+    : [...(data.workouts ?? []).map(workoutRow), ...(data.pickleball ?? []).map(pickleRow)]
   return rows
     .filter((r) => (kind === 'all' || r.kind === kind) && r.date >= from)
     .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0))

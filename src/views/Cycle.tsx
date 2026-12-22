@@ -11,6 +11,7 @@ import { PageHeaderSlot } from '../components/shell/PageHeaderSlot'
 import { WhereYouAre } from '../components/cycle/WhereYouAre'
 import { useCursor } from '../components/shell/Page'
 import { useStickyState } from '../lib/useStickyState'
+import { readDeepLink } from '../lib/deepLink'
 import { useConfirm } from '../components/ConfirmDialog'
 import {
   avgCycleLength, avgPeriodLength, calendarEstimates, coverline, NO_PERIOD, cycleDay, cycleHistory, daysUntilNextPeriod, earlyEstimate,
@@ -145,7 +146,11 @@ export function Cycle() {
    * page on a desktop, a collapsed strip on a phone. The record is in the
    * review, so the way to correct it belongs over the review.
    */
-  const [windowDay, setWindowDay] = useState<string | null>(null)
+  const [windowDay, setWindowDay] = useState<string | null>(() => {
+    // A History row (`?on=`) opens its day here; never a day still to come.
+    const on = readDeepLink().on
+    return on && on <= todayISO() ? on : null
+  })
   /**
    * Open a day for editing — the one gesture both halves of `Your log` make.
    *
@@ -571,8 +576,28 @@ export function Cycle() {
       }} />
   )
 
-  /* THE RECORD · the rail, the day window and the disclaimer. Shared by both
-     drawings; on a desktop it sits behind "Cycle details". */
+  /* THE DAY, OVER THE LIST. It hosts `DayEditor` and `DayMore` — the act
+     column's own controls — rather than re-declaring them, which is the
+     fault this week's Pickleball fix was about. Outside `review` so a
+     History row (`?on=`) opens it on a desktop with Cycle details shut. */
+  const dayWindow = (
+    <DayWindow
+      date={windowDay}
+      entry={windowDay ? log.find((x) => x.date === windowDay) : undefined}
+      unit={unit}
+      cycleDay={windowDay ? cycleDayOf(windowDay) : null}
+      fertilityFirst={goal === 'conceive'}
+      onClose={() => setWindowDay(null)}
+      onTemp={(temp) => windowDay && setCycle(windowDay, { temp })}
+      onToggleFlag={(fl) => windowDay && toggleFlag(windowDay, fl)}
+      onDrive={(drive) => windowDay && setCycle(windowDay, { drive })}
+      onPatch={(patch) => windowDay && setCycle(windowDay, patch)}
+      onClear={() => windowDay && clearDay(windowDay)}
+    />
+  )
+
+  /* THE RECORD · the rail and the disclaimer. Shared by both drawings; on a
+     desktop it sits behind "Cycle details". */
   const review = (
         <>
           {/* `@container/page` on the OUTER div and the grid on the inner one:
@@ -662,23 +687,6 @@ export function Cycle() {
           {/* Outside the rail, and deliberately: a medical disclaimer behind a
               row you have to select is a disclaimer most readers never meet. It
               was always visible under the guide shelf and it stays that way. */}
-          {/* THE DAY, OVER THE LIST. It hosts `DayEditor` and `DayMore` —
-              the act column's own controls — rather than re-declaring them,
-              which is the fault this week's Pickleball fix was about. */}
-          <DayWindow
-            date={windowDay}
-            entry={windowDay ? log.find((x) => x.date === windowDay) : undefined}
-            unit={unit}
-            cycleDay={windowDay ? cycleDayOf(windowDay) : null}
-            fertilityFirst={goal === 'conceive'}
-            onClose={() => setWindowDay(null)}
-            onTemp={(temp) => windowDay && setCycle(windowDay, { temp })}
-            onToggleFlag={(fl) => windowDay && toggleFlag(windowDay, fl)}
-            onDrive={(drive) => windowDay && setCycle(windowDay, { drive })}
-            onPatch={(patch) => windowDay && setCycle(windowDay, patch)}
-            onClear={() => windowDay && clearDay(windowDay)}
-          />
-
           <section aria-labelledby="cycle-caveat" className="mt-4 rounded-card bg-red/10 p-3 text-label text-fg-2">
             <h3 id="cycle-caveat" className="mb-1 flex items-center gap-1.5 font-medium text-fg-1">
               <Icon as={ShieldWarning} size="sm" className="shrink-0 text-red" />Before you rely on this
@@ -802,6 +810,7 @@ export function Cycle() {
             <MoreLink label="Cycle details" openLabel="Hide cycle details" open={details} onOpenChange={setDetails}>
               {review}
             </MoreLink>
+            {dayWindow}
             {!details && (
               <section aria-labelledby="cycle-caveat" className="mt-4 rounded-card bg-red/10 p-3 text-label text-fg-2">
                 <h3 id="cycle-caveat" className="mb-1 flex items-center gap-1.5 font-medium text-fg-1">
@@ -951,7 +960,7 @@ export function Cycle() {
               page for the first time since it gained a column. */}
         </Card>
       )}
-      zone3={review}
+      zone3={<>{review}{dayWindow}</>}
     />
     </FlatCards.Provider>
   )

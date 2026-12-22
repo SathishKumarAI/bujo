@@ -585,6 +585,20 @@ describe('Cycle · an early estimate says so in words', () => {
   })
 })
 
+describe('Cycle · a History row opens its day', () => {
+  it('opens the day window for ?on=, with Cycle details still shut', async () => {
+    const day = generateDemoData().cycle.filter((c) => c.flags.includes('period')).at(-1)!.date
+    window.history.replaceState(null, '', `/?view=cycle&on=${day}`)
+    onTestFinished(() => window.history.replaceState(null, '', '/'))
+    localStorage.setItem('bujo:data', JSON.stringify(generateDemoData()))
+    render(<NavProvider navigate={() => {}}><CursorProvider><ConfirmProvider><JournalProvider><Cycle /></JournalProvider></ConfirmProvider></CursorProvider></NavProvider>)
+    const dialog = await screen.findByRole('dialog')
+    expect(dialog.querySelector('input'), 'the real editor').not.toBeNull()
+    // `hidden`: the modal hides the page under it from the accessibility tree.
+    expect(screen.getByRole('button', { name: 'Cycle details', hidden: true })).toHaveAttribute('aria-expanded', 'false')
+  })
+})
+
 describe('Cycle · the log list and the calendar keep their own month', () => {
   it('opening a day from the list does not page the "Pick a day" calendar', async () => {
     const user = userEvent.setup()

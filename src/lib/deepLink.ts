@@ -161,6 +161,10 @@ export function readDeepLink(search = typeof window === 'undefined' ? '' : windo
     topic: params.get('topic'),
     /** History: the kind to filter by on arrival (`lib/trainingHistory.ts`). */
     kind: params.get('kind'),
+    /** History: the day a row opens on its own page (Nutrition's day, the
+     *  Cycle day window). Not the cursor `day`, which Today and the top bar
+     *  own; read once by the page on mount. */
+    on: params.get('on') && ISO_DAY.test(params.get('on')!) ? params.get('on') : null,
   }
 }
 
@@ -169,7 +173,7 @@ export function readDeepLink(search = typeof window === 'undefined' ? '' : windo
  * changes, or `?guide=1` set for Pull-ups would reopen its guides the next
  * time any link led back there (`hrefFor` keeps every other param).
  */
-const PAGE_PARAMS = ['guide', 'topic', 'kind']
+const PAGE_PARAMS = ['guide', 'topic', 'kind', 'on']
 
 /**
  * Go to a view with page params (`guide`, `topic`, `kind`, `tab`). Pushes
