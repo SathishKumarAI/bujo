@@ -23,15 +23,19 @@ export function SectionNav({
   view,
   gates,
   onNavigate,
+  horizontal = false,
 }: {
   view: ViewId
   gates: SectionGates
   onNavigate: (id: ViewId) => void
+  /** The desktop top bar (`SectionBar`): one row, the current section filled
+   *  with its own color, no chord hints (they are in the `?` sheet). */
+  horizontal?: boolean
 }) {
   const current = sectionOf(view)
 
   return (
-    <nav aria-label="Sections" className="flex min-w-0 flex-col gap-0.5">
+    <nav aria-label="Sections" className={horizontal ? 'flex min-w-0 items-center gap-1' : 'flex min-w-0 flex-col gap-0.5'}>
       {SECTIONS.map((s) => {
         const SectionIcon: IconGlyph = s.icon
         const active = current === s.id
@@ -61,13 +65,19 @@ export function SectionNav({
             // get the same box with no fill, so nothing shifts on hover and
             // every label stays on one baseline — which is what the old
             // transparent rule was for.
-            className={`group inline-flex min-h-8 items-center gap-2 rounded-control px-3 text-body whitespace-nowrap transition-colors ${
-              active
-                ? 'bg-brand-wash font-medium text-brand-text'
-                : 'text-fg-2 hover:bg-ink-2 hover:text-fg-1'
-            }`}
+            className={
+              horizontal
+                ? `inline-flex min-h-11 items-center gap-2 rounded-pill px-4 font-medium whitespace-nowrap transition-colors ${
+                    active ? 'bg-sec-fill text-sec-on-fill' : 'text-fg-1 hover:bg-ink-2'
+                  }`
+                : `group inline-flex min-h-8 items-center gap-2 rounded-control px-3 text-body whitespace-nowrap transition-colors ${
+                    active
+                      ? 'bg-brand-wash font-medium text-brand-text'
+                      : 'text-fg-2 hover:bg-ink-2 hover:text-fg-1'
+                  }`
+            }
           >
-            <Icon as={SectionIcon} size="md" active={active} className={active ? 'text-brand-text' : undefined} />
+            <Icon as={SectionIcon} size="md" active={active} className={active && !horizontal ? 'text-brand-text' : undefined} />
             {s.label}
             {/* The chord that already jumps here, drawn on the row that does.
                 `useLeaderKey('g', …)` has worked since the shell was built and
@@ -96,9 +106,11 @@ export function SectionNav({
                 `invisible`, not `opacity-0`: visibility keeps the box in
                 layout so nothing shifts, and no faded colour ever exists for
                 a gate to measure. */}
-            <span aria-hidden className="ml-auto invisible group-hover:visible group-focus-visible:visible">
-              <Kbd>g {s.jump}</Kbd>
-            </span>
+            {!horizontal && (
+              <span aria-hidden className="ml-auto invisible group-hover:visible group-focus-visible:visible">
+                <Kbd>g {s.jump}</Kbd>
+              </span>
+            )}
           </a>
         )
       })}
