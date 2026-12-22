@@ -19,10 +19,11 @@ import { useHeaderSlot } from './barSlot'
 // status line and the action (found by the Today redesign). Portal only from
 // `md` (48rem) up, the same boundary as the header.
 const WIDE = '(min-width: 48rem)'
+// jsdom has no `matchMedia`: no slot there anyway, so draw inline.
 const subscribe = (f: () => void) => {
-  const mq = window.matchMedia(WIDE)
-  mq.addEventListener('change', f)
-  return () => mq.removeEventListener('change', f)
+  const mq = window.matchMedia?.(WIDE)
+  mq?.addEventListener('change', f)
+  return () => mq?.removeEventListener('change', f)
 }
 const wide = () => !!window.matchMedia?.(WIDE).matches
 
