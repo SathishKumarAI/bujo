@@ -5,20 +5,24 @@ import { useJournal } from '../store'
 import { clearPendingSession, peekPendingSession } from '../lib/pendingSession'
 import { Input } from '../components/ui'
 import { Button } from '../components/ui/button'
-import { ActHide, ActStrip, PageLayout, StatBar, DisclosureRow, useActColumn } from '../components/page'
+import { RevealLink, TrainCard, TrainGrid } from '../components/page/TrainCard'
+import { useReveal } from '../components/page/useReveal'
+import { PageHeaderSlot } from '../components/shell/PageHeaderSlot'
+import { LogSetCard } from '../components/gym/LogSetCard'
+import { WeeklyLiftCard, WhereYouStand } from '../components/gym/Standing'
 import { musclesForSplit } from '../lib/muscles'
 import { notify } from '../lib/notify'
 import { RestTimer } from '../components/program'
 import {
   SessionLogger, newSetRow, type SetRow,
-  GymReview, GymLoad, GymLookup, PlateCalculator, GYM_PANELS,
+  GymReview, GymLoad, GymLookup, GYM_PANELS,
 } from '../components/gym'
 import { activityForSplit } from '../domain/activities'
 import { onRaised } from '../lib/colors'
 import { dayDiff, prettyDay, todayISO } from '../lib/date'
 import {
   splitMeta, nextSplit, musclesForExercise, epley1RM, parseSet, isNewPR,
-  sessionSummary, stalledLifts,
+  sessionSummary, stalledLifts, personalRecords, PPL_PRESETS,
 } from '../lib/fitness'
 import { cachedMusclesForName } from '../lib/wger'
 import { useStickyState } from '../lib/useStickyState'
@@ -30,28 +34,19 @@ import { restFor } from '../lib/rest'
 import type { Split } from '../lib/types'
 
 /**
- * Strength · the Body cluster's log-a-lifting-session page, on the three-zone
- * contract.
+ * Strength · log sets quickly.
  *
- * It was the last page in the cluster still laid out as `Page` + `aside`, and
- * it showed: 4.67 screens at 1440 and 6.89 at 390, with ten folds of which ten
- * were open — including two whose own comments said "default COLLAPSED".
+ * Round two (desktop): the header says the day and the last session, with
+ * "Start the usual Pull day" while the session is empty. "Log a set" asks the
+ * exercise, pounds and reps (`components/gym/LogSetCard.tsx`); "Where you
+ * stand" and "Change the day" sit beside it, "Pounds lifted each week" under
+ * both (`components/gym/Standing.tsx`), and the rest of the record
+ * (`GymReview`: week, sessions, strength, balance, load, lookup, body) opens
+ * in place from one link. The full set table (`SessionLogger`) is one link
+ * inside the log card.
  *
- * Two things the census could not see, and that moving to zones fixes:
- *
- * - **The act was folded and the review was not.** `sessionOpen` defaulted to
- *   `false` below 640px, so a phone landed on Strength with the set logger shut
- *   and four charts plus twelve analytics cards open. The one thing the page
- *   exists for was the only thing hidden.
- * - **The rest timer sat ~4,700px down on a phone.** It lived in the rail, and
- *   the rail appends under `main` below `xl`; its comment claimed it "surfaces
- *   inline on mobile", which was true and useless — it surfaced below every
- *   analytic. It is used *between sets*, so it belongs in zone 2 beside the
- *   logger at every width.
- *
- * Zone 1 · suggested split, last session, sets this week, stalled lifts.
- * Zone 2 · the set logger and the rest timer. One primary button: Finish.
- * Zone 3 · summary strip, the volume-balance signature, then folded analytics.
+ * Every hook is above the phone's early return: a phone gets `GymPhone`, with
+ * the same `rows`, the same `finish()` and the same rest timer.
  */
 export function Gym() {
   const { data, addWorkout, addRoutine, removeRoutine, setSettings } = useJournal()
@@ -79,12 +74,14 @@ export function Gym() {
   /* The rest in progress. `key` remounts the countdown, which is how the
      program's timer restarts — see its docstring. */
   const [rest, setRest] = useState<{ exercise: string; seconds: number; key: number } | null>(null)
-  /* Which review row is open, and the act column's open/shut. Both sticky, and
-     both owned here: the rail row because zone 1's facts point into it, the
-     column because `PageLayout` has to know (shut, zone 2 becomes a 40px rail
-     and the review takes its width). */
+  /* Which record row is open. Sticky, and owned here. */
   const [panel, setPanel] = useStickyState<string>('gym.panel', 'week', GYM_PANELS.map((p) => p.id))
-  const logCol = useActColumn('gym')
+  /* The rest of the record, opened in place from "Where you stand". */
+  const record = useReveal(false)
+  /* Bumped when a routine loads, so the log card starts on its first lift. */
+  const [loadKey, setLoadKey] = useState(0)
+  /* The exercises of the session just finished, for "save as a routine". */
+  const [finished, setFinished] = useState<string[]>([])
   const phone = useDevice() === 'mobile'
 
   const unit = data.settings.weightUnit
@@ -146,30 +143,8 @@ export function Gym() {
     return { lastSession: last, setsThisWeek: sets }
   }, [data.workouts])
 
-  /* The heaviest working weight in the open logger, for the plate calculator
-     in zone 2. `undefined` rather than 0 with nothing typed: 0 is a target
-     somebody could mean, and absent is absent. */
-  const topWeight = (() => {
-    const w = rows.filter((r) => r.kind !== 'warmup').map((r) => Number(r.weight)).filter((n) => n > 0)
-    return w.length ? Math.max(...w) : undefined
-  })()
-
   const lastGap = lastSession ? dayDiff(lastSession.date, todayISO()) : null
-  const facts = [
-    { label: 'Train next', value: splitMeta(suggested).label },
-    {
-      label: 'Last session',
-      value: lastSession
-        ? `${splitMeta(lastSession.split).label} · ${lastGap === 0 ? 'today' : lastGap === 1 ? 'yesterday' : prettyDay(lastSession.date)}`
-        : 'None yet',
-      prose: true,
-    },
-    { label: 'Sets this week', value: setsThisWeek },
-    // Surfaced from four folds down. A lift with no new top set in three
-    // sessions is the one thing on this page that should change what you load
-    // today, and it was the least reachable thing on it.
-    { label: 'Stalled lifts', value: stalled.length },
-  ]
+  const records = personalRecords(data).length
 
   // Auto-dismiss the PR celebration (~3s), mirroring MilestoneToast's timing.
   useEffect(() => {
@@ -187,6 +162,7 @@ export function Gym() {
   }
   function loadRoutine(exs: string[], s: Split) {
     setSplit(s)
+    setLoadKey((k) => k + 1)
     setRows(exs.map((exercise) => newSetRow({ exercise })))
   }
 
@@ -223,6 +199,7 @@ export function Gym() {
       notes: '',
     })
     setSummary(sessionSummary(structured))
+    setFinished([...new Set(valid.map((r) => r.exercise.trim()))])
     setRows([newSetRow()])
     // The day stays where the strip has it, so the chip just logged to stays
     // chosen (it was reset to today when the picker was Today/Yesterday chips).
@@ -242,7 +219,8 @@ export function Gym() {
   )
 
   function saveAsRoutine() {
-    const exercises = rows.map((r) => r.exercise.trim()).filter(Boolean)
+    // The finished session's lifts on desktop; the open rows otherwise.
+    const exercises = finished.length ? finished : rows.map((r) => r.exercise.trim()).filter(Boolean)
     if (!routineName.trim() || exercises.length === 0) return
     const name = routineName.trim()
     addRoutine({ name, split, exercises })
@@ -311,50 +289,40 @@ export function Gym() {
     )
   }
 
+  /* ROUND TWO, desktop: one logging card, where you stand beside it, the
+     weekly chart under both, and the rest of the record (balance, load,
+     lookup, body, sessions) one link away in place. */
+  const preset = PPL_PRESETS.find((p) => p.split === split)
+  const empty = rows.every((r) => !r.exercise.trim())
+  const lastLine = lastSession
+    ? `Last session was ${splitMeta(lastSession.split).label}, ${lastGap === 0 ? 'today' : lastGap === 1 ? 'yesterday' : prettyDay(lastSession.date)}.`
+    : 'No lifting session logged yet.'
+
   return (
     <>
       {prToast}
-
-      <PageLayout
-        /* The dashboard tier, and it fixes a documented workaround rather
-           than adding a new one. At 1180 the review column measures **722px**
-           — 46px under `MasonryGrid`'s `@3xl` container step — so every group
-           in it resolved to a single column, and the note below records
-           reaching for `CardGrid` because of it. At 1440 the column clears
-           768 and the packing works as designed. It also halves the dead
-           space beside the act column, which was measured at 442 × 896px:
-           the logger is 604px tall and the review is 1,500. */
-        tier={1440}
-        zone1={<StatBar facts={facts} />}
-        onSplitChange={logCol.onSplitChange}
-        actShut={logCol.shut}
-        zone2={logCol.shut ? (
-          /* THE ACT COLUMN, PUT AWAY. Measured before this: **3001px** of act
-             at 1440 — the logger, last session, the rest timer and a tools
-             fold — beside a 678px review, and 2998px of it above the record on
-             a phone. `useActColumn` also carries the rule nobody guesses:
-             stacked, it starts SHUT, so a 1152px window opens on the record
-             with the logger one tap away rather than a screen down. */
-          <ActStrip
-            label="Today’s session"
-            summary={lastSession ? `${splitMeta(suggested).label} next · last ${lastGap === 0 ? 'today' : lastGap === 1 ? 'yesterday' : prettyDay(lastSession.date)}` : `${splitMeta(suggested).label} suggested`}
-            onOpen={logCol.open}
-          />
-        ) : (
-          <>
-            {/* The act. No fold — it used to collapse itself below 640px, which
-                hid the only thing the page is for while leaving every chart
-                open. Compactness comes from folding the review instead. */}
-            <section>
-              <h2 className="mb-1 flex items-center justify-between gap-2 border-b border-line pb-1 text-label text-fg-2">
-                <span>
-                  Today’s session · <span style={{ color: onRaised(splitMeta(suggested).color) }}>{splitMeta(suggested).label}</span> suggested
-                </span>
-                {/* Shutting it lives on the thing itself; the strip that comes
-                    back is the way in, so the way out belongs here. */}
-                <ActHide what="the logger" onHide={logCol.close} />
-              </h2>
+      <PageHeaderSlot
+        status={`${splitMeta(split).label} day${split === suggested ? ', as suggested' : ''}. ${lastLine}`}
+        action={preset && empty
+          ? <Button onClick={() => loadRoutine(preset.exercises, preset.split)}>Start the usual {splitMeta(split).label} day</Button>
+          : undefined}
+      />
+      <TrainGrid
+        main={<>
+          <LogSetCard
+            key={loadKey}
+            data={data}
+            rows={rows}
+            setRows={(next) => { setSummary(null); setRows(next) }}
+            unit={unit}
+            recentExercises={recentExercises}
+            onFinish={finish}
+            onRest={(exercise, seconds) => setRest({ exercise, seconds, key: Date.now() })}
+            rest={restTimer}
+            dayLabel={date === todayISO() ? 'Today' : prettyDay(date)}
+            table={
               <SessionLogger
+                compact
                 data={data}
                 split={split}
                 setSplit={setSplit}
@@ -373,93 +341,70 @@ export function Gym() {
                 day={day}
                 onRest={(exercise, seconds) => setRest({ exercise, seconds, key: Date.now() })}
               />
-              {/* The page's one disclosure, at the bottom of the form. Naming a
-                  routine is done once and then never again for that routine —
-                  the definition of an optional field. */}
-              <div className="mt-3">
-                <DisclosureRow label="Save this as a routine">
-                  <div className="flex flex-wrap gap-2">
-                    <Input
-                      value={routineName}
-                      onChange={(e) => setRoutineName(e.target.value)}
-                      placeholder="Push day A"
-                      aria-label="Routine name"
-                      className="max-w-[220px]"
-                    />
-                    <Button variant="secondary" onClick={saveAsRoutine} className="press-3d">Save routine</Button>
-                  </div>
-                </DisclosureRow>
-              </div>
-            </section>
-
-            {/* THE ONE TOOL THAT DID NOT MOVE TO THE BAR. Everything else in
-                the old "Look up & tools" fold is a lookup between DECISIONS and
-                is now a rail row; a rest timer is used between SETS, and a
-                timer you have to navigate to is a timer you do not start.
-
-                IT IS THE PROGRAM'S TIMER NOW, not this page's. There were two
-                implementations: `components/RestTimer.tsx` (this page's —
-                presets, and a `setInterval` that DECREMENTS, so it drifts and
-                a throttled background tab comes back insisting four seconds
-                have passed) and `components/program/RestTimer.tsx`, which
-                counts against a deadline, names the exercise, pauses, adds
-                thirty seconds and is tested. The second is strictly better and
-                already existed; the first is deleted. "The control you need has
-                usually already solved it" — CLAUDE.md.
-
-                Keyed on the set, so starting the next rest is a NEW timer
-                rather than a mutation of the one still running. */}
-            {rest ? (
-              <section className="mt-4">
-                <h2 className="sr-only">Rest timer</h2>
-                {restTimer}
-              </section>
-            ) : (
-              <p className="mt-4 text-label text-fg-2">
-                Tap the <span className="text-fg-1">rest</span> on a set to start its countdown.
-              </p>
-            )}
-
-            {/* At the rack, with a number in your head — the same moment as the
-                timer above it, which is why it is here and not on a review row.
-                Its target follows the heaviest working weight in the open
-                session instead of defaulting to 100 forever. */}
-            <div className="mt-4">
-              <PlateCalculator key={unit} unit={unit} sessionTarget={topWeight} />
-            </div>
-
-          </>
-        )}
-        zone3={
-          <GymReview
-            panel={panel}
-            onPanel={setPanel}
-            focusEx={focusEx}
-            setFocusEx={setFocusEx}
-            summary={summary}
-            onDismissSummary={() => setSummary(null)}
-            unit={unit}
-            onLoadSession={(exercises, s) => loadRoutine(exercises, s ?? 'other')}
-            load={
-              <GymLoad
-                routines={data.routines}
-                onRemoveRoutine={removeRoutine}
-                onLoadRoutine={loadRoutine}
-              />
-            }
-            lookup={
-              <GymLookup
-                focusEx={focusEx}
-                setFocusEx={setFocusEx}
-                focusLabel={focusLabel}
-                split={split}
-                activeMuscles={activeMuscles}
-                recentExercises={recentExercises}
-                addRow={addRow}
-              />
             }
           />
+          {/* "Save this as a routine" is offered when the workout ends, with
+              what was just done, rather than as a field on every session. */}
+          {summary && summary.sets > 0 && (
+            <TrainCard title="Session saved" right={<Button variant="ghost" className="min-h-11" onClick={() => setSummary(null)}>Close</Button>}>
+              <p className="text-body text-fg-1">
+                {summary.sets} working {summary.sets === 1 ? 'set' : 'sets'}, {summary.volume.toLocaleString()} {unit} in all
+                {summary.topSet ? `. Top set: ${summary.topSet.exercise}, ${summary.topSet.weight} ${unit} for ${summary.topSet.reps}.` : '.'}
+              </p>
+              {finished.length > 0 && (
+                <div className="mt-4 flex flex-wrap items-end gap-2">
+                  <label className="text-body font-medium text-fg-1">
+                    Save these {finished.length} exercises as a routine
+                    <Input value={routineName} onChange={(e) => setRoutineName(e.target.value)} placeholder="Push day A" className="mt-1 min-h-11 max-w-[16rem] font-normal" />
+                  </label>
+                  <Button variant="secondary" onClick={saveAsRoutine} className="press-3d">Save routine</Button>
+                </div>
+              )}
+            </TrainCard>
+          )}
+        </>}
+        aside={
+          <WhereYouStand
+            unit={unit}
+            setsThisWeek={setsThisWeek}
+            stalled={stalled}
+            records={records}
+            split={split}
+            suggested={suggested}
+            onSplit={setSplit}
+            link={<RevealLink {...record.button}>{record.open ? 'Hide balance, load and lookup' : 'Balance, load and exercise lookup'}</RevealLink>}
+          />
         }
+        below={<>
+          <WeeklyLiftCard data={data} unit={unit} />
+          {record.open && (
+            <div {...record.panel} className="rounded-card bg-card p-6">
+              <h2 className="mb-3 text-heading font-bold text-fg-1">Training history</h2>
+              <GymReview
+                panel={panel}
+                onPanel={setPanel}
+                focusEx={focusEx}
+                setFocusEx={setFocusEx}
+                summary={null}
+                onDismissSummary={() => setSummary(null)}
+                unit={unit}
+                onLoadSession={(exercises, s) => loadRoutine(exercises, s ?? 'other')}
+                load={<GymLoad routines={data.routines} onRemoveRoutine={removeRoutine} onLoadRoutine={loadRoutine} />}
+                lookup={
+                  <GymLookup
+                    focusEx={focusEx}
+                    setFocusEx={setFocusEx}
+                    focusLabel={focusLabel}
+                    split={split}
+                    activeMuscles={activeMuscles}
+                    recentExercises={recentExercises}
+                    addRow={addRow}
+                  />
+                }
+              />
+            </div>
+          )}
+        </>}
       />
     </>
   )

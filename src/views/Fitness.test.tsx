@@ -34,23 +34,17 @@ function mount() {
   )
 }
 
-const activitySelect = () => screen.getByLabelText('Activity') as HTMLSelectElement
-
 /**
- * THE ACT COLUMN STARTS SHUT WHEN THE ZONES ARE STACKED, so every test that
- * wants the form has to open it — and in jsdom the zones are ALWAYS stacked.
- *
- * `PageLayout` decides the split by measuring `.page-shell`'s `clientWidth`,
- * which jsdom reports as 0, so it tells the page it is stacked and
- * `useActColumn` shuts the column: that is the measured default (`ActStrip`
- * 41px and the rail at y415, against a form pushing the rail to y1057). The
- * assertion that the strip is there is therefore not ceremony — it is the only
- * coverage this behaviour has outside a browser probe.
+ * The activity the form holds, read from what is DRAWN: the pressed tile, or
+ * the "Something else" menu. Round two drew the activity as tiles; the
+ * invariant is the same as the old select's: what is shown is what is held,
+ * and it is one of the offered activities.
  */
-async function openLog(user: ReturnType<typeof userEvent.setup>) {
-  const strip = screen.getByRole('button', { name: /^Log a (session|game)/ })
-  expect(strip).toHaveAttribute('aria-expanded', 'false')
-  await user.click(strip)
+function chosen(): string | null {
+  const pressed = screen.getByRole('group', { name: 'Activity' }).querySelector('[aria-pressed="true"]')
+  if (pressed) return pressed.textContent
+  const other = screen.queryByLabelText('Something else') as HTMLSelectElement | null
+  return other && other.value ? other.selectedOptions[0].textContent : null
 }
 
 describe('Fitness · deep-linked activity vs stored mode', () => {
@@ -59,50 +53,29 @@ describe('Fitness · deep-linked activity vs stored mode', () => {
     window.history.replaceState({}, '', '/')
   })
 
-  it('takes the mode from ?activity= even when another mode is stored', async () => {
-    const user = userEvent.setup()
+  it('takes the activity from ?activity= even when another mode is stored', () => {
     localStorage.setItem('bujo.ui.fitness.mode', 'sport')
     window.history.replaceState({}, '', '/?view=fitness&activity=run')
     mount()
-    await openLog(user)
-
-    const select = activitySelect()
-    expect(select.value).toBe('run')
-    // The half that was invisible: a controlled select whose value is not in its
-    // options renders as the first option instead of failing.
-    expect([...select.options].map((o) => o.value)).toContain('run')
+    expect(chosen()).toBe('Run')
   })
 
-  it('still lets the user switch mode by hand while the link is on screen', async () => {
+  it('moves the mode with the activity picked, across both modes', async () => {
     const user = userEvent.setup()
-    localStorage.setItem('bujo.ui.fitness.mode', 'sport')
     window.history.replaceState({}, '', '/?view=fitness&activity=run')
     mount()
-    await openLog(user)
-    expect(activitySelect().value).toBe('run')
-
-    // Radix `ToggleGroup type="single"` renders radios, not buttons.
-    // Sport, not Strength: Strength is a Body tab now and not a segment here.
-    await user.click(screen.getByRole('radio', { name: 'Sport' }))
-
-    const select = activitySelect()
-    expect(select.value).not.toBe('run')
-    expect([...select.options].map((o) => o.value)).toContain(select.value)
+    await user.selectOptions(screen.getByLabelText('Something else'), 'sport')
+    expect(chosen()).toBe('Sport')
+    expect(localStorage.getItem('bujo.ui.fitness.mode')).toContain('sport')
   })
 
-  it('falls back to the stored mode with no ?activity=', async () => {
-    const user = userEvent.setup()
+  it('falls back to the stored mode with no ?activity=', () => {
     localStorage.setItem('bujo.ui.fitness.mode', 'sport')
     window.history.replaceState({}, '', '/?view=fitness')
     mount()
-    await openLog(user)
-
-    const select = activitySelect()
-    expect([...select.options].map((o) => o.value)).toContain(select.value)
-    // `sport`, not `pickleball`: Pickleball has a logger of its own and this
-    // form does not offer it any more (`OWN_PAGE`).
-    expect(select.value).toBe('sport')
-    expect([...select.options].map((o) => o.value)).not.toContain('pickleball')
+    expect(chosen()).toBe('Sport')
+    // Pickleball has its own logger and is never offered here.
+    expect(screen.queryByRole('button', { name: 'Pickleball' })).toBeNull()
   })
 })
 
@@ -242,8 +215,7 @@ describe('Fitness · a strength deep link', () => {
     window.history.replaceState({}, '', '/')
   })
 
-  it('sends a pull-up link to the Pull-ups page, which is where it is logged', async () => {
-    const user = userEvent.setup()
+  it('sends a pull-up link to the Pull-ups page, which is where it is logged', () => {
     const seen: string[] = []
     window.history.replaceState({}, '', '/?view=fitness&activity=pullups')
     render(
@@ -257,7 +229,6 @@ describe('Fitness · a strength deep link', () => {
     )
     expect(seen).toContain('pullups')
     // And it does not silently preselect a strength activity on the way out.
-    await openLog(user)
-    expect([...activitySelect().options].map((o) => o.value)).toContain(activitySelect().value)
+    expect(chosen()).not.toBe('Pull-ups')
   })
 })

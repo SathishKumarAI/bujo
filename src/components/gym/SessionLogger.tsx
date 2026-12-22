@@ -111,7 +111,7 @@ const TOUCH = 'h-11 w-full @min-[30rem]/act:h-7'
 export function SessionLogger({
   data, split, setSplit, rows, setRows, setRow, addRow, onLoadRoutine,
   focusEx, setFocusEx, recentExercises, unit, defaultBar, warmStep, onFinish,
-  day, onRest,
+  day, onRest, compact = false,
 }: {
   data: JournalData
   split: Split
@@ -140,6 +140,10 @@ export function SessionLogger({
    * belongs to would restart every time you typed a rep into it.
    */
   onRest: (exercise: string, seconds: number) => void
+  /** Inside round two's "Log a set" card: the card already has the day
+   *  tiles, the usual-day action and Finish, so this draws only the table,
+   *  the day and Add set. */
+  compact?: boolean
 }) {
   /* The standard day for the split that is selected — the only preset worth
      offering, because the reader has already said which day this is. */
@@ -172,7 +176,7 @@ export function SessionLogger({
           full: 392px in 416. Re-measure this when a label changes — the margin
           is 24px, and a pinned geometry comment with no date on it is how the
           pull-up Rounds row came to be wrong. */}
-      <div className="mb-3 flex flex-wrap gap-2">
+      {!compact && <div className="mb-3 flex flex-wrap gap-2">
         {SPLITS.filter((s) => s.id !== 'other').map((s) => (
           <button
             key={s.id}
@@ -189,7 +193,7 @@ export function SessionLogger({
             {s.label === 'Full body' ? 'Full' : s.label}
           </button>
         ))}
-      </div>
+      </div>}
 
       {/* ONE LINE, AND ONLY WHEN IT CAN DO NO HARM.
 
@@ -208,7 +212,7 @@ export function SessionLogger({
           moved out to the **Load** row on the review bar, which is where a
           library of prescriptions belongs; this keeps the one-tap start for
           the standard day. */}
-      {preset && rows.every((r) => !r.exercise.trim()) && (
+      {!compact && preset && rows.every((r) => !r.exercise.trim()) && (
         <button
           type="button"
           onClick={() => onLoadRoutine(preset.exercises, preset.split)}
@@ -302,7 +306,7 @@ export function SessionLogger({
                       <AppIcon as={Timer} size="sm" /> {restLabel(restFor({ exercise: row.exercise, reps: row.reps, kind: row.kind }, data.settings))}
                     </button>
                   )}
-                  {row.exercise.trim() && <VideoLink name={row.exercise.trim()} size="sm" className="text-micro" />}
+                  {row.exercise.trim() && <VideoLink name={row.exercise.trim()} label="Watch form" size="sm" className="text-micro" />}
                 </div>
               )}
               {/* Auto warm-up ramp · bar/40/60/80% of a working weight. Tap a rung to insert it as a warm-up set. */}
@@ -365,7 +369,7 @@ export function SessionLogger({
       {/* The page's single primary button. Everything beside it is secondary —
           "Add set" and "Save routine" are not why anyone opened this page. */}
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        <StatefulButton variant="primary" onClick={onFinish} className="press-3d">Finish session</StatefulButton>
+        {!compact && <StatefulButton variant="primary" onClick={onFinish} className="press-3d">Finish session</StatefulButton>}
         <Button variant="secondary" onClick={() => addRow()} className="press-3d inline-flex items-center gap-1.5">
           <AppIcon as={Plus} size="sm" /> Add set
         </Button>

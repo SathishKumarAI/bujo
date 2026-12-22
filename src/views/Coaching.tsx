@@ -1,14 +1,14 @@
-import { Barbell, BookOpen, Brain, Check, Heartbeat, ListChecks, Medal, ShieldPlus, ShieldWarning, Target } from '@/components/icons'
+import { Barbell, BookOpen, Brain, Heartbeat, ListChecks, Medal, ShieldPlus, ShieldWarning, Target } from '@/components/icons'
 import { Icon } from '@/components/Icon'
 import { useContext, useState, type CSSProperties } from 'react'
 import { useJournal } from '../store'
-import { Card, Input, Pill } from '../components/ui'
+import { Input, Pill } from '../components/ui'
 import { CommitField } from '../components/CommitField'
 import { ShowMore } from '../components/ShowMore'
 import { useCappedList } from '../lib/useCappedList'
 import { useConfirm } from '../components/ConfirmDialog'
 import { Button } from '../components/ui/button'
-import { PageLayout, SectionRail, StatBar } from '../components/page'
+import { PageLayout, SectionRail } from '../components/page'
 import { useStickyState } from '../lib/useStickyState'
 import { useDevice } from '../components/shell/device'
 import { CoachingPhone } from '../components/coaching/CoachingPhone'
@@ -30,44 +30,29 @@ import { plain } from '../lib/plain'
 import { FlatCards } from '../components/ui/flatCards'
 import { Dot } from '../components/ui/dot'
 import { DrillsPhone, ShotsPhone } from '../components/coaching/ManualPhone'
+import { RevealLink, TrainCard, TrainGrid } from '../components/page/TrainCard'
+import { useReveal } from '../components/page/useReveal'
+import { PageHeaderSlot } from '../components/shell/PageHeaderSlot'
+import { LibraryCard, WeekPlan } from '../components/coaching/WeekPlan'
+import { todaysDrill } from '../components/pickleball/todaysDrill'
 
 /**
  * COACHING · the 12-week pickleball program, and the manual that teaches it.
  *
- * On the three-zone contract, built to match Pull-ups — the two pages are the
- * same kind of thing (a program you follow, plus the reference that explains
- * it) and were shaped differently for no reason anyone had written down.
+ * Round two (desktop): the header says the week and its focus, with "Start
+ * the 60-minute session" as its one action. Today's focus is the first card
+ * (the day's shape, today's drill with Mark drilled, the session plan one link
+ * away); the twelve weeks are tiles with the open week under them
+ * (`components/coaching/WeekPlan.tsx`); the library is one list on the right,
+ * and a chapter opens full width under both.
  *
- * - ORIENT · today's focus, where you are in the twelve weeks.
- * - ACT    · today's session, then the roadmap. Both are acts; the session is
- *            first because it is what you do in the next hour, and the roadmap
- *            is what you do over the next quarter.
- * - REVIEW · the manual, collapsed.
+ * A phone keeps its own drawing: the bar of sections and `CoachingPhone`, one
+ * step at a time.
  *
- * **What this replaced.** Eight `Card`s in a `CardGrid`, six of them
- * `collapsible` and all six open by default, on `Page` rather than
- * `PageLayout`. Measured: **32 disclosure points, 25 shut, 5.80 screens** at
- * 1440 — six card folds, eleven `Expand week N` rows inside the roadmap and
- * fourteen technique folds inside another card. Drawers inside drawers: getting
- * to "Third-shot drop" cost two opens and a scroll past most of the page.
- *
- * The manual is reference and the contract says there is no zone 4, so it sits
- * at the bottom of REVIEW rather than on a page of its own — this page *is* the
- * manual. Every fold is closed so the act stays at the top; **re-run
- * `npm run a11y` with them OPEN**, because axe cannot see inside a closed fold.
- *
- * The one thing that had to survive intact is `Today: <focus>` — the week's
- * shape plus one specific instruction, which `docs/pages/README.md` calls the
- * best pattern in the product. It is now the first fact in zone 1 as well as
- * the first card in zone 2.
- *
- * **What the page could not record.** For its whole life this view held twelve
- * week toggles and **no text field at all** — a probe over every view at
- * `?demo=1` scored it 0 ticks and 0 text fields, the ticks invisible because
- * they carried no `aria-pressed`. So a week prescribing five named drills could
- * only be marked done, and `data.pickleball` separately held the sessions you
- * played in those same seven days with nothing joining them. `WeekRecord`
- * below closes both halves; `lib/coachingWeek.ts` owns the date join. COD-275.
+ * **What the page records.** Twelve week ticks, a note per week
+ * (`settings.coachingWeekNotes`), and the sessions played in each week, joined
+ * by date from `data.pickleball` (`lib/coachingWeek.ts`, `WeekRecord` below).
+ * COD-275.
  */
 export function Coaching() {
   const { data, setSettings } = useJournal()
@@ -117,19 +102,10 @@ export function Coaching() {
     if (ok) setSettings(coachingResetPatch())
   }
 
-  /* Which node just changed, so exactly ONE pops. Cleared on animationend so
-     it can run again next time — and so a journal that loads with four weeks
-     already done does not pop four times on arrival. */
-  const [popped, setPopped] = useState<number | null>(null)
-  /* Sticky, because a panel you shut should stay shut across a reload — the
-     folds this page started as all persisted, and losing that would be a
-     regression dressed as a feature. */
-  const [panel, setPanel] = useStickyState<'open' | 'shut'>('coaching.panel', 'open', ['open', 'shut'])
-  const panelOpen = panel === 'open'
-  const setPanelOpen = (v: boolean) => setPanel(v ? 'open' : 'shut')
+  /* The 60-minute session plan, opened from Today's focus or the header. */
+  const plan = useReveal(false)
 
   function toggleWeek(w: number) {
-    setPopped(w)
     setSettings({ coachingWeeksDone: done.includes(w) ? done.filter((x) => x !== w) : [...done, w] })
   }
 
@@ -153,62 +129,32 @@ export function Coaching() {
      happen to a row that no longer exists. */
   const [section, setSection] = useStickyState<string>('coaching.chapter', 'program', CHAPTERS.map((c) => c.id))
 
-  /* Whichever week is open, else the calendar week — collapsing every row
-     must not take the only text field on the page away with it. */
-  const recordWeek = start ? (openWeek ?? week) : null
+  /* The two safety sections make claims about bodies: they get the full
+     points, not the one-line badge. Shared by both drawings. */
+  const safety = (section === 'prep' || section === 'rehab') && (
+    <div className="mt-2 mb-3 flex w-full items-start gap-2 rounded-card bg-red/10 p-2.5 text-label text-fg-2">
+      <Icon as={ShieldWarning} size="sm" className="mt-0.5 shrink-0 text-red" />
+      <ul className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] gap-x-5 gap-y-0.5 @lg/page:grid-cols-2">
+        {SAFETY_DISCLAIMER.long.map((t) => (
+          <li key={t} className="flex gap-1.5"><Dot /><span className="min-w-0">{say(t)}</span></li>
+        ))}
+      </ul>
+    </div>
+  )
+  const recordOf = (w: number) => (
+    <WeekRecord week={w} start={start} played={start ? rowsInCoachingWeek(sessions, start, w) : []}
+      note={weekNotes[String(w)] ?? ''} onNote={setWeekNote} />
+  )
 
-  const pct = Math.round((done.length / ACADEMY_TOTAL_WEEKS) * 100)
-
-  /*
-    `Today` is NOT a fact here any more. It was the first StatBar fact, the
-    title of the card immediately below it, AND the lit cell in the weekday
-    strip inside that card — the same sentence three times in the first 232px
-    of the page. Zone 1 answers "where am I in the program"; the focus and its
-    instruction are one thing, said once, on the card that carries the detail.
-  */
-  const facts = [
-    { label: 'Week', value: start ? `${week}/12` : 'Not started' },
-    { label: 'Weeks done', value: `${done.length}/12` },
-    { label: 'Progress', value: `${pct}%` },
-  ]
-
-  return (
-    <FlatCards.Provider value={phone}>
+  /* A PHONE: the bar of sections, the program as one step at a time
+     (`CoachingPhone`), or a chapter. Unchanged by round two. */
+  if (phone) return (
+    <FlatCards.Provider value>
     <PageLayout
       tier={1180}
-      /**
-       * `stacked`, because the 62/38 split is wrong for this page in both
-       * directions at once.
-       *
-       * Measured at 1440: the act column ran **1676px** and the review column
-       * **238px** — 1438px of empty page beside a twelve-row roadmap squeezed
-       * into 424px. The split assumes the act is a form capped at 380px and the
-       * review is a list; here the act is a twelve-week programme that wants
-       * width and the review is five collapsed reference rows that want none.
-       *
-       * Swapping the two zones only mirrors the hole: today's session is ~260px
-       * against a roadmap-plus-manual of ~1650. There is no allocation of two
-       * columns that balances one tall thing and two short ones — so it takes
-       * one column, which is the variant `stacked` exists for.
-       */
       stacked
-      /* A phone says where you are in CoachingPhone's own one line. */
-      zone1={phone ? undefined : <StatBar facts={facts} />}
       zone2={
         <>
-          {/*
-            THE BAR IS THE PAGE, and it sits above everything it switches.
-
-            There is no zone 3 any more. The review zone held the manual and
-            its own bar, under 1640px of act — so the seven chapters were a
-            table of contents you reached by scrolling past the thing it was
-            an alternative to. Reported as "why do I need to scroll down".
-
-            Not sticky, deliberately: `SectionRail`'s own note explains that a
-            bar above its panel paints over the panel when it sticks, and that
-            hiding it on scroll is COD-202, where the phone's only navigation
-            slid out of frame.
-          */}
           <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
             <SectionRail
               label="Coaching sections"
@@ -217,27 +163,6 @@ export function Coaching() {
               onChange={(id) => setSection(id ?? 'program')}
               railAt="never"
             />
-            {/*
-              A BADGE, NOT A SENTENCE ACROSS THE PAGE.
-
-              The one-line disclaimer took a full row above every panel and read
-              as furniture. On the six sections that are coaching rather than
-              medicine it is now a mark at the end of the bar — the place an
-              alert belongs, out of the reading line but never off the page.
-
-              Shortened in what it DRAWS only: the full sentence is the `title`
-              for a pointer and an `sr-only` span for a screen reader, which is
-              the contract `docs/USER-CONTROL.md` rule 4 states — a shortened
-              label is a shortened name unless it is said somewhere.
-
-              The two safety sections do NOT get this. They make claims about
-              bodies, and a claim about bodies does not get to be a badge.
-
-              `text-fg-1`, not `fg-2`: on the peach wash in dawn `fg-2` measured
-              4.24:1. The desktop a11y gate saw it the day the book cover went
-              (COD-455): the cover's gradient ground had hidden it on every
-              desktop scan before. The colour stays in the icon and the fill.
-            */}
             {section !== 'prep' && section !== 'rehab' && (
               <span title={SAFETY_DISCLAIMER.short}
                 className="inline-flex shrink-0 items-center gap-1 rounded-pill bg-peach/15 px-2 py-0.5 text-label text-fg-1">
@@ -247,45 +172,8 @@ export function Coaching() {
               </span>
             )}
           </div>
-          {/*
-            EVERY SECTION SAYS WHAT IT IS, not just the one about knees.
-
-            It sat at the bottom of the rehab chapter and nowhere else, which
-            put it after twenty-three exercises and under the fold — and the
-            program, the shot guide and the ladder make confident claims too.
-            They are gathered from published coaching material and from
-            playing; none of it is instruction from anybody qualified to give
-            it, and the page should say so before it says anything else.
-
-            One line, above the panel rather than inside it, so switching
-            sections cannot land you somewhere it is missing. The long version
-            is in `SafetyChapter`, where the claims are about bodies.
-          */}
-          {/*
-            ONE warning per section, and only one.
-
-            It was two on every safety section and the page read as nagging:
-            this short line above the panel, and `SafetyChapter` opening with
-            the long points under it. Reported as "duplicate warnings, why do I
-            need to waste the space".
-
-            So the section decides which single form it gets. The two sections
-            that make claims about bodies get the full points, full width; the
-            other six get the one line. Nothing stacks.
-          */}
-          {(section === 'prep' || section === 'rehab') && (
-            <div className="mt-2 mb-3 flex w-full items-start gap-2 rounded-card bg-red/10 p-2.5 text-label text-fg-2">
-              <Icon as={ShieldWarning} size="sm" className="mt-0.5 shrink-0 text-red" />
-              <ul className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] gap-x-5 gap-y-0.5 @lg/page:grid-cols-2">
-                {SAFETY_DISCLAIMER.long.map((t) => (
-                  <li key={t} className="flex gap-1.5"><Dot /><span className="min-w-0">{say(t)}</span></li>
-                ))}
-              </ul>
-            </div>
-          )}
-          {section !== 'program' ? <Manual chapter={section} /> : phone ? (
-            /* A phone: the program as the Pull-ups program day — one step at a
-               time from a select, drills as rows, the record, a dock. */
+          {safety}
+          {section !== 'program' ? <Manual chapter={section} /> : (
             <CoachingPhone
               started={!!start}
               current={week}
@@ -299,257 +187,101 @@ export function Coaching() {
               onStartDate={(d) => setSettings({ coachingStart: d })}
               today={today}
               dow={todayDow}
-              record={(w) => (
-                <WeekRecord week={w} start={start} played={start ? rowsInCoachingWeek(sessions, start, w) : []}
-                  note={weekNotes[String(w)] ?? ''} onNote={setWeekNote} />
-              )}
+              record={recordOf}
             />
-          ) : <>
-          <TodaySession slot={todaySlot} dow={todayDow} />
-          <Card
-            band
-            title="The 12-week roadmap"
-            subtitle={start ? 'Tap a week to open it, check to mark it done' : 'Beginner → 4.0, in order'}
-            help="Each week builds on the last. The third-shot drop (wk 6–7) is the gate to 3.5; resets (wk 8) gate 4.0. Open a week for what to do, the drills, and the goal."
-          >
-            {!start ? (
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-dashed border-line-strong p-4">
-                <p className="text-body text-fg-2">Commit to 12 weeks: fundamentals → dinks → third-shot drop → resets → hands → strategy → match play. Drill more than you play.</p>
-                <Button variant="secondary" onClick={() => setSettings({ coachingStart: today })}>Start the program</Button>
-              </div>
-            ) : (
-              <div className="mb-3 flex items-center gap-3">
-                <div className="h-2.5 flex-1 overflow-hidden rounded-pill bg-ink-2">
-                  {/* `bar-grow` scales the already-sized fill from zero on
-                      mount, so the bar states the progress instead of simply
-                      being a shape that was always that long. The width
-                      transition still carries it when you tick a week. */}
-                  <div className="bar-grow h-full rounded-pill transition-[width]" style={{ width: `${pct}%`, background: cat('green') }} />
-                </div>
-                <span className="num shrink-0 text-label text-fg-2">{done.length} of 12</span>
-              </div>
-            )}
-            {/*
-              THE TWELVE WEEKS AS A SPINE, not twelve boxes in a stack.
-
-              The nodes move out of the cards into a gutter and a line joins
-              them — green behind the weeks you have finished, quiet ahead of
-              them. Progress stops being a 2.5px bar at the top and becomes the
-              shape of the list itself, which is the one place on this page
-              worth spending boldness; everything around it stays flat.
-
-              `--i` staggers each row's rise by 28ms. Transform only — the
-              keyframes in index.css carry the reason nothing here fades.
-            */}
-            {/*
-              THE RECORD IS A SIDE CARD, not the bottom of the page.
-
-              It sat under twelve weeks with the start date and Reset under
-              that, so writing down what you drilled meant scrolling past the
-              whole programme to reach the one field only you can fill. Asked
-              for directly, pointing at Home Workout, which solved the same
-              thing by giving the act its own column.
-
-              Explicit grid placement rather than `order-*`: the aside comes
-              FIRST in the DOM, so a phone and a screen reader both meet the
-              act before the twelve-row catalogue, and `col-start-2` puts it on
-              the right from 768px of container — the side the app already
-              treats as the act column (`layout.css` puts `.zone-act` there).
-
-              Sticky from the same breakpoint, offset by `--header-h`, so it
-              stays beside whichever week you have scrolled to.
-            */}
-            {/* The container the grid below queries. `PageLayout` does not
-                declare one, and `@3xl/page` against a missing container is a
-                rule that simply never matches — the aside measured 1110px
-                wide, i.e. full width, with no error anywhere. An element
-                cannot query itself, so this wrapper is separate from the grid
-                it sizes. */}
-            <div className="@container/page">
-            {/*
-              SHUTTING THE PANEL GIVES ITS WIDTH BACK.
-
-              Not `hidden` on the aside — that leaves the 19rem track behind
-              and the roadmap stays narrow beside a gap. The COLUMN goes, so
-              the twelve weeks take the whole panel. Home Workout learned the
-              same thing one page over.
-
-              The toggle sits above the grid rather than inside the aside, so
-              there is one control in one place whichever state you are in; a
-              control that lives inside the thing it hides cannot bring it
-              back.
-            */}
-            <div className="mb-2 flex justify-end">
-              <Button variant="ghost" onClick={() => setPanelOpen(!panelOpen)} aria-expanded={panelOpen}
-                className="h-auto p-0 text-label text-fg-2 hover:text-fg-1 hover:no-underline">
-                {panelOpen ? 'Hide this week' : 'Show this week'}
-                <span aria-hidden className="ml-1">{panelOpen ? '▸' : '◂'}</span>
-              </Button>
-            </div>
-            <div className={`grid gap-4 ${panelOpen ? '@3xl/page:grid-cols-[minmax(0,1fr)_19rem]' : '@3xl/page:grid-cols-[minmax(0,1fr)]'}`}>
-              {panelOpen && <aside className="@3xl/page:col-start-2 @3xl/page:row-start-1 @3xl/page:sticky @3xl/page:top-[calc(var(--header-h,0px)+0.75rem)] @3xl/page:self-start">
-                {/*
-                  THE SESSION TEMPLATE LIVES HERE NOW.
-
-                  It was a fold inside the Today card at the top of the page,
-                  which is the wrong place for it twice over: it is the shape
-                  of the hour you are about to spend, so you want it beside
-                  the week you are doing it for — and a page with one side
-                  card and one in-flow fold is two places to look for "what am
-                  I doing". One card, two things, one place.
-                */}
-                <div className="rounded-card border border-line bg-ink-1 p-3">
-                  <p className="text-label font-medium text-fg-2">A 45–60 min session</p>
-                  <ul className="mt-1.5 space-y-1">
-                    {SESSION_TEMPLATE.map((b) => (
-                      <li key={b.mins} className="flex gap-2 text-label"><span className="w-12 shrink-0 tabular-nums text-fg-2">{b.mins}</span><span className="text-fg-2">{b.activity}</span></li>
-                    ))}
-                  </ul>
-                </div>
-                {recordWeek != null && (
-                  <div className="mt-3 rounded-card border border-line bg-ink-1 p-3">
-                    <p className="mb-1.5 text-label font-medium text-fg-2">
-                      Week {recordWeek}{recordWeek === week ? ' · this week' : ''}
-                    </p>
-                    <WeekRecord
-                      week={recordWeek}
-                      start={start}
-                      played={start ? rowsInCoachingWeek(sessions, start, recordWeek) : []}
-                      note={weekNotes[String(recordWeek)] ?? ''}
-                      onNote={setWeekNote}
-                    />
-                  </div>
-                )}
-                {start && (
-                  /*
-                    THE FOOT OF THE PROGRAM, now the foot of the side card: the
-                    date you can fix, then the button that throws it all away —
-                    in that order, because the reversible control goes first
-                    (docs/USER-CONTROL.md rule 2) and because for the whole life
-                    of this page the only way to correct a start date was Reset,
-                    which also cost you twelve ticks.
-                  */
-                  <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-line pt-2.5">
-                    <label className="flex items-center gap-2 text-label text-fg-2">
-                      Started
-                      {/* A native date input, the control `CommitmentCard`
-                          already uses for a quit date. `max` is today: the
-                          component above ignores a future start (an imported
-                          journal can carry one), and a picker that cannot offer
-                          the broken state beats a guard that silently corrects
-                          it. */}
-                      <Input
-                        type="date"
-                        value={start}
-                        max={today}
-                        onChange={(e) => { if (e.target.value) setSettings({ coachingStart: e.target.value }) }}
-                        aria-label="Program start date"
-                        className="h-8 w-auto py-1 text-label"
-                      />
-                    </label>
-                    <Button variant="ghost" onClick={resetProgram} className="h-auto p-0 text-label text-fg-2 hover:text-red hover:no-underline">Reset program</Button>
-                  </div>
-                )}
-              </aside>}
-              <ol className="space-y-1.5 @3xl/page:col-start-1 @3xl/page:row-start-1">
-              {TWELVE_WEEK.map((w, i) => {
-                const isDone = done.includes(w.week)
-                const isNow = start && w.week === week
-                const isOpen = openWeek === w.week
-                // The sessions that fall inside this week, joined by DATE —
-                // `PickleballSession` has no week field and should not grow
-                // one. See `lib/coachingWeek.ts`.
-                const played = start ? rowsInCoachingWeek(sessions, start, w.week) : []
-                const note = weekNotes[String(w.week)] ?? ''
-                const last = i === TWELVE_WEEK.length - 1
-                return (
-                  <li key={w.week} className="settle-in flex gap-3" style={{ '--i': i } as CSSProperties}>
-                    {/* The gutter: the node, then the line down to the next
-                        one. `-mb-1.5` eats the list gap so the spine is
-                        continuous rather than dashed by the space between
-                        rows. */}
-                    <div className="flex w-7 shrink-0 flex-col items-center">
-                      {/* `aria-pressed`, which these twelve toggles never carried. A bare
-                          button announces as "Mark week 6 done" whether or not week 6
-                          IS done, so the state of the page's only act was unreadable to
-                          a screen reader — and invisible to any sweep that finds toggles
-                          by `aria-pressed`, which is how a probe over every view
-                          reported this page as having zero tick controls. */}
-                      <button onClick={() => toggleWeek(w.week)} aria-pressed={isDone} aria-label={isDone ? `Mark week ${w.week} not done` : `Mark week ${w.week} done`}
-                        onAnimationEnd={() => setPopped(null)}
-                        className={`grid h-7 w-7 shrink-0 place-items-center rounded-pill text-caption font-medium transition-transform hover:scale-110 active:scale-90 ${popped === w.week ? 'node-pop' : ''} ${isNow ? 'now-ring' : ''}`}
-                        // The untaken weeks are a surface tone, not a brand fill, so
-                        // crust-on-surface1 was the failing pair — those get `text`.
-                        style={
-                          isDone ? { background: cat('green'), color: onAccent(cat('green')) }
-                            : isNow ? { background: cat('mauve'), color: onAccent(cat('mauve')) }
-                              : { background: cat('surface1'), color: onRaised('text') }
-                        }>
-                        {isDone ? <Icon as={Check} size="sm" /> : w.week}
-                      </button>
-                      {!last && (
-                        <span aria-hidden className="-mb-1.5 mt-1 w-0.5 flex-1 rounded-pill transition-colors"
-                          style={{ background: isDone ? cat('green') : cat('surface1') }} />
-                      )}
-                    </div>
-                    <div className={`min-w-0 flex-1 rounded-control border transition-[background-color,border-color,transform] hover:-translate-y-px ${isNow ? 'border-mauve bg-mauve/5' : 'border-line bg-ink-0 hover:border-line-strong hover:bg-ink-1'}`}>
-                    <div className="flex items-start gap-2.5 p-2.5">
-                      <button onClick={() => setOpenWeek(isOpen ? null : w.week)} className="min-w-0 flex-1 text-left">
-                        <span className="text-body font-medium text-fg-1">Week {w.week}: {w.focus}{isNow ? ' · now' : ''}</span>
-                        {/* Wraps rather than truncates — see the note on `t.what` below.
-                            This line is the only place `w.skills` renders at all. */}
-                        <span className="block text-label text-fg-2">{w.skills}</span>
-                        {/* THE RECEIPT, ON THE CLOSED ROW. Without it everything
-                            below only exists once the week is opened, and
-                            docs/PAGE-SHAPE.md's rule is that a thing behind a closed
-                            fold is a thing that does not exist — which applies with
-                            more force to text you typed yourself than to a chart. */}
-                        {(played.length > 0 || note) && (
-                          <span className="mt-0.5 block text-label" style={{ color: onRaised('green') }}>
-                            {played.length > 0 && `${played.length} session${played.length === 1 ? '' : 's'} · ${weekPlay(played).games} games`}
-                            {played.length > 0 && note && ' · '}
-                            {note && 'noted'}
-                          </span>
-                        )}
-                      </button>
-                      <button onClick={() => setOpenWeek(isOpen ? null : w.week)} aria-expanded={isOpen} aria-label={`${isOpen ? 'Collapse' : 'Expand'} week ${w.week}`} className="shrink-0 text-fg-2 transition-transform hover:scale-125 hover:text-fg-1">{isOpen ? '▴' : '▾'}</button>
-                    </div>
-                    {isOpen && (
-                      <div className="collapse-in space-y-2 border-t border-line px-3 py-2.5 text-body">
-                        <p className="text-fg-1">{w.doThis}</p>
-                        <div>
-                          <p className="mb-1 text-label font-medium text-fg-2">Drills</p>
-                          {/* The tick is the point. A week prescribes three
-                              to five named drills and the page could only ever
-                              record that the WEEK was done — which of the
-                              drills you actually ran was unanswerable the
-                              moment the week ended. */}
-                          <ul className="space-y-1">
-                            {w.drills.map((d) => (
-                              <li key={d} className="flex flex-wrap items-start gap-x-2 gap-y-1 text-label text-fg-2">
-                                <Icon as={Barbell} size="sm" className="mt-0.5 shrink-0 text-fg-2" />
-                                <span className="min-w-0 flex-1">{d}</span>
-                                <PracticeTick kind="drill" name={d} />
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                        <p className="inline-flex items-center gap-1.5 rounded-card bg-secondary/50 p-2 text-label" style={{ color: onRaised('green') }}><Icon as={Target} size="sm" /> Goal: {w.goal}</p>
-                      </div>
-                    )}
-                    </div>
-                  </li>
-                )
-              })}
-              </ol>
-            </div>
-            </div>
-          </Card>
-          </>}
+          )}
         </>
       }
     />
     </FlatCards.Provider>
+  )
+
+  /* ROUND TWO, desktop: today's focus first, the twelve weeks as tiles, the
+     library on the right. A library chapter opens under them, full width. */
+  const nowWeek = start ? TWELVE_WEEK.find((w) => w.week === week) : undefined
+  const chapter = CHAPTERS.find((c) => c.id === section && c.id !== 'program')
+  return (
+    <>
+      <PageHeaderSlot
+        status={nowWeek
+          ? `Week ${week} of 12: ${nowWeek.focus}. ${done.length ? `${done.length} ${done.length === 1 ? 'week' : 'weeks'} marked done.` : 'No weeks are marked done yet.'}`
+          : 'Twelve weeks, from the fundamentals to match play. Not started yet.'}
+        action={start
+          ? <Button onClick={() => { if (!plan.open) plan.button.onClick() }}>Start the 60-minute session</Button>
+          : <Button onClick={() => setSettings({ coachingStart: today })}>Start the program</Button>}
+      />
+      <TrainGrid
+        main={<>
+          <TodayFocus slot={todaySlot} dow={todayDow} plan={plan} />
+          <WeekPlan
+            started={!!start}
+            current={week}
+            done={done}
+            open={openWeek}
+            onOpen={(w) => setOpenWeek(openWeek === w ? null : w)}
+            onToggle={toggleWeek}
+            onStart={() => setSettings({ coachingStart: today })}
+            playedIn={(w) => (start ? rowsInCoachingWeek(sessions, start, w).length : 0)}
+            record={recordOf}
+            footer={start && (
+              /* The reversible control first (USER-CONTROL rule 2): fix the
+                 date, and only then the button that throws it all away. */
+              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                <label className="flex items-center gap-2 text-body text-fg-1">
+                  Started
+                  <Input type="date" value={start} max={today}
+                    onChange={(e) => { if (e.target.value) setSettings({ coachingStart: e.target.value }) }}
+                    aria-label="Program start date" className="min-h-11 w-auto" />
+                </label>
+                <Button variant="ghost" onClick={resetProgram} className="min-h-11 text-fg-2 hover:text-danger-text">Reset program</Button>
+              </div>
+            )}
+          />
+        </>}
+        aside={
+          <LibraryCard
+            chapters={CHAPTERS.filter((c) => c.id !== 'program').map((c) => ({ id: c.id, label: c.label, count: 'count' in c ? c.count : undefined }))}
+            value={section}
+            onPick={setSection}
+            disclaimer={SAFETY_DISCLAIMER.short}
+          />
+        }
+        below={chapter && (
+          <section className="@container/page rounded-card bg-card p-6" aria-label={chapter.label}>
+            <div className="mb-2 flex justify-end">
+              <Button variant="ghost" className="min-h-11" onClick={() => setSection('program')}>Close {chapter.label.toLowerCase()}</Button>
+            </div>
+            {safety}
+            <Manual chapter={section} />
+          </section>
+        )}
+      />
+    </>
+  )
+}
+
+/** Today's focus from the weekly shape, today's drill with Mark drilled, and
+ *  the session plan one link away (the header's action opens it too). */
+function TodayFocus({ slot, dow, plan }: { slot: typeof WEEKLY_TEMPLATE[number]; dow: number; plan: ReturnType<typeof useReveal> }) {
+  const drill = todaysDrill()
+  return (
+    <TrainCard title="Today’s focus" right={WEEKDAYS[dow]}>
+      <p className="text-title font-bold text-fg-1">{slot.focus}</p>
+      <p className="mt-1 text-body text-fg-2">{slot.detail}</p>
+      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-4">
+        <span className="min-w-0 flex-1 text-body text-fg-1"><span className="text-fg-2">Today’s drill: </span>{drill.name}</span>
+        <PracticeTick kind="drill" name={drill.name} />
+        <VideoLink name={drill.name} query={drillQuery(drill.name)} label="Watch form" className="min-h-11" />
+      </div>
+      <RevealLink {...plan.button} className="mt-2">{plan.open ? 'Hide the session plan' : 'The 60-minute session plan'}</RevealLink>
+      {plan.open && (
+        <div {...plan.panel}><ol className="collapse-in mt-2 divide-y divide-line">
+          {SESSION_TEMPLATE.map((b) => (
+            <li key={b.mins} className="flex gap-3 py-2 text-body"><span className="num w-16 shrink-0 text-fg-2">{b.mins}</span><span className="text-fg-1">{b.activity}</span></li>
+          ))}
+        </ol></div>
+      )}
+    </TrainCard>
   )
 }
 
@@ -641,45 +373,6 @@ function WeekRecord({ week, start, played, note, onNote }: {
           className="w-full"
         />
       </label>
-    </div>
-  )
-}
-
-/**
- * TODAY, AS ONE STRIP — not a card.
- *
- * It was a full `Card`: a title, a subtitle, the detail sentence, a fold
- * holding the session template, and a seven-cell grid of weekday boxes. **232
- * desktop pixels and 285 on a phone**, above a twelve-week programme that is
- * what the page is actually for, and reported as exactly that — reduce this
- * space, focus on the roadmap.
- *
- * What it says has not changed; what it spends saying it has. The focus and
- * its instruction share one line, the week is seven inline chips rather than a
- * grid of boxes, and the session template moved into the side card beside the
- * week you are doing it for. No card chrome at all: a strip of orientation
- * above the act does not need a border and a title to be read.
- *
- * The chips keep their `title`, which is where each day's full focus lives —
- * drawn short, said in full, the same contract `ChipPick` states for a
- * shortened label.
- */
-function TodaySession({ slot, dow }: { slot: typeof WEEKLY_TEMPLATE[number]; dow: number }) {
-  return (
-    <div className="mb-3 flex flex-wrap items-baseline gap-x-3 gap-y-2">
-      <p className="flex items-baseline gap-1.5 text-body font-medium text-fg-1">
-        <Icon as={Target} size="sm" className="translate-y-0.5 text-teal" />
-        {WEEKDAYS[dow]} · {slot.focus}
-      </p>
-      <p className="min-w-0 flex-1 text-label text-fg-2">{slot.detail}</p>
-      <div className="flex flex-wrap gap-1">
-        {WEEKLY_TEMPLATE.map((d, i) => (
-          <span key={d.day} title={`${d.day} · ${d.focus}`}
-            className={`rounded-pill px-1.5 py-0.5 text-micro transition-colors ${i === (dow + 6) % 7 ? 'bg-teal/20 text-fg-1 ring-1 ring-teal/40' : 'bg-ink-2 text-fg-2 hover:bg-ink-1 hover:text-fg-1'}`}>
-            {d.day}
-          </span>
-        ))}
-      </div>
     </div>
   )
 }

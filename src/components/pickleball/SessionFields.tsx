@@ -39,7 +39,7 @@ const numOrUndef = (v: string): number | undefined => (v.trim() === '' ? undefin
  * fourteen never rendered once the day had passed.
  */
 
-export function SessionFields({ f, set, recentPartners, allPartners, recentVenues, allVenues, yesterday, sections, noDate }: {
+export function SessionFields({ f, set, recentPartners, allPartners, recentVenues, allVenues, yesterday, sections, noDate, detailsOpen }: {
   f: SessionDraft
   set: (p: Partial<SessionDraft>) => void
   /** The one chip: who you played with last. */
@@ -63,6 +63,8 @@ export function SessionFields({ f, set, recentPartners, allPartners, recentVenue
    * (`docs/USER-CONTROL.md`).
    */
   noDate?: boolean
+  /** Draw the details unfolded: the caller's own "more" link already opened them. */
+  detailsOpen?: boolean
 }) {
   const has = (k: SessionSection) => !sections || sections.includes(k)
   /* A PHONE GETS ITS OWN DRAWING of the same fields (`SessionFieldsPhone`),
@@ -317,6 +319,7 @@ export function SessionFields({ f, set, recentPartners, allPartners, recentVenue
         </>)
         return phone
           ? <FieldGroup title="Details">{details}</FieldGroup>
+          : detailsOpen ? <div className="flex flex-col gap-3">{details}</div>
           : <DisclosureRow label="Level, scoring, points & opponents">{details}</DisclosureRow>
         })()}
         </>)}
