@@ -122,7 +122,7 @@ export function TodayPlanCard({ date: day = todayISO() }: { date?: string }) {
       right={phone ? undefined : <span className="text-label text-fg-2">week {weekScore}%</span>}
     >
       {!phone && atRisk.length > 0 && (
-        <button onClick={toHabits} className="mb-3 flex w-full items-center gap-2 rounded-control border px-3 py-2 text-left text-body" style={{ borderColor: cat('peach') + '66', background: cat('peach') + '14', color: onRaised('peach') }}>
+        <button onClick={toHabits} className="mb-3 flex min-h-11 w-full items-center gap-2 rounded-control border px-3 py-2 text-left text-body" style={{ borderColor: cat('peach') + '66', background: cat('peach') + '14', color: onRaised('peach') }}>
           <AppIcon as={Flame} size="sm" /> {atRisk.length === 1 ? `Your ${atRisk[0].streak}-day ${atRisk[0].habit.name} streak is at risk` : `${atRisk.length} streaks at risk`} · tap to keep them alive
         </button>
       )}
@@ -137,7 +137,7 @@ export function TodayPlanCard({ date: day = todayISO() }: { date?: string }) {
                  fg-1 (fg-2 once done). Accent-on-its-own-wash measured 4.21:1 in
                  latte on a phone — the CLAUDE.md calibration trap, hidden on
                  desktop by the book cover's gradient leaving axe no ground. */
-              className={`press-3d inline-flex items-center gap-1.5 rounded-pill border px-3 py-1.5 text-body ${c.done ? 'text-fg-2' : 'text-fg-1'}`}
+              className={`press-3d inline-flex min-h-11 items-center gap-1.5 rounded-pill border px-3 py-1.5 text-body ${c.done ? 'text-fg-2' : 'text-fg-1'}`}
               style={{ borderColor: cat(c.color) + '55', background: cat(c.color) + (c.done ? '14' : '22') }}
             >
               <AppIcon as={Icon} size="sm" style={{ color: onRaised(c.color) }} /> {c.label}{c.done && (phone ? <span className="sr-only">, done</span> : ' ✓')}
@@ -202,8 +202,8 @@ export function TodayPlanCard({ date: day = todayISO() }: { date?: string }) {
                   32px track that whole range was 9px — seven bars that looked
                   identical for the second pass running. A taller track buys
                   resolution; printing the value ends the argument. */}
-              <span className="text-micro tabular-nums text-fg-2">{pct}</span>
-              <span className="text-micro text-fg-2">{WEEKDAYS[new Date(d.date + 'T00:00').getDay()]}</span>
+              <span className="text-label tabular-nums text-fg-2">{pct}</span>
+              <span className="text-label text-fg-2">{WEEKDAYS[new Date(d.date + 'T00:00').getDay()]}</span>
             </div>
           )
         })}

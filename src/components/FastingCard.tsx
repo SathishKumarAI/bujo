@@ -1,4 +1,4 @@
-import { Check, Drop, ForkKnife, X } from '@/components/icons'
+import { Check } from '@/components/icons'
 import { Icon } from '@/components/Icon'
 import { useEffect, useState } from 'react'
 import { useJournal } from '../store'
@@ -7,6 +7,7 @@ import { Stepper } from './fields/Stepper'
 import { toISODay, todayISO } from '../lib/date'
 import { DEFAULT_FAST_TARGET, elapsedHours, fastHours, fmtDuration, fastingStreak, recentFasts } from '../lib/fasting'
 import { Button } from './ui/button'
+import { ChipPick } from './ui/quickpick'
 
 const timeOf = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
 const dayLabel = (iso: string) => new Date(iso).toLocaleDateString([], { month: 'short', day: 'numeric' })
@@ -76,23 +77,16 @@ export function FastingCard({ date = todayISO() }: {
 
       {/* Asked only once a fast has ended on this day, or already answered. */}
       {!active && (endedToday || metric?.fastBreak) && (
-        <fieldset className="mt-4 border-t border-line pt-3">
-          <legend className="sr-only">What broke your fast</legend>
-          <p className="mb-2 text-body text-fg-1" aria-hidden>What broke your fast</p>
-          <div className="flex gap-2">
-            {([['food', ForkKnife, 'Food'], ['drink', Drop, 'Drink']] as const).map(([kind, glyph, label]) => (
-              <Button
-                key={kind}
-                variant="ghost"
-                aria-pressed={metric?.fastBreak === kind}
-                onClick={() => setMetric(date, { fastBreak: metric?.fastBreak === kind ? undefined : kind })}
-                className={`inline-flex min-h-11 items-center gap-1.5 ${metric?.fastBreak === kind ? 'bg-sec-soft font-semibold text-sec-text' : ''}`}
-              >
-                <Icon as={glyph} size="sm" /> {label}
-              </Button>
-            ))}
-          </div>
-        </fieldset>
+        <div className="mt-4 border-t border-line pt-3">
+          {/* Chips, the brief's control for a short choice. Tap the chosen one
+              again to clear it: this answer starts empty, so clearing is safe. */}
+          <ChipPick
+            label="What broke your fast"
+            value={metric?.fastBreak ?? null}
+            onChange={(kind) => setMetric(date, { fastBreak: metric?.fastBreak === kind ? undefined : kind })}
+            options={[{ value: 'food', label: 'Food' }, { value: 'drink', label: 'Drink' }]}
+          />
+        </div>
       )}
 
       <div className="mt-3 flex flex-wrap gap-x-5">
@@ -122,14 +116,15 @@ export function FastingCard({ date = todayISO() }: {
             const h = fastHours(f)
             const hit = h >= target
             return (
-              <li key={f.id} className="flex items-center gap-2 text-body">
-                <span className="w-16 shrink-0 text-fg-2">{dayLabel(f.end)}</span>
-                <span className="w-20 shrink-0 tabular-nums text-fg-1">{fmtDuration(h)}</span>
-                <span className="shrink-0 text-fg-2">{hit ? 'Target met' : 'Short'}</span>
-                <span className="flex-1 truncate text-fg-2">{timeOf(f.start)} to {timeOf(f.end)}</span>
-                <button onClick={() => removeFast(f.id)} aria-label={`Delete the fast that ended ${dayLabel(f.end)}`} className="grid size-11 shrink-0 place-items-center text-fg-2 hover:text-danger-text">
-                  <Icon as={X} size="sm" />
-                </button>
+              <li key={f.id} className="flex items-center gap-3 text-body">
+                <span className="min-w-0 flex-1">
+                  <span className="block text-fg-1"><span className="tabular-nums">{dayLabel(f.end)}, {fmtDuration(h)}</span>, {hit ? 'target met' : 'short of target'}</span>
+                  <span className="block text-fg-2">{timeOf(f.start)} to {timeOf(f.end)}</span>
+                </span>
+                {/* A word, not a ×; the store raises Undo (`removeWithUndo`). */}
+                <Button variant="danger" size="lg" onClick={() => removeFast(f.id)} aria-label={`Delete the fast that ended ${dayLabel(f.end)}`}>
+                  Delete
+                </Button>
               </li>
             )
           })}

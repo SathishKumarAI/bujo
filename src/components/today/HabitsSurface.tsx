@@ -268,14 +268,14 @@ export function HabitsSurface({ slot }: { slot: 'capture' | 'review' }) {
               <Sheet open={adding} onOpenChange={setAdding} title="Add a habit">
                 <div>
             <div className="mb-2 flex flex-wrap items-center gap-1.5">
-              <span className="text-label text-fg-2">Quick add:</span>
+              <span className="text-body text-fg-2">Quick add:</span>
               {HABIT_PRESETS.map((p) => (
                 <button
                   key={p.name}
                   disabled={habitExists(p.name)}
                   title={habitExists(p.name) ? 'Already added' : undefined}
                   onClick={() => { if (habitExists(p.name)) return; addHabit({ name: p.name, emoji: p.emoji, category: p.category, color: p.color, type: p.type, target: p.target, unit: p.unit, weeklyGoal: p.weeklyGoal, avoid: p.avoid }) }}
-                  className="rounded-control border border-line-strong bg-ink-0 px-2.5 py-1 text-label text-fg-1 hover:border-mauve hover:text-fg-1 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-line-strong disabled:hover:text-fg-1"
+                  className="min-h-11 rounded-control border border-line-strong bg-ink-0 px-3 py-1 text-body text-fg-1 hover:border-mauve hover:text-fg-1 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-line-strong disabled:hover:text-fg-1"
                 >
                   {p.emoji} {p.name}
                 </button>
@@ -296,7 +296,7 @@ export function HabitsSurface({ slot }: { slot: 'capture' | 'review' }) {
               {/* Named only by its options until COD-93 armed the a11y gate to
                   open folds. It sits inside a DisclosureRow, so axe had never
                   seen it — a screen reader announced "combo box" and nothing. */}
-              <select value={cat0} onChange={(e) => setCat0(e.target.value as HabitCategory)} aria-label="Category for the new habit" className="rounded-control border border-line-strong bg-ink-0 px-2 py-2 text-body text-fg-1">
+              <select value={cat0} onChange={(e) => setCat0(e.target.value as HabitCategory)} aria-label="Category for the new habit" className="min-h-11 rounded-control border border-line-strong bg-ink-0 px-2 py-2 text-body text-fg-1">
                 {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
               </select>
               {/* BUILD or CUT DOWN, asked at the moment it is decidable.
@@ -314,7 +314,7 @@ export function HabitsSurface({ slot }: { slot: 'capture' | 'review' }) {
                 value={avoid0 ? 'cut' : 'build'}
                 onChange={(e) => setAvoid0(e.target.value === 'cut')}
                 aria-label="Is this a habit to build or to cut down on?"
-                className="rounded-control border border-line-strong bg-ink-0 px-2 py-2 text-body text-fg-1"
+                className="min-h-11 rounded-control border border-line-strong bg-ink-0 px-2 py-2 text-body text-fg-1"
               >
                 <option value="build">do more of</option>
                 <option value="cut">cut down on</option>
@@ -328,14 +328,14 @@ export function HabitsSurface({ slot }: { slot: 'capture' | 'review' }) {
           ) : (
           <DisclosureRow label="Add a habit">
             <div className="mb-2 flex flex-wrap items-center gap-1.5">
-              <span className="text-label text-fg-2">Quick add:</span>
+              <span className="text-body text-fg-2">Quick add:</span>
               {HABIT_PRESETS.map((p) => (
                 <button
                   key={p.name}
                   disabled={habitExists(p.name)}
                   title={habitExists(p.name) ? 'Already added' : undefined}
                   onClick={() => { if (habitExists(p.name)) return; addHabit({ name: p.name, emoji: p.emoji, category: p.category, color: p.color, type: p.type, target: p.target, unit: p.unit, weeklyGoal: p.weeklyGoal, avoid: p.avoid }) }}
-                  className="rounded-control border border-line-strong bg-ink-0 px-2.5 py-1 text-label text-fg-1 hover:border-mauve hover:text-fg-1 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-line-strong disabled:hover:text-fg-1"
+                  className="min-h-11 rounded-control border border-line-strong bg-ink-0 px-3 py-1 text-body text-fg-1 hover:border-mauve hover:text-fg-1 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-line-strong disabled:hover:text-fg-1"
                 >
                   {p.emoji} {p.name}
                 </button>
@@ -356,7 +356,7 @@ export function HabitsSurface({ slot }: { slot: 'capture' | 'review' }) {
               {/* Named only by its options until COD-93 armed the a11y gate to
                   open folds. It sits inside a DisclosureRow, so axe had never
                   seen it — a screen reader announced "combo box" and nothing. */}
-              <select value={cat0} onChange={(e) => setCat0(e.target.value as HabitCategory)} aria-label="Category for the new habit" className="rounded-control border border-line-strong bg-ink-0 px-2 py-2 text-body text-fg-1">
+              <select value={cat0} onChange={(e) => setCat0(e.target.value as HabitCategory)} aria-label="Category for the new habit" className="min-h-11 rounded-control border border-line-strong bg-ink-0 px-2 py-2 text-body text-fg-1">
                 {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
               </select>
               {/* BUILD or CUT DOWN, asked at the moment it is decidable.
@@ -374,7 +374,7 @@ export function HabitsSurface({ slot }: { slot: 'capture' | 'review' }) {
                 value={avoid0 ? 'cut' : 'build'}
                 onChange={(e) => setAvoid0(e.target.value === 'cut')}
                 aria-label="Is this a habit to build or to cut down on?"
-                className="rounded-control border border-line-strong bg-ink-0 px-2 py-2 text-body text-fg-1"
+                className="min-h-11 rounded-control border border-line-strong bg-ink-0 px-2 py-2 text-body text-fg-1"
               >
                 <option value="build">do more of</option>
                 <option value="cut">cut down on</option>

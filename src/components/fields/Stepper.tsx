@@ -64,16 +64,21 @@ export function Stepper({
 
   return (
     <div className={cn('inline-flex flex-col gap-0.5', className)}>
-      {label && <span className="text-micro text-fg-2">{label}</span>}
+      {label && <span className="text-label text-fg-2">{label}</span>}
+      {/* 44px buttons and field (brief: no target under 44px; they were 28px).
+          `onClick` with `detail === 0` is the keyboard: Enter or Space on a
+          focused button fires no pointer event, so the ± did nothing from a
+          keyboard while the pointer path handles press-and-hold. */}
       <div className="inline-flex items-center gap-1">
         <Button
           type="button"
           variant="secondary"
-          size="icon-sm"
+          size="icon-lg"
           aria-label={`Decrease ${ariaLabel ?? label ?? ''}`.trim()}
           onPointerDown={() => holdStart(-1)}
           onPointerUp={stop}
           onPointerLeave={stop}
+          onClick={(e) => { if (e.detail === 0) bump(-1) }}
         >
           <Icon as={Minus} size="sm" />
         </Button>
@@ -82,17 +87,18 @@ export function Stepper({
           value={value ?? ''}
           onChange={(e) => onChange(e.target.value === '' ? undefined : clamp(Number(e.target.value)))}
           aria-label={ariaLabel ?? label}
-          className="num w-14 rounded-control border border-ctl-ring bg-ink-2 px-1 py-1.5 text-center text-body text-fg-1 focus:border-mauve focus:outline-none"
+          className="num h-11 w-16 rounded-control border border-ctl-ring bg-ink-2 px-1 text-center text-body text-fg-1 focus:border-mauve focus:outline-none"
         />
-        {suffix && <span className="text-label text-fg-2">{suffix}</span>}
+        {suffix && <span className="text-body text-fg-2">{suffix}</span>}
         <Button
           type="button"
           variant="secondary"
-          size="icon-sm"
+          size="icon-lg"
           aria-label={`Increase ${ariaLabel ?? label ?? ''}`.trim()}
           onPointerDown={() => holdStart(1)}
           onPointerUp={stop}
           onPointerLeave={stop}
+          onClick={(e) => { if (e.detail === 0) bump(1) }}
         >
           <Icon as={Plus} size="sm" />
         </Button>

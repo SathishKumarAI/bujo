@@ -37,7 +37,8 @@ export function HabitRows({
 }) {
   const [all, setAll] = useState(false)
   const todays = habits.filter((h) => isScheduledOn(h, today))
-  if (todays.length === 0) return null
+  // Empty state: one sentence; the action is "Add a habit" right under it.
+  if (todays.length === 0) return <p className="text-body text-fg-2">No habits for this day yet. Add one to start ticking it off.</p>
   const rest = todays.length - FIRST
 
   return (
