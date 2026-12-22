@@ -106,6 +106,8 @@ Ranked, loudest to quietest. Exactly one of the first row per screen:
 | Quiet | transparent, fill on hover | `fg-2` |
 | Danger | transparent, danger wash on hover | `--color-danger-text` |
 
+**Superseded 2026-12-22 (round two):** the main button is a solid fill again, in the section color, one per screen; second buttons are the soft section fill. See "Cadence" below. The text that follows records why the fill was retired once.
+
 The solid saturated accent fill stays retired. That decision was correct and the
 reasoning in `button.tsx` still holds — a wash plus real elevation reads as
 primary without adding a third competing surface.
@@ -146,6 +148,8 @@ later steps.
 | Accent | the current section's color, not one brand color | `styles/sections.css`, `<html data-section>` from `AppShell` |
 | Type | Figtree for everything; body 15, card title 19, nothing under 13 | cadence block (chart axis ticks are still 11px, fixed per page) |
 | Corners | cards 20px, controls 12px, on every width | same |
+
+Buttons (step 2, every theme): `primary` is `sec-fill` with `sec-on-fill`, `secondary` is `sec-soft` with `sec-text`, neither with a shadow. The shared log form's submit (`ActivityForm`) is the page's primary at `lg`, 48px under Cadence.
 
 Section colors exist in **every** theme, so the page header and main button
 built in the next steps work in all eight. Dark themes fill the main button
