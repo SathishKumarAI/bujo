@@ -61,7 +61,7 @@ export function Focus() {
   const [logging, setLogging] = useState(false)
   // …and moves focus to its first field (the brief's "More" rule).
   useEffect(() => {
-    if (logging) document.querySelector<HTMLElement>('#focus-log :is(input, select, textarea, button)')?.focus()
+    if (logging) document.querySelector<HTMLElement>('#focus-log header ~ * :is(input, select, textarea, button)')?.focus()
   }, [logging])
 
   const weekMin = weeklyCodingMinutes(data, today)
