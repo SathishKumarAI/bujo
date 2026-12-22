@@ -110,7 +110,9 @@ const VIEWS = [
   ['Body', 'Nutrition'],
   ['Plan', 'Challenges'],
   ['Body', 'Recovery'],
-  ['Body', { desktop: ['Pickleball', 'Coaching'], phone: 'Coaching' }],
+  // From Recovery, the entry before it, Body is already current: Train opens
+  // the training row, and Pickleball adds Coaching to it.
+  ['Body', { desktop: ['Train', 'Pickleball', 'Coaching'], phone: 'Coaching' }],
   ['Mind', 'Mindset'],
   ['Mind', 'Reading'],
   ['Mind', 'Collections'],
