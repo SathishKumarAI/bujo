@@ -12,6 +12,9 @@ import { useSyncExternalStore } from 'react'
  *
  * - `barSlot`: the phone bar's gap between title and Quick add (COD-537);
  *   `DayStrip` draws its day pill there.
+ * - `headerSlot`: the desktop colored `PageHeader`'s status line and main
+ *   action (round two: "where things stand, the next action"). Pages use
+ *   `PageHeaderSlot` (`shell/PageHeaderSlot.tsx`), never this directly.
  */
 function slotStore() {
   let slot: HTMLElement | null = null
@@ -29,3 +32,4 @@ function slotStore() {
 }
 
 export const [setBarSlot, useBarSlot] = slotStore()
+export const [setHeaderSlot, useHeaderSlot] = slotStore()
