@@ -8,6 +8,11 @@
  * logger's rows are local React state — there is nothing to call across a view
  * switch.
  *
+ * NO APP CALLER SINCE WORKOUT MODE (2026-12-22): Program's Start workout now
+ * opens `workout/WorkoutMode` on its own page. `Gym` still reads this, and
+ * `views/logDayStrip.test.tsx` seeds Strength through it; delete the module
+ * when that test seeds another way.
+ *
  * Deliberately NOT persisted and NOT in the URL. It is not a preference (the
  * journal should not carry a half-loaded session across reloads) and it is not
  * a destination (`?view=gym&load=…` would survive a refresh and re-seed rows

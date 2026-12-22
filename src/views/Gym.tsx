@@ -31,13 +31,17 @@ import { GymPhone } from '../components/gym/phone/GymPhone'
 import { DayStrip } from '../components/ui/dayStrip'
 import { storedSets } from '../components/gym/phone/strengthHelpers'
 import { restFor } from '../lib/rest'
+import { WorkoutMode } from '../components/workout/WorkoutMode'
+import { strengthPlan } from '../components/workout/plan'
+import { fillSet, unfillSet } from '../components/gym/setRow'
 import type { Split } from '../lib/types'
 
 /**
  * Strength · log sets quickly.
  *
  * Round two (desktop): the header says the day and the last session, with
- * "Start the usual Pull day" while the session is empty. "Log a set" asks the
+ * Start workout (workout mode; the usual day loads first while the session is
+ * empty). "Log a set" asks the
  * exercise, pounds and reps (`components/gym/LogSetCard.tsx`); "Where you
  * stand" and "Change the day" sit beside it, "Pounds lifted each week" under
  * both (`components/gym/Standing.tsx`), and the rest of the record
@@ -83,6 +87,8 @@ export function Gym() {
   /* The exercises of the session just finished, for "save as a routine". */
   const [finished, setFinished] = useState<string[]>([])
   const phone = useDevice() === 'mobile'
+  /* Workout mode is open (`workout/WorkoutMode`). */
+  const [working, setWorking] = useState(false)
 
   const unit = data.settings.weightUnit
   // Bar + smallest-plate step default per unit, for the auto warm-up generator.
@@ -166,7 +172,10 @@ export function Gym() {
     setRows(exs.map((exercise) => newSetRow({ exercise })))
   }
 
-  function finish() {
+  /* The buttons call `finish()` with their click event; workout mode's end
+     screen calls `finishWith` with "how hard did it feel". */
+  const finish = () => finishWith()
+  function finishWith(rpe = '') {
     const valid = rows.filter((r) => r.exercise.trim())
     // Legacy "NxM @ w" set-string: parseSet() reads M (the number after `x`)
     // as reps. One row = one set, so N = 1 (set count) and M = actual reps —
@@ -197,6 +206,7 @@ export function Gym() {
       sets,
       setRows: structured,
       notes: '',
+      ...(Number(rpe) ? { rpe: Number(rpe) } : {}),
     })
     setSummary(sessionSummary(structured))
     setFinished([...new Set(valid.map((r) => r.exercise.trim()))])
@@ -261,6 +271,43 @@ export function Gym() {
     />
   )
 
+  const preset = PPL_PRESETS.find((p) => p.split === split)
+  const empty = rows.every((r) => !r.exercise.trim())
+  /* WORKOUT MODE (8.4), both devices. It writes the same `rows` Save set
+     writes (`fillSet`), and its end screen is this page's `finish`, so a
+     session logged there is the session this page would have logged. */
+  function startWorkout() {
+    if (empty && preset) loadRoutine(preset.exercises, preset.split)
+    setSummary(null)
+    setWorking(true)
+  }
+  if (working && (!empty || preset)) {
+    const plan = strengthPlan(rows, data)
+    return (
+      <>
+        {prToast}
+        <WorkoutMode
+          title={`${splitMeta(split).label} day`}
+          exercises={plan}
+          unit={unit}
+          settings={data.settings}
+          requireWeight
+          onSet={(i, set) => {
+            const r = fillSet(rows, { exercise: plan[i].name, ...set })
+            setRows(r.rows)
+            return r
+          }}
+          onUndo={(_i, t) => setRows((rs) => unfillSet(rs, t as { id: string; planned: boolean }))}
+          onFinish={(rpe) => { if (finishWith(rpe) !== false) setWorking(false) }}
+          onExit={(log) => {
+            setWorking(false)
+            if (log.length) notify.info('Your sets are in Log a set', 'Finish session saves them.')
+          }}
+        />
+      </>
+    )
+  }
+
   /* A PHONE GETS ITS OWN PAGE (COD-460): exercise cards with set rows, the
      split as tiles, recent sessions as rows — no charts. Same rows, same
      `finish`, same rest timer; every hook is above this line. */
@@ -284,6 +331,7 @@ export function Gym() {
           setsThisWeek={setsThisWeek}
           lastSession={lastSession}
           rest={restTimer}
+          onStart={preset || !empty ? startWorkout : undefined}
         />
       </>
     )
@@ -292,8 +340,6 @@ export function Gym() {
   /* ROUND TWO, desktop: one logging card, where you stand beside it, the
      weekly chart under both, and the rest of the record (balance, load,
      lookup, body, sessions) one link away in place. */
-  const preset = PPL_PRESETS.find((p) => p.split === split)
-  const empty = rows.every((r) => !r.exercise.trim())
   const lastLine = lastSession
     ? `Last session was ${splitMeta(lastSession.split).label}, ${lastGap === 0 ? 'today' : lastGap === 1 ? 'yesterday' : prettyDay(lastSession.date)}.`
     : 'No lifting session logged yet.'
@@ -303,9 +349,9 @@ export function Gym() {
       {prToast}
       <PageHeaderSlot
         status={`${splitMeta(split).label} day${split === suggested ? ', as suggested' : ''}. ${lastLine}`}
-        action={preset && empty
-          ? <Button onClick={() => loadRoutine(preset.exercises, preset.split)}>Start the usual {splitMeta(split).label} day</Button>
-          : undefined}
+        /* "Load the standard Pull day" became Start workout (Every button,
+           Strength): the usual day loads when the session is empty. */
+        action={preset || !empty ? <Button size="lg" onClick={startWorkout}>Start workout</Button> : undefined}
       />
       <TrainGrid
         main={<>

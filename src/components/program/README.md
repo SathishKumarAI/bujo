@@ -14,7 +14,8 @@ pure question about it ("which day am I on", "is this day finished") live in
 | **Desktop:** the day's numbered list, current lift, Log set, set circles, Mark all done | `ExerciseList.tsx` (Program and Pull-ups) |
 | What the day works, the body map behind its link | `DayAnatomy.tsx` |
 | The program changes when the training row picks one | `useProgram.ts` (the `seen` check) |
-| The rest countdown, its controls | `RestTimer.tsx` |
+| The rest countdown, its controls | `RestTimer.tsx` (the clock: `useCountdown.ts`) |
+| Start workout: one set at a time, rest by itself | `src/components/workout/WorkoutMode.tsx` (wired in `src/views/Program.tsx`) |
 | **Phone:** the selection bar, lift rows, set counter, Log dock, date chip | `phone/ProgramPhone.tsx` (styles: `src/styles/phone.css`, Program section) |
 | **Phone:** plan → set rows, last-time weight, next-weight hint, follow-on edits | `phone/programLog.ts` (tested in `programLog.test.ts`) |
 | What logging a whole day writes in one go | `useProgram.ts` `logDay` |

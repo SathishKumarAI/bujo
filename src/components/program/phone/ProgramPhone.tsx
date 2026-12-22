@@ -1,10 +1,10 @@
 import { Seg } from '../../ui/seg'
+import { Button } from '../../ui/button'
 import { useState } from 'react'
 import { ArrowLineUp, CaretDown, Check, CheckCircle, ListChecks, Minus, Plus } from '@/components/icons'
 import { Icon } from '@/components/Icon'
 import { plain } from '../../../lib/plain'
 import { useJournal } from '../../../store'
-import { activityForSplit } from '../../../domain/activities'
 import { isNewPR, lastSetFor } from '../../../lib/fitness'
 import { todayISO } from '../../../lib/date'
 import { notify } from '../../../lib/notify'
@@ -15,9 +15,8 @@ import { DayStrip } from '../../ui/dayStrip'
 import { Sheet } from '../../ui/sheet'
 import { HoldTimer } from '../../HoldTimer'
 import { secondsIn } from '../../../lib/holdTime'
-import { storedSets } from '../../gym/phone/strengthHelpers'
 import type { ProgramState } from '../useProgram'
-import { actualOf, followOn, planRows, splitForFocus, suggestWeight, weightStep } from './programLog'
+import { followOn, planRows, programSession, suggestWeight, weightStep } from './programLog'
 
 /**
  * PROGRAM ON A PHONE — pick the day, log it, here (COD-461, COD-464).
@@ -38,11 +37,13 @@ import { actualOf, followOn, planRows, splitForFocus, suggestWeight, weightStep 
  * "filled" no longer means "done". Drafts live per day for the visit, so
  * stepping to peek at tomorrow does not throw away half a session.
  */
-export function ProgramPhone({ s, onCheck, rest }: {
+export function ProgramPhone({ s, onCheck, rest, onStart }: {
   s: ProgramState
   /** A set was ticked — start its rest. */
   onCheck: (exercise: string, qty: string) => void
   rest: React.ReactNode
+  /** Opens workout mode (`workout/WorkoutMode`). */
+  onStart?: () => void
 }) {
   const { data, addWorkout } = useJournal()
   const unit = data.settings.weightUnit
@@ -93,21 +94,12 @@ export function ProgramPhone({ s, onCheck, rest }: {
   const allTicked = rows.length > 0 && ticked.length === rows.length
 
   function log() {
-    const { sets, setRows } = storedSets(ticked, unit, data.settings)
-    if (sets.length === 0) { notify.info('Nothing ticked yet', 'Tick the sets you did, then log.'); return }
+    const session = programSession(s, ticked, { unit, settings: data.settings, date, held })
+    if (!session) { notify.info('Nothing ticked yet', 'Tick the sets you did, then log.'); return }
+    const { sets } = session.workout
     const pr = ticked.find((r) => r.kind !== 'warmup' && isNewPR(data, r.exercise.trim(), Number(r.weight), Number(r.reps)))
-    const split = splitForFocus(s.cur.focus)
-    addWorkout({ date, activity: activityForSplit(split), split, sets, setRows, notes: `${s.p.name} · ${s.unit} ${s.week}, day ${s.cur.day}` })
-    // A timed row (a plank, the treadmill) has no reps or weight, so
-    // `actualOf` says nothing; its held seconds, or its ticked count, does.
-    // Without this a ticked "Finisher: Treadmill" never marked the day done.
-    s.logDay(s.cur.exercises
-      .map((e, i) => {
-        const mine = ticked.filter((r) => r.exercise === e.name)
-        const actual = actualOf(mine, unit) || held[e.name]?.map((x) => `${x} s`).join(', ') || (mine.length ? `${mine.length} ${mine.length === 1 ? 'set' : 'sets'}` : '')
-        return { i, actual }
-      })
-      .filter((x) => x.actual))
+    addWorkout(session.workout)
+    s.logDay(session.results)
     setHeld({})
     setDrafts((d) => { const n = { ...d }; delete n[k]; return n })
     const next = s.days[at + 1]
@@ -152,6 +144,9 @@ export function ProgramPhone({ s, onCheck, rest }: {
         <Icon as={CaretDown} size="sm" className="pointer-events-none text-fg-2" />
       </label>
 
+      {/* Workout mode (8.4): one set at a time, rest by itself. Secondary:
+          Log workout stays this page's one filled button. */}
+      {onStart && <Button variant="secondary" size="lg" className="w-full" onClick={onStart}>Start workout</Button>}
       <WorkoutHint />
       <section aria-label={`${s.cur.focus} · day ${s.cur.day}`} className="flex flex-col gap-3">
         {/* The Day select above already says "Day 1 · Push", so the focus is

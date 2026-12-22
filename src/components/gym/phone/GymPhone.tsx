@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ArrowsClockwise, Barbell, Check, ClipboardText, Clock, Plus, Stack, Trophy } from '@/components/icons'
 import { Icon } from '@/components/Icon'
+import { Button } from '../../ui/button'
 import { useJournal } from '../../../store'
 import { useConfirm } from '../../ConfirmDialog'
 import { dayDiff, prettyDay, todayISO } from '../../../lib/date'
@@ -25,7 +26,7 @@ import { rowsOf, storedSets } from './strengthHelpers'
  * rest timer or the routines — all the view's, passed in, so the phone and the
  * desktop log a session through the same function.
  */
-export function GymPhone({ data, split, setSplit, suggested, rows, setRows, day, onFinish, unit, recentExercises, onRest, onLoadRoutine, setsThisWeek, lastSession, rest }: {
+export function GymPhone({ data, split, setSplit, suggested, rows, setRows, day, onFinish, unit, recentExercises, onRest, onLoadRoutine, setsThisWeek, lastSession, rest, onStart }: {
   data: JournalData
   split: Split
   setSplit: (s: Split) => void
@@ -43,6 +44,8 @@ export function GymPhone({ data, split, setSplit, suggested, rows, setRows, day,
   lastSession?: Workout
   /** The rest timer, rendered by the view so phone and desktop share it. */
   rest: React.ReactNode
+  /** Opens workout mode, or undefined when there is nothing to start. */
+  onStart?: () => void
 }) {
   const today = todayISO()
   const [adding, setAdding] = useState(false)
@@ -94,6 +97,8 @@ export function GymPhone({ data, split, setSplit, suggested, rows, setRows, day,
           ))}
         </div>
 
+        {/* Workout mode (8.4); secondary, Finish stays the page's filled button. */}
+        {onStart && <Button variant="secondary" size="lg" className="w-full" onClick={onStart}>Start workout</Button>}
         {filled.length === 0 ? (
           <Cells>
             <Cell icon={Plus} tone="mauve" title="Add an exercise" subtitle="Your recent lifts are one tap away" onPress={() => setAdding(true)} />
