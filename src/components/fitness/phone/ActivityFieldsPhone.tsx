@@ -100,7 +100,7 @@ export function ActivityFieldsPhone({ part, mode, draft, onChange, unit }: {
           </ControlCell>
         )}
         {/* In the sheet, not the main screen — the log stays one screen (COD-479). */}
-        {watch && <div className="cell"><VideoLink name={watch} query={activityQuery(watch)} label="Watch how" className="min-h-11" /></div>}
+        {watch && <div className="cell"><VideoLink name={watch} query={activityQuery(watch)} label="Watch form" className="min-h-11" /></div>}
         <FieldCell label="Calories" type="number" inputMode="numeric" value={draft.calories} onChange={(calories) => onChange({ calories })} placeholder="Optional" />
       </Cells>
       <Cells title="Notes">
