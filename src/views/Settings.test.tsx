@@ -44,7 +44,7 @@ describe('the section switcher', () => {
   it('offers all four sections', () => {
     mount()
     const names = screen.getAllByRole('tab').map((t) => t.textContent?.replace(/\s+/g, ' ').trim())
-    expect(names).toEqual(['Account', 'Appearance', 'Sync & privacy', 'Data'])
+    expect(names).toEqual(['Account', 'Appearance', 'Sync and privacy', 'Data'])
   })
 
   it('mounts exactly one of them — which is why the a11y gate still visits ?tab=', () => {
@@ -90,7 +90,7 @@ describe('?tab= addresses a section', () => {
     window.history.replaceState(null, '', '/?view=settings&tab=sync')
     mount()
     const open = screen.getByRole('tab', { selected: true })
-    expect(open.textContent?.replace(/\s+/g, ' ').trim()).toBe('Sync & privacy')
+    expect(open.textContent?.replace(/\s+/g, ' ').trim()).toBe('Sync and privacy')
     // And the panel really is the sync one, not merely the tab highlight.
     expect(screen.getAllByText(/passcode lock/i).length).toBeGreaterThan(0)
   })
@@ -111,7 +111,7 @@ describe('Settings tabs on a phone', () => {
   // and the long label is still the tab's name.
   afterEach(() => vi.unstubAllGlobals())
 
-  it('lays the four tabs out in one segmented row with "Sync & privacy" as its name', async () => {
+  it('lays the four tabs out in one segmented row with "Sync and privacy" as its name', async () => {
     vi.stubGlobal('matchMedia', (q: string) => ({ matches: !q.includes('coarse'), media: q, addEventListener() {}, removeEventListener() {} }))
     const { DeviceProvider } = await import('../components/shell/device')
     render(
@@ -121,6 +121,6 @@ describe('Settings tabs on a phone', () => {
     )
     expect(screen.getByRole('tablist').classList.contains('seg')).toBe(true)
     expect(screen.getAllByRole('tab').map((t) => t.textContent?.trim())).toEqual(['Account', 'Appearance', 'Sync', 'Data'])
-    expect(screen.getByRole('tab', { name: 'Sync & privacy' })).toBeTruthy()
+    expect(screen.getByRole('tab', { name: 'Sync and privacy' })).toBeTruthy()
   })
 })

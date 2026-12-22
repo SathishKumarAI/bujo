@@ -49,7 +49,16 @@ export function SyncStatusBar() {
     ? phaseCopy(status.phase, status.lastSyncedAt).short
     : passphrase ? 'passphrase only' : 'off'
 
+  // One sentence first, where the journal is (round two: "first say in one
+  // sentence where the journal is stored"). It is the line the sidebar's
+  // "This device only" pill used to carry, in the same words.
+  const where = user
+    ? `Your journal syncs to your account: ${phaseCopy(status.phase, status.lastSyncedAt).short}.`
+    : passphrase ? 'Your journal syncs with your passphrase.' : 'This device only. Your journal is not stored anywhere else.'
+
   return (
+    <>
+    <p className="mb-3 text-body text-fg-1">{where}</p>
     <StatBar
       facts={[
         {
@@ -80,5 +89,6 @@ export function SyncStatusBar() {
         },
       ]}
     />
+    </>
   )
 }

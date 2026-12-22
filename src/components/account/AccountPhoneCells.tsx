@@ -34,6 +34,9 @@ import { EMOJI, useLocalProfile } from './useLocalProfile'
  */
 export function YouCells() {
   const { profile, name, setName, emoji, setEmoji, editing, setEditing, save } = useLocalProfile()
+  // The twelve faces sit behind "Change picture" (round two: "a name field
+  // and a Change picture link"), opened in place under the same group.
+  const [picking, setPicking] = useState(false)
 
   if (profile && !editing) return (
     <Cells title="You">
@@ -45,6 +48,9 @@ export function YouCells() {
   return (
     <Cells title="You">
       <FieldCell label="Name" value={name} onChange={setName} placeholder="Anything you like" />
+      {!picking ? (
+        <Cell lead={<span aria-hidden className="cell-tile text-xl">{emoji}</span>} title="Change picture" onPress={() => setPicking(true)} />
+      ) : (
       <div className="cell cell-stack gap-2">
         <span className="text-label text-fg-2">Face</span>
         <div role="group" aria-label="Face" className="flex flex-wrap gap-1.5">
@@ -56,6 +62,7 @@ export function YouCells() {
           ))}
         </div>
       </div>
+      )}
       <Cell icon={Check} tone="green" title={profile ? 'Save' : 'Create local account'} subtitle="A name, not a login" chevron={false} onPress={save} />
     </Cells>
   )

@@ -123,7 +123,7 @@ export function Insights({ tab = 'overview' }: { tab?: Domain }) {
   const ids = CARDS.filter((c) => c.domain === tab && all[c.id])
   const card = (id: string) => <div key={id} data-card={id}>{all[id]}</div>
 
-  const review = <Button onClick={() => setReviewing((o) => !o)} aria-expanded={reviewing}>{reviewing ? 'Close weekly review' : 'Start weekly review'}</Button>
+  const review = <Button className="min-h-11" onClick={() => setReviewing((o) => !o)} aria-expanded={reviewing}>{reviewing ? 'Close weekly review' : 'Start weekly review'}</Button>
 
   return (
     /* Cards, not folds, on a phone: no ⓘ, subtitles drawn (COD-590). */

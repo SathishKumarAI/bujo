@@ -127,7 +127,7 @@ export function DoNextCard() {
       {say ? (
         <>
           <p className="text-body text-fg-1">{say.text}</p>
-          <Button variant="secondary" className="mt-3 w-full" onClick={() => nav(say.to)}>{say.label}</Button>
+          <Button variant="secondary" className="mt-3 min-h-11 w-full" onClick={() => nav(say.to)}>{say.label}</Button>
         </>
       ) : (
         <p className="text-body text-fg-2">Nothing needs doing. You are on track this week.</p>

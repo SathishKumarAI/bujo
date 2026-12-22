@@ -21,7 +21,7 @@ export function AboutYouCells({ setGender }: { setGender: (g: Gender) => void })
   const { data, setSettings } = useJournal()
   const s = data.settings
   return (
-    <Cells title="About you">
+    <Cells title="What to track">
       {/* A value row: the native select draws the iOS wheel, its current value
           sits right-aligned where iOS puts it. The row is the label. */}
       <label className="cell">
@@ -33,17 +33,17 @@ export function AboutYouCells({ setGender }: { setGender: (g: Gender) => void })
           <option value="nonbinary">Non-binary</option>
         </select>
       </label>
-      <ToggleCell title="Cycle / fertility tracker" on={s.cycleTrackerEnabled} onChange={(v) => setSettings({ cycleTrackerEnabled: v })} />
-      <ToggleCell title="Abstinence / NoFap journal" on={s.nofapEnabled} onChange={(v) => setSettings({ nofapEnabled: v })} />
+      <ToggleCell title="Cycle and fertility" on={s.cycleTrackerEnabled} onChange={(v) => setSettings({ cycleTrackerEnabled: v })} />
+      <ToggleCell title="Abstinence journal" on={s.nofapEnabled} onChange={(v) => setSettings({ nofapEnabled: v })} />
       {s.nofapEnabled && (
         <ToggleCell
-          title="Discreet labels on Recovery"
-          subtitle="Display only — exports keep the real names"
+          title="Private labels on Recovery"
+          subtitle="Exports keep the real names"
           on={s.discreetRecovery === true}
           onChange={(v) => setSettings({ discreetRecovery: v })}
         />
       )}
-      <ToggleCell title="Daily journaling reminder" on={s.reminderEnabled} onChange={(v) => setSettings({ reminderEnabled: v })} />
+      <ToggleCell title="Daily journal reminder" on={s.reminderEnabled} onChange={(v) => setSettings({ reminderEnabled: v })} />
       {s.reminderEnabled && (
         <label className="cell">
           <span className="flex-1 text-body text-fg-1">Remind me at</span>
@@ -60,22 +60,34 @@ export function UnitsCells() {
   // Every unit arrives chosen, so no `allowNone`: tapping the lit option to
   // confirm it must not clear it. `v != null` and not `v &&` — Sunday is 0.
   return (
-    <Cells title="Units & week">
-      <SegRow label="Weight" value={s.weightUnit} onChange={(v) => setSettings({ weightUnit: v })} options={[{ value: 'kg', label: 'kg' }, { value: 'lb', label: 'lb' }]} />
-      <SegRow label="Distance" value={s.distanceUnit} onChange={(v) => setSettings({ distanceUnit: v })} options={[{ value: 'km', label: 'km' }, { value: 'mi', label: 'mi' }]} />
-      <SegRow label="Week starts" value={s.weekStart ?? 0} onChange={(v) => setSettings({ weekStart: v })} options={[{ value: 0, label: 'Sun' }, { value: 1, label: 'Mon' }]} />
+    // Full words (round two: "Pounds, not lb"), and the hand that holds the
+    // phone joins them, so the tab has one Units group rather than two.
+    <Cells title="Units">
+      <SegRow label="Weight" value={s.weightUnit} onChange={(v) => setSettings({ weightUnit: v })} options={[{ value: 'lb', label: 'Pounds' }, { value: 'kg', label: 'Kilograms' }]} />
+      <SegRow label="Distance" value={s.distanceUnit} onChange={(v) => setSettings({ distanceUnit: v })} options={[{ value: 'mi', label: 'Miles' }, { value: 'km', label: 'Kilometers' }]} />
       <SegRow label="Temperature" value={s.tempUnit} onChange={(v) => setSettings({ tempUnit: v })} options={[{ value: 'F', label: '°F' }, { value: 'C', label: '°C' }]} />
+      <SegRow label="Week starts" value={s.weekStart ?? 0} onChange={(v) => setSettings({ weekStart: v })} options={[{ value: 0, label: 'Sunday' }, { value: 1, label: 'Monday' }]} />
+      <SegRow label="Hand" value={s.hand ?? 'right'} onChange={(v) => setSettings({ hand: v })} options={[{ value: 'right', label: 'Right' }, { value: 'left', label: 'Left' }]} />
     </Cells>
   )
 }
 
-/** Which hand holds the phone: the workout cards' counter and Log go under
- *  that thumb's side (`styles/phone-exercise.css`). */
-export function HandCells() {
+/** Workouts: the rest after a set of exactly 11 reps (owner, 2026-12-22).
+ *  12 or more stays 30 seconds, 8 to 10 two minutes, under 8 three. */
+export function WorkoutCells() {
   const { data, setSettings } = useJournal()
   return (
     <Cells title="Workouts">
-      <SegRow label="Hand" value={data.settings.hand ?? 'right'} onChange={(v) => setSettings({ hand: v })} options={[{ value: 'right', label: 'Right' }, { value: 'left', label: 'Left' }]} />
+      <label className="cell">
+        <span className="flex-1 text-body text-fg-1">Rest after 11 reps</span>
+        <select className="cell-select" value={data.settings.restAfter11 ?? 120}
+          onChange={(e) => setSettings({ restAfter11: Number(e.target.value) as 30 | 60 | 120 | 180 })}>
+          <option value={30}>30 seconds</option>
+          <option value={60}>1 minute</option>
+          <option value={120}>2 minutes</option>
+          <option value={180}>3 minutes</option>
+        </select>
+      </label>
     </Cells>
   )
 }
