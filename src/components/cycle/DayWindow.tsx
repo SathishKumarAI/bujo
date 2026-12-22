@@ -40,7 +40,7 @@ import type { CyclePoint } from '../../lib/types'
  * the app had no editing dialog and would need a new primitive; checking
  * first is what turned a new component into a reused one.
  */
-export function DayWindow({ date, entry, unit, cycleDay, fertilityFirst, onClose, onTemp, onToggleFlag, onDrive, onPatch }: {
+export function DayWindow({ date, entry, unit, cycleDay, fertilityFirst, onClose, onTemp, onToggleFlag, onDrive, onPatch, onClear }: {
   /** The day to edit, or `null` when the window is shut. */
   date: string | null
   entry: CyclePoint | undefined
@@ -53,6 +53,7 @@ export function DayWindow({ date, entry, unit, cycleDay, fertilityFirst, onClose
   onToggleFlag: (flag: string) => void
   onDrive: (drive: number | undefined) => void
   onPatch: (patch: Partial<CyclePoint>) => void
+  onClear: () => void
 }) {
   return (
     <Dialog open={date != null} onOpenChange={(o) => { if (!o) onClose() }}>
@@ -77,6 +78,8 @@ export function DayWindow({ date, entry, unit, cycleDay, fertilityFirst, onClose
               onTemp={onTemp}
               onToggleFlag={onToggleFlag}
               onDrive={onDrive}
+              onPatch={onPatch}
+              onClear={onClear}
             />
             <DayMore entry={entry} onPatch={onPatch} fertilityFirst={fertilityFirst} />
           </div>

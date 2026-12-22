@@ -4,6 +4,7 @@ import { seedJournal, uid } from './storage'
 import { addDays, fromISODay, todayISO, ymOf } from './date'
 import { lapseDays } from './moodPatterns'
 import { CYCLE_DISCLAIMER_VERSION } from './cycleGuide'
+import { NO_PERIOD } from './cycleInsights'
 import { HOME_EXERCISES, homeSetRows } from './homeExercises'
 import { FOODS } from './foods'
 import { kindsFor } from '../domain/activities'
@@ -140,7 +141,9 @@ const MEMORIES = ['Saw a shooting star', 'Camp chased a lizard', 'First snow on 
    for the 47px measurement. Bump this whenever the seed gains a field or a
    domain a page renders, or the feature is invisible to every existing demo
    journal, which reads exactly like the feature being broken. */
-export const DEMO_VERSION = 23
+/* 24: the cycle seed logs an explicit "no period" day after each bleed, the
+   Cycle calendar's ○ state. */
+export const DEMO_VERSION = 24
 
 /** Notes on a pull-up session, for the third of rows that carry one. */
 const PULL_NOTES = [
@@ -1442,6 +1445,10 @@ export function generateDemoData(today = todayISO()): JournalData {
         const flags: string[] = []
         if (day <= PERIOD_DAYS) flags.push('period')
         if (day === PERIOD_DAYS + 1 && rand() > 0.5) flags.push('spotting')
+        // The day after the bleed, when it was not spotting, is logged as an
+        // explicit "no period": the calendar's ○ state, which no seeded day
+        // reached. Derived from the draw above; no new `rand()` call.
+        if (day === PERIOD_DAYS + 1 && !flags.includes('spotting')) flags.push(NO_PERIOD)
         if (day >= ovulation - 1 && day <= ovulation + 1) flags.push('ovulation')
         if (day >= len - 4) flags.push('pms')
         if (day <= 2 && rand() > 0.35) flags.push('cramps')

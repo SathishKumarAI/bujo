@@ -143,7 +143,7 @@ function details(e: CyclePoint, flat = false): string[] {
   // On a phone, words: "mood 3 of 5", lists joined by commas (COD-590).
   const of5 = flat ? ' of 5' : '/5'
   const join = (xs: string[]) => xs.join(flat ? ', ' : ' · ')
-  if (e.flags.length > 0) out.push(join(e.flags))
+  if (e.flags.length > 0) out.push(join(e.flags.map((f) => f.replace('-', ' '))))
   if (e.flow) out.push(`flow ${e.flow.replace('-', ' ')}`)
   if (e.mucus) out.push(`mucus ${e.mucus.replace('-', ' ')}`)
   if (e.lh && e.lh !== 'not-taken') out.push(`LH ${e.lh}`)

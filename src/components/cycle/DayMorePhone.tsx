@@ -33,7 +33,8 @@ export function DayMorePhone({ entry, onPatch, sections }: {
       {sections.map((sec) => {
         const scales = SCALE_FIELDS.filter((f) => f.section === sec.id)
         const tags = TAG_FIELDS.filter((f) => f.section === sec.id)
-        const picks = CHIP_FIELDS.filter((f) => f.section === sec.id
+        // Flow is under the bleeding answer in `DayEditor` now.
+        const picks = CHIP_FIELDS.filter((f) => f.section === sec.id && f.key !== 'flow'
           && !(f.onlyWithFlag && !flags.includes(f.onlyWithFlag)))
         if (scales.length + tags.length + picks.length === 0) return null
         return (

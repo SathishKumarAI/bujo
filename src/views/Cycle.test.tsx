@@ -396,20 +396,19 @@ describe('Cycle · a log row opens that day in a window', () => {
  * record, and pressable, which is the path by which a `period` flag reached a
  * day that had not happened and joined `avgCycleLength`.
  *
- * It lives in the `log` rail row now, beside `DayLog`, because at the bottom
- * of the act column a tap landed in an editor 900px above it. So these scope
- * to that card — and the first test is the one that says the move happened.
+ * It sits in "Pick a day" beside "Log today" on a desktop: behind Cycle
+ * details and a rail row it was three presses from the only editor a past day
+ * had. So these scope to that card, and the first test says the move happened.
  *
  * Asserted on the ACCESSIBLE NAME rather than on a class or a colour: the
  * cell's `sr-only` sentence is its name, so these are the same strings a
  * screen-reader user hears, and they survive every restyling.
  */
 describe('Cycle · the month calendar', () => {
-  /** Open `Your log` and hand back its card — where the calendar now is. */
-  async function logCard(user: ReturnType<typeof userEvent.setup>, container: HTMLElement) {
-    await user.click(railRow(GROUP_LABEL.log))
-    const card = container.querySelector('[data-card="log"]') as HTMLElement
-    expect(card, 'the log card renders').toBeTruthy()
+  /** The "Pick a day" card, where the calendar is. No click needed to reach it. */
+  async function logCard() {
+    const card = screen.getByRole('heading', { name: 'Pick a day' }).closest('section') as HTMLElement
+    expect(card, 'the Pick a day card renders').toBeTruthy()
     return card
   }
 
@@ -417,20 +416,18 @@ describe('Cycle · the month calendar', () => {
   const cells = (card: HTMLElement) =>
     [...card.querySelectorAll('[aria-pressed]')].filter((b) => b.querySelector('.sr-only'))
 
-  it('is beside the log, not stranded at the bottom of the act column', async () => {
-    const user = userEvent.setup()
+  it('is on the first screen beside Log today, not behind Cycle details', async () => {
     const { container } = mount()
-    const card = await logCard(user, container)
-    expect(card.querySelector('.grid-cols-7'), 'no calendar in the log card').toBeTruthy()
-    // And NOT in Log today. A second copy there is two components that can
-    // disagree about the same month, which is what the phone fold was.
+    const card = await logCard()
+    expect(card.querySelector('.grid-cols-7'), 'no calendar in Pick a day').toBeTruthy()
+    // One calendar on the page: two copies can disagree about the same month.
+    expect(container.querySelectorAll('.grid-cols-7').length, 'more than one calendar').toBe(2) // header row + grid
     expect(logToday().querySelector('.grid-cols-7'), 'the calendar is in Log today').toBeNull()
   })
 
   it('never offers a day that has not happened', async () => {
-    const user = userEvent.setup()
-    const { container } = mount()
-    const card = await logCard(user, container)
+    mount()
+    const card = await logCard()
     const pressable = cells(card)
     expect(pressable.length, 'no pressable cells at all').toBeGreaterThan(0)
     for (const el of pressable) {
@@ -446,9 +443,8 @@ describe('Cycle · the month calendar', () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(new Date('2026-10-15T12:00:00'))
     onTestFinished(() => { vi.useRealTimers() })
-    const user = userEvent.setup()
-    const { container } = mount()
-    const card = await logCard(user, container)
+    mount()
+    const card = await logCard()
     const notYet = [...card.querySelectorAll('.sr-only')]
       .map((s) => s.textContent ?? '')
       .filter((t) => t.endsWith('not yet'))
@@ -465,26 +461,92 @@ describe('Cycle · the month calendar', () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(new Date('2026-10-25T12:00:00'))
     onTestFinished(() => { vi.useRealTimers() })
-    const user = userEvent.setup()
-    const { container } = mount()
-    const card = await logCard(user, container)
+    mount()
+    const card = await logCard()
     const named = [...card.querySelectorAll('.sr-only')].map((s) => s.textContent ?? '')
     // The seed flags a period every cycle and takes temperatures through it.
     expect(named.some((t) => t.includes('period')), 'no period day is named').toBe(true)
     expect(named.some((t) => /\d{2}\.\d+°/.test(t)), 'no temperature is named').toBe(true)
   })
 
-  it('opens the day it was tapped, in the same window the log rows open', async () => {
+  it('puts the tapped day in the editor beside it, so a past day is one press away', async () => {
     const user = userEvent.setup()
-    const { container } = mount()
-    const card = await logCard(user, container)
-    const cell = cells(card).find((c) => !(c.querySelector('.sr-only')?.textContent ?? '').includes('nothing logged'))
-    const name = cell!.querySelector('.sr-only')!.textContent!.split(' · ')[0]
+    mount()
+    const card = await logCard()
+    const cell = cells(card).find((c) => !c.hasAttribute('aria-current'))
+    const name = cell!.querySelector('.sr-only')!.textContent!.split(' · ')[0].replace(/, nothing logged$/, '')
     await user.click(cell as HTMLElement)
-    // A dialog, not a scroll to the act column — which is the whole point of
-    // the move. `DayWindow` names itself after the day it holds.
-    const dialog = await screen.findByRole('dialog')
-    expect(dialog.textContent).toContain(name)
+    expect(screen.getByRole('heading', { name: `Log ${name}` })).toBeInTheDocument()
+  })
+})
+
+/**
+ * A DAY CAN SAY "NO PERIOD", AND A DAY CAN BE TAKEN BACK.
+ *
+ * Before, period and spotting were two checkboxes among five symptoms: a day
+ * could record bleeding but never its absence, and an unticked box is also
+ * what an unanswered day looks like. And nothing removed a day once logged.
+ * Asserted on the JOURNAL, not the control (the controlled-input trap).
+ */
+describe('Cycle · recording a day', () => {
+  type Day = { date: string; flags: string[]; flow?: string }
+  const journal = () => (JSON.parse(localStorage.getItem('bujo:data')!) as { cycle: Day[] }).cycle
+
+  it('writes no-period in place of period on a past day and drops the flow only a period day has', async () => {
+    // Pinned late in a month so this cycle's period days are in view.
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-10-25T12:00:00'))
+    onTestFinished(() => { vi.useRealTimers() })
+    const user = userEvent.setup()
+    mount()
+    const card = screen.getByRole('heading', { name: 'Pick a day' }).closest('section') as HTMLElement
+    const cell = [...card.querySelectorAll('button[aria-pressed]')]
+      .find((b) => / · .*\bperiod\b/.test(b.textContent ?? '') && !/no period/.test(b.textContent ?? '')) as HTMLElement
+    expect(cell, 'a seeded period day in view').toBeTruthy()
+    await user.click(cell)
+    const periods = journal().filter((c) => c.flags.includes('period')).length
+    await user.click(within(logToday()).getByRole('button', { name: /^No period/ }))
+    const after = journal()
+    expect(after.filter((c) => c.flags.includes('period')).length, 'period not replaced').toBe(periods - 1)
+    const written = after.filter((c) => c.flags.includes('no-period') && c.date < '2026-10-25')
+    expect(written.some((c) => c.flags.includes('period')), 'both answers on one day').toBe(false)
+    expect(written.every((c) => c.flow === undefined), 'flow kept on a no-period day').toBe(true)
+  })
+
+  it('never points the editor at a future day when the month moves forward', async () => {
+    const user = userEvent.setup()
+    mount()
+    await user.click(screen.getByRole('button', { name: 'Next month' }))
+    // It used to read "Log <the 1st of next month>" and write there.
+    expect(screen.getByRole('heading', { name: 'Log today' })).toBeInTheDocument()
+  })
+
+  it('clears a day only after asking', async () => {
+    const user = userEvent.setup()
+    mount()
+    const before = journal().length
+    await user.click(within(logToday()).getByRole('button', { name: 'Clear this day' }))
+    const dialog = await screen.findByRole('alertdialog')
+    expect(journal().length, 'cleared before the answer').toBe(before)
+    await user.click(within(dialog).getByRole('button', { name: 'Clear day' }))
+    await waitFor(() => expect(journal().length).toBe(before - 1))
+  })
+
+  it('draws a logged no-period day and the estimates in words, not colour alone', async () => {
+    // Pinned so the seed's day-6 "no period" and the next period estimate both
+    // fall inside the visible month.
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-10-25T12:00:00'))
+    onTestFinished(() => { vi.useRealTimers() })
+    mount()
+    const card = screen.getByRole('heading', { name: 'Pick a day' }).closest('section') as HTMLElement
+    const named = [...card.querySelectorAll('.sr-only')].map((s) => s.textContent ?? '')
+    expect(named.some((t) => t.includes('no period')), 'no logged no-period day').toBe(true)
+    expect(named.some((t) => t.includes('fertile window, estimate')), 'no fertile estimate').toBe(true)
+    // The key says the same in visible words.
+    for (const w of ['Period, logged', 'No period, logged', 'Period, estimate', 'Fertile window, estimate']) {
+      expect(card.textContent).toContain(w)
+    }
   })
 
   it('puts the cycle day on the day being edited, once, not on all 31', async () => {
