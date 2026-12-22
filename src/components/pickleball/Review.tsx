@@ -57,8 +57,12 @@ const RESOURCES = [
 
 // History row with in-place editing (BUJO-201): correct a mistyped score/format/
 // duration without delete-and-re-log.
-function PickleRow({ p, onSave, onDelete, partnerNames, venueNames }: {
+export function PickleRow({ p, onSave, onDelete, partnerNames, venueNames, tap = false }: {
   p: import('../../lib/types').PickleballSession
+  /** Round two's recent list: the closed row is ONE button (date, format and
+   *  the result in words) that opens the editor; Delete lives in the editor,
+   *  with the store's Undo. The record's list keeps its Edit and × row. */
+  tap?: boolean
   onSave: (patch: Partial<import('../../lib/types').PickleballSession>) => void
   onDelete: () => void
   /** Every partner and venue already logged, for the form's own dropdowns. */
@@ -121,10 +125,29 @@ function PickleRow({ p, onSave, onDelete, partnerNames, venueNames }: {
         <div className="flex gap-2">
           <Button variant="secondary" onClick={save} className="press-3d flex-1">Save</Button>
           <Button variant="secondary" onClick={() => setEditing(false)} className="press-3d flex-1">Cancel</Button>
+          {tap && (
+            /* No confirm: `removePickleball` goes through the store's
+               `removeWithUndo`, so the toast offers Undo for ten seconds. */
+            <Button variant="ghost" className="min-h-11 text-danger-text" onClick={onDelete}>Delete</Button>
+          )}
         </div>
       </li>
     )
   }
+  if (tap) return (
+    <li {...justCapturedProps(justNew)} className={justNew ? 'just-captured' : undefined}>
+      <button type="button" onClick={() => { setD(draftFrom(p)); setEditing(true) }}
+        className="flex min-h-14 w-full items-center justify-between gap-3 py-3 text-left">
+        <span className="min-w-0">
+          <span className="block text-body font-medium text-fg-1">{prettyDay(p.date)}</span>
+          <span className="block text-body text-fg-2 first-letter:uppercase">{p.format}{p.durationMin ? `, ${p.durationMin} min` : ''}{p.partner ? `, with ${p.partner}` : ''}</span>
+        </span>
+        <span className="shrink-0 rounded-pill bg-sec-soft px-3 py-1 text-label font-semibold text-sec-text">
+          {p.gamesWon || p.gamesLost ? `Won ${p.gamesWon}, lost ${p.gamesLost}` : 'No score'}
+        </span>
+      </button>
+    </li>
+  )
   return (
     <li {...justCapturedProps(justNew)} className={`group flex items-center justify-between gap-2 py-2 text-body ${justNew ? 'just-captured' : ''}`}>
       {/* `durationMin` was stored and never rendered, so a session logged by
