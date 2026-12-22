@@ -1,7 +1,9 @@
 import { lastSetFor, SPLITS } from '../../../lib/fitness'
 import type { ProgramDay } from '../../../lib/programs'
-import type { JournalData, Split } from '../../../lib/types'
+import type { JournalData, Settings, Split, Workout } from '../../../lib/types'
+import { activityForSplit } from '../../../domain/activities'
 import { newSetRow, type SetRow } from '../../gym/setRow'
+import { storedSets } from '../../gym/phone/strengthHelpers'
 
 /*
  * Program → Strength translations for logging a program day ON the Program
@@ -27,6 +29,38 @@ export function planRows(day: ProgramDay, data: JournalData): SetRow[] {
 export function splitForFocus(focus: string): Split {
   const f = focus.toLowerCase()
   return SPLITS.find((s) => s.id !== 'other' && f.includes(s.label.toLowerCase()))?.id ?? 'other'
+}
+
+/**
+ * What logging a program day stores, from the sets done: the strength
+ * session (`addWorkout`) and each lift's actual (`useProgram.logDay`). ONE
+ * source for the phone's Log and workout mode's Finish, so the two cannot
+ * store different things. Null when no set has a number.
+ *
+ * `held` is the phone's big timer: seconds per timed exercise.
+ */
+export function programSession(
+  s: { p: { name: string }; unit: string; week: number; cur: ProgramDay },
+  ticked: SetRow[],
+  o: { unit: string; settings: Pick<Settings, 'restByExercise' | 'restAfter11'>; date: string; held?: Record<string, number[]>; rpe?: string },
+): { workout: Omit<Workout, 'id'>; results: { i: number; actual: string }[] } | null {
+  const { sets, setRows } = storedSets(ticked, o.unit, o.settings)
+  if (sets.length === 0) return null
+  const split = splitForFocus(s.cur.focus)
+  const rpe = Number(o.rpe) || undefined
+  return {
+    workout: { date: o.date, activity: activityForSplit(split), split, sets, setRows, notes: `${s.p.name} · ${s.unit} ${s.week}, day ${s.cur.day}`, ...(rpe ? { rpe } : {}) },
+    // A timed row (a plank, the treadmill) has no reps or weight, so
+    // `actualOf` says nothing; its held seconds, or its ticked count, does.
+    // Without this a ticked "Finisher: Treadmill" never marked the day done.
+    results: s.cur.exercises
+      .map((e, i) => {
+        const mine = ticked.filter((r) => r.exercise === e.name)
+        const actual = actualOf(mine, o.unit) || o.held?.[e.name]?.map((x) => `${x} s`).join(', ') || (mine.length ? `${mine.length} ${mine.length === 1 ? 'set' : 'sets'}` : '')
+        return { i, actual }
+      })
+      .filter((x) => x.actual),
+  }
 }
 
 /** What was done, for the program's "actual" field: "60×8, 60×8" or "8, 8". */

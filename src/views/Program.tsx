@@ -3,9 +3,14 @@ import { Card } from '../components/ui'
 import { Button } from '../components/ui/button'
 import { PageLayout } from '../components/page'
 import { DayAnatomy, ExerciseList, ProgramMap, RestTimer, WeekTiles, useProgram } from '../components/program'
-import { useNav } from '../components/shell/nav'
 import { PageHeaderSlot } from '../components/shell/PageHeaderSlot'
-import { setPendingSession } from '../lib/pendingSession'
+import { WorkoutMode } from '../components/workout/WorkoutMode'
+import { programPlan, type LoggedSet } from '../components/workout/plan'
+import { programSession } from '../components/program/phone/programLog'
+import { newSetRow } from '../components/gym/setRow'
+import { useJournal } from '../store'
+import { notify } from '../lib/notify'
+import { todayISO } from '../lib/date'
 import { restSeconds } from '../lib/programs'
 import { useDevice } from '../components/shell/device'
 import { ProgramPhone } from '../components/program/phone/ProgramPhone'
@@ -40,7 +45,7 @@ import { ProgramPhone } from '../components/program/phone/ProgramPhone'
 const PROGRAM_PAGE = ['hyper12', 'trainer'] as const
 
 export function Program() {
-  const navigate = useNav()
+  const { data, addWorkout } = useJournal()
   const s = useProgram(PROGRAM_PAGE)
   const [allDays, setAllDays] = useState(false)
 
@@ -63,9 +68,44 @@ export function Program() {
   const phone = useDevice() === 'mobile'
   const restNode = rest && <RestTimer key={rest.id} seconds={rest.seconds} exercise={rest.exercise} onDismiss={() => setRest(null)} />
 
+  /* WORKOUT MODE (8.4), both devices. Each set writes what this page writes:
+     the set that finishes a lift ticks it (`toggleEx`, as Log set does), and
+     Finish or Leave saves the session through `programSession`, the phone's
+     Log path. So a day logged here is the day the page would have logged. */
+  const [working, setWorking] = useState(false)
+  const setsOf = (i: number) => Math.max(1, Number.parseInt(s.cur.exercises[i].sets, 10) || 1)
+  function save(rpe: string, log: LoggedSet[]) {
+    const ticked = log.map((l) => newSetRow({ exercise: s.cur.exercises[l.i].name, weight: l.weight, reps: l.reps, kind: 'working' }))
+    const session = programSession(s, ticked, { unit: data.settings.weightUnit, settings: data.settings, date: todayISO(), rpe })
+    if (session) {
+      addWorkout(session.workout)
+      s.logDay(session.results)
+      notify.success(`${s.cur.focus} logged`, `${log.length} ${log.length === 1 ? 'set' : 'sets'}.`)
+    }
+    setWorking(false)
+  }
+  if (working && s.cur.exercises.length) {
+    return (
+      <WorkoutMode
+        title={`${s.cur.focus}, day ${s.day}`}
+        exercises={programPlan(s.cur, data, s.curDone)}
+        unit={data.settings.weightUnit}
+        settings={data.settings}
+        onSet={(i, _set, count) => {
+          if (count < setsOf(i) || s.curDone[i]) return false
+          s.toggleEx(i)
+          return true
+        }}
+        onUndo={(i, ticked) => { if (ticked && s.curDone[i]) s.toggleEx(i) }}
+        onFinish={save}
+        onExit={(log) => save('', log)}
+      />
+    )
+  }
+
   /* A PHONE GETS ITS OWN PAGE (COD-461, COD-464): the program and the day as
      one bar, the day logged right here as set cards, no body map, no hand-off. */
-  if (phone) return <ProgramPhone s={s} onCheck={startRest} rest={restNode} />
+  if (phone) return <ProgramPhone s={s} onCheck={startRest} rest={restNode} onStart={() => setWorking(true)} />
 
   const left = s.totalDays - s.doneCount
   const status = `${s.cur.focus}, day ${s.day}. ${s.p.name}: ${s.stats.exercises} exercises, ${s.stats.sets} sets, ${left} training ${left === 1 ? 'day' : 'days'} left.`
@@ -75,12 +115,9 @@ export function Program() {
       <PageHeaderSlot
         status={status}
         action={
-          /* The logger lives on another tab, and its rows are local state,
-             so this hands the day's lifts over and follows them there. See
-             `lib/pendingSession`. */
-          <Button onClick={() => { setPendingSession(s.cur.exercises.map((e) => e.name)); navigate('gym') }}>
-            Start workout
-          </Button>
+          /* Workout mode, on this page (it used to hand the day's lifts to
+             Strength's logger through `lib/pendingSession`). */
+          <Button size="lg" onClick={() => setWorking(true)}>Start workout</Button>
         }
       />
       <PageLayout

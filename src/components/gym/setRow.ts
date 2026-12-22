@@ -53,3 +53,22 @@ export const newSetRow = (patch: Partial<SetRow> = {}): SetRow => ({
  */
 export const setLineOf = (r: { exercise: string; weight: string; reps: string }, unit: string): string =>
   `${r.exercise.trim()} 1x${r.reps || '?'} @ ${r.weight || '0'}${unit}`
+
+/**
+ * Strength's "save a set": fill the next PLANNED row of that exercise (a
+ * loaded routine's empty row) or add one. Returns which row it wrote, so
+ * workout mode's Undo can take exactly that set back (`unfillSet`). One rule
+ * for `LogSetCard`'s Save set and workout mode's Set done.
+ */
+export function fillSet(rs: SetRow[], set: { exercise: string; weight: string; reps: string }): { rows: SetRow[]; id: string; planned: boolean } {
+  const name = set.exercise.trim().toLowerCase()
+  const i = rs.findIndex((r) => r.exercise.trim().toLowerCase() === name && !r.weight.trim() && !r.reps.trim())
+  if (i >= 0) return { rows: rs.map((r, k) => (k === i ? { ...r, ...set } : r)), id: rs[i].id, planned: true }
+  const row = newSetRow(set)
+  // An untouched blank row is the logger's starting state, not a set.
+  return { rows: [...rs.filter((r) => r.exercise.trim() || r.weight.trim() || r.reps.trim()), row], id: row.id, planned: false }
+}
+
+/** `fillSet` taken back: a planned row is emptied again, an added one goes. */
+export const unfillSet = (rs: SetRow[], t: { id: string; planned: boolean }): SetRow[] =>
+  t.planned ? rs.map((r) => (r.id === t.id ? { ...r, weight: '', reps: '' } : r)) : rs.filter((r) => r.id !== t.id)

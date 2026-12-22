@@ -14,7 +14,7 @@ import type { JournalData } from '../../lib/types'
 import { cn } from '../../lib/cn'
 import { notify } from '../../lib/notify'
 import { Seg } from '../ui/seg'
-import { newSetRow, type SetRow } from './setRow'
+import { fillSet, type SetRow } from './setRow'
 import { PlateCalculator } from './PlateCalculator'
 
 const KINDS: { id: NonNullable<SetRow['kind']>; label: string }[] = [
@@ -83,12 +83,7 @@ export function LogSetCard({ data, rows, setRows, unit, recentExercises, onFinis
     }
     setErr('')
     const set = { exercise, weight: draft.weight, reps: draft.reps }
-    setRows((rs) => {
-      const i = rs.findIndex((r) => r.exercise.trim().toLowerCase() === exercise.toLowerCase() && !r.weight.trim() && !r.reps.trim())
-      if (i >= 0) return rs.map((r, k) => (k === i ? { ...r, ...set } : r))
-      // An untouched blank row is the logger's starting state, not a set.
-      return [...rs.filter((r) => r.exercise.trim() || r.weight.trim() || r.reps.trim()), newSetRow(set)]
-    })
+    setRows((rs) => fillSet(rs, set).rows)
     onRest(exercise, restFor({ exercise, reps: draft.reps, kind: 'working' }, data.settings))
   }
 
