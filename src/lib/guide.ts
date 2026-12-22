@@ -234,7 +234,7 @@ export const ENTRIES: Partial<Record<ViewId, GuideEntry>> = {
       'The tabs hold the charts by subject: Mood and sleep, Habits, Training, Tasks and Records.',
       'Read the correlation matrix on Mood and sleep. A weak cell is a result: "sleep does nothing for my mood" is exactly what a list of strong correlations can never tell you.',
       'A finding says "goes with", never "causes". Two things moving together is not proof that one drives the other.',
-      'Run the weekly review once a week: migrate, review, reflect, in that order.',
+      'Run the weekly review once a week: how the week went, one thing for next week, one line about what to change.',
     ],
     keywords: ['findings', 'overview', 'streaks', 'weekly review', 'correlation', 'charts', 'analytics', 'heatmap', 'scatter', 'radar', 'year in pixels', 'stats', 'index', 'reflection'],
   },
@@ -500,7 +500,7 @@ export const TUTORIALS: Tutorial[] = [
       {
         title: 'On day seven, run the Weekly Review',
         body: [
-          'Insights → Weekly Review walks you through migrate → review → reflect.',
+          'Insights, Start weekly review: how the week went, one thing for next week, one line about what to change.',
           'This is the step that turns a pile of entries into something you have actually read.',
         ],
         to: 'insights',
