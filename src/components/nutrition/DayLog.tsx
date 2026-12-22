@@ -86,7 +86,7 @@ export function DayLog({ date, today, foods, onEdit, onRemove, onServings }: {
                   {(f.servings ?? 1) > 1 && (
                     <Button
                       variant="ghost"
-                      size="icon-sm"
+                      size="icon-lg"
                       aria-label={`One fewer serving of ${f.name}`}
                       title={`One fewer serving of ${f.name}`}
                       onClick={() => onServings(f, (f.servings ?? 1) - 1)}
@@ -97,19 +97,19 @@ export function DayLog({ date, today, foods, onEdit, onRemove, onServings }: {
                   )}
                   <Button
                     variant="ghost"
-                    size="icon-sm"
+                    size="icon-lg"
                     aria-label={`One more serving of ${f.name}`}
                     title={`One more serving of ${f.name}`}
                     onClick={() => onServings(f, (f.servings ?? 1) + 1)}
                   >+</Button>
                   <span className="num text-label text-fg-2">{f.kcal} kcal</span>
                   {/* COD-479: quiet, one icon among the row's controls. */}
-                  <VideoLink name={f.name} query={recipeQuery(f.name)} label="" quiet className="min-h-7 min-w-7 justify-center" />
+                  <VideoLink name={f.name} query={recipeQuery(f.name)} label="" quiet className="min-h-11 min-w-11 justify-center" />
                   {/* Edit before delete, and both named: "Remove" alone would
                       give a screen reader eleven identical controls. */}
                   <Button
                     variant="ghost"
-                    size="icon-sm"
+                    size="icon-lg"
                     aria-label={`Edit ${f.name}`}
                     title={`Edit ${f.name}`}
                     onClick={() => setEditing(f.id)}
@@ -118,7 +118,7 @@ export function DayLog({ date, today, foods, onEdit, onRemove, onServings }: {
                   </Button>
                   <Button
                     variant="ghost"
-                    size="icon-sm"
+                    size="icon-lg"
                     aria-label={`Remove ${f.name}`}
                     title={`Remove ${f.name}`}
                     onClick={async () => {

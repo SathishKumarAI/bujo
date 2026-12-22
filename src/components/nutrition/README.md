@@ -10,7 +10,9 @@ owns the handlers; the arithmetic lives in `src/lib/` (`foods.ts`,
 |---|---|
 | The phone page: scoreboard, food rows, the Add-food sheet | `NutritionPhone.tsx` |
 | What was logged today, edit, servings, remove | `DayLog.tsx` |
-| The day's macro bar and rings | `DayCards.tsx` |
+| Your usual as tiles (desktop) | `UsualTiles.tsx` |
+| Left today: calories left, protein, carbs and fat rings (desktop) | `LeftToday.tsx` |
+| The day's macro bar (behind Trends and patterns) | `DayCards.tsx` |
 | Picking a food from the library or your usual | `FoodPicker.tsx` |
 | Searching Open Food Facts or USDA (off until switched on) | `FoodSearch.tsx` |
 | A food of your own, typed from a label | `CustomFood.tsx` |

@@ -4,14 +4,15 @@ import { prettyDay, todayISO } from '../lib/date'
 import { uid } from '../lib/storage'
 import { useConfirm } from '../components/ConfirmDialog'
 import { notify } from '../lib/notify'
-import { ForkKnife, Gauge, NotePencil, Plus, Target, Trophy } from '@/components/icons'
 import { Button } from '../components/ui/button'
-import { Input } from '../components/ui'
-import { Ring } from '../components/ui/ring'
-import { ActHide, ActStrip, DisclosureRow, EmptyFrame, PageLayout, useActColumn, NextStepBlock } from '../components/page'
+import { Card, Input } from '../components/ui'
+import { DisclosureRow, EmptyFrame, PageLayout } from '../components/page'
+import { MoreLink } from '../components/page/MoreLink'
+import { PageHeaderSlot } from '../components/shell/PageHeaderSlot'
+import { UsualTiles } from '../components/nutrition/UsualTiles'
+import { LeftToday } from '../components/nutrition/LeftToday'
 import { SAMPLE_DAY, sumFoods, withFoodAdded, withFoodEdited, withFoodRemoved, withFoodServings, type CustomFood, type Food } from '../lib/foods'
 import type { LoggedFood } from '../lib/types'
-import { onRaised } from '../lib/colors'
 import { FoodSearch } from '../components/nutrition/FoodSearch'
 import { MacroBar } from '../components/nutrition/DayCards'
 import { FoodPicker } from '../components/nutrition/FoodPicker'
@@ -21,7 +22,7 @@ import { RecipeForm } from '../components/nutrition/RecipeForm'
 import { NutritionReview } from '../components/nutrition/Review'
 import { NUTRITION_PANELS } from '../components/nutrition/panels'
 import { NutritionPhone } from '../components/nutrition/NutritionPhone'
-import { MACROS, inTargetStreak, nextStep, targetsOf, type Targets } from '../lib/nutritionReview'
+import { MACROS, inTargetStreak, targetsOf, type Targets } from '../lib/nutritionReview'
 import { togglePin, usualFoods } from '../lib/usualFoods'
 import { useStickyState } from '../lib/useStickyState'
 import { useDevice } from '../components/shell/device'
@@ -36,14 +37,12 @@ import { DayStrip } from '../components/ui/dayStrip'
  * meant its date silently followed whatever day the *workout form* was set to,
  * so logging yesterday's run moved today's food.
  *
- * Zone 1  orient — the day being logged, calories and protein against target.
- * Zone 2  act    — add a food, or set the numbers directly.
- * Zone 3  review — summary, the macro bar against target, recent days.
- *
- * Signature visual: the stacked macro bar. Totals alone cannot answer the only
- * question this page exists for — 2,000 calories at 30% protein and 2,000 at
- * 10% are the same number and completely different days — so the visual
- * encodes the ratio, with the target ratio drawn behind it to compare against.
+ * Desktop (round two, 2026-12-22): the colored header carries the day's
+ * calorie verdict; the left column is Your usual as tiles, the search and one
+ * link to your own food, a recipe or the day's totals; the right column is
+ * Left today (calories, then protein, carbs and fat rings) and the day's log.
+ * Trend and patterns sit behind one link under them. A phone keeps
+ * `NutritionPhone`.
  */
 
 /**
@@ -97,13 +96,6 @@ function calorieState(kcal: number, target: number): { color: string; line: stri
   return { color: 'green', line: `${target - kcal} kcal left today.` }
 }
 
-function floorTone(value: number, target: number): string {
-  if (value === 0) return 'overlay0'
-  if (value >= target) return 'green'
-  if (value >= target * 0.6) return 'yellow'
-  return 'peach'
-}
-
 export function Nutrition() {
   const { data, setMetric, setSettings } = useJournal()
   const confirm = useConfirm()
@@ -114,19 +106,15 @@ export function Nutrition() {
   const targets = targetsOf(data.settings)
   const setTargets = (patch: Partial<Targets>) =>
     setSettings({ nutritionTargets: { ...(data.settings.nutritionTargets ?? {}), ...patch } })
-  /* Which review row is open, and the act column's open/shut. Both sticky, and
-     both owned here: the row because zone 1's sentence points into it, the
-     column because `PageLayout` has to know (shut, zone 2 becomes a 40px rail
-     and the review takes its width). */
+  /* Which review row is open. Sticky, so the row you read on Sunday is the
+     row you get back. */
   const [panel, setPanel] = useStickyState<string>('nutrition.panel', 'today', NUTRITION_PANELS.map((p) => p.id))
-  const logCol = useActColumn('nutrition')
   // A phone gets its own drawing (`NutritionPhone`): a scoreboard, food as
   // rows and Add in a dock — returned below, after every hook.
   const phone = useDevice() === 'mobile'
 
   const m = data.metrics.find((x) => x.date === date)
   const kcal = m?.calories ?? 0
-  const protein = m?.protein ?? 0
   const totalG = MACROS.reduce((s, x) => s + (m?.[x.key] ?? 0), 0)
 
   /**
@@ -214,8 +202,7 @@ export function Nutrition() {
    */
   const usual: Food[] = usualFoods(data, { today, extra: mine })
 
-  /* The one sentence at the top, and the streak under the rings. */
-  const step = nextStep(data, { date, targets, today })
+  /* The streak, said in the header. */
   const streak = inTargetStreak(data, targets, today)
 
   const totalsFold = (
@@ -311,180 +298,79 @@ export function Nutrition() {
     )
   }
 
-  return (
+  /* THE DESKTOP, round two (2026-12-22): the colored header says where the
+     day stands; "Your usual" as tiles and the search on the left, what is
+     left today and what was logged on the right; the review behind one link.
+     The act column and its hide strip went: the page is one screen of cards
+     now, so there is nothing to put away. */
+  const verdict = calorieState(kcal, targets.calories)
+  return (<>
+    <PageHeaderSlot status={streak > 1 ? `${verdict.line} ${streak} days in a row inside target.` : verdict.line} />
     <PageLayout
       tier={1180}
+      stacked
       zone1={
-        /* ONE BLOCK, with the sentence above the rings.
-
-           Two rings and a remainder line answer "how am I doing"; nothing on
-           this page answered "what now", which `docs/PAGE-ROLLOUT.md` named as
-           its first missing piece ("no sentence at all, not even a StatBar").
-           `nextStep` is the priority list in `lib/nutritionReview.ts` and it is
-           total, so this never renders as a hole.
-
-           COLOUR MEANS URGENCY HERE AND NOTHING ELSE — in the left edge and the
-           icon, with `fg-1` text. An accent as text on a wash of itself is the
-           calibration trap in CLAUDE.md.
-
-           A BUTTON when a row holds the detail, a paragraph when none does. */
-        <div className="@container/orient rounded-card border border-line bg-ink-0 p-3">
-          {(() => {
-            const tone = { first: 'mauve', untracked: 'yellow', over: 'peach', protein: 'teal', left: 'green', done: 'green' }[step.id]
-            const StepIcon = { first: Plus, untracked: NotePencil, over: Gauge, protein: Target, left: ForkKnife, done: Trophy }[step.id]
-            return (
-              <NextStepBlock
-                text={step.text}
-                tone={tone}
-                icon={StepIcon}
-                destination={step.group ? NUTRITION_PANELS.find((g) => g.id === step.group)?.label : undefined}
-                onPick={step.group ? () => setPanel(step.group!) : undefined}
-              />
-            )
-          })()}
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-            <Ring
-              value={Math.min(kcal, targets.calories)}
-              max={targets.calories}
-              display={kcal}
-              size={104}
-              stroke={9}
-              color={calorieState(kcal, targets.calories).color}
-              label={`of ${targets.calories} kcal`}
-            />
-            <Ring
-              value={Math.min(protein, targets.protein)}
-              max={targets.protein}
-              display={protein}
-              size={78}
-              stroke={7}
-              color={floorTone(protein, targets.protein)}
-              label={`of ${targets.protein} g protein`}
-            />
-            <div className="min-w-0 flex-1 space-y-1">
-              <p className="text-body text-fg-1">{date === today ? 'Today' : prettyDay(date)}</p>
-              <p className="text-label text-fg-2">{calorieState(kcal, targets.calories).line}</p>
-              {streak > 1 && (
-                <p className="text-label" style={{ color: onRaised('green') }}>
-                  {streak} days in a row inside target
-                </p>
-              )}
+        <div className="@container/nut">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-5 @min-[52rem]/nut:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+            <div className="flex min-w-0 flex-col gap-5">
+              <Card hideInfo title="Your usual" right={<span className="text-body text-fg-2">Calories per serving</span>}>
+                {/* The day the taps land on. Each day says its calories, so
+                    a missed day shows before you pick it. */}
+                <DayStrip value={date} onChange={setDate} today={today} label="Day to log"
+                  mark={(d) => { const c = data.metrics.find((x) => x.date === d)?.calories ?? 0; return c ? <>{c >= 1000 ? `${(c / 1000).toFixed(1)}k` : c}<span className="sr-only"> kcal</span></> : null }} />
+                <div className="mt-4"><UsualTiles foods={usual} onAdd={addFood} /></div>
+                <section className="@container/act mt-5 flex flex-col gap-3">
+                  {/* Search, your own foods and the two libraries. "Your
+                      usual" is the tiles above, so the picker leaves it out. */}
+                  <FoodPicker mine={mine} onAdd={addFood} />
+                  {/* Renders nothing until food lookup is switched on in Settings. */}
+                  <FoodSearch onAdd={addFood} />
+                  {/* Three rarely used forms behind ONE link (the brief:
+                      "Custom food, recipes and daily totals share one link"). */}
+                  <MoreLink label="Add your own food, recipe or totals" openLabel="Hide your own food, recipe and totals">
+                    <CustomFoodForm onAdd={addCustomFood} />
+                    <RecipeForm mine={mine} onAdd={addCustomFood} />
+                    {totalsFold}
+                  </MoreLink>
+                </section>
+              </Card>
+              {/* The day read back, with edit, servings and remove. */}
+              <Card hideInfo title="What you ate">
+                {(m?.foodLog?.length ?? 0) > 0
+                  ? <DayLog date={date} today={today} foods={m?.foodLog ?? []} onEdit={editFood} onRemove={removeFood} onServings={setServings} />
+                  : <p className="text-body text-fg-2">Nothing logged yet. Tap a food you usually eat.</p>}
+              </Card>
+            </div>
+            <div className="flex min-w-0 flex-col gap-5">
+              <Card hideInfo title={date === today ? 'Left today' : `Left on ${prettyDay(date)}`}>
+                <LeftToday metric={m} targets={targets} />
+                <p className="mt-4 text-body text-fg-2">Protein is a floor. Carbs and fat are limits.</p>
+              </Card>
             </div>
           </div>
         </div>
       }
-      actTop
-      onSplitChange={logCol.onSplitChange}
-      actShut={logCol.shut}
-      zone2={logCol.shut ? (
-        /* THE ACT COLUMN, PUT AWAY. Measured before: **868px** at 1440 and
-           **2258px on a phone**, of which the two food chip rows were most —
-           forty-nine chips above a 889px record. `useActColumn` also carries
-           the rule nobody guesses: stacked, it starts SHUT, so a phone opens on
-           the day rather than a screen and a half of chips. */
-        <ActStrip
-          label="Log what you ate"
-          summary={kcal > 0 ? `${kcal} kcal logged · ${m?.foodLog?.length ?? 0} items` : 'Nothing logged yet'}
-          onOpen={logCol.open}
-        />
-      ) : (
-        <section className="@container/act flex flex-col gap-3">
-          {/* THE TITLE IS THE TOGGLE.
-              Asked for as "if I click on Log what you ate, that should hide it
-              and also show me that". The caret alone is a 28px target for a
-              thing the whole header is about, and a heading that looks
-              pressable and is not is worse than one that does nothing — so the
-              heading IS the button, with `aria-expanded` saying which way it
-              goes and the caret kept as the affordance that says so visually. */}
-          {/* THE HEADING IS A HEADING AGAIN, and the way out is `ActHide`.
-              It was the title ITSELF — a whole-width button painting "Tap to
-              hide" — which solved discoverability (the comment it replaces is
-              right that a heading secretly acting as a button is a feature
-              nobody finds) and solved it differently from the four other
-              shapes the same gesture had across nine pages. `ActHide` keeps
-              the painted word and the caret, and makes the control the same
-              object everywhere. */}
-          <div className="flex items-baseline justify-between gap-2">
-            <h2 className="text-heading font-medium text-fg-1">Log what you ate</h2>
-            <ActHide what="the log" onHide={logCol.close} />
-          </div>
-
-          {/* The shared week strip (the phone's top-bar days, drawn inline):
-              each day says its calories, so a missed day shows before you
-              pick it. Replaced a bare date input. */}
-          <DayStrip value={date} onChange={setDate} today={today} label="Day to log"
-            mark={(d) => { const c = data.metrics.find((x) => x.date === d)?.calories ?? 0; return c ? <>{c >= 1000 ? `${(c / 1000).toFixed(1)}k` : c}<span className="sr-only"> kcal</span></> : null }} />
-
-          {/* A native <select> of forty options was the page's whole "add a
-              food" flow: open, scroll, choose, then reach for a separate
-              disabled button. Four interactions, and the kcal — the only thing
-              that distinguishes two options — sat inside the option text where
-              nothing could compare them.
-
-              `ChipPick` is the control this app already uses for a quick
-              choice, and it carries the pill radius, the rest fill, the
-              selected state and a real <fieldset>/<legend>. Picking a chip
-              commits immediately, so the Add button and its greyed-out state
-              and the paragraph explaining the greyed-out state all go away.
-
-              The calorie band is drawn *inside* the chip label as a dot, not
-              passed as ChipPick's `tone` — that prop is per-group, and a shared
-              primitive does not get a new per-option API for one call site. */}
-          {/* One picker: a search over all of them, then Your usual, Yours,
-              and the two cuisines — each capped with an honest affordance. */}
-          <FoodPicker usual={usual} mine={mine} onAdd={addFood} />
-
-          {/* Renders nothing until food lookup is switched on in Settings. */}
-          <FoodSearch onAdd={addFood} />
-
-          {/* A food the library has never heard of, kept for next time. */}
-          <CustomFoodForm onAdd={addCustomFood} />
-
-          {/* A food built from foods: logged as one portion, kept as a chip. */}
-          <RecipeForm mine={mine} onAdd={addCustomFood} />
-
-          {totalsFold}
-        </section>
-      )}
       zone3={
-        <NutritionReview
-          panel={panel}
-          onPanel={setPanel}
-          date={date}
-          onDate={setDate}
-          targets={targets}
-          onTargets={setTargets}
-          dayLog={
-            /* THE LOG LIVES IN *TODAY*, NOT IN THE ACT.
-               Asked for as "show me log today, right side or inside today —
-               why do I need to scroll down?… I want to show that in the today,
-               right before the macro split, so that I can edit them based upon
-               my requirements". Correct: it is a read-back of the day with
-               corrections on it, which is review work, and in the act it sat
-               below a picker, a search and a legend — the furthest thing from
-               the chip you just tapped. In the Today row it is the first thing
-               under the heading, and the act gets shorter for it.
-
-               `DayLog` carries the inline editor, the servings control and the
-               confirmation that names the food. */
-            <DayLog
-              date={date}
-              today={today}
-              foods={m?.foodLog ?? []}
-              onEdit={editFood}
-              onRemove={removeFood}
-              onServings={setServings}
-            />
-          }
-          macroBar={
-            <section>
-              <h3 className="mb-1 border-b border-line pb-1 text-label text-fg-2">Macro split against target</h3>
-              <MacroBar metric={m} totalG={totalG} targets={targets} />
-              {totalG === 0 && <EmptyFrame>Add a food to see the day's ratio.</EmptyFrame>}
-            </section>
-          }
-        />
+        /* Trend, patterns, the macro split and the targets: read on a
+           Sunday, not while choosing lunch, so they sit behind one link. */
+        <MoreLink label="Trends and patterns" openLabel="Hide trends and patterns" className="mt-2">
+          <NutritionReview
+            panel={panel}
+            onPanel={setPanel}
+            date={date}
+            onDate={setDate}
+            targets={targets}
+            onTargets={setTargets}
+            macroBar={
+              <section>
+                <h3 className="mb-1 border-b border-line pb-1 text-label text-fg-2">Macro split against target</h3>
+                <MacroBar metric={m} totalG={totalG} targets={targets} />
+                {totalG === 0 && <EmptyFrame>Add a food to see the day's ratio.</EmptyFrame>}
+              </section>
+            }
+          />
+        </MoreLink>
       }
     />
-  )
+  </>)
 }
