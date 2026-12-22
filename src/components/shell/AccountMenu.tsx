@@ -1,5 +1,5 @@
 import { autoSyncEnabled } from '../../lib/syncSecret'
-import { ArrowCounterClockwise, Command, Gear, Minus, Plus, Question, ShareNetwork, UserCircle, ChatCenteredDots} from '@/components/icons'
+import { ArrowCounterClockwise, Command, Gear, Question, UserCircle } from '@/components/icons'
 import { Icon } from '@/components/Icon'
 import { Button } from '../ui/button'
 import {
@@ -8,13 +8,10 @@ import {
 } from '../ui/dropdown-menu'
 import { PageHelpItems } from './topbar/HelpMenu'
 import { useSuggestionCount } from './topbar/useSuggestionCount'
-import { FeedbackButton } from '../feedback/FeedbackButton'
-import { useState } from 'react'
 import { useJournal } from '../../store'
 import { useAuthUser } from '../../lib/authUser'
 import { useAccountStatus } from '../../lib/accountStatus'
 import { identityOf, phaseCopy } from '../../lib/account'
-import { notify } from '../../lib/notify'
 import type { ViewId } from './viewChrome'
 
 /**
@@ -46,9 +43,10 @@ import type { ViewId } from './viewChrome'
  * options instead of four bare labels. A setting with two homes drifts; this
  * one had drifted before anyone noticed.
  *
- * Zoom stays, and is not the same control as Settings' "Text size": zoom is a
- * live nudge of the whole page, `fontScale` is a typographic preference that
- * leaves charts alone. Two names for two things.
+ * **Share app, Send feedback and Zoom are not here either** (round two: they
+ * "belong in Settings"). Share and feedback are the foot of every Settings tab
+ * (`settings/SettingsFoot.tsx`); zoom is Settings, Appearance, Text size, with
+ * a reset there for a journal that still carries an old `zoom`.
  *
  * The label deliberately says "This device only" rather than anything about
  * safety: sync being off is a fact about where the data is, not a claim about
@@ -75,8 +73,7 @@ export function AccountMenu({
    */
   side?: 'bottom' | 'right'
 }) {
-  const [feedbackOpen, setFeedbackOpen] = useState(false)
-  const { data, setSettings, undo, redo, canUndo, canRedo } = useJournal()
+  const { data, undo, redo, canUndo, canRedo } = useJournal()
   const profile = data.settings.profile
   const syncing = autoSyncEnabled()
   const { user } = useAuthUser()
@@ -105,19 +102,9 @@ export function AccountMenu({
   const syncLine = user
     ? sentence(phaseCopy(status.phase, status.lastSyncedAt).short)
     : syncing ? 'Syncing with your passphrase' : 'This device only'
-  const zoom = data.settings.zoom ?? 1
   const suggestions = useSuggestionCount()
-  const clamp = (z: number) => Math.min(1.5, Math.max(0.7, Math.round(z * 100) / 100))
-
-  function share() {
-    navigator.clipboard
-      ?.writeText(window.location.origin)
-      .then(() => notify.success('Link copied', 'Share it with anyone — it carries no data of yours.'))
-      .catch(() => notify.error('Could not copy the link'))
-  }
 
   return (
-    <>
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         {/* THE BADGE'S NUMBER HAS TO BE IN THE ACCESSIBLE NAME.
@@ -136,7 +123,7 @@ export function AccountMenu({
             on the span would satisfy the rule by deleting the information. */}
         <Button
           variant="ghost"
-          size="icon-sm"
+          size="icon"
           aria-label={suggestions > 0 ? `Account and app menu · ${suggestions} suggestions` : 'Account and app menu'}
           title={`Account, ${label}`}
           className="relative"
@@ -181,9 +168,6 @@ export function AccountMenu({
         <DropdownMenuItem onClick={() => onNavigate('settings')}>
           <Icon as={UserCircle} size="sm" className="mr-2" /> {setUp ? 'Account & sync' : 'Set up this journal'}
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={share}>
-          <Icon as={ShareNetwork} size="sm" className="mr-2" /> Share app
-        </DropdownMenuItem>
         <DropdownMenuSeparator />
 
         <DropdownMenuItem onClick={onCommand}>
@@ -217,10 +201,6 @@ export function AccountMenu({
             </DropdownMenuItem>
           </DropdownMenuSubContent>
         </DropdownMenuSub>
-
-        <DropdownMenuItem onClick={() => setFeedbackOpen(true)}>
-          <Icon as={ChatCenteredDots} size="sm" className="mr-2" /> Send feedback
-        </DropdownMenuItem>
         <DropdownMenuSeparator />
 
         <DropdownMenuItem disabled={!canUndo} onClick={undo}>
@@ -229,41 +209,7 @@ export function AccountMenu({
         <DropdownMenuItem disabled={!canRedo} onClick={redo}>
           <Icon as={ArrowCounterClockwise} size="sm" className="mr-2 -scale-x-100" /> Redo
         </DropdownMenuItem>
-        <DropdownMenuSeparator />
-
-        {/* One row, not three. Zoom is a nudge you make twice and then never
-            again, and it was spending three of this menu's thirteen slots —
-            the panel measured 558px tall, 66% of an 849px window. A stepper is
-            the shape this control actually is: two steps and the current value
-            between them, which doubles as the reset.
-
-            Not `DropdownMenuItem`s: an item closes the menu on select, so
-            stepping twice meant reopening the menu in between. Plain buttons
-            inside the panel, and the row stops the menu closing on click. */}
-        <div className="flex items-center justify-between px-2 py-1.5" onClick={(e) => e.stopPropagation()}>
-          <span className="text-body text-fg-1">Zoom</span>
-          <span className="inline-flex items-center gap-1">
-            <Button variant="ghost" size="icon-sm" aria-label="Zoom out" onClick={() => setSettings({ zoom: clamp(zoom - 0.1) })}>
-              <Icon as={Minus} size="sm" />
-            </Button>
-            <button
-              className="min-w-14 rounded-control px-1 py-0.5 text-label text-fg-2 tabular-nums hover:text-fg-1"
-              onClick={() => setSettings({ zoom: 1 })}
-              aria-label={`Reset zoom, currently ${Math.round(zoom * 100)} percent`}
-            >
-              {Math.round(zoom * 100)}%
-            </button>
-            <Button variant="ghost" size="icon-sm" aria-label="Zoom in" onClick={() => setSettings({ zoom: clamp(zoom + 0.1) })}>
-              <Icon as={Plus} size="sm" />
-            </Button>
-          </span>
-        </div>
       </DropdownMenuContent>
     </DropdownMenu>
-    {/* Outside the menu on purpose: a dropdown unmounts its content on select,
-        and a dialog mounted inside it would be torn down in the same tick it
-        was asked to open. */}
-    <FeedbackButton open={feedbackOpen} onOpenChange={setFeedbackOpen} />
-    </>
   )
 }
