@@ -1,6 +1,6 @@
 export type ViewId =
   | 'today' | 'monthly' | 'trackers' | 'fitness' | 'nutrition' | 'gym' | 'program' | 'pullups' | 'pickleball' | 'homeworkout' | 'challenges' | 'focus'
-  | 'plan' | 'collections' | 'reading' | 'goals' | 'insights' | 'insights-mood' | 'insights-habits' | 'insights-body' | 'insights-tasks' | 'insights-records' | 'cycle' | 'recovery' | 'coaching' | 'mindset' | 'help' | 'settings' | 'kitchen-sink'
+  | 'plan' | 'collections' | 'reading' | 'goals' | 'insights' | 'insights-mood' | 'insights-habits' | 'insights-body' | 'insights-tasks' | 'insights-records' | 'cycle' | 'recovery' | 'coaching' | 'mindset' | 'history' | 'guides' | 'help' | 'settings' | 'kitchen-sink'
 
 export interface ViewChrome {
   title: string
@@ -47,6 +47,11 @@ export const VIEW_CHROME: Record<ViewId, ViewChrome> = {
   recovery: { title: 'Recovery', subtitle: 'Streak, urges & resilience', help: 'An opt-in abstinence streak: current streak, personal best, milestones, an urge-surfing counter, and a judgement-free relapse log. Stays entirely on your device.' },
   mindset: { title: 'Mindset', subtitle: 'Train your thinking style', help: 'A toolkit for your mental game and thinking style, app-wide (not just sport). Browse principles across focus, resilience, growth, composure, confidence, discipline and connection; pick a few to actively work on and jot how you’ll apply each. Build the habit of thinking well.' },
   coaching: { title: 'Coaching', subtitle: 'Pickleball academy · beginner to pro', help: 'A full pickleball coaching curriculum, not just tracking: a 12-week beginner→4.0 program with a day-by-day practice schedule, a skill ladder (2.0→4.5+), a drill library by skill, and a mental-game track to build the right mindset. Start the program to track your week.' },
+  /* Round two redesign 8.6: one history for every sport, one shelf for every
+     guide. Body pages reached from the training row (`TrainRow`), the phone's
+     Body strip and "Help with this page", not header tabs (`sections.ts`). */
+  history: { title: 'Training history', subtitle: 'Every sport in one list', help: 'Every training session you logged, from every page, newest first: strength, cardio, pull-ups, home workouts and pickleball. Pick a kind and a window. Open a row to correct it with the same editor its own page uses.' },
+  guides: { title: 'Guides', subtitle: 'Everything to read, in one place', help: 'Every guide and library in the app on one shelf: the pull-up manual, the home workout movements, the pickleball academy, the exercise lookup, the cycle manual, recovery techniques and the mindset library. Search them, and open one where it lives.' },
   help: { title: 'Help', subtitle: 'Guide & bullet legend', help: 'The in-app guide to every feature, written in plain language · a lighter companion to the full Feature Guide in the docs.' },
   'kitchen-sink': { title: 'Kitchen sink', subtitle: 'Every primitive, variant and state', help: 'A design-system review page: the type scale, foreground tiers, surfaces, every button variant and size, inputs, data displays and container tiers, all on one screen. Not linked from the nav — reach it with ?view=kitchen-sink.' },
   settings: { title: 'Settings', subtitle: 'Changes save as you make them', help: 'One place for everything about this journal rather than about a page. Account · sign in with Google, your local name, what the app tracks about you, units. Sync & privacy · the end-to-end encrypted passphrase, the passcode lock, and what is never uploaded. Appearance · theme, paper, handwriting, accent. Data · the storage meter, every export, and erase. The separate Account page was retired into the first tab — see docs/AUTH.md.' },

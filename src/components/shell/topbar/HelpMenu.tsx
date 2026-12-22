@@ -3,6 +3,7 @@ import { Icon } from '@/components/Icon'
 import { DropdownMenuItem, DropdownMenuSeparator } from '../../ui/dropdown-menu'
 import { useJournal } from '../../../store'
 import { recommendations } from '../../../lib/recommend'
+import { openView } from '../../../lib/deepLink'
 import { VIEW_CHROME, type ViewId } from '../viewChrome'
 
 /**
@@ -43,7 +44,9 @@ export function PageHelpItems({ view, onNavigate }: { view: ViewId; onNavigate: 
             <p className="mb-1 text-body font-medium text-foreground">{chrome.title}</p>
             <p className="text-label leading-relaxed text-fg-2">{chrome.help}</p>
           </div>
-          <DropdownMenuItem onClick={() => onNavigate('help')} className="text-label text-blue">Open the full guide →</DropdownMenuItem>
+          {/* Guides, opened at this page (round two: "Help with this page" →
+              Guides at the right topic). `Help & guide` below still opens Help. */}
+          <DropdownMenuItem onClick={() => openView(onNavigate, 'guides', { topic: view })} className="text-label text-blue">Guides for this page →</DropdownMenuItem>
         </>
       )}
       {recs.length > 0 && (

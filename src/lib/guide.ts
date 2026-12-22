@@ -247,6 +247,24 @@ export const ENTRIES: Partial<Record<ViewId, GuideEntry>> = {
     ],
     keywords: ['bodyweight', 'no equipment', 'home', 'calisthenics', 'demos'],
   },
+  history: {
+    why: 'Five pages each kept their own list of past sessions, so "what did I do last week" meant visiting five pages.',
+    how: [
+      'Pick a kind under Show, or leave All training to see every sport together.',
+      'Pick a window under When; All time shows everything you ever logged.',
+      'Open a row to correct it. The editor is the one its own page uses, so a fix here is the same fix there.',
+    ],
+    keywords: ['past', 'sessions', 'log', 'record', 'edit', 'correct', 'workouts'],
+  },
+  guides: {
+    why: 'The manuals were tabs inside six different pages, so finding how to do a dead hang meant knowing it lived under Pull-ups.',
+    how: [
+      'Type one word in Search: a shot, a movement, a technique.',
+      'Open a guide and it opens where it lives, at the right chapter.',
+      'From any page, Help with this page in the account menu opens this shelf with that page first.',
+    ],
+    keywords: ['manual', 'library', 'reference', 'how to', 'form', 'drills', 'movements', 'help'],
+  },
   settings: {
     why: 'Everything about this journal rather than about a page: who it belongs to, whether it leaves this device, how it looks, and how to get it out. Nothing else in this app matters if you have not exported a backup.',
     how: [

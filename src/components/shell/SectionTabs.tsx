@@ -108,7 +108,7 @@ export function SectionTabs({
   const training = all.some((t) => t.view === view && (t.train || t.viaPickleball))
   const tabs = banner
     ? all.flatMap((t, i) => {
-        if (t.viaPickleball) return []
+        if (t.viaPickleball || t.viaTraining) return []
         if (!t.train) return [t]
         if (all.findIndex((x) => x.train) !== i) return []
         return [{ ...t, view: training ? view : lastTrainView(), label: 'Train' }]

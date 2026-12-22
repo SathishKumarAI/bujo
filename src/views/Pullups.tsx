@@ -1,4 +1,5 @@
 import { useStickyState } from '../lib/useStickyState'
+import { useGuideArrival } from '../lib/useGuideArrival'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowCounterClockwise, Barbell } from '@/components/icons'
 import { Icon } from '@/components/Icon'
@@ -93,7 +94,8 @@ export function Pullups() {
      sticky key `Review` reads, so "History and calendar" can open it there. */
   const prog = useProgram('pullup-zero')
   const [logOpen, setLogOpen] = useState(false)
-  const [guides, setGuides] = useState(false)
+  // Open on arrival from Guides (`?guide=1`, `lib/guides.ts`).
+  const [guides, setGuides] = useState(useGuideArrival('pullup-guides'))
   const [allDays, setAllDays] = useState(false)
   const [, setChapter] = useStickyState<string>('pullups.chapter', 'formats', PU_PANELS.map((c) => c.id))
 

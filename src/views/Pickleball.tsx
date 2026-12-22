@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useGuideArrival } from '../lib/useGuideArrival'
 import { useJournal } from '../store'
 import { Button } from '../components/ui/button'
 import { RevealLink, TrainCard, TrainGrid } from '../components/page/TrainCard'
@@ -49,7 +50,8 @@ export function Pickleball() {
   const [panel, setPanel] = useStickyState<string>(
     'pickleball.group', 'sessions', PB_PANELS.map((p) => p.id),
   )
-  const record = useReveal(false)
+  // Open on arrival from Guides or History's questions (`?guide=1`).
+  const record = useReveal(useGuideArrival())
 
   /* Partner and place, ordered by last used, then most used: the court you
      played at last night comes before one you stopped going to in June. */

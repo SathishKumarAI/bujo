@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useGuideArrival } from '../lib/useGuideArrival'
 import { useJournal } from '../store'
 import { PageLayout, ActStrip, useActColumn } from '../components/page'
 import { ProgressionNudge, Review, SessionCard, type SessionItem } from '../components/homeworkout'
@@ -54,7 +55,8 @@ export function HomeWorkout() {
   const [notes, setNotes] = useState('')
   const [date, setDate] = useState(today)
   const [routine, setRoutine] = useState<string | null>(null)
-  const [guides, setGuides] = useState(false)
+  // Open on arrival from Guides (`?guide=1`, `lib/guides.ts`).
+  const [guides, setGuides] = useState(useGuideArrival('home-guides'))
   // The same sticky key `Review` reads, so a link here opens it on a panel.
   const [, setPanel] = useStickyState<string>(HW_PANEL_KEY, 'history', HW_PANELS.map((p) => p.id))
   /* The phone's act column fold (`useActColumn`: shut by default when the

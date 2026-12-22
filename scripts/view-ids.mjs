@@ -19,7 +19,7 @@ export const VIEW_IDS = [
   'pullups', 'pickleball', 'coaching', 'homeworkout', 'challenges', 'focus',
   'cycle', 'recovery', 'monthly', 'collections', 'reading', 'goals', 'mindset',
   'insights', 'insights-mood', 'insights-habits', 'insights-body',
-  'insights-tasks', 'insights-records', 'help', 'settings',
+  'insights-tasks', 'insights-records', 'history', 'guides', 'help', 'settings',
 ]
 
 /** Not smoke-tested, and why. Keep the reason with the exemption. */

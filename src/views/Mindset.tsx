@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useGuideArrival } from '../lib/useGuideArrival'
 import { toast } from 'sonner'
 import { useJournal } from '../store'
 import { Page } from '../components/shell/Page'
@@ -34,7 +35,8 @@ export function Mindset() {
   const [query, setQuery] = useState('')
   const focus = useMemo(() => data.mindsetFocus ?? [], [data.mindsetFocus])
   const [historyOpen, setHistoryOpen] = useState(false)
-  const [libraryOpen, setLibraryOpen] = useState(false)
+  // Open on arrival from Guides (`?guide=1`, `lib/guides.ts`).
+  const [libraryOpen, setLibraryOpen] = useState(useGuideArrival('mindset-library'))
   // A phone draws no charts (owner, 2026-10-28), so no practice history.
   const phone = useDevice() === 'mobile'
   // The library opens on ONE shelf, the leading principle's, not all of them
