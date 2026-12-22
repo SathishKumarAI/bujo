@@ -8,7 +8,9 @@ table below is mostly "change what it says" rather than "change what it does".
 
 | Change | File |
 |---|---|
-| The set-logging form — what, how heavy, how many, how hard | `SessionLogger.tsx` |
+| Desktop "Log a set": exercise, pounds, reps, Save set, the saved sets | `LogSetCard.tsx` |
+| Desktop "Where you stand", "Change the day" and the weekly pounds chart | `Standing.tsx` |
+| The full set table (warm-ups, muscle focus, the day), behind a link on desktop | `SessionLogger.tsx` |
 | The shape of one logged set, or its defaults | `setRow.ts` |
 | The coach's 29 prescribed sessions, or what "Load N" loads | `CoachSessions.tsx` (data in `lib/coachSessions.ts`) |
 | "What did I lift last time on this split" | `LastSessionCard.tsx` |
