@@ -44,8 +44,13 @@ describe('readDeepLink — retired destinations', () => {
     // The day cursor is the reason this matters: a link to a specific day on a
     // retired spelling must still land on that day.
     expect(readDeepLink('?view=home-workout&day=2026-06-10')).toEqual({
-      view: 'homeworkout', day: '2026-06-10', activity: null, surface: null, tab: null, guide: false, topic: null, kind: null,
+      view: 'homeworkout', day: '2026-06-10', activity: null, surface: null, tab: null, guide: false, topic: null, kind: null, on: null,
     })
+  })
+
+  it('reads ?on= only as a calendar day', () => {
+    expect(readDeepLink('?view=nutrition&on=2026-12-19').on).toBe('2026-12-19')
+    expect(readDeepLink('?view=nutrition&on=tomorrow').on).toBeNull()
   })
 
   it('reads ?tab= raw, and null when absent', () => {
