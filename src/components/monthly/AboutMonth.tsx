@@ -47,7 +47,7 @@ export function AboutMonth({ ym }: { ym: string }) {
       {open === key ? (
         <div className="space-y-2 py-2">
           {editor}
-          <Button onClick={() => setOpen(null)}>Done</Button>
+          <Button size="lg" onClick={() => setOpen(null)}>Done</Button>
         </div>
       ) : (
         <button type="button" onClick={() => setOpen(key)} className="flex min-h-11 w-full items-start justify-between gap-4 py-2 text-left text-body">
@@ -68,7 +68,7 @@ export function AboutMonth({ ym }: { ym: string }) {
               <Input autoFocus value={meta?.location ?? ''} onChange={(e) => setMonthly(ym, { location: e.target.value })} className="mt-1" />
             </label>
             {data.settings.weatherEnabled && (
-              <Button variant="ghost" onClick={autoFill}>{busy ? 'Finding you' : 'Use my location'}</Button>
+              <Button size="lg" onClick={autoFill}>{busy ? 'Finding you' : 'Use my location'}</Button>
             )}
           </>
         ))}

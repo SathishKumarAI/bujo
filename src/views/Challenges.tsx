@@ -1,4 +1,4 @@
-import { Trophy, X } from '@/components/icons'
+import { Trophy } from '@/components/icons'
 import { Icon } from '@/components/Icon'
 import { useState } from 'react'
 import { useJournal } from '../store'
@@ -115,14 +115,15 @@ export function Challenges() {
     <Page width="wide" className="gap-5 sm:gap-5">
       <PageHeaderSlot
         status={status}
-        action={open.length > 0
+        // While the form is open its Start challenge is the one filled button.
+        action={creating ? undefined : open.length > 0
           ? <Button variant="primary" size="lg" onClick={markAll}>Mark all done</Button>
-          : !focused && !creating ? <Button variant="primary" size="lg" onClick={() => setCreating(true)}>New challenge</Button> : undefined}
+          : !focused ? <Button variant="primary" size="lg" onClick={() => setCreating(true)}>New challenge</Button> : undefined}
       />
 
       {creating && (
         <Card title="New challenge" hideInfo right={
-          <Button variant="ghost" size="icon-lg" onClick={() => setCreating(false)} aria-label="Cancel new challenge"><Icon as={X} size="sm" /></Button>
+          <button type="button" onClick={() => setCreating(false)} className="min-h-11 px-1 text-body font-medium text-sec-text hover:underline">Cancel</button>
         }>
           <NewChallengeForm onCreate={(c) => { addChallenge(c); setCreating(false) }} />
         </Card>
@@ -225,7 +226,7 @@ function SoFar({ challenge: c, today, onNew }: { challenge: Challenge; today: st
       </dl>
       <div className="mt-4 flex flex-wrap items-center gap-2">
         <Button size="lg" onClick={onNew}>New challenge</Button>
-        <Button variant="ghost" size="lg" aria-expanded={manage} onClick={() => setManage((m) => !m)} className="text-sec-text">Archive or delete</Button>
+        <button type="button" aria-expanded={manage} onClick={() => setManage((m) => !m)} className="min-h-11 px-1 text-body font-medium text-sec-text hover:underline">Archive or delete</button>
       </div>
       {manage && (
         <div className="mt-3 flex flex-wrap gap-2 border-t border-line pt-3">
@@ -264,7 +265,7 @@ function DayPanel({ challenge: c, today, picked, onClear }: {
     <section data-day-panel={picked} className="mt-4 border-t border-line pt-4" aria-label={`Day ${n}`}>
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <p className="text-body font-semibold text-fg-1">Day {n}, {prettyDay(picked)}: <span className="font-normal text-fg-2">{state}</span></p>
-        <Button variant="ghost" size="lg" onClick={onClear}>Close day</Button>
+        <button type="button" onClick={onClear} className="min-h-11 px-1 text-body font-medium text-sec-text hover:underline">Close day</button>
       </div>
       {ahead ? (
         <p className="text-body text-fg-2">Day {n} has not happened yet.</p>

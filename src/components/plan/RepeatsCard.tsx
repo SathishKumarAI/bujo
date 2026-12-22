@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useJournal } from '../../store'
 import { Card, Input } from '../ui'
 import { Button } from '../ui/button'
+import { ChipPick } from '../ui/quickpick'
 import { WEEKDAYS } from '../../lib/date'
 import type { BulletType, Recurrence } from '../../lib/types'
 
@@ -33,7 +34,8 @@ const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Frid
 const whenOf = (r: Pick<Recurrence, 'freq' | 'weekdays'>) =>
   r.freq === 'daily' ? 'Every day' : r.weekdays.length === 1 ? DAY_NAMES[r.weekdays[0]] : r.weekdays.map((d) => WEEKDAYS[d]).join(', ')
 
-const FIELD = 'min-h-11 rounded-control border border-line-strong bg-card px-3 text-body text-fg-1'
+/** A link: section color, no box (round two). */
+const LINK = 'min-h-11 px-1 text-body font-medium text-sec-text hover:underline'
 
 export function RepeatsCard({ today, onImport, importNote }: { today: string; onImport: () => void; importNote: string | null }) {
   const { data, addRecurrence, updateRecurrence, removeRecurrence } = useJournal()
@@ -59,8 +61,7 @@ export function RepeatsCard({ today, onImport, importNote }: { today: string; on
         </ul>
       )}
       {!building ? (
-        <button type="button" onClick={() => setBuilding(true)}
-          className="mt-2 min-h-11 text-body font-medium text-sec-text hover:underline">
+        <button type="button" onClick={() => setBuilding(true)} className={`mt-2 ${LINK}`}>
           Add repeat or import calendar
         </button>
       ) : (
@@ -81,9 +82,9 @@ function RuleEditor({ r, onSave, onDelete, onDone }: { r: Recurrence; onSave: (p
         Repeat ({whenOf(r)})
         <Input autoFocus value={text} onChange={(e) => setText(e.target.value)} className="mt-1" />
       </label>
-      <Button onClick={() => { if (text.trim() && text.trim() !== r.text) onSave({ text: text.trim() }); onDone() }}>Save</Button>
-      <Button variant="danger" onClick={onDelete}>Delete</Button>
-      <Button variant="ghost" onClick={onDone}>Cancel</Button>
+      <Button size="lg" onClick={() => { if (text.trim() && text.trim() !== r.text) onSave({ text: text.trim() }); onDone() }}>Save</Button>
+      <Button size="lg" variant="danger" onClick={onDelete}>Delete</Button>
+      <button type="button" onClick={onDone} className={LINK}>Cancel</button>
     </div>
   )
 }
@@ -108,26 +109,18 @@ function Builder({ onAdd, exists, onClose, onImport, importNote }: {
   }
   return (
     <div className="mt-3 space-y-3 border-t border-line pt-3">
-      <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto_auto]">
-        <label className="text-label text-fg-2">What to repeat
-          <Input autoFocus value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') add() }} className="mt-1" />
-        </label>
-        <label className="text-label text-fg-2">Kind
-          <select value={type} onChange={(e) => setType(e.target.value as BulletType)} className={`${FIELD} mt-1 block`}>
-            <option value="task">Task</option><option value="event">Event</option><option value="note">Note</option>
-          </select>
-        </label>
-        <label className="text-label text-fg-2">How often
-          <select value={freq} onChange={(e) => setFreq(e.target.value as 'daily' | 'weekly')} className={`${FIELD} mt-1 block`}>
-            <option value="daily">Every day</option><option value="weekly">Some days of the week</option>
-          </select>
-        </label>
-      </div>
+      <label className="block text-label text-fg-2">What to repeat
+        <Input autoFocus value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') add() }} className="mt-1" />
+      </label>
+      <ChipPick label="Kind" value={type} onChange={setType}
+        options={[{ value: 'task', label: 'Task' }, { value: 'event', label: 'Event' }, { value: 'note', label: 'Note' }]} />
+      <ChipPick label="How often" value={freq} onChange={setFreq}
+        options={[{ value: 'daily', label: 'Every day' }, { value: 'weekly', label: 'Some days' }]} />
       {hints.length > 0 && (
         <ul className="flex flex-wrap gap-2" aria-label="Suggestions">
           {hints.map((p) => (
             <li key={p.text}>
-              <Button variant="secondary" onClick={() => onAdd({ text: p.text, type: 'task', freq: p.freq, weekdays: p.weekdays })}>
+              <Button size="lg" variant="secondary" onClick={() => onAdd({ text: p.text, type: 'task', freq: p.freq, weekdays: p.weekdays })}>
                 {p.text}, {whenOf(p).toLowerCase()}
               </Button>
             </li>
@@ -135,24 +128,14 @@ function Builder({ onAdd, exists, onClose, onImport, importNote }: {
         </ul>
       )}
       {freq === 'weekly' && (
-        <fieldset className="flex flex-wrap gap-1.5">
-          <legend className="mb-1 text-label text-fg-2">On these days</legend>
-          {WEEKDAYS.map((w, i) => {
-            const on = weekdays.includes(i)
-            return (
-              <button key={w} type="button" aria-pressed={on}
-                onClick={() => setWeekdays((cur) => (on ? cur.filter((x) => x !== i) : [...cur, i]))}
-                className={`min-h-11 min-w-11 rounded-pill px-3 text-body ${on ? 'bg-sec-soft font-medium text-sec-text' : 'bg-ink-2 text-fg-1'}`}>
-                {w}
-              </button>
-            )
-          })}
-        </fieldset>
+        <ChipPick label="On these days" multi value={weekdays}
+          onChange={(i) => setWeekdays((cur) => (cur.includes(i) ? cur.filter((x) => x !== i) : [...cur, i]))}
+          options={WEEKDAYS.map((w, i) => ({ value: i, label: w }))} />
       )}
       <div className="flex flex-wrap items-center gap-2">
-        <Button onClick={add}>Add repeat</Button>
-        <Button variant="ghost" onClick={onImport}>Import calendar</Button>
-        <Button variant="ghost" onClick={onClose}>Close</Button>
+        <Button size="lg" onClick={add}>Add repeat</Button>
+        <Button size="lg" onClick={onImport}>Import calendar</Button>
+        <button type="button" onClick={onClose} className={LINK}>Close</button>
       </div>
       <p className="text-label text-fg-2" aria-live="polite">{importNote ?? 'Calendar events (.ics) land on their days. Duplicates are skipped.'}</p>
     </div>

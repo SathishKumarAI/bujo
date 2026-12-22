@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { CalendarDot, Trash } from '@/components/icons'
+import { CalendarDot } from '@/components/icons'
 import { Icon } from '@/components/Icon'
 import { useJournal } from '../../store'
 import { useNav } from '../shell/nav'
@@ -143,7 +143,7 @@ function AddGoal({ onClose }: { onClose: () => void }) {
           <Input value={form.unit} onChange={(e) => setForm({ ...form, unit: e.target.value })} className="mt-1" />
         </label>
         <Button type="submit" size="lg">Add goal</Button>
-        <Button type="button" variant="ghost" size="lg" onClick={onClose}>Cancel</Button>
+        <button type="button" onClick={onClose} className="min-h-11 px-1 text-body font-medium text-sec-text hover:underline">Cancel</button>
       </form>
     </Card>
   )
@@ -167,7 +167,6 @@ function CustomGoals() {
               <div className="flex items-center gap-2 text-body">
                 <span className="min-w-0 font-medium text-fg-1">{g.label}</span>
                 <span className="ml-auto text-fg-2 tabular-nums">{Math.min(g.value, g.target)} of {g.target}{unit}{reached ? ', met' : ''}</span>
-                <Button variant="ghost" size="icon" onClick={() => removeCustomGoal(g.id)} aria-label={`Delete ${g.label}`}><Icon as={Trash} size="sm" /></Button>
               </div>
               <span className="my-2 block h-2 overflow-hidden rounded-pill bg-ink-3">
                 <span className="block h-full rounded-pill bg-sec-text" style={{ width: `${Math.round(goalFraction(g.value, g.target) * 100)}%` }} />
@@ -182,6 +181,7 @@ function CustomGoals() {
                 {pace && !reached && (pace.pastDue
                   ? <span className="text-danger-text">Past due ({prettyDay(g.due!)}), {pace.remaining}{unit} short</span>
                   : <span className="text-fg-1">{pace.perDayNeeded}{unit} a day to finish by {prettyDay(g.due!)}. {pace.onTrack ? 'On track.' : 'Behind.'}</span>)}
+                <Button variant="danger" size="lg" className="ml-auto" onClick={() => removeCustomGoal(g.id)} aria-label={`Delete ${g.label}`}>Delete</Button>
               </div>
             </li>
           )

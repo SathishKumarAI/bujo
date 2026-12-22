@@ -124,9 +124,9 @@ export function OverdueCard({ today, cardId }: { today: string; cardId?: string 
         })}
         <div className="mt-4 flex flex-wrap items-center gap-2" role="group" aria-label="Decide on the selected tasks">
           <span className="mr-auto text-body text-fg-2" aria-live="polite">{chosen.length} selected</span>
-          <Button disabled={!chosen.length} onClick={() => decide('today')}>Move to today</Button>
-          <Button disabled={!chosen.length} onClick={() => decide('tomorrow')}>Tomorrow</Button>
-          <Button variant="danger" disabled={!chosen.length} onClick={() => decide('drop')}>Drop selected</Button>
+          <Button size="lg" disabled={!chosen.length} onClick={() => decide('today')}>Move to today</Button>
+          <Button size="lg" disabled={!chosen.length} onClick={() => decide('tomorrow')}>Tomorrow</Button>
+          <Button size="lg" variant="danger" disabled={!chosen.length} onClick={() => decide('drop')}>Drop selected</Button>
         </div>
       </div>
     </Card>
