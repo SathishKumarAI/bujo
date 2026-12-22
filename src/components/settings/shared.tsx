@@ -31,7 +31,7 @@ export function Disclosure({ title, subtitle, defaultOpen = true, children }: {
         /* `flex-wrap`: at 390px the title and the subtitle each wrapped to two
            lines *beside each other*, reading as two ragged columns. The
            subtitle is a clarifier — it drops to its own line instead. */
-        className="flex w-full flex-wrap items-center gap-x-2 rounded-control px-1 py-1 text-left hover:text-fg-1"
+        className="flex min-h-11 w-full flex-wrap items-center gap-x-2 rounded-control px-1 py-1 text-left hover:text-fg-1"
       >
         <span className="text-fg-2">{open ? <Icon as={CaretDown} size="md" /> : <Icon as={CaretRight} size="md" />}</span>
         <span className="text-heading font-medium text-fg-1">{title}</span>

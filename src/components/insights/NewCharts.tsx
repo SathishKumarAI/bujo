@@ -1,12 +1,12 @@
-import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { useJournal } from '../../store'
 import { Card, Empty } from '../ui'
 import { cat, onAccent, onRaised, over, rechartsTooltip } from '../../lib/colors'
 import { MATRIX_KEYS, MATRIX_LABEL, metricMatrix, habitConsistencyScore, type MatrixKey } from '../../lib/correlations'
 import { entriesPerWeek } from '../../lib/insightsFilter'
 import { taskCompletionByWeek } from '../../lib/viz'
-import { todayISO } from '../../lib/date'
-import { MAX_BAR } from '../page/chartStyle'
+import { MONTHS, todayISO } from '../../lib/date'
+import { CHART_FONT, MAX_BAR } from '../page/chartStyle'
 
 /**
  * The charts Insights never had.
@@ -176,25 +176,40 @@ export function CorrelationMatrixCard() {
   )
 }
 
-/** JOURNAL VOLUME · how much you actually wrote, per week. */
+/**
+ * JOURNAL ENTRIES EACH WEEK · how much you actually wrote, per week.
+ *
+ * Round two redesign: the best week is drawn in the section's deep color AND
+ * named in words under the title (color is never the only sign), and the
+ * empty weeks before the first entry are left out, since a run of zeros
+ * before you started reads as weeks you skipped.
+ */
 export function JournalVolumeCard() {
   const { data } = useJournal()
-  const weeks = entriesPerWeek(data, 12, todayISO())
+  const all = entriesPerWeek(data, 12, todayISO())
+  const first = all.findIndex((w) => w.entries > 0)
+  if (first < 0) return null
+  const weeks = all.slice(first).map((w) => {
+    const [m, d] = w.week.split('-').map(Number)
+    return { ...w, label: `${MONTHS[m - 1].slice(0, 3)} ${d}` }
+  })
   const total = weeks.reduce((a, w) => a + w.entries, 0)
-  if (total === 0) return null
-  const best = weeks.reduce((m, w) => Math.max(m, w.entries), 0)
+  const best = weeks.reduce((m, w) => (w.entries > m.entries ? w : m), weeks[0])
   return (
-    <Card enlargeable band title="Journal volume" subtitle={`Entries per week, last 12 weeks · ${total} in total`}>
-      <div className="h-48" role="img" aria-label={`Bar chart of journal entries written per week over the last 12 weeks, peaking at ${best} in a week`}>
+    <Card enlargeable band hideInfo title="Journal entries each week" right={<span className="num text-label text-fg-2">{total} in total</span>}>
+      <p className="-mt-1 mb-2 text-label text-fg-2">Best week: {best.label}, {best.entries} {best.entries === 1 ? 'entry' : 'entries'}</p>
+      <div className="h-48" role="img" aria-label={`Bar chart of journal entries per week over ${weeks.length} weeks; the best week, ${best.label}, had ${best.entries}`}>
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={weeks} margin={{ top: 8, right: 8, bottom: 0, left: -24 }}>
+          <BarChart data={weeks} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
             <CartesianGrid stroke={cat('surface0')} vertical={false} />
-            <XAxis dataKey="week" stroke={cat('overlay0')} fontSize={11} />
-            <YAxis allowDecimals={false} stroke={cat('overlay0')} fontSize={11} />
+            <XAxis dataKey="label" stroke={cat('overlay0')} fontSize={CHART_FONT} />
+            <YAxis allowDecimals={false} stroke={cat('overlay0')} fontSize={CHART_FONT} width={32} />
             <Tooltip contentStyle={tip()} cursor={{ fill: cat('surface0') }} formatter={(v) => [`${v}`, 'entries'] as [string, string]} />
             {/* 4px rounded data-end, square against the baseline — the bar is
                 anchored to zero and should look it. */}
-            <Bar maxBarSize={MAX_BAR} dataKey="entries" fill={cat('lavender')} radius={[4, 4, 0, 0]} />
+            <Bar maxBarSize={MAX_BAR} dataKey="entries" radius={[4, 4, 0, 0]}>
+              {weeks.map((w) => <Cell key={w.week} style={{ fill: w === best ? 'var(--sec-deep)' : 'var(--sec-mid)' }} />)}
+            </Bar>
           </BarChart>
         </ResponsiveContainer>
       </div>
@@ -263,8 +278,8 @@ export function TaskTrendCard() {
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={weeks} margin={{ top: 8, right: 8, bottom: 0, left: -24 }}>
             <CartesianGrid stroke={cat('surface0')} vertical={false} />
-            <XAxis dataKey="week" stroke={cat('overlay0')} fontSize={11} />
-            <YAxis domain={[0, 100]} stroke={cat('overlay0')} fontSize={11} />
+            <XAxis dataKey="week" stroke={cat('overlay0')} fontSize={CHART_FONT} />
+            <YAxis domain={[0, 100]} stroke={cat('overlay0')} fontSize={CHART_FONT} />
             <Tooltip contentStyle={tip()} formatter={(v) => [`${v}%`, 'done'] as [string, string]} />
             {/* `connectNulls` is deliberately OFF: a week with no tasks at all
                 is a gap in the record, and bridging it would draw a trend

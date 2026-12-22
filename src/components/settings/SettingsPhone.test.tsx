@@ -47,13 +47,22 @@ describe('Settings on a phone', () => {
   it('Account: units are segments at the row edge, and tapping the lit one keeps it', async () => {
     mount('account')
     expect(settings().weekStart).toBe(0)
-    await userEvent.click(within('Week starts', 'Mon'))
+    await userEvent.click(within('Week starts', 'Monday'))
     await userEvent.click(within('Temperature', '°C'))
     expect(settings().weekStart).toBe(1)
     expect(settings().tempUnit).toBe('C')
     // A carried value is never cleared by a confirming tap (no `allowNone`).
-    await userEvent.click(within('Week starts', 'Mon'))
+    await userEvent.click(within('Week starts', 'Monday'))
     expect(settings().weekStart).toBe(1)
+  })
+
+  it('Account: Rest after 11 reps opens on 2 minutes and writes the choice', async () => {
+    mount('account')
+    const pick = screen.getByRole('combobox', { name: /Rest after 11 reps/ }) as HTMLSelectElement
+    expect(pick.value).toBe('120')
+    expect(settings().restAfter11).toBeUndefined()
+    await userEvent.selectOptions(pick, '30')
+    expect(settings().restAfter11).toBe(30)
   })
 
   it('Data: the destructive row still asks first and names what it removes', async () => {
@@ -78,7 +87,7 @@ describe('Settings on a phone · the Account tab as rows', () => {
     mount('account')
     const tabs = screen.getAllByRole('tab')
     expect(tabs.map((t) => t.textContent?.trim())).toEqual(['Account', 'Appearance', 'Sync', 'Data'])
-    expect(screen.getByRole('tab', { name: 'Sync & privacy' })).toBeTruthy()
+    expect(screen.getByRole('tab', { name: 'Sync and privacy' })).toBeTruthy()
     expect(tabs[0].closest('[role="tablist"]')!.classList.contains('seg')).toBe(true)
   })
 
@@ -91,6 +100,8 @@ describe('Settings on a phone · the Account tab as rows', () => {
     const field = screen.getByRole('textbox', { name: 'Name' })
     await user.clear(field)
     await user.type(field, 'Robin')
+    // The faces open in place from Change picture (round two).
+    await user.click(screen.getByRole('button', { name: /Change picture/ }))
     await user.click(screen.getByRole('button', { name: 'Avatar 🦉' }))
     await user.click(screen.getByRole('button', { name: /^(Save|Create local account)/ }))
     expect(settings().profile).toEqual({ name: 'Robin', emoji: '🦉' })

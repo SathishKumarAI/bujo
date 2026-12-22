@@ -1,4 +1,5 @@
 import { useContext } from 'react'
+import { CHART_FONT } from '../page/chartStyle'
 import { FlatCards } from '../ui/flatCards'
 import {
   Area, CartesianGrid, ComposedChart, Line, LineChart, ReferenceLine,
@@ -61,7 +62,7 @@ const tip = rechartsTooltip
  *  charts do it: 2.57:1 as text is the partner mistake `CLAUDE.md` names beside
  *  `cat('crust')`. The line is a graphic and takes `surface1`; the labels are
  *  text and take `subtext0`, spelled separately. */
-const AXIS = { stroke: cat('surface1'), tick: { fill: cat('subtext0'), fontSize: 11 } }
+const AXIS = { stroke: cat('surface1'), tick: { fill: cat('subtext0'), fontSize: CHART_FONT } }
 
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -308,7 +309,7 @@ export function LapseLagCard() {
                 y={lag.baseline}
                 stroke={cat('overlay1')}
                 strokeDasharray="4 4"
-                label={{ value: `your average ${lag.baseline}`, position: 'insideTopRight', fill: cat('subtext0'), fontSize: 11 }}
+                label={{ value: `your average ${lag.baseline}`, position: 'insideTopRight', fill: cat('subtext0'), fontSize: CHART_FONT }}
               />
             )}
             <Line type="monotone" dataKey="avg" stroke={cat('mauve')} strokeWidth={2} dot={{ r: 4 }} connectNulls={false} isAnimationActive={false} />

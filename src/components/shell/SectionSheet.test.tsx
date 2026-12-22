@@ -37,7 +37,8 @@ describe('every page is one tap from anywhere on a phone', () => {
     expect(within(grid).queryByRole('button', { name: 'Month' })).toBeNull()
     expect(within(grid).getAllByRole('button')).toHaveLength(all.length)
     expect(within(grid).getByRole('button', { name: 'Fitness' }).getAttribute('aria-current')).toBe('page')
-    await userEvent.click(within(grid).getByRole('button', { name: 'Insights' }))
+    // Insights' first tab is Overview since its categories became tabs.
+    await userEvent.click(within(grid).getByRole('button', { name: 'Overview' }))
     expect(nav).toHaveBeenCalledWith('insights')
   })
 

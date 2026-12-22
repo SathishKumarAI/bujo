@@ -1,6 +1,6 @@
 import { useJournal } from '../../store'
 import type { Gender } from '../../lib/types'
-import { AboutYouCells, HandCells, UnitsCells } from './AccountPhone'
+import { AboutYouCells, UnitsCells, WorkoutCells } from './AccountPhone'
 import { SyncAccountCells, YouCells } from '../account/AccountPhoneCells'
 
 /**
@@ -60,11 +60,13 @@ export function AccountTab() {
   // first, then the account that syncs it, then the settings.
   return (
     <>
+      {/* Round two order: You, What to track, Units, then Sync. Which hand
+          holds the phone is a Units row now. */}
       <YouCells />
-      <SyncAccountCells />
       <AboutYouCells setGender={setGender} />
       <UnitsCells />
-      <HandCells />
+      <WorkoutCells />
+      <SyncAccountCells />
     </>
   )
 }

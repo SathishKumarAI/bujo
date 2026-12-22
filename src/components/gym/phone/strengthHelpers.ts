@@ -13,7 +13,7 @@ import { newSetRow, setLineOf, type SetRow } from '../setRow'
  * `finish()`: structured `setRows` plus the legacy `sets` lines every older
  * reader parses, and the rest each set implies.
  */
-export function storedSets(rows: SetRow[], unit: string, settings: Pick<Settings, 'restByExercise'>): { setRows: WorkoutSet[]; sets: string[] } {
+export function storedSets(rows: SetRow[], unit: string, settings: Pick<Settings, 'restByExercise' | 'restAfter11'>): { setRows: WorkoutSet[]; sets: string[] } {
   const valid = rows.filter((r) => r.exercise.trim())
   return {
     sets: valid.map((r) => setLineOf(r, unit)),

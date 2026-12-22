@@ -52,7 +52,7 @@ export function TrackerVisuals({ data, today }: { data: JournalData; today: stri
 
   return (
     <div className="grid items-start gap-5 max-xl:order-last lg:grid-cols-2">
-      <Card band title="Completion heatmap" subtitle="Last 13 weeks, greener = more habits done that day" className="lg:col-span-2" collapsible>
+      <Card band title="Completion heatmap" subtitle="Last 13 weeks, greener = more habits done that day" className="lg:col-span-2">
         <div className="overflow-x-auto">
           <div
             className="grid grid-flow-col gap-1"

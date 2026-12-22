@@ -17,8 +17,8 @@ tab-shell rule below.
 
 | Change | File |
 |---|---|
-| A tab's name, order, or icon | `../../views/Settings.tsx` |
-| Google sign-in/out, local name, gender, gates, reminder, units | `AccountTab.tsx` |
+| A tab's name or order; the header tab pills | `../../views/Settings.tsx` |
+| The Account tab's order (You, What to track, Units, Workouts, Sync) | `AccountTab.tsx` |
 | The four sync facts in zone 1 of the Sync tab | `SyncStatusBar.tsx` |
 | Theme, accent, text size, paper, Today cards, reset | `AppearanceTab.tsx` |
 | Weather, food lookup | `ConnectionsCard.tsx` |
@@ -34,7 +34,8 @@ tab-shell rule below.
 | Demo data, erase, back to start screen | `DemoResetCard.tsx` |
 | `Disclosure` (the advanced fold) | `shared.tsx` |
 | Handing the browser a file; THE backup file (`downloadBackup`) | `download.ts` |
-| About you / Units rows | `AccountPhone.tsx` |
+| What to track / Units / Workouts (Rest after 11 reps) rows | `AccountPhone.tsx` |
+| Share app and Send feedback, at the foot of every tab | `SettingsFoot.tsx` |
 | Appearance rows | `AppearancePhone.tsx` |
 | Every other Sync / Data card — passcode, weather & food, local model, encrypted sync, self-host, cloud folder & gist, Drive, protection, your data, tags, demo & reset, help links | its own file (rows only) |
 | A row that opens a sheet of points | `../ui/infoCell.tsx` |

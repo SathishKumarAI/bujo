@@ -12,7 +12,9 @@ import { VIEW_CHROME, type ViewId } from '../components/shell/viewChrome'
  * both directions so neither adding a view nor retiring one can pass silently.
  */
 
-const NAV_VIEWS = SECTIONS.flatMap((s) => s.tabs.map((t) => t.view))
+// Minus `UNGUIDED`: Insights' category tabs are nav tabs that its one entry
+// documents, and each exemption there carries its reason.
+const NAV_VIEWS = SECTIONS.flatMap((s) => s.tabs.map((t) => t.view)).filter((v) => !UNGUIDED.includes(v))
 
 describe('guide coverage', () => {
   it('documents every view reachable from the nav', () => {

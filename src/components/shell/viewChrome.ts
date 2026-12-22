@@ -1,6 +1,6 @@
 export type ViewId =
   | 'today' | 'monthly' | 'trackers' | 'fitness' | 'nutrition' | 'gym' | 'program' | 'pullups' | 'pickleball' | 'homeworkout' | 'challenges' | 'focus'
-  | 'plan' | 'collections' | 'reading' | 'goals' | 'insights' | 'cycle' | 'recovery' | 'coaching' | 'mindset' | 'help' | 'settings' | 'kitchen-sink'
+  | 'plan' | 'collections' | 'reading' | 'goals' | 'insights' | 'insights-mood' | 'insights-habits' | 'insights-body' | 'insights-tasks' | 'insights-records' | 'cycle' | 'recovery' | 'coaching' | 'mindset' | 'help' | 'settings' | 'kitchen-sink'
 
 export interface ViewChrome {
   title: string
@@ -28,7 +28,15 @@ export const VIEW_CHROME: Record<ViewId, ViewChrome> = {
   collections: { title: 'Collections', subtitle: 'Future log & lists', help: 'Free-form pages and lists: the Future Log (everything dated ahead), Friends/contacts (manual + opt-in GitHub enrich), Birthdays, and custom collection pages using the same bullets.' },
   reading: { title: 'Reading', subtitle: 'Want · reading · finished', help: 'Your reading log as three shelves · want-to-read, currently-reading (with a page-progress bar), and finished (with a 1–5 star rating). Set a yearly book goal; pages read and books finished this year roll up into Insights and Goals.' },
   goals: { title: 'Goals', subtitle: 'Every active target in one place', help: 'A cross-view rollup of every active target · habit weekly goals, fitness minutes, challenges, training-program days, and your streak · as progress bars. Tap a row to jump to its home view.' },
-  insights: { title: 'Insights', subtitle: 'Streaks, search & reflection', help: 'Reflection hub: streaks, task completion, correlation patterns, a month index, and full-text search (filter by type). The Weekly Review walks you through migrate → review → reflect; the Tag manager renames/merges #tags.' },
+  insights: { title: 'Insights', subtitle: 'What your data says this week', help: 'What your data means, in plain words. Overview leads with three findings, then journal entries each week, this week and one thing to do next. The other tabs hold the charts by subject: Mood and sleep, Habits, Training, Tasks and Records. Start weekly review walks you through migrate, review and reflect.' },
+  /* Insights' six categories are tabs (round two redesign), one view id each so
+     a tab is a `?view=` address like every other tab. One component renders
+     all six (`views/Insights.tsx`, `tab` prop, wired in `App.tsx`). */
+  'insights-mood': { title: 'Insights', subtitle: 'How you have felt, and what moves it' },
+  'insights-habits': { title: 'Insights', subtitle: 'Whether the streak is holding' },
+  'insights-body': { title: 'Insights', subtitle: 'How much you trained, and on what' },
+  'insights-tasks': { title: 'Insights', subtitle: 'Where your tasks end up' },
+  'insights-records': { title: 'Insights', subtitle: 'Lifetime totals, pace and badges' },
   /* NO `dateNav`. Cycle carries its own month stepper inside zone 1's block,
      beside the cycle day it changes — reported as "it shows a calendar like
      October on the top bar; move it down or give it some space into the day-1
@@ -41,5 +49,5 @@ export const VIEW_CHROME: Record<ViewId, ViewChrome> = {
   coaching: { title: 'Coaching', subtitle: 'Pickleball academy · beginner to pro', help: 'A full pickleball coaching curriculum, not just tracking: a 12-week beginner→4.0 program with a day-by-day practice schedule, a skill ladder (2.0→4.5+), a drill library by skill, and a mental-game track to build the right mindset. Start the program to track your week.' },
   help: { title: 'Help', subtitle: 'Guide & bullet legend', help: 'The in-app guide to every feature, written in plain language · a lighter companion to the full Feature Guide in the docs.' },
   'kitchen-sink': { title: 'Kitchen sink', subtitle: 'Every primitive, variant and state', help: 'A design-system review page: the type scale, foreground tiers, surfaces, every button variant and size, inputs, data displays and container tiers, all on one screen. Not linked from the nav — reach it with ?view=kitchen-sink.' },
-  settings: { title: 'Settings', subtitle: 'Account, sync, appearance and data', help: 'One place for everything about this journal rather than about a page. Account · sign in with Google, your local name, what the app tracks about you, units. Sync & privacy · the end-to-end encrypted passphrase, the passcode lock, and what is never uploaded. Appearance · theme, paper, handwriting, accent. Data · the storage meter, every export, and erase. The separate Account page was retired into the first tab — see docs/AUTH.md.' },
+  settings: { title: 'Settings', subtitle: 'Changes save as you make them', help: 'One place for everything about this journal rather than about a page. Account · sign in with Google, your local name, what the app tracks about you, units. Sync & privacy · the end-to-end encrypted passphrase, the passcode lock, and what is never uploaded. Appearance · theme, paper, handwriting, accent. Data · the storage meter, every export, and erase. The separate Account page was retired into the first tab — see docs/AUTH.md.' },
 }

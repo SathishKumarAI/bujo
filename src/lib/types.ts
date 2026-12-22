@@ -751,6 +751,9 @@ export interface Settings {
    * them and the log dock (`styles/phone-exercise.css`, `:root[data-hand]`).
    */
   hand?: 'right' | 'left'
+  /** Rest after a set of exactly 11 reps, seconds (Settings, Workouts,
+   *  owner 2026-12-22). Absent means 120, the rule `lib/rest.ts` always had. */
+  restAfter11?: 30 | 60 | 120 | 180
   /** Weight unit for gym/body-metrics — user choice (kg = metric, lb = US). */
   weightUnit: WeightUnit
   /** Distance unit for cardio — km (metric) or mi (US). */

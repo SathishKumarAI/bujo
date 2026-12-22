@@ -119,7 +119,7 @@ export function DemoResetCard() {
   // hidden, not disabled, when demo is switched off — the toggle answers why;
   // "Remove demo data" exists only while the journal IS the samples.
   return (
-    <Cells title="Demo & reset">
+    <Cells title="Reset">
       <ToggleCell title="Allow demo data" subtitle="Off: ?demo=1 links are ignored" on={!data.settings.demoDisabled} onChange={setAllowed} />
       {!data.settings.demoDisabled && <button type="button" className="cell cell-action" onClick={loadDemo}>Load demo data</button>}
       {data.settings.demoSeeded && <button type="button" className="cell cell-action" onClick={removeDemo}>Remove demo data</button>}

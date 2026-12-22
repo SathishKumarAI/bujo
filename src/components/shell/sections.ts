@@ -220,11 +220,22 @@ export const SECTIONS: Section[] = [
     jump: 'i',
     icon: Sparkle,
     tabs: [
-      /* One tab. `stats` was the second until its panels moved into Insights
-         behind the domain filter — a tab whose charts nobody found is not
-         cheaper than a fold, it is the same problem one level up. Bookmarks
-         still land, via `VIEW_ALIASES` in `lib/deepLink.ts`. */
-      { view: 'insights', label: 'Insights' },
+      /* Six categories, six tabs (round two redesign: "Insights, with its six
+         categories as tabs"). They were a domain rail inside the page; a tab
+         is a `?view=` address, so each one is linkable and a gate can click
+         it. `stats` still lands on Overview via `VIEW_ALIASES`, and
+         `?view=insights&tab=mood` resolves too (`lib/deepLink.ts`).
+
+         "Training", not the mockup's "Body": a tab named Body beside the Body
+         section in the top bar is two controls with one name, and the a11y
+         gate clicks by name. "Task trends" on a phone, where Plan's Week is
+         already called "Tasks" in the same All pages grid. */
+      { view: 'insights', label: 'Overview' },
+      { view: 'insights-mood', label: 'Mood and sleep' },
+      { view: 'insights-habits', label: 'Habits' },
+      { view: 'insights-body', label: 'Training' },
+      { view: 'insights-tasks', label: 'Tasks', phoneLabel: 'Task trends' },
+      { view: 'insights-records', label: 'Records' },
     ],
   },
 ]
