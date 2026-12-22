@@ -9,7 +9,7 @@ import { Input } from '../components/ui'
 import { VIEW_CHROME, type ViewId } from '../components/shell/viewChrome'
 import { openView, readDeepLink } from '../lib/deepLink'
 import { GUIDE, asPoints } from '../lib/guide'
-import { guideFor, guidesFor, rememberChapter, searchGuides, type Guide } from '../lib/guides'
+import { guideFor, guidesFor, rememberChapter, searchGuides, todaysGuides, type Guide } from '../lib/guides'
 
 /**
  * GUIDES (round two redesign, 8.6): every guide and library in the app on
@@ -21,7 +21,9 @@ import { guideFor, guidesFor, rememberChapter, searchGuides, type Guide } from '
  *
  * `?topic=<view>` ("Help with this page" in the account menu) leads with that
  * page: its help in points (`VIEW_CHROME.help` and `lib/guide.ts`, never
- * restated here) and its guide first on the shelf.
+ * restated here) and its guide first on the shelf. After it come the guides
+ * for today's planned workout (a Program day, a Pull-ups day), each tile
+ * saying which day in words (`todaysGuides`).
  */
 export function Guides() {
   const { data } = useJournal()
@@ -33,7 +35,12 @@ export function Guides() {
   })
   const all = guidesFor({ cycle: data.settings.cycleTrackerEnabled, nofap: data.settings.nofapEnabled })
   const lead = guideFor(topic)
-  const shelf = searchGuides(lead ? [lead, ...all.filter((g) => g !== lead)] : all, query)
+  /* "For today": today's planned workout's guides come next, after the page
+     that asked for help (`todaysGuides`). */
+  const forToday = todaysGuides(data.settings.programDone ?? [], all)
+  const why = new Map(forToday.map((x) => [x.guide, x.why]))
+  const first = [...(lead ? [lead] : []), ...forToday.map((x) => x.guide).filter((g) => g !== lead)]
+  const shelf = searchGuides([...first, ...all.filter((g) => !first.includes(g))], query)
   const help = topic ? GUIDE.find((c) => c.view === topic) : undefined
 
   const open = (g: Guide) => {
@@ -67,6 +74,7 @@ export function Guides() {
                         {g === lead && <span className="sr-only">, for this page</span>}
                       </span>
                       <span className="text-body">{g.blurb}</span>
+                      {why.has(g) && <span className="text-body font-semibold">{why.get(g)}</span>}
                     </button>
                   </li>
                 ))}

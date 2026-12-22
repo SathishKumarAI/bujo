@@ -85,7 +85,7 @@ export function ExerciseDB({ onPick }: { onPick: (name: string, muscles?: number
           ))}
         </div>
       )}
-      <p className="mt-2 text-caption text-fg-2">
+      <p className="mt-2 text-label text-fg-2">
         Exercise data & images from <a href="https://wger.de" className="underline" target="_blank" rel="noreferrer">wger.de</a> (CC-BY-SA).
       </p>
 

@@ -4,6 +4,7 @@ import { HOME_EXERCISES } from './homeExerciseData'
 import { ACADEMY_DRILLS, TECHNIQUES as SHOTS } from './pickleballAcademy'
 import { TECHNIQUES as COPING } from './coping'
 import { MINDSET_LIBRARY } from './mindset'
+import { PROGRAMS, daysComplete, resumeAt } from './programs'
 
 /**
  * THE GUIDES SHELF, the data (round two redesign, 8.6): every guide and
@@ -96,6 +97,30 @@ export function searchGuides(list: Guide[], query: string): Guide[] {
 
 /** The guide for a page, if one leads for it. */
 export const guideFor = (view: ViewId | null) => (view ? GUIDES.find((g) => g.topics.includes(view)) : undefined)
+
+/**
+ * "FOR TODAY": the guides for today's planned workout, with the day in words.
+ *
+ * A program is planned when it is started and not finished (the test
+ * `nextUp.ts` uses for Today's "Start workout"); its day is `resumeAt`, the
+ * day its tracker opens on. The guide is the one that leads for the
+ * program's page: Pull-ups for the pull-up program, Strength for a Program
+ * day. One line per guide, in `PROGRAMS` order.
+ */
+export function todaysGuides(done: readonly string[], list: Guide[] = GUIDES): { guide: Guide; why: string }[] {
+  const out: { guide: Guide; why: string }[] = []
+  for (const p of PROGRAMS) {
+    const total = p.weeks.reduce((n, w) => n + w.days.filter((d) => d.exercises.length).length, 0)
+    const n = daysComplete(p, [...done])
+    if (n === 0 || n >= total) continue
+    const guide = list.find((g) => g.topics.includes(p.home))
+    if (!guide || out.some((x) => x.guide === guide)) continue
+    const at = resumeAt(p, [...done])
+    const focus = p.weeks.find((w) => w.week === at.week)?.days.find((d) => d.day === at.day)?.focus
+    out.push({ guide, why: `For today: ${p.short}, week ${at.week} day ${at.day}${focus ? `, ${focus}` : ''}` })
+  }
+  return out
+}
 
 /** Write a page's remembered chapter before it mounts (`useStickyState`'s key). */
 export function rememberChapter(sticky?: { key: string; value: string }) {
