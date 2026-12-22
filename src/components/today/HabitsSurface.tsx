@@ -222,7 +222,7 @@ export function HabitsSurface({ slot }: { slot: 'capture' | 'review' }) {
   // Both halves now live in `dayHabitSummary`, because Today's masthead prints
   // the same ratio and a third independent count was exactly how the first two
   // came to disagree.
-  const { due: dueToday, done: todayDone, pct: donePct } = dayHabitSummary(data, day, { includeArchived: s.trackerShowArchived })
+  const { due: dueToday, done: todayDone } = dayHabitSummary(data, day, { includeArchived: s.trackerShowArchived })
 
   return (
     <>
@@ -249,28 +249,14 @@ export function HabitsSurface({ slot }: { slot: 'capture' | 'review' }) {
         // `contents`: an anchor for Today's "streak at risk" / "habits left"
         // taps (COD-500) with no box of its own, so the layout is untouched.
         <div id="today-habits" className="contents">
-        <Card band
+        <Card
           hideInfo
           title="Habits"
-          subtitle="tap to mark the day"
-          right={dueToday ? <span className="text-label tabular-nums text-fg-2">{todayDone} of {dueToday} done</span> : undefined}
+          right={dueToday ? <span className="text-body tabular-nums text-fg-2">{todayDone} of {dueToday} done</span> : undefined}
         >
-          {/* A 4px rule, not a ring or a percentage. The ratio is already stated
-              in words beside the title; this is the same fact at a glance, and
-              it is `aria-hidden` for exactly that reason — a screen reader that
-              has just heard "3 of 8 done" does not need "38 percent" as well.
-
-              `donePct` is null when nothing is due, which is why this is a
-              `!= null` test and not a truthiness one: 0% is a real, renderable
-              answer (nothing done yet) and must still draw the empty track. */}
-          {donePct != null && (
-            <div className="mb-3 h-1 w-full overflow-hidden rounded-pill bg-ink-2" aria-hidden>
-              <div
-                className="h-full rounded-pill transition-[width] duration-300"
-                style={{ width: `${donePct}%`, background: cat('mauve') }}
-              />
-            </div>
-          )}
+          {/* No progress rule under the title: the header's habit ring
+              (`views/today/TodayHeader`) and the count beside the title
+              already say it (redesign brief, Today). */}
           <HabitRows habits={visibleHabits} data={data} today={day} onToggle={toggleHabit} onSetValue={setHabitValue} />
           {/* On a phone a row that opens a sheet, not a fold in the card
               (owner, 2026-11-13: nothing that opens in place). COD-594. */}
@@ -333,7 +319,7 @@ export function HabitsSurface({ slot }: { slot: 'capture' | 'review' }) {
                 <option value="build">do more of</option>
                 <option value="cut">cut down on</option>
               </select>
-              {/* The page's single primary button. */}
+              {/* Second style: the header holds the page's one primary. */}
               <Button onClick={add} className="press-3d inline-flex items-center gap-1.5"><Icon as={Plus} size="sm" /> Add habit</Button>
             </div>
 </div>
@@ -393,7 +379,7 @@ export function HabitsSurface({ slot }: { slot: 'capture' | 'review' }) {
                 <option value="build">do more of</option>
                 <option value="cut">cut down on</option>
               </select>
-              {/* The page's single primary button. */}
+              {/* Second style: the header holds the page's one primary. */}
               <Button onClick={add} className="press-3d inline-flex items-center gap-1.5"><Icon as={Plus} size="sm" /> Add habit</Button>
             </div>
           </DisclosureRow>
