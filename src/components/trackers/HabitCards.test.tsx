@@ -18,7 +18,7 @@ describe('HabitCards, today as tiles', () => {
     const onSetValue = vi.fn()
     const today = todayISO()
     const { container } = render(<HabitCards habits={[read, water]} data={{ ...emptyJournal(), habits: [read, water] }} today={today} onToggle={onToggle} onSetValue={onSetValue} />)
-    const tile = screen.getByRole('button', { name: 'Read — mark done today' })
+    const tile = screen.getByRole('button', { name: /^Read .*, today$/ })
     expect(tile.getAttribute('aria-pressed')).toBe('false')
     await userEvent.click(tile)
     expect(onToggle).toHaveBeenCalledWith(today, 'h1')
@@ -42,8 +42,8 @@ describe('HabitCards, today as tiles', () => {
     const sugar: Habit = { id: 'h3', name: 'Sugar', category: 'food', color: 'red', startedOn: '2020-01-01', avoid: true }
     const data = { ...emptyJournal(), habits: [read, sugar], habitLog: { [today]: ['h1', 'h3'] } }
     render(<HabitCards habits={[read, sugar]} data={data} today={today} onToggle={() => {}} onSetValue={() => {}} />)
-    expect(screen.getByRole('button', { name: 'Read — mark done today' }).textContent).toContain('Done')
-    expect(screen.getByRole('button', { name: 'Sugar — mark a slip today' }).textContent).toContain('Slipped')
+    expect(screen.getByRole('button', { name: /^Read .*, today$/ }).textContent).toContain('Done')
+    expect(screen.getByRole('button', { name: /^Sugar .*, today$/ }).textContent).toContain('Slipped')
   })
 })
 
@@ -52,8 +52,8 @@ describe('HabitRows, the cap', () => {
   it('shows eight tiles and reveals the rest in place', async () => {
     const many: Habit[] = Array.from({ length: 11 }, (_, i) => ({ id: `m${i}`, name: `Habit ${i}`, category: 'custom', color: 'mauve', startedOn: '2020-01-01' }))
     render(<HabitRows habits={many} data={{ ...emptyJournal(), habits: many }} today={todayISO()} onToggle={() => {}} onSetValue={() => {}} />)
-    expect(screen.getAllByRole('button', { name: /mark done today$/ })).toHaveLength(8)
+    expect(screen.getAllByRole('button', { name: /^Habit \d+ .*, today$/ })).toHaveLength(8)
     await userEvent.click(screen.getByRole('button', { name: 'Show 3 more' }))
-    expect(screen.getAllByRole('button', { name: /mark done today$/ })).toHaveLength(11)
+    expect(screen.getAllByRole('button', { name: /^Habit \d+ .*, today$/ })).toHaveLength(11)
   })
 })

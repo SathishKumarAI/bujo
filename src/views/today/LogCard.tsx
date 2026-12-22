@@ -6,6 +6,8 @@ import { Card, Input } from '../../components/ui'
 import { Button } from '../../components/ui/button'
 import { CaptureBar } from '../../components/CaptureBar'
 import { EntryRow } from '../../components/EntryRow'
+import { justCapturedProps, useJustCaptured } from '../../components/CaptureReceipt'
+import { ENTRY_KEY } from '../../lib/recordKeys'
 import { Sheet } from '../../components/ui/sheet'
 
 /**
@@ -89,12 +91,15 @@ const STATUS_WORD: Partial<Record<Entry['status'], string>> = { migrated: 'Moved
 
 /** One task: a real checkbox (done or open), and its text, which opens the task. */
 function TaskRow({ entry, onOpen }: { entry: Entry; onOpen: () => void }) {
+  const justNew = useJustCaptured().has(ENTRY_KEY(entry.id))
   const { updateEntry } = useJournal()
   const done = entry.status === 'done'
   const closed = done || entry.status === 'dropped' || entry.status === 'migrated'
   const word = STATUS_WORD[entry.status]
   return (
-    <li className="flex min-h-14 items-center gap-3">
+    // Ringed like `EntryRow` when Search or add just wrote it: the receipt's
+    // other half, and what the a11y gate's receipt scan looks for.
+    <li {...justCapturedProps(justNew)} className={`flex min-h-14 items-center gap-3 ${justNew ? 'just-captured' : ''}`}>
       <label className="grid size-11 shrink-0 cursor-pointer place-items-center">
         <input
           type="checkbox"

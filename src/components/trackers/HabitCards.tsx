@@ -70,16 +70,19 @@ export function HabitCards({ habits, data, today, onToggle, onSetValue }: {
               className={`${tile} motion-safe:transition-transform motion-safe:active:scale-[0.97]`}
               aria-pressed={on}
               data-on={on || undefined}
-              aria-label={h.avoid ? `${h.name} — mark a slip ${when}` : `${h.name} — mark done ${when}`}
               onClick={() => (isNumericHabit(h) ? onSetValue(today, h.id, nextHabitValue(type, target, val)) : onToggle(today, h.id))}
             >
               <span className="flex w-full items-start justify-between gap-2">
                 {name}
                 {on && <Icon as={h.avoid ? Warning : Check} size="md" />}
-              </span>
+              </span>{' '}
               <span className="text-body">
                 {h.avoid ? (on ? 'Slipped' : 'Tap if you slipped') : on ? 'Done' : 'Tap when done'}
               </span>
+              {/* The visible words are the name (axe label-content-name-
+                  mismatch: an aria-label that replaced them failed in every
+                  theme); the day is said after them, never instead. */}
+              <span className="sr-only">, {when}</span>
             </button>
           </li>
         )
