@@ -36,6 +36,10 @@ import { cat } from '../../lib/colors'
  * measured fix under a sweep.
  */
 
+/** Chart label size, px: round two's floor, "Chart labels, 13 px. Nothing is
+ *  smaller than 13 px." Insights uses it; `chartAxis` below is still 11. */
+export const CHART_FONT = 13
+
 /** `<CartesianGrid {...chartGrid()} />` */
 export const chartGrid = () => ({
   stroke: cat('surface0'),

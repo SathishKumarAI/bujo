@@ -16,7 +16,7 @@ import { Button } from './ui/button'
  * Collapsed by default so it doesn't crowd Insights until you want to sit down
  * for a review.
  */
-export function WeeklyReview({ compact = false }: { compact?: boolean } = {}) {
+export function WeeklyReview({ bare = false }: { bare?: boolean } = {}) {
   const { data, addEntry } = useJournal()
   const navigate = useNav()
   const today = todayISO()
@@ -81,24 +81,15 @@ export function WeeklyReview({ compact = false }: { compact?: boolean } = {}) {
       </div>
   )
 
-  // Compact: a trigger for a toolbar row, and the steps as a card under it.
-  // `display: contents`, so the two place themselves in the caller's grid
-  // (Insights' zone 2 at a desktop): the trigger in the row's last column,
-  // the card across the next row. The coverage figure is the trigger's
-  // caption rather than a subtitle under a heading nobody needed.
-  if (compact) {
+  // Bare: only the three steps, as a card. Insights' desktop header holds the
+  // "Start weekly review" button (round two redesign), so the page draws this
+  // card when that button opens it, and the trigger is not drawn twice.
+  if (bare) {
     return (
-      <div className="contents">
-        <div className="flex items-center gap-2">
-          <span className="text-label whitespace-nowrap text-fg-2">Last 7 days · <span className="num text-fg-1">{score}%</span> covered</span>
-          <Button variant="secondary" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="press-3d whitespace-nowrap">{open ? 'Close review' : 'Start review'}</Button>
-        </div>
-        {open && (
-          <Card band className="col-span-2" title={<span className="inline-flex items-center gap-2"><Icon as={ClipboardText} size="md" className="text-mauve" /> Weekly review</span>}>
-            {steps}
-          </Card>
-        )}
-      </div>
+      <Card band hideInfo title={<span className="inline-flex items-center gap-2"><Icon as={ClipboardText} size="md" className="text-sec-text" /> Weekly review</span>}>
+        <p className="mb-3 text-label text-fg-2">Last 7 days, <span className="num text-fg-1">{score}%</span> covered</p>
+        {steps}
+      </Card>
     )
   }
 

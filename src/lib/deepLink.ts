@@ -104,6 +104,14 @@ const SECTION_ALIASES: Record<string, string> = {
   review: 'insights',
 }
 
+/**
+ * Insights' categories as a `&tab=`, the form Settings uses: `?view=insights&tab=mood`
+ * opens the Mood and sleep tab (view `insights-mood`). The tabs are view ids
+ * since the round two redesign; this keeps the query form an address too.
+ * `overview` is absent on purpose: it is plain `?view=insights`.
+ */
+const INSIGHTS_TABS = new Set(['mood', 'habits', 'body', 'tasks', 'records'])
+
 /** The three surfaces `/day` splits into. Anything else falls back to the clock. */
 /**
  * `habits` is the fourth surface and the only one the clock never picks.
@@ -135,8 +143,9 @@ export function readDeepLink(search = typeof window === 'undefined' ? '' : windo
    * never been scanned by axe at any theme or viewport.
    */
   const tab = params.get('tab')
+  const view = alias ?? (raw ? (SECTION_ALIASES[raw] ?? raw) : null)
   return {
-    view: alias ?? (raw ? (SECTION_ALIASES[raw] ?? raw) : null),
+    view: view === 'insights' && tab && INSIGHTS_TABS.has(tab) ? `insights-${tab}` : view,
     day: day && ISO_DAY.test(day) ? day : null,
     /** Preselect this activity on arrival, and set the mode from `modeOf()`. */
     activity: params.get('activity') || null,
@@ -170,8 +179,14 @@ export function canonicalizeDeepLink() {
   const params = new URLSearchParams(window.location.search)
   const raw = params.get('view')
   const alias = raw ? VIEW_ALIASES[raw] : undefined
-  if (!alias) return
-  params.set('view', alias)
+  const tab = params.get('tab')
+  // `?view=insights&tab=mood` becomes `?view=insights-mood`, and the `tab`
+  // goes: left behind, a later click on Overview would write
+  // `?view=insights&tab=mood`, and a reload would open Mood instead.
+  const insightsTab = (alias ?? raw) === 'insights' && tab && INSIGHTS_TABS.has(tab)
+  if (!alias && !insightsTab) return
+  params.set('view', insightsTab ? `insights-${tab}` : alias!)
+  if (insightsTab) params.delete('tab')
   window.history.replaceState(null, '', `${window.location.pathname}?${params}${window.location.hash}`)
 }
 

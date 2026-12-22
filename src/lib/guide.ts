@@ -52,6 +52,10 @@ export const UNGUIDED: ViewId[] = [
      a forwarding component. The id survives because fifteen places link to it
      — see `views/Trackers.tsx`. */
   'trackers',
+  /* Insights' category tabs (round two redesign). One page in five more
+     addresses: the `insights` entry documents all six, and a guide card per
+     tab would say "Insights" six times. */
+  'insights-mood', 'insights-habits', 'insights-body', 'insights-tasks', 'insights-records',
 ]
 
 export const ENTRIES: Partial<Record<ViewId, GuideEntry>> = {
@@ -226,13 +230,13 @@ export const ENTRIES: Partial<Record<ViewId, GuideEntry>> = {
   insights: {
     why: 'A journal you never read back is a diary, not a tool. This is the page that reads it back to you — and some things are only visible as a shape, which is why every chart lives here too.',
     how: [
-      'Pick a domain chip first — Overview, Mood & sleep, Habits, Body, Tasks, Records. It is faster than scrolling, and the count on each chip tells you what is down there.',
-      'Scan the activity heatmap before anything else. The empty weeks are the finding.',
-      'Read the correlation matrix. A weak cell is a result: "sleep does nothing for my mood" is exactly what a list of strong correlations can never tell you.',
-      'Search once for both — the box matches your entries AND the panels on this page, so "sleep debt" finds the chart and "gym" finds the entries.',
-      'Run the Weekly Review once a week: migrate → review → reflect, in that order.',
+      'Start on Overview: three findings in plain words, then entries each week, this week and one thing to do next.',
+      'The tabs hold the charts by subject: Mood and sleep, Habits, Training, Tasks and Records.',
+      'Read the correlation matrix on Mood and sleep. A weak cell is a result: "sleep does nothing for my mood" is exactly what a list of strong correlations can never tell you.',
+      'A finding says "goes with", never "causes". Two things moving together is not proof that one drives the other.',
+      'Run the weekly review once a week: migrate, review, reflect, in that order.',
     ],
-    keywords: ['search', 'filter', 'sort', 'streaks', 'weekly review', 'correlation', 'charts', 'analytics', 'heatmap', 'scatter', 'radar', 'year in pixels', 'stats', 'index', 'reflection'],
+    keywords: ['findings', 'overview', 'streaks', 'weekly review', 'correlation', 'charts', 'analytics', 'heatmap', 'scatter', 'radar', 'year in pixels', 'stats', 'index', 'reflection'],
   },
   homeworkout: {
     why: '“No equipment” is the most common reason a session does not happen. This removes the excuse rather than arguing with it.',

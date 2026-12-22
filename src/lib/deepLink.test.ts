@@ -28,6 +28,18 @@ describe('readDeepLink — retired destinations', () => {
     expect(readDeepLink('?view=body')).toMatchObject({ view: 'fitness', activity: null })
   })
 
+  it('keeps every Insights address after its categories became tabs', () => {
+    expect(readDeepLink('?view=insights').view).toBe('insights')
+    expect(readDeepLink('?view=stats').view).toBe('insights')
+    expect(readDeepLink('?view=review').view).toBe('insights')
+    expect(readDeepLink('?view=insights&tab=mood').view).toBe('insights-mood')
+    expect(readDeepLink('?view=stats&tab=records').view).toBe('insights-records')
+    expect(readDeepLink('?view=insights&tab=nope').view).toBe('insights')
+    expect(readDeepLink('?view=insights-habits').view).toBe('insights-habits')
+    // Settings' own &tab= is untouched.
+    expect(readDeepLink('?view=settings&tab=mood').view).toBe('settings')
+  })
+
   it('preserves the rest of the query string across the rewrite', () => {
     // The day cursor is the reason this matters: a link to a specific day on a
     // retired spelling must still land on that day.
@@ -105,6 +117,12 @@ describe('canonicalizeDeepLink', () => {
     canonicalizeDeepLink()
     expect(readDeepLink()).toMatchObject({ view: 'homeworkout' })
     expect(window.location.search).toBe('?view=homeworkout')
+  })
+
+  it('turns an Insights &tab= into the tab view and drops the tab', () => {
+    at('?view=stats&tab=mood&day=2026-01-02')
+    canonicalizeDeepLink()
+    expect(window.location.search).toBe('?view=insights-mood&day=2026-01-02')
   })
 
   it('survives the sync rewrite that follows it', () => {

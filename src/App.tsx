@@ -50,6 +50,9 @@ const Mindset = lazy(() => import('./views/Mindset').then((m) => ({ default: m.M
 const Plan = lazy(() => import('./views/Plan').then((m) => ({ default: m.Plan })))
 const Goals = lazy(() => import('./views/Goals').then((m) => ({ default: m.Goals })))
 const Insights = lazy(() => import('./views/Insights').then((m) => ({ default: m.Insights })))
+// Insights' category tabs: one component, one view id per tab (`sections.ts`).
+const insightsTab = (tab: 'mood' | 'habits' | 'body' | 'tasks' | 'records') =>
+  lazy(() => import('./views/Insights').then((m) => ({ default: () => <m.Insights tab={tab} /> })))
 const NoFap = lazy(() => import('./views/NoFap').then((m) => ({ default: m.NoFap })))
 const Help = lazy(() => import('./views/Help').then((m) => ({ default: m.Help })))
 const KitchenSink = lazy(() => import('./views/KitchenSink').then((m) => ({ default: m.KitchenSink })))
@@ -58,7 +61,10 @@ const Settings = lazy(() => import('./views/Settings').then((m) => ({ default: m
 const VIEWS: Record<ViewId, React.ComponentType> = {
   today: Today, monthly: Monthly, trackers: Trackers,
   fitness: Fitness, nutrition: Nutrition, gym: Gym, program: Program, pullups: Pullups, pickleball: Pickleball, homeworkout: HomeWorkout, challenges: Challenges, focus: Focus, plan: Plan, collections: Collections, reading: Reading, goals: Goals,
-  insights: Insights, cycle: Cycle, recovery: NoFap, coaching: Coaching, mindset: Mindset, help: Help,
+  insights: Insights,
+  'insights-mood': insightsTab('mood'), 'insights-habits': insightsTab('habits'), 'insights-body': insightsTab('body'),
+  'insights-tasks': insightsTab('tasks'), 'insights-records': insightsTab('records'),
+  cycle: Cycle, recovery: NoFap, coaching: Coaching, mindset: Mindset, help: Help,
   'kitchen-sink': KitchenSink,
   settings: Settings,
 }

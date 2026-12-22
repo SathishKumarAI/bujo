@@ -49,6 +49,8 @@ const VIEWS = [
   'pickleball', 'homeworkout', 'challenges', 'focus', 'plan', 'collections',
   'reading', 'goals', 'insights', 'stats', 'cycle', 'recovery', 'mindset',
   'coaching', 'help', 'settings',
+  // Insights' category tabs (round two); `stats` above lands on Overview.
+  'insights-mood', 'insights-habits', 'insights-body', 'insights-tasks', 'insights-records',
   // `account` is retired — its content is Settings' first tab now (COD-297), and
   // `settings` above opens on it, so this list lost an id and no coverage.
 ]

@@ -29,7 +29,7 @@ import { workoutSplitCounts } from '../../lib/stats'
 import { sleepDebt, focusSleepCorrelation } from '../../lib/correlations'
 import { lapseDays } from '../../lib/moodPatterns'
 import { useFocusTrap } from '../../lib/useFocusTrap'
-import { MAX_BAR } from '../page/chartStyle'
+import { CHART_FONT, MAX_BAR } from '../page/chartStyle'
 
 const tip = rechartsTooltip
 
@@ -229,7 +229,7 @@ export function useStatsCards(): StatsCards {
     <ResponsiveContainer width="100%" height="100%">
       <RadarChart data={radar} outerRadius="72%">
         <PolarGrid stroke={cat('surface1')} />
-        <PolarAngleAxis dataKey="axis" tick={{ fill: cat('subtext0'), fontSize: 12 }} />
+        <PolarAngleAxis dataKey="axis" tick={{ fill: cat('subtext0'), fontSize: CHART_FONT }} />
         <Radar dataKey="value" stroke={cat('mauve')} fill={cat('mauve')} fillOpacity={0.35} />
         <Tooltip contentStyle={tip()} />
       </RadarChart>
@@ -244,8 +244,8 @@ export function useStatsCards(): StatsCards {
       <ResponsiveContainer width="100%" height="100%">
         <ScatterChart margin={{ top: 8, right: 8, bottom: 4, left: -20 }}>
           <CartesianGrid stroke={cat('surface0')} />
-          <XAxis type="number" dataKey="sleep" name="sleep" domain={[0, 10]} stroke={cat('overlay0')} fontSize={11} />
-          <YAxis type="number" dataKey="mood" name="mood" domain={[0, 10]} stroke={cat('overlay0')} fontSize={11} />
+          <XAxis type="number" dataKey="sleep" name="sleep" domain={[0, 10]} stroke={cat('overlay0')} fontSize={CHART_FONT} />
+          <YAxis type="number" dataKey="mood" name="mood" domain={[0, 10]} stroke={cat('overlay0')} fontSize={CHART_FONT} />
           <ZAxis range={[40, 40]} />
           <Tooltip contentStyle={tip()} cursor={{ strokeDasharray: '3 3' }} />
           <Scatter data={scatter} fill={cat('sky')} />
@@ -262,8 +262,8 @@ export function useStatsCards(): StatsCards {
       <ResponsiveContainer width="100%" height="100%">
         <AreaChart data={debt} margin={{ top: 8, right: 8, bottom: 0, left: -20 }}>
           <CartesianGrid stroke={cat('surface0')} vertical={false} />
-          <XAxis dataKey="date" tickFormatter={(d: string) => d.slice(5)} stroke={cat('overlay0')} fontSize={11} />
-          <YAxis stroke={cat('overlay0')} fontSize={11} />
+          <XAxis dataKey="date" tickFormatter={(d: string) => d.slice(5)} stroke={cat('overlay0')} fontSize={CHART_FONT} />
+          <YAxis stroke={cat('overlay0')} fontSize={CHART_FONT} />
           <Tooltip contentStyle={tip()} cursor={{ fill: cat('surface0') }} formatter={(v) => [`${v}h`, 'debt'] as [string, string]} />
           <Area type="monotone" dataKey="debt" stroke={cat('peach')} fill={cat('peach')} fillOpacity={0.25} />
         </AreaChart>
@@ -349,8 +349,8 @@ export function useStatsCards(): StatsCards {
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={workout} margin={{ top: 8, right: 8, bottom: 0, left: -20 }}>
           <CartesianGrid stroke={cat('surface0')} vertical={false} />
-          <XAxis dataKey="week" stroke={cat('overlay0')} fontSize={11} />
-          <YAxis stroke={cat('overlay0')} fontSize={11} />
+          <XAxis dataKey="week" stroke={cat('overlay0')} fontSize={CHART_FONT} />
+          <YAxis stroke={cat('overlay0')} fontSize={CHART_FONT} />
           <Tooltip contentStyle={tip()} cursor={{ fill: cat('surface0') }} />
           <Bar maxBarSize={MAX_BAR} dataKey="minutes" fill={cat('teal')} radius={[4, 4, 0, 0]} />
         </BarChart>
