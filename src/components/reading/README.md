@@ -1,14 +1,16 @@
-# `reading/` — the Reading page's bands
+# `reading/`: the Reading page's cards
 
-One band per file, composed by `views/Reading.tsx`. Arithmetic lives in
+One card per file, composed by `views/Reading.tsx` (round two, 2026-12-22:
+header status and Add book, Now reading beside the year, one Shelves list). Arithmetic lives in
 `lib/reading.ts`; nothing here computes a statistic of its own.
 
 | Change | File |
 |---|---|
-| The book you're reading, its progress and pace, the yearly goal | `NowReading.tsx` |
-| Add-a-book row, the three shelf columns | `Shelves.tsx` |
-| A single book: pages, rating, shelf moves, notes fold | `BookRow.tsx` |
-| The "not moving" nudge | `Stalled.tsx` |
+| The book you're reading: cover, progress, finish date, page field, Update page | `NowReading.tsx` |
+| The year: finished, pages, pace chip, link to charts and goal | `YearCard.tsx` |
+| The one shelf list and its order | `Shelves.tsx` |
+| A book's row, its drawn cover, and its details (shelf menu, pages, rating, notes, learnings, delete) | `BookRow.tsx` |
+| The add form, the yearly goal field, which book leads | `views/Reading.tsx` |
 | Finished-by-month, year-in-books, rating distribution | `ReadingReview.tsx` |
 | The cross-book learning feed and its search | `LearningFeed.tsx` |
 | Saved links | `ReadLater.tsx` |
@@ -18,11 +20,10 @@ One band per file, composed by `views/Reading.tsx`. Arithmetic lives in
 
 - **The leading book is `shelf(books, 'reading')[0]`** — one rule, no "featured"
   flag to keep in sync, same shape as Mindset's `focus[0]`.
-- **No folds.** "Reading analytics" was default-collapsed, which hid both charts
-  from the user *and* from `npm run a11y` (axe walks the rendered page).
-- **The shelf row wraps**, unlike Mindset's focus slots. A shelf is a list that
-  can run to fifty books; three of those squeezed into 150px columns is not a
-  layout, it is a punishment.
+- **The charts open in place, behind one link** (round two). Trade-off kept
+  on purpose: `npm run a11y` does not open them unless it clicks the link.
+- **The "not moving" nudge is a line on the book's row** ("No new page in N
+  days"), not a band of its own.
 - **"Pages read" and "Pages finished" are different numbers** and must keep
   different labels. They were once both called "Pages read" and showed 440 and
   320 on the same screen.
