@@ -24,7 +24,7 @@ export type NextUp = {
   key: string
   title: string
   reason: string
-  action: { label: string; to?: ViewId; does?: 'end-fast' | 'check-in' }
+  action: { label: string; to?: ViewId; does?: 'end-fast' | 'check-in' | 'sort-tasks' }
 }
 
 export const OLD_TASK_LIMIT = 10
@@ -73,7 +73,7 @@ export function nextUps(data: JournalData, day: string, now: Date): NextUp[] {
       key: 'old-tasks',
       title: 'Sort old tasks',
       reason: `${old} open tasks from earlier days.`,
-      action: { label: 'Sort tasks', to: 'plan' },
+      action: { label: 'Sort tasks', does: 'sort-tasks' },
     })
   }
 

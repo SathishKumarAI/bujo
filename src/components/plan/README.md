@@ -1,0 +1,14 @@
+# Plan components
+
+| Change | File |
+|---|---|
+| Group copies of an overdue task, age groups, what one decision writes | `overdue.ts` |
+| The overdue checkbox list and its bulk actions | `OverdueCard.tsx` |
+| Sort old tasks one at a time: the choices, progress, Undo, done state | `SortOldTasks.tsx` |
+| Open the sort flow from another page | `overdue.ts` `requestSort` |
+| Recurring tasks and the calendar import row | `RepeatsCard.tsx` |
+| The phone drawing of the Week | `PlanPhone.tsx` |
+| The desktop Week page and its layout | `../../views/Plan.tsx` |
+
+A move moves the NEWEST copy of a task and drops the older ones (`decideRow`).
+Both `OverdueCard` and `SortOldTasks` call it, so they cannot disagree.

@@ -133,8 +133,7 @@ export function Insights({ tab = 'overview' }: { tab?: Domain }) {
     <PageLayout
       tier={1440}
       stacked
-      zone2={reviewing ? <WeeklyReview onClose={() => setReviewing(false)} /> : undefined}
-      zone3={
+      zone3={reviewing ? <WeeklyReview onClose={() => setReviewing(false)} /> : (
         /* `@container/page` on this wrapper: the grids below query it, and an
            element cannot query itself. */
         <div className="@container/page">
@@ -174,7 +173,7 @@ export function Insights({ tab = 'overview' }: { tab?: Domain }) {
             </p>
           )}
         </div>
-      }
+      )}
     />
     </FlatCards.Provider>
   )

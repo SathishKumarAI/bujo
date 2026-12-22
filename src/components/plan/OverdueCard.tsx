@@ -7,7 +7,7 @@ import { Button } from '../ui/button'
 import { Checkbox } from '../ui/checkbox'
 import { notify } from '../../lib/notify'
 import { addDays, dayDiff, prettyDay } from '../../lib/date'
-import { groupByAge, overdueRows, type OverdueRow } from './overdue'
+import { decideRow, groupByAge, overdueRows, type OverdueRow } from './overdue'
 
 /**
  * DECIDE ON N OVERDUE TASKS (round two, Plan: Week). Desktop and phone.
@@ -30,7 +30,7 @@ import { groupByAge, overdueRows, type OverdueRow } from './overdue'
 // stops at 80 changes to stay undoable in one tap; a bulk store action would lift it.
 const UNDO_STEPS = 80
 
-export function OverdueCard({ today, cardId }: { today: string; cardId?: string }) {
+export function OverdueCard({ today, cardId, onSortOne }: { today: string; cardId?: string; onSortOne?: () => void }) {
   const { data, migrateEntry, dropEntry, undo } = useJournal()
   const [sortBy, setSortBy] = useState<'date' | 'priority'>('date')
   const [picked, setPicked] = useState<Set<string>>(new Set())
@@ -61,12 +61,7 @@ export function OverdueCard({ today, cardId }: { today: string; cardId?: string 
     let tasks = 0
     for (const r of chosen) {
       if (steps + r.ids.length > UNDO_STEPS) break
-      const newest = r.ids[r.ids.length - 1]
-      for (const id of r.ids) {
-        if (kind !== 'drop' && id === newest) migrateEntry(id, kind === 'today' ? today : addDays(today, 1))
-        else dropEntry(id)
-        steps++
-      }
+      steps += decideRow(r, kind === 'drop' ? null : kind === 'today' ? today : addDays(today, 1), { migrateEntry, dropEntry })
       tasks++
     }
     if (!steps) return
@@ -124,6 +119,7 @@ export function OverdueCard({ today, cardId }: { today: string; cardId?: string 
         })}
         <div className="mt-4 flex flex-wrap items-center gap-2" role="group" aria-label="Decide on the selected tasks">
           <span className="mr-auto text-body text-fg-2" aria-live="polite">{chosen.length} selected</span>
+          {onSortOne && <Button size="lg" variant="ghost" className="text-sec-text" onClick={onSortOne}>One at a time</Button>}
           <Button size="lg" disabled={!chosen.length} onClick={() => decide('today')}>Move to today</Button>
           <Button size="lg" disabled={!chosen.length} onClick={() => decide('tomorrow')}>Tomorrow</Button>
           <Button size="lg" variant="danger" disabled={!chosen.length} onClick={() => decide('drop')}>Drop selected</Button>
