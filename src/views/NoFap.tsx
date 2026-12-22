@@ -11,12 +11,12 @@ import { PageLayout } from '../components/page'
 import { MoreLink } from '../components/page/MoreLink'
 import { PageHeaderSlot } from '../components/shell/PageHeaderSlot'
 import { Button } from '../components/ui/button'
+import { Card } from '../components/ui'
+import { Switch } from '../components/ui/switch'
 import { isDiscreet } from '../lib/discreet'
 import { MomentCard } from '../components/recovery/MomentCard'
 import { RecentCard, WhatWorksCard } from '../components/recovery/RecoverySide'
 import { StreakRingCard } from '../components/recovery/StreakRingCard'
-import { LogCard } from '../components/recovery/LogCard'
-import { UrgeSurfingCard } from '../components/recovery/UrgeSurfingCard'
 import { useStickyState } from '../lib/useStickyState'
 import { GROUPS, DEFAULT_GROUP, type Group } from '../lib/recoveryCards'
 import { feedbackLedger } from '../lib/recoveryFeedback'
@@ -76,7 +76,7 @@ import {
  * was **929 lines**; the ceiling in `CLAUDE.md` is 500 and the target ~300.
  */
 export function NoFap() {
-  const { data, logLapseDay, setStreakCost, removeRelapse } = useJournal()
+  const { data, logLapseDay, setStreakCost, removeRelapse, setSettings } = useJournal()
   const confirm = useConfirm()
   const currency = data.settings.currencySymbol || '$'
   const [hoursPerDay, setHoursPerDay] = useState(1) // #344 reclaimed-time rate (view-local)
@@ -300,16 +300,18 @@ export function NoFap() {
             <div className="flex min-w-0 flex-col gap-5">
               {breathe && <BreathingCard />}
               <MomentCard />
-              {/* The detailed logs, one link past the quick one (owner,
-                  2026-12-22: "use them"): `LogCard` switches between the full
-                  urge-surfing form (`UrgeSurfingCard`: what helped, triggers,
-                  time), a count for today and restarting the counter. */}
-              <MoreLink label="Log in detail: an urge, a count or a reset" openLabel="Hide the detailed log">
-                <LogCard
-                  urge={<UrgeSurfingCard bare />}
-                  tally={<DayTallyCard rows={tallyRows} onStep={logLapseDay} onClear={clearToday} bare />}
-                  reset={<LogResetCard best={stats.best} totalClean={stats.totalClean} bare />}
-                />
+              {/* One urge form, "Log a moment" (owner, 2026-12-22: "drop the urge
+                  mode"; sub-screen review, Recovery items 1 and 2). The two
+                  other jobs are a row each. */}
+              <MoreLink label="Count what happened" openLabel="Hide the count">
+                <Card hideInfo>
+                  <DayTallyCard rows={tallyRows} onStep={logLapseDay} onClear={clearToday} bare />
+                </Card>
+              </MoreLink>
+              <MoreLink label="Restart my streak" openLabel="Hide the restart">
+                <Card hideInfo>
+                  <LogResetCard best={stats.best} totalClean={stats.totalClean} bare />
+                </Card>
               </MoreLink>
             </div>
             <div className="flex min-w-0 flex-col gap-5">
@@ -318,9 +320,16 @@ export function NoFap() {
               <StreakRingCard stats={stats} relapsedToday={relapsedToday} startedOn={s.startedOn} />
               <WhatWorksCard log={urgeLog} />
               <RecentCard log={urgeLog} onSeeAll={seeAll} />
-              <p className="px-1 text-body text-fg-2">
-                Stored on this device only. {isDiscreet(data.settings) ? 'Private labels are on.' : 'Private labels are off; turn them on in Settings.'}
-              </p>
+              {/* The switch on the page itself, not only in Settings (sub-screen
+                  review, Recovery item 9). Display only: the journal keeps
+                  the real names (`lib/discreet.ts`). */}
+              <div className="flex flex-col gap-1 px-1">
+                <label className="flex min-h-11 items-center justify-between gap-3 text-body text-fg-1">
+                  <span>Private labels</span>
+                  <Switch checked={isDiscreet(data.settings)} onCheckedChange={(on) => setSettings({ discreetRecovery: on })} />
+                </label>
+                <p className="text-body text-fg-2">Stored on this device only. Private labels hide the names on screen; the journal keeps them.</p>
+              </div>
             </div>
           </div>
         </div>

@@ -16,6 +16,10 @@ export function uid(prefix = 'id'): string {
 
 export function defaultSettings(): Settings {
   return {
+    // Private labels on Recovery start ON for a new journal (owner,
+    // 2026-12-22). `migrate` keeps them off for a journal that never stored
+    // the switch, so nobody's screen changes under them.
+    discreetRecovery: true,
     // Latte, not mocha. Only shapes a FRESH journal — `migrate` merges a
     // stored `settings` over these defaults, so nobody's saved theme flips.
     // Clay since 2026-12-13 (owner: "like the Claude app"), Cadence since
@@ -208,6 +212,9 @@ export function migrate(raw: unknown): JournalData {
   // upgrade still hold them.
   delete (clean as Record<string, unknown>).stickers
   const settings = { ...base.settings, ...(data.settings ?? {}) }
+  // A journal from before private labels defaulted on keeps its old behaviour
+  // (names shown) until the switch is used: the new default is for new journals.
+  if (data.settings && !('discreetRecovery' in data.settings)) settings.discreetRecovery = false
   // Activity normalisation is idempotent (a key maps to itself), so it runs on
   // every load and stays the tolerant reader for anything arriving from an old
   // client via cloud sync. The distance conversion is NOT idempotent — running

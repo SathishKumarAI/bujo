@@ -277,11 +277,13 @@ describe('Recovery on a phone', () => {
     phone()
     wrap(<NoFap />)
     expect(screen.queryByRole('combobox', { name: 'What was the urge for?' })).toBeNull()
-    await userEvent.click(screen.getByRole('button', { name: 'Nicotine: Held' }))
+    // A new journal has private labels on (2026-12-22): the row says "Habit N",
+    // the journal still stores the real word.
+    await userEvent.click(screen.getByRole('button', { name: 'Habit N: Held' }))
     expect(nofap().urgeLog.at(-1)).toMatchObject({ trigger: 'Nicotine' })
     expect(nofap().urgeLog.at(-1).intensity).toBeUndefined()
     await new Promise((r) => setTimeout(r, 3100)) // the double-tap guard
-    await userEvent.click(screen.getByRole('button', { name: 'Nicotine: Gave in' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Habit N: Gave in' }))
     expect(nofap().urgeLog.at(-1)).toMatchObject({ trigger: 'Nicotine', outcome: 'followed' })
     expect(nofap().relapses).toHaveLength(1)
   }, 10000)
