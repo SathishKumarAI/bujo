@@ -12,8 +12,7 @@ import { HoldTimer } from '../HoldTimer'
 import { RestClock } from '../RestClock'
 import { IntervalTimer } from '../IntervalTimer'
 import { intervalsIn, secondsIn } from '../../lib/holdTime'
-import { notify } from '../../lib/notify'
-import { setLines } from '../../lib/pullups'
+import { logPullupDay } from './logDay'
 
 /**
  * THE PULL-UP PROGRAM ON A PHONE — Starting From Zero, the page's main job.
@@ -30,9 +29,9 @@ import { setLines } from '../../lib/pullups'
  * plate steps, set cards — and this program is bodyweight, seconds and
  * Tabata rounds. What carries over is the shape.
  *
- * Log writes the day to the program (ticks + "what you did", one `logDay`)
- * and, when you entered your max on the assessment, a pull-up session with
- * that set — so History, the week's reps and your training set see it.
+ * Log writes the day through `logDay.ts` `logPullupDay` (the path workout
+ * mode saves through too): the program's ticks and "what you did", and a
+ * pull-up session for History, with the assessment's max as its one set.
  *
  * Owner ask, 2026-10-30: "the main focus should be on the Starting From Zero
  * pull-up program … that is the main program I need to save and do."
@@ -70,24 +69,9 @@ export function PullupProgramDay({ date }: {
   const logged = s.dayComplete(s.week, s.cur.day)
 
   function log() {
-    if (started.length === 0) { notify.info('Nothing ticked yet', 'Tick what you did, then log.'); return }
-    const results = started.map((i) => ({ i, actual: did(i).trim() || `${Math.min(count(i), setsOf(i))}/${setsOf(i)} sets` }))
-    s.logDay(results)
-    const at = s.days.findIndex((d) => d.week === s.week && d.day === s.cur.day)
-    // EVERY logged day is a session in History, with what you did line by
-    // line — the timer's "8 rounds of 20 s" included (owner, 2026-11-13:
-    // "saving them into the history"). Only the assessment's number is a
-    // pull-up set; the rest are notes, so the rep totals stay pull-ups.
-    const assess = s.cur.exercises.findIndex((e) => /assessment/i.test(e.name))
-    const max = assess >= 0 ? Number.parseInt(did(assess), 10) : NaN
-    addWorkout({
-      date, activity: 'pullups', sets: max > 0 ? setLines([max]) : [],
-      notes: [`${s.p.short}, day ${at + 1} of ${s.days.length}, ${s.cur.focus}`, ...results.map((r) => `${s.cur.exercises[r.i].name}: ${r.actual}`)].join('\n'),
-    })
-    setTaps((t) => { const n = { ...t }; delete n[k]; return n })
-    const next = s.days[at + 1]
-    notify.success(`Day ${at + 1} logged`, next ? `Next up: day ${at + 2} of ${s.days.length}, ${next.focus}` : 'That was the last day of the program.')
-    if (next) s.goTo(next.week, next.day)
+    if (logPullupDay(s, addWorkout, date, s.cur.exercises.map((_, i) => count(i)), did)) {
+      setTaps((t) => { const n = { ...t }; delete n[k]; return n })
+    }
   }
 
   return (
