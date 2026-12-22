@@ -18,9 +18,10 @@ export function defaultSettings(): Settings {
   return {
     // Latte, not mocha. Only shapes a FRESH journal — `migrate` merges a
     // stored `settings` over these defaults, so nobody's saved theme flips.
-    // Clay since 2026-12-13 (owner: "like the Claude app"); an existing
-    // journal keeps whatever theme it chose.
-    theme: 'clay',
+    // Clay since 2026-12-13 (owner: "like the Claude app"), Cadence since
+    // 2026-12-22 (the round two redesign); an existing journal keeps
+    // whatever theme it chose.
+    theme: 'cadence',
     tempUnit: 'F',
     weightUnit: 'lb',
     distanceUnit: 'mi',

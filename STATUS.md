@@ -1,5 +1,17 @@
 # STATUS
 
+**Stopped:** 2026-12-22, phase 2 of the cadence redesign, step 1 of 9 (the
+brief's "Order of work", `redesign-prompt.md` section 7). Owner said "start
+phase 2". Step 1 is the `cadence` theme (COD-696): the round two colors,
+Figtree, 20/12px corners, a 13px floor, and section colors for all eight
+themes in `src/styles/sections.css`. New journals start on it; existing ones
+keep their theme (pick Cadence in Settings, Appearance to see it).
+**Next:** step 2, the shared parts: a FILLED main button in `sec-fill`,
+field, tile, chip, stepper, switch, list row, progress ring, tabs, page
+header. Then step 3, the top bar that replaces `SideRail`.
+Open in step 1: Recharts axis ticks are 11px (set in chart code, 17 on
+Insights); fix them in the Insights page step.
+
 **Stopped:** 2026-12-22, phase 1 of the cadence redesign handoff
 (`docs/cadence-redesign.zip`, untracked, 12 MB; its `START-HERE.md` is the
 brief). Change 2, wrong messages: #605, merged. Change 1, Undo message and

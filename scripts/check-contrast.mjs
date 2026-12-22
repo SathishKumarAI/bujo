@@ -188,7 +188,8 @@ function mixOklab(a, b, pct) {
  * not paint — which is the exact failure the comment above warns about, and it
  * is silent: the table still prints and every number in it is wrong.
  */
-const CARD_IS_MANTLE = new Set(['latte', 'dawn'])
+// clay and cadence set `--card: var(--color-mantle)` too (2026-12-13, 2026-12-22).
+const CARD_IS_MANTLE = new Set(['latte', 'dawn', 'clay', 'cadence'])
 const cardOf = (p, theme) =>
   CARD_IS_MANTLE.has(theme) ? p.mantle : (p.base ? mixOklab(p.base, '#ffffff', 93) : null)
 
@@ -325,6 +326,35 @@ for (const [name, members] of Object.entries(UNENFORCED)) {
     return `${theme} ${worst.toFixed(1)} (${pair})`
   })
   console.log(`\n  NOT ENFORCED YET · ${name}\n    ${cells.join('\n    ')}`)
+}
+
+// 4 · section colors (`styles/sections.css`). Every role pair, resolved the
+// way that file resolves it: literals in a light theme, mixes in a dark one.
+// The light-theme list is read from the file's own `:is(...)` rule, so a theme
+// added there is checked here with no second edit.
+const secCss = readFileSync(join(SRC, 'styles', 'sections.css'), 'utf8')
+const SEC = {}
+for (const m of secCss.matchAll(/--([a-z]+)-(deep|soft|mid):\s*(#[0-9a-f]{6})/g)) (SEC[m[1]] ??= {})[m[2]] = m[3]
+const LIGHT = new Set([...(secCss.match(/:root:is\(([^)]*)\)/)?.[1] ?? '').matchAll(/data-theme='([a-z]+)'/g)].map((m) => m[1]))
+if (Object.keys(SEC).length !== 5 || LIGHT.size === 0) problems.push(`sections.css parsed ${Object.keys(SEC).length} sections and ${LIGHT.size} light themes — the regex no longer matches the file`)
+console.log(`
+section colors, worst pair per theme — floor ${FLOOR}
+`)
+for (const theme of themes) {
+  const p = { ...ts.mocha, ...ts[theme] }
+  const card = cardOf(p, theme)
+  const cells = []
+  for (const [sec, { deep, soft, mid }] of Object.entries(SEC)) {
+    const light = LIGHT.has(theme)
+    const tint = mixOklab(mid, '#ffffff', 45)
+    const r = light
+      ? { header: ratio('#ffffff', deep), button: ratio('#ffffff', deep), 'text/soft': ratio(deep, soft), 'text/card': ratio(deep, card) }
+      : { header: ratio('#ffffff', deep), button: ratio(deep, tint), 'text/soft': ratio(tint, mixOklab(deep, card, 40)), 'text/card': ratio(tint, card) }
+    const [pair, worst] = Object.entries(r).sort((a, b) => a[1] - b[1])[0]
+    if (worst < FLOOR) problems.push(`${theme} · ${sec} section: ${pair} is ${worst.toFixed(2)}:1 — needs ${FLOOR}`)
+    cells.push(`${sec} ${worst.toFixed(2)}${worst < FLOOR ? '!' : ''}`)
+  }
+  console.log(`  ${theme.padEnd(9)} ${cells.join('  ')}`)
 }
 
 if (problems.length) {

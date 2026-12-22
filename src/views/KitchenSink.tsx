@@ -114,6 +114,7 @@ export function KitchenSink() {
               { value: 'dawn', label: 'Dawn' },
               { value: 'clay', label: 'Clay' },
               { value: 'claydark', label: 'Clay Dark' },
+              { value: 'cadence', label: 'Cadence' },
             ]}
           />
         </Row>

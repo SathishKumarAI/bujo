@@ -263,7 +263,7 @@
 }
 
 :root[data-theme='latte'] .seg > button[aria-checked='true'],
-:root[data-theme='clay'] .seg > button[aria-checked='true'], :root[data-theme='dawn'] .seg > button[aria-checked='true'] {
+:root[data-theme='cadence'] .seg > button[aria-checked='true'], :root[data-theme='clay'] .seg > button[aria-checked='true'], :root[data-theme='dawn'] .seg > button[aria-checked='true'] {
   background: var(--color-ink-1);
 }
 
@@ -611,10 +611,13 @@ button.cell:active {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
-  padding: 0.625rem 0.75rem 0.75rem;
+  padding: 0.625rem 0.5rem 0.75rem;
   border-radius: 0.875rem;
   background: var(--color-ink-1);
   box-shadow: 0 0 0 1px var(--color-line);
+  /* The figure sizes against the tile (below). Figtree's figures are wider
+     than Instrument Sans', and "598/150" needed 92px of a 90px tile. */
+  container-type: inline-size;
 }
 
 .stat-icon {
@@ -636,7 +639,7 @@ button.cell:active {
 
 .stat-value {
   margin-top: 0.25rem;
-  font-size: var(--text-title);
+  font-size: min(var(--text-title), 22cqi);
   line-height: 1.1;
   color: var(--color-fg-1);
 }

@@ -539,7 +539,7 @@ export interface Collection {
   createdAt: string
 }
 
-export type ThemeName = 'mocha' | 'latte' | 'neon' | 'vscode' | 'dawn' | 'clay' | 'claydark' | 'system'
+export type ThemeName = 'mocha' | 'latte' | 'neon' | 'vscode' | 'dawn' | 'clay' | 'claydark' | 'cadence' | 'system'
 export type TempUnit = 'F' | 'C'
 export type WeightUnit = 'kg' | 'lb'
 export type DistanceUnit = 'km' | 'mi'

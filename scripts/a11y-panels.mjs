@@ -73,7 +73,7 @@ const PAGES = [
    */
   { view: 'cycle', rows: ['This cycle', 'How you feel', 'Fertility', 'Patterns', 'Your log', 'Guide', 'Manual'] },
 ]
-const DESKTOP_THEMES = (process.env.BUJO_THEMES ?? 'mocha,latte,neon,vscode,dawn,clay,claydark').split(',')
+const DESKTOP_THEMES = (process.env.BUJO_THEMES ?? 'mocha,latte,neon,vscode,dawn,clay,claydark,cadence').split(',')
 const PHONE_THEMES = (process.env.BUJO_PHONE_THEMES ?? 'mocha,latte').split(',')
 
 const settle = async (page) => {
