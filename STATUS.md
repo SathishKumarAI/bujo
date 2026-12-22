@@ -1,29 +1,36 @@
 # STATUS
 
-**Stopped:** 2026-12-22, phase 2 of the cadence redesign (owner: "start
-phase 2"), steps 1 to 3a of the brief's order of work
-(`redesign-prompt.md` section 7):
-- #608 merged: the `cadence` theme (round two colors, Figtree, 20/12px
-  corners, 13px floor) and section colors in all 8 themes
-  (`src/styles/sections.css`). Default for new journals only.
-- #609: solid section-color main button, soft second buttons, every theme.
-- #610: `SectionBar` top bar replaces `SideRail`; colored `PageHeader` with
-  the tabs. Stacked on #609.
+**Stopped:** 2026-12-22, phase 2 of the cadence redesign is shipped as
+**v2.0.0** (#608 to #624); **v1.0.0** marks the app before it. Every page is
+rebuilt to the round two brief, plus workout mode, sort old tasks, the
+weekly review, History and Guides. The Cycle fix (#625: log any day as
+Period, Spotting or No period; one period across a forgotten day) ships
+after v2.0.0. Record: `docs/sessions/2026-12-22-round-two-redesign.md`.
 
-- Step 3b (COD-700): Body tabs Train, Nutrition, Recovery, Cycle on a
-  desktop; the training row (`TrainRow`), last choice remembered and used as
-  Body's landing; Challenges in Plan; Coaching from Pickleball's row.
+**Next**, from the page agents' reports (each also in its PR):
+- Shared: Card's collapse and enlarge icons (24px), shared `Input` and
+  `SearchField` (39 to 41px), `dayStrip` marks (10px), `chartAxis()` ticks
+  (11px) on pages not yet moved to `CHART_FONT`; `Button` md is 36px.
+- Today: the h1 is "Today", not the date; avoid habits still mean "log a
+  slip" (needs a "kept" record: a data decision); task "Started" state.
+- Plan: bulk overdue decisions cap at 80 changes for one Undo (a
+  `migrateEntries` store action would make it one step).
+- Workout mode on Pull-ups and Home workout; resume a workout after closing.
+- Recovery's `StreakRingCard`, `LogCard` and `UrgeSurfingCard` are back on
+  the page (owner: "use them", #627).
+- Cycle: say "early estimate" in words with one finished cycle; map
+  HealthKit "no flow" to `no-period`.
 
-**Next:** step 3c, Insights' six categories as tabs. Then step 4: Today,
-Program (its title still says Hypertrophy with Trainer picked, and its own
-Hypertrophy/Trainer switch should go on a desktop), Week.
-Dev server: 127.0.0.1:5199 holds orphaned listeners (PID 0) after a stop;
-this session's server runs on 5299.
-
-Open: Recharts axis ticks are 11px (17 on Insights), fix in the Insights
-step. The unrendered rail files were deleted with the owner's OK (COD-699).
-Trap: gate desktop chrome on CSS `md`, never `useDevice()`: a touch tablet
-at 768 to 1023px is "mobile" there while `PhoneTopBar` is `md:hidden`.
+Traps from this session:
+- Agents in `.claude/worktrees/` run about half the suite: vitest excludes
+  that path. Run the full gates from the main checkout before merging.
+- Gate desktop chrome on CSS `md`, never `useDevice()`: a touch tablet at
+  768 to 1023px is "mobile" there while `PhoneTopBar` is `md:hidden`.
+- `PageHeaderSlot` portals only from 48rem up; below it draws inline.
+- 127.0.0.1:5199 held orphaned listeners (PID 0) after a stop; this
+  session's dev server ran on 5299.
+- Merging a stack: record each branch's tip BEFORE rebasing it; the next
+  branch's old base is that tip, not the moved one.
 
 **Stopped:** 2026-12-22, phase 1 of the cadence redesign handoff
 (`docs/cadence-redesign.zip`, untracked, 12 MB; its `START-HERE.md` is the
