@@ -77,14 +77,14 @@ const ORIENT = {
   '4xl': {
     pos: 'sticky top-[calc(var(--header-h,4rem)+0.75rem)] z-10 self-start bg-ink-0',
     nav: '@4xl/page:mx-0 @4xl/page:flex-col @4xl/page:gap-0.5 @4xl/page:overflow-visible @4xl/page:px-0 @4xl/page:pb-0',
-    row: '@4xl/page:flex @4xl/page:w-full @4xl/page:items-baseline @4xl/page:justify-between @4xl/page:gap-3 @4xl/page:rounded-control @4xl/page:px-2.5 @4xl/page:py-1.5',
+    row: '@4xl/page:flex @4xl/page:w-full @4xl/page:items-center @4xl/page:justify-between @4xl/page:gap-3 @4xl/page:rounded-control @4xl/page:px-2.5 @4xl/page:py-1.5',
     count: '@4xl/page:ml-0',
     clear: '@4xl/page:mt-2 @4xl/page:w-full @4xl/page:justify-start @4xl/page:border-t @4xl/page:border-line @4xl/page:pt-2.5',
   },
   '2xl': {
     pos: 'sticky top-[calc(var(--header-h,4rem)+0.75rem)] z-10 self-start bg-ink-0',
     nav: '@2xl/page:mx-0 @2xl/page:flex-col @2xl/page:gap-0.5 @2xl/page:overflow-visible @2xl/page:px-0 @2xl/page:pb-0',
-    row: '@2xl/page:flex @2xl/page:w-full @2xl/page:items-baseline @2xl/page:justify-between @2xl/page:gap-3 @2xl/page:rounded-control @2xl/page:px-2.5 @2xl/page:py-1.5',
+    row: '@2xl/page:flex @2xl/page:w-full @2xl/page:items-center @2xl/page:justify-between @2xl/page:gap-3 @2xl/page:rounded-control @2xl/page:px-2.5 @2xl/page:py-1.5',
     count: '@2xl/page:ml-0',
     clear: '@2xl/page:mt-2 @2xl/page:w-full @2xl/page:justify-start @2xl/page:border-t @2xl/page:border-line @2xl/page:pt-2.5',
   },
@@ -239,7 +239,7 @@ export function SectionRail({ label, groups, value, onChange, allLabel = 'All', 
                something ELSE is not. */
             aria-label={r.count == null ? r.label : `${r.label} ${r.count} ${r.count === 1 ? 'panel' : 'panels'}`}
             className={`
-              shrink-0 snap-start whitespace-nowrap rounded-pill px-2.5 py-1 text-label transition-colors
+              min-h-11 shrink-0 snap-start whitespace-nowrap rounded-pill px-2.5 py-1 text-label transition-colors
               ${o.row}
               ${on
                 ? 'bg-brand-wash font-medium text-brand-text'
@@ -279,7 +279,7 @@ export function SectionRail({ label, groups, value, onChange, allLabel = 'All', 
         <button
           onClick={onClear}
           className={`
-            inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-pill px-2.5 py-1
+            inline-flex min-h-11 shrink-0 items-center gap-1 whitespace-nowrap rounded-pill px-2.5 py-1
             text-label text-fg-2 hover:text-fg-1
             ${o.clear}
           `}

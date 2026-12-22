@@ -24,7 +24,7 @@ export function DisclosureRow({ label = 'More', children }: { label?: string; ch
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-controls={id}
-        className="flex w-full items-center gap-1.5 py-1 text-left text-label text-fg-2 transition-colors hover:text-fg-1"
+        className="flex min-h-11 w-full items-center gap-1.5 py-1 text-left text-label text-fg-2 transition-colors hover:text-fg-1"
       >
         {/* The ▸ text glyph, not an icon component — deliberately, per the
             rule in `Icon`: the bullet-glyph column is a typographic mark in
