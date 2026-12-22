@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { HabitCards } from './HabitCards'
 import { HabitRows } from './HabitRows'
@@ -76,6 +76,52 @@ describe('HabitCards, today as tiles', () => {
     const data = { ...emptyJournal(), habits: [caffeine], habitLog: { [today]: ['h4'] } }
     render(<HabitCards habits={[caffeine]} data={data} today={today} onToggle={() => {}} onSetValue={() => {}} />)
     expect(screen.getByRole('button', { name: /^Caffeine/ }).textContent).toContain('1 of 3 at most this week')
+  })
+})
+
+describe('HabitCards, typing a count', () => {
+  const mount = (onSetValue = vi.fn()) => {
+    render(<HabitCards habits={[water]} data={{ ...emptyJournal(), habits: [water] }} today={todayISO()} onToggle={() => {}} onSetValue={onSetValue} />)
+    return onSetValue
+  }
+
+  // The failure: holding + to type 12 also added one, or a short tap stopped adding.
+  it('opens a number field on press and hold of +, without adding one', () => {
+    vi.useFakeTimers()
+    try {
+      const onSetValue = mount()
+      const plus = screen.getByRole('button', { name: 'Increase Water' })
+      fireEvent.pointerDown(plus)
+      act(() => { vi.advanceTimersByTime(600) })
+      fireEvent.pointerUp(plus)
+      fireEvent.click(plus)
+      const field = screen.getByRole('spinbutton', { name: 'Water amount' })
+      expect(onSetValue).not.toHaveBeenCalled()
+      fireEvent.change(field, { target: { value: '12' } })
+      fireEvent.keyDown(field, { key: 'Enter' })
+      expect(onSetValue).toHaveBeenCalledWith(todayISO(), 'h2', 12)
+      expect(onSetValue).toHaveBeenCalledTimes(1)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('a short tap on + still adds one', async () => {
+    const onSetValue = mount()
+    await userEvent.click(screen.getByRole('button', { name: 'Increase Water' }))
+    expect(onSetValue).toHaveBeenCalledWith(todayISO(), 'h2', 1)
+    expect(screen.queryByRole('spinbutton')).toBeNull()
+  })
+
+  // The keyboard path: the count line is a button that opens the same field.
+  it('opens the field from the keyboard, and Escape keeps the old value', async () => {
+    const onSetValue = mount()
+    screen.getByRole('button', { name: /^Set Water: 0 of 8/ }).focus()
+    await userEvent.keyboard('{Enter}')
+    const field = screen.getByRole('spinbutton', { name: 'Water amount' })
+    await userEvent.type(field, '5{Escape}')
+    expect(onSetValue).not.toHaveBeenCalled()
+    expect(screen.queryByRole('spinbutton')).toBeNull()
   })
 })
 

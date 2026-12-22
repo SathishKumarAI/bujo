@@ -1,3 +1,4 @@
+import { useRef, useState } from 'react'
 import { Check, Minus, Plus, Warning } from '@/components/icons'
 import { Icon } from '@/components/Icon'
 import { prettyDay, todayISO } from '../../lib/date'
@@ -22,6 +23,10 @@ import type { Habit, JournalData } from '../../lib/types'
  * DOES NOT OWN: which habits are drawn or how many (`HabitRows`), or what a
  * tap writes (its props, the same helpers every reader uses).
  *
+ * A counted habit's number can be typed: press and hold + (half a second),
+ * or tap the "3 of 8" line (the keyboard path), and a number field opens in
+ * place. Enter or leaving the field sets it; Escape keeps the old value.
+ *
  * No week squares: the history is the month grid in "How the day adds up".
  * Accessible names keep the old wording ("Read — mark done today"), which
  * starts with the tile's name (axe 2.5.3).
@@ -34,6 +39,16 @@ export function HabitCards({ habits, data, today, onToggle, onSetValue }: {
   onSetValue: (date: string, id: string, value: number) => void
 }) {
   const justCaptured = useJustCaptured()
+  const [editing, setEditing] = useState<string | null>(null)
+  // Press and hold on +: a timer opens the field, and the click that ends
+  // the press must not also add one.
+  const hold = useRef<{ timer?: ReturnType<typeof setTimeout>; fired: boolean }>({ fired: false })
+  const holdStart = (id: string) => {
+    hold.current.fired = false
+    clearTimeout(hold.current.timer)
+    hold.current.timer = setTimeout(() => { hold.current.fired = true; setEditing(id) }, HOLD_MS)
+  }
+  const holdEnd = () => clearTimeout(hold.current.timer)
   const when = today === todayISO() ? 'today' : `on ${prettyDay(today)}`
 
   return (
@@ -61,10 +76,31 @@ export function HabitCards({ habits, data, today, onToggle, onSetValue }: {
           return (
             <li key={h.id} {...justCapturedProps(fresh)} className={tile} data-on={on || undefined}>
               {name}
-              <span className="text-body tabular-nums">{val} of {target}{unit}{over ? ', over the limit' : on ? ', done' : ''}</span>
+              {editing === h.id ? (
+                <SetValueField name={h.name} value={val} onDone={(n) => { setEditing(null); if (n != null) onSetValue(today, h.id, n) }} />
+              ) : (
+                <button type="button" className="-mx-1 min-h-11 rounded-control px-1 text-left text-body tabular-nums" onClick={() => setEditing(h.id)}>
+                  {/* Extra words BEFORE the visible ones (axe 2.5.3). */}
+                  <span className="sr-only">Set {h.name}:</span>{' '}{val} of {target}{unit}{over ? ', over the limit' : on ? ', done' : ''}
+                </button>
+              )}
               <span className="flex items-center justify-between gap-1">
                 <button type="button" className="grid size-11 place-items-center rounded-pill bg-card text-fg-1 disabled:text-fg-3" disabled={val <= 0} aria-label={`Decrease ${h.name}`} onClick={() => onSetValue(today, h.id, Math.max(0, val - step))}><Icon as={Minus} size="sm" /></button>
-                <button type="button" className="grid size-11 place-items-center rounded-pill bg-card text-fg-1" aria-label={`Increase ${h.name}`} onClick={() => onSetValue(today, h.id, val + step)}><Icon as={Plus} size="sm" /></button>
+                <button
+                  type="button"
+                  className="grid size-11 touch-none select-none place-items-center rounded-pill bg-card text-fg-1"
+                  aria-label={`Increase ${h.name}`}
+                  title="Hold to type a number"
+                  onPointerDown={() => holdStart(h.id)}
+                  onPointerUp={holdEnd}
+                  onPointerLeave={holdEnd}
+                  onPointerCancel={holdEnd}
+                  onContextMenu={(e) => e.preventDefault()}
+                  onClick={() => {
+                    if (hold.current.fired) { hold.current.fired = false; return }
+                    onSetValue(today, h.id, val + step)
+                  }}
+                ><Icon as={Plus} size="sm" /></button>
               </span>
             </li>
           )
@@ -104,4 +140,34 @@ export function HabitCards({ habits, data, today, onToggle, onSetValue }: {
 /** "Caffeine" becomes "No caffeine": an avoid habit is named as the win. */
 function noName(name: string): string {
   return `No ${name.charAt(0).toLowerCase()}${name.slice(1)}`
+}
+
+const HOLD_MS = 500
+
+/** The typed number, in place of the "3 of 8" line. `onDone(null)` keeps the old value. */
+function SetValueField({ name, value, onDone }: { name: string; value: number; onDone: (n: number | null) => void }) {
+  const done = useRef(false)
+  const finish = (raw: string | null) => {
+    if (done.current) return
+    done.current = true
+    const n = raw == null || raw.trim() === '' ? NaN : Number(raw)
+    onDone(Number.isFinite(n) ? Math.max(0, n) : null)
+  }
+  return (
+    <input
+      type="number"
+      inputMode="decimal"
+      min={0}
+      autoFocus
+      defaultValue={value}
+      aria-label={`${name} amount`}
+      className="min-h-11 w-full rounded-control border border-line-strong bg-card px-3 text-body tabular-nums text-fg-1"
+      onFocus={(e) => e.currentTarget.select()}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') finish(e.currentTarget.value)
+        else if (e.key === 'Escape') finish(null)
+      }}
+      onBlur={(e) => finish(e.currentTarget.value)}
+    />
+  )
 }
