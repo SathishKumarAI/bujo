@@ -47,7 +47,9 @@ export function PageHeader({ view, gates, onNavigate }: {
         <div className="flex flex-wrap items-start gap-4">
           <div className="min-w-0 flex-1">
             <h1 className="text-display leading-tight font-bold tracking-tight">{chrome.title}</h1>
-            {chrome.subtitle && <p className="mt-1 text-body">{chrome.subtitle}</p>}
+            {/* No static subtitle (2026-12-22): "where things stand" is the
+                page's own status line, `PageHeaderSlot`, just below. The
+                subtitle text stays in `viewChrome` for search and help. */}
             {/* The page's status line and next action (`PageHeaderSlot`). */}
             <div ref={setHeaderSlot} className="mt-3 empty:hidden" />
           </div>

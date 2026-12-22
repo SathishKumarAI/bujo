@@ -382,7 +382,9 @@ export function ChipPick<T extends string | number>({
                   way. Measured on the rendered page — `transitionProperty` read
                   `all` on every chip in the app.
                 */
-                'rounded-pill border text-label duration-150',
+                // `min-h-11` (2026-12-22, round two: no target under 44px). Height
+                // only, so a chip row never gets wider.
+                'min-h-11 rounded-pill border text-label duration-150',
                 'transition-[color,background-color,border-color,box-shadow,transform]',
                 dense ? 'px-2 py-1' : 'px-3 py-1.5',
                 // The press is the feedback. `active:scale-95` reads as the
@@ -557,7 +559,7 @@ export function DayPick({
           aria-label="Another date"
           onChange={(e) => e.target.value && onChange(e.target.value)}
           className={cn(
-            'rounded-pill border px-3 py-1.5 text-label transition-colors',
+            'min-h-11 rounded-pill border px-3 py-1.5 text-label transition-colors',
             known
               ? 'border-line-strong bg-ink-2 text-fg-2 hover:border-brand/60 hover:text-fg-1'
               : 'border-brand bg-brand-wash text-brand-text',
