@@ -13,7 +13,10 @@ import { PageHeaderSlot } from '../components/shell/PageHeaderSlot'
 import { Button } from '../components/ui/button'
 import { isDiscreet } from '../lib/discreet'
 import { MomentCard } from '../components/recovery/MomentCard'
-import { ProgressCard, RecentCard, WhatWorksCard } from '../components/recovery/RecoverySide'
+import { RecentCard, WhatWorksCard } from '../components/recovery/RecoverySide'
+import { StreakRingCard } from '../components/recovery/StreakRingCard'
+import { LogCard } from '../components/recovery/LogCard'
+import { UrgeSurfingCard } from '../components/recovery/UrgeSurfingCard'
 import { useStickyState } from '../lib/useStickyState'
 import { GROUPS, DEFAULT_GROUP, type Group } from '../lib/recoveryCards'
 import { feedbackLedger } from '../lib/recoveryFeedback'
@@ -296,19 +299,23 @@ export function NoFap() {
           <div className="grid grid-cols-[minmax(0,1fr)] gap-5 @min-[52rem]/rec:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
             <div className="flex min-w-0 flex-col gap-5">
               {breathe && <BreathingCard />}
-              <MomentCard
-                extra={
-                  /* The two rare acts: a count for today, and restarting the
-                     counter. One link, so they cost nothing to get past. */
-                  <MoreLink label="Count today, or restart the counter" openLabel="Hide the count and the restart">
-                    <DayTallyCard rows={tallyRows} onStep={logLapseDay} onClear={clearToday} bare />
-                    <LogResetCard best={stats.best} totalClean={stats.totalClean} bare />
-                  </MoreLink>
-                }
-              />
+              <MomentCard />
+              {/* The detailed logs, one link past the quick one (owner,
+                  2026-12-22: "use them"): `LogCard` switches between the full
+                  urge-surfing form (`UrgeSurfingCard`: what helped, triggers,
+                  time), a count for today and restarting the counter. */}
+              <MoreLink label="Log in detail: an urge, a count or a reset" openLabel="Hide the detailed log">
+                <LogCard
+                  urge={<UrgeSurfingCard bare />}
+                  tally={<DayTallyCard rows={tallyRows} onStep={logLapseDay} onClear={clearToday} bare />}
+                  reset={<LogResetCard best={stats.best} totalClean={stats.totalClean} bare />}
+                />
+              </MoreLink>
             </div>
             <div className="flex min-w-0 flex-col gap-5">
-              <ProgressCard pct={stats.progressPct} next={stats.next} />
+              {/* The ring: days clean against the next milestone, with the best
+                  beside it. It replaced a plain progress bar saying the same. */}
+              <StreakRingCard stats={stats} relapsedToday={relapsedToday} startedOn={s.startedOn} />
               <WhatWorksCard log={urgeLog} />
               <RecentCard log={urgeLog} onSeeAll={seeAll} />
               <p className="px-1 text-body text-fg-2">

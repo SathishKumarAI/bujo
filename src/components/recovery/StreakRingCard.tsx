@@ -47,7 +47,10 @@ export function StreakRingCard({ stats, relapsedToday, startedOn, bare = false, 
   aside?: ReactNode
 }) {
   const next = stats.next
-  const ringColor = relapsedToday ? cat('red') : cat('mauve')
+  // The section color (Body, `styles/sections.css`), red on a reset day.
+  // Set as a style, not the `stroke` attribute: an SVG presentation
+  // attribute does not resolve `var()`.
+  const ringColor = relapsedToday ? cat('red') : 'var(--sec-fill)'
   const body = (<>
       {/* 128px on a phone, 160 from `sm`. The ring stacks above its text there,
           so every pixel of it is a pixel of scroll in front of the act below —
@@ -69,9 +72,9 @@ export function StreakRingCard({ stats, relapsedToday, startedOn, bare = false, 
         <div className={`relative grid shrink-0 place-items-center ${bare ? 'h-28 w-28 sm:h-32 sm:w-32' : 'h-32 w-32 sm:h-40 sm:w-40'}`}>
           <svg viewBox="0 0 128 128" className="h-full w-full -rotate-90">
             <circle cx="64" cy="64" r={R} fill="none" stroke={cat('surface0')} strokeWidth="9" />
-            <circle cx="64" cy="64" r={R} fill="none" stroke={ringColor} strokeWidth="9" strokeLinecap="round"
+            <circle cx="64" cy="64" r={R} fill="none" strokeWidth="9" strokeLinecap="round"
               strokeDasharray={C} strokeDashoffset={C - (C * stats.progressPct) / 100}
-              style={{ transition: 'stroke-dashoffset 0.6s cubic-bezier(0.22,1,0.36,1)' }} />
+              style={{ stroke: ringColor, transition: 'stroke-dashoffset 0.6s cubic-bezier(0.22,1,0.36,1)' }} />
           </svg>
           <div className="absolute text-center">
             <div className="text-display font-medium leading-none" style={{ color: ringColor }}>{stats.current}</div>
@@ -97,7 +100,7 @@ export function StreakRingCard({ stats, relapsedToday, startedOn, bare = false, 
                 Next: <span className="font-medium" style={{ color: onRaised('teal') }}>{next.label}</span> · <span className="text-fg-2">{stats.daysToNext} day{stats.daysToNext === 1 ? '' : 's'} to go</span>
               </p>
               <div className="mt-2 h-2 overflow-hidden rounded-pill bg-ink-2">
-                <div className="h-full rounded-pill transition-[width] duration-500" style={{ width: `${stats.progressPct}%`, background: cat('teal') }} />
+                <div className="h-full rounded-pill transition-[width] duration-500" style={{ width: `${stats.progressPct}%`, background: 'var(--sec-fill)' }} />
               </div>
               {!bare && <p className="mt-2 text-label text-fg-2 italic">“{next.benefit}”</p>}
             </>
@@ -108,5 +111,5 @@ export function StreakRingCard({ stats, relapsedToday, startedOn, bare = false, 
         </div>
       </div>
   </>)
-  return bare ? body : <Card hideInfo className="glow-mauve">{body}</Card>
+  return bare ? body : <Card hideInfo>{body}</Card>
 }

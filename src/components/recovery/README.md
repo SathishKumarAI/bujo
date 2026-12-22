@@ -16,8 +16,8 @@ near 300; it is **358** now, and everything that left is below.
 | Desktop layout, the header status line and Breathe now, which numbers get derived | `../../views/NoFap.tsx` |
 | Log a moment (desktop): two endings, what helped, what it was, Save, strength and feelings behind a link | `MomentCard.tsx` |
 | Progress, What works for you, Recent (desktop right column) | `RecoverySide.tsx` |
-| The hero ring, the milestone bar, the "reset today" note (not mounted since round two) | `StreakRingCard.tsx` |
-| The old urge form drawing (not mounted since round two; `MomentCard` replaced it) | `UrgeSurfingCard.tsx`, `LogCard.tsx` |
+| The ring of days clean against the next milestone, top of the right column | `StreakRingCard.tsx` |
+| The detailed log behind "Log in detail": an urge (`UrgeSurfingCard`), a count, a reset | `LogCard.tsx` (which form shows), `UrgeSurfingCard.tsx` |
 | The urge draft and its write, for both drawings — a new urge field goes HERE | `useUrgeDraft.ts` |
 | The whole phone page — scoreboard, urge card, I held / I gave in dock, today rows, reset sheet | `RecoveryPhone.tsx` |
 | Which panels a phone is offered (`chart: true` panels are desktop-only) and the cards-not-folds wrapper (`FlatCards`) | `../../lib/recoveryCards.ts`, `Review.tsx` |
