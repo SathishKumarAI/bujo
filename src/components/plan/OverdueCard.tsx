@@ -5,7 +5,6 @@ import { useJournal } from '../../store'
 import { Card } from '../ui'
 import { Button } from '../ui/button'
 import { Checkbox } from '../ui/checkbox'
-import { notify } from '../../lib/notify'
 import { addDays, dayDiff, prettyDay } from '../../lib/date'
 import { decideRow, groupByAge, overdueRows, type OverdueRow } from './overdue'
 
@@ -23,15 +22,12 @@ import { decideRow, groupByAge, overdueRows, type OverdueRow } from './overdue'
  * the older ones as dropped, so "Take vitamins" lands on today once, not nine
  * times: moving every copy is how "Move all to today" rebuilt the pile there.
  *
- * Undo is one step back per store change, so the toast's Undo steps back as
- * many times as the decision made changes.
+ * A decision is ONE store change (`applyDecisions`), however many tasks it
+ * touches, so one Undo takes all of it back.
  */
-// shortcut: history keeps 80 steps (`HISTORY_CAP`, store.tsx), so a decision
-// stops at 80 changes to stay undoable in one tap; a bulk store action would lift it.
-const UNDO_STEPS = 80
 
 export function OverdueCard({ today, cardId, onSortOne }: { today: string; cardId?: string; onSortOne?: () => void }) {
-  const { data, migrateEntry, dropEntry, undo } = useJournal()
+  const { data, applyDecisions } = useJournal()
   const [sortBy, setSortBy] = useState<'date' | 'priority'>('date')
   const [picked, setPicked] = useState<Set<string>>(new Set())
   const rows = overdueRows(data.entries, today, sortBy)
@@ -57,19 +53,11 @@ export function OverdueCard({ today, cardId, onSortOne }: { today: string; cardI
   }
 
   function decide(kind: 'today' | 'tomorrow' | 'drop') {
-    let steps = 0
-    let tasks = 0
-    for (const r of chosen) {
-      if (steps + r.ids.length > UNDO_STEPS) break
-      steps += decideRow(r, kind === 'drop' ? null : kind === 'today' ? today : addDays(today, 1), { migrateEntry, dropEntry })
-      tasks++
-    }
-    if (!steps) return
-    const left = chosen.length - tasks
-    const what = `${tasks} ${tasks === 1 ? 'task' : 'tasks'}`
-    const done = kind === 'drop' ? `Dropped ${what}` : `Moved ${what} to ${kind === 'today' ? 'today' : 'tomorrow'}`
-    // Replaces each store call's own toast (same id), so Undo reverts all of it.
-    notify.undo(left ? `${done}. Select again for the other ${left}.` : done, () => { for (let i = 0; i < steps; i++) undo() })
+    if (!chosen.length) return
+    const to = kind === 'drop' ? null : kind === 'today' ? today : addDays(today, 1)
+    const what = `${chosen.length} ${chosen.length === 1 ? 'task' : 'tasks'}`
+    applyDecisions(chosen.flatMap((r) => decideRow(r, to)),
+      kind === 'drop' ? `Dropped ${what}` : `Moved ${what} to ${kind === 'today' ? 'today' : 'tomorrow'}`)
     setPicked(new Set())
   }
 

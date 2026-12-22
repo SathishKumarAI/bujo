@@ -120,3 +120,50 @@ describe('a save, check or move raises an undo toast', () => {
     expect(toasts).toEqual([])
   })
 })
+
+/**
+ * `applyDecisions` is the bulk path Plan's overdue decisions take. It must
+ * write exactly what `migrateEntry` / `dropEntry` write one at a time, or the
+ * journal diverges by which button was pressed.
+ */
+function BulkProbe() {
+  const { data, addEntry, migrateEntry, dropEntry, applyDecisions } = useJournal()
+  const open = data.entries.filter((e) => e.type === 'task' && e.status === 'open')
+  return (
+    <div>
+      <div data-testid="bulk">{JSON.stringify(data.entries)}</div>
+      <button onClick={() => addEntry('2026-12-20', 't one')}>seed one</button>
+      <button onClick={() => addEntry('2026-12-20', 't two')}>seed two</button>
+      <button onClick={() => migrateEntry(open[0].id, '2026-12-23')}>move one</button>
+      <button onClick={() => dropEntry(open[0].id)}>drop one</button>
+      <button onClick={() => applyDecisions([{ id: open[0].id, to: '2026-12-23' }, { id: open[1].id, to: null }], 'Decided 2 tasks')}>bulk</button>
+    </div>
+  )
+}
+
+describe('applyDecisions', () => {
+  beforeEach(() => { toasts.length = 0; localStorage.clear() })
+  // The new copy's id is random on both paths; everything else must match.
+  const shape = () => (JSON.parse(screen.getByTestId('bulk').textContent!) as { id: string; type: string }[])
+    .map((e) => ({ ...e, id: e.type === 'task' && !e.id.startsWith('seed') ? '' : e.id }))
+
+  it('writes what migrateEntry and dropEntry write, as one undo step', () => {
+    const { unmount } = render(<JournalProvider><BulkProbe /></JournalProvider>)
+    click('seed one')
+    click('seed two')
+    const seeded = localStorage.getItem('bujo:data')!
+    click('move one') // the first open task moves; the second becomes open[0]
+    click('drop one')
+    const singly = shape()
+    unmount()
+
+    localStorage.setItem('bujo:data', seeded)
+    render(<JournalProvider><BulkProbe /></JournalProvider>)
+    const before = screen.getByTestId('bulk').textContent
+    click('bulk')
+    expect(shape()).toEqual(singly)
+    expect(toasts.at(-1)?.message).toBe('Decided 2 tasks')
+    act(() => toasts.at(-1)!.action!.onClick())
+    expect(screen.getByTestId('bulk').textContent).toBe(before)
+  })
+})

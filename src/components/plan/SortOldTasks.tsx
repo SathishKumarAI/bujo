@@ -13,12 +13,12 @@ import { decideRow, overdueRows, type OverdueRow } from './overdue'
  * OWNS: walking the overdue rows oldest first, one decision a screen, the
  * progress ("3 of 13"), the Undo of the last choice, and the done state.
  * DOES NOT OWN: grouping copies (`overdue.ts`), what a move or a drop writes
- * (the store's `migrateEntry` / `dropEntry`, through `decideRow`), or the
+ * (the store's `applyDecisions`, through `decideRow`), or the
  * checkbox list for many at once (`OverdueCard`).
  *
  * The rows are snapshotted on open, so the count does not shrink under you
- * and a choice that is undone puts the same task back on screen. Every
- * choice is store changes, and Undo steps back exactly that many.
+ * and a choice that is undone puts the same task back on screen. A choice is
+ * one store change (two for "smaller"), and Undo steps back exactly that many.
  *
  * "Make it smaller" appears on a task moved three times or more: it adds a
  * first step to today and lets the big one go.
@@ -32,7 +32,7 @@ const SAID: Record<Kind, string> = {
 }
 
 export function SortOldTasks({ today, onClose }: { today: string; onClose: () => void }) {
-  const { data, migrateEntry, dropEntry, addEntry, undo } = useJournal()
+  const { data, applyDecisions, addEntry, undo } = useJournal()
   const live = new Map(overdueRows(data.entries, today, 'date').map((r) => [r.key, r]))
   const [keys] = useState(() => [...live.keys()])
   const [done, setDone] = useState<Choice[]>([])
@@ -65,8 +65,12 @@ export function SortOldTasks({ today, onClose }: { today: string; onClose: () =>
     let steps = 0
     if (kind === 'smaller') {
       addEntry(today, `t ${step.trim()}`)
-      steps = 1 + decideRow(row, null, { migrateEntry, dropEntry })
-    } else if (kind !== 'skip') steps = decideRow(row, to, { migrateEntry, dropEntry })
+      applyDecisions(decideRow(row, null), row.text)
+      steps = 2
+    } else if (kind !== 'skip') {
+      applyDecisions(decideRow(row, to), row.text)
+      steps = 1
+    }
     const entry: Choice = { key: row.key, text: row.text, kind, steps }
     setDone((d) => [...d, entry])
     setMore(null)
