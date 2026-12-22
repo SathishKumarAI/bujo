@@ -1,5 +1,11 @@
 # STATUS
 
+**Next session starts at `docs/SUB-SCREEN-BRIEF.md`**: the owner's newest
+handoff (`docs/cadence-redesign_v2.zip`, December 22, 17:22) reviews the
+built redesign. The sections that open inside each page are still the old
+design; it also asks for a smaller top bar, a one-row page header and one
+icon set. Two questions for the owner are at the top of that brief.
+
 **Stopped:** 2026-12-22, phase 2 of the cadence redesign is shipped as
 **v2.0.0** (#608 to #624); **v1.0.0** marks the app before it. Every page is
 rebuilt to the round two brief, plus workout mode, sort old tasks, the
