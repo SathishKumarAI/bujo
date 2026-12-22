@@ -57,6 +57,7 @@
  */
 import type { CyclePoint, JournalData } from './types'
 import { stripSyncSecrets } from './csv'
+import { periodStarts } from './cycleInsights'
 
 /**
  * The payload to send, with the cycle log removed. Always.
@@ -211,17 +212,12 @@ export function checkBackup(parsed: unknown): BackupCheck {
   return { ok: true, backup: b as CycleBackup, days, cycles }
 }
 
-/** Period runs in a log — the "3 cycles, 84 days" the import preview promises. */
+/** Period runs in a log — the "3 cycles, 84 days" the import preview promises.
+ *  `periodStarts`, not a second copy of "where does a run start": the copy
+ *  here split a run at every unlogged day and so promised more cycles than
+ *  the page then counted. */
 function countPeriodRuns(entries: CyclePoint[]): number {
-  const dates = entries.filter((e) => e.flags.includes('period')).map((e) => e.date).sort()
-  let runs = 0
-  let prev: string | null = null
-  for (const d of dates) {
-    const consecutive = prev != null && Date.parse(d) - Date.parse(prev) <= 86_400_000 * 1.5
-    if (!consecutive) runs++
-    prev = d
-  }
-  return runs
+  return periodStarts(entries).length
 }
 
 /**
