@@ -56,4 +56,19 @@ describe('useStickyState', () => {
     render(<Weeks />)
     expect(screen.getByText('52')).toBeTruthy()
   })
+  it('keeps two components on one key in step: a pick in one shows in the other', async () => {
+    const user = userEvent.setup()
+    function Picker() {
+      const [, set] = useStickyState('test.pick', 'a', ['a', 'b'])
+      return <button onClick={() => set('b')}>pick b</button>
+    }
+    function Reader() {
+      const [v] = useStickyState('test.pick', 'a', ['a', 'b'])
+      return <span data-testid="read">{v}</span>
+    }
+    render(<><Picker /><Reader /></>)
+    expect(screen.getByTestId('read').textContent).toBe('a')
+    await user.click(screen.getByText('pick b'))
+    expect(screen.getByTestId('read').textContent).toBe('b')
+  })
 })

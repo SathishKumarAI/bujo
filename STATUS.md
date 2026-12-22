@@ -10,11 +10,15 @@ phase 2"), steps 1 to 3a of the brief's order of work
 - #610: `SectionBar` top bar replaces `SideRail`; colored `PageHeader` with
   the tabs. Stacked on #609.
 
-**Next:** step 3b, the Body regroup: tabs Train, Nutrition, Recovery,
-Cycle; the row of training buttons (Hypertrophy, Trainer, Strength,
-Pull-ups, Home workout, Cardio, Pickleball, last choice remembered);
-Challenges into Plan; Coaching one link from Pickleball; Insights' six
-categories as tabs. Old `?view=` addresses must keep working.
+- Step 3b (COD-700): Body tabs Train, Nutrition, Recovery, Cycle on a
+  desktop; the training row (`TrainRow`), last choice remembered and used as
+  Body's landing; Challenges in Plan; Coaching from Pickleball's row.
+
+**Next:** step 3c, Insights' six categories as tabs. Then step 4: Today,
+Program (its title still says Hypertrophy with Trainer picked, and its own
+Hypertrophy/Trainer switch should go on a desktop), Week.
+Dev server: 127.0.0.1:5199 holds orphaned listeners (PID 0) after a stop;
+this session's server runs on 5299.
 
 Open: Recharts axis ticks are 11px (17 on Insights), fix in the Insights
 step. The unrendered rail files were deleted with the owner's OK (COD-699).

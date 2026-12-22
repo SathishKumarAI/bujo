@@ -1,6 +1,9 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
 const PREFIX = 'bujo.ui.'
+/** Fired on `window` by every set, so two components holding the same key
+ *  agree: Body's training row picks Trainer while Program is on screen. */
+const SYNC = 'bujo:sticky'
 
 /**
  * STICKY UI STATE · a `useState` that remembers its last value across reloads.
@@ -49,9 +52,24 @@ export function useStickyState<T extends string | number>(
       try {
         localStorage.setItem(PREFIX + key, String(next))
       } catch { /* private mode — the choice still applies for this session */ }
+      window.dispatchEvent(new CustomEvent(SYNC, { detail: { key, value: String(next) } }))
     },
     [key],
   )
+
+  useEffect(() => {
+    if (key == null) return
+    const on = (e: Event) => {
+      const d = (e as CustomEvent<{ key: string; value: string }>).detail
+      if (d.key !== key) return
+      const v = allowed.find((a) => String(a) === d.value)
+      if (v !== undefined) setValue(v)
+    }
+    window.addEventListener(SYNC, on)
+    return () => window.removeEventListener(SYNC, on)
+    // `allowed` is a fresh array literal at most call sites; the key decides.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key])
 
   return [value, set] as const
 }

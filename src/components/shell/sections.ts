@@ -1,6 +1,7 @@
 import { ArrowsClockwise, Brain, PersonSimpleRun, Sparkle, Sun } from '@/components/icons'
 import type { Icon as IconGlyph } from '@/components/icons'
 import type { ViewId } from './viewChrome'
+import { lastTrainView } from './training'
 
 /**
  * FIVE SECTIONS · the nav, and the only nav.
@@ -63,6 +64,12 @@ export interface SectionTab {
   desktopOnly?: true
   /** The name on a phone, where the page is not the week it is on a desktop. */
   phoneLabel?: string
+  /** A training page: on a desktop it is one "Train" tab plus the training
+   *  row (`TrainRow`, `training.ts`), not a tab of its own. */
+  train?: true
+  /** Reached from Pickleball on a desktop (the training row adds it there),
+   *  not a header tab. The phone strip still lists it. */
+  viaPickleball?: true
 }
 
 export interface SectionGates {
@@ -124,6 +131,9 @@ export const SECTIONS: Section[] = [
       { view: 'plan', label: 'Week', phoneLabel: 'Tasks' },
       { view: 'monthly', label: 'Month', desktopOnly: true },
       { view: 'goals', label: 'Goals' },
+      // From Body since 2026-12-22 (round two: "Challenges, Plan"): 75 Hard and
+      // the 90-day blocks are plans you run day by day, not training.
+      { view: 'challenges', label: 'Challenges' },
     ],
   },
   {
@@ -132,7 +142,7 @@ export const SECTIONS: Section[] = [
     jump: 'b',
     icon: PersonSimpleRun,
     tabs: [
-      { view: 'fitness', label: 'Fitness' },
+      { view: 'fitness', label: 'Fitness', train: true },
       // Moved out of Insights, by the same test that moved Challenges. Trackers
       // is where the gym habit, the protein target and the step count are
       // *logged* — it is the second half of the daily loop whose first half is
@@ -156,17 +166,17 @@ export const SECTIONS: Section[] = [
       // the activity registry); this tab is where strength is logged. A
       // `?activity=pullups` link now redirects here rather than landing on a
       // toggle that cannot represent the mode it asked for.
-      { view: 'gym', label: 'Strength' },
+      { view: 'gym', label: 'Strength', train: true },
       // The 12-week hypertrophy block, by the same test that made Pickleball a
       // tab. It was one line inside Strength's "Program & progress" fold, so a
       // twelve-week commitment sat behind a collapsible on a page whose job is
       // logging today's sets — invisible unless you went looking for it. What
       // you follow six days a week for three months is a destination.
-      { view: 'program', label: 'Program' },
+      { view: 'program', label: 'Program', train: true },
       // Pickleball is a surface, not an activity — see the note below.
-      { view: 'pickleball', label: 'Pickleball' },
+      { view: 'pickleball', label: 'Pickleball', train: true },
       // Pull-ups, by the same test, applied a third time. See the note below.
-      { view: 'pullups', label: 'Pull-ups' },
+      { view: 'pullups', label: 'Pull-ups', train: true },
       // Home workout, by the same test, applied a fourth time — and this one
       // was not merely hard to find, it was **unreachable**. The page had no
       // tab on purpose: it was "reachable from a link inside Fitness". That
@@ -185,15 +195,9 @@ export const SECTIONS: Section[] = [
       // The general shape: a destination whose only route is conditional on
       // state that another module owns is a destination with no route. Give
       // it a tab, like the three above it.
-      { view: 'homeworkout', label: 'Home workout' },
-      { view: 'coaching', label: 'Coaching' },
+      { view: 'homeworkout', label: 'Home workout', train: true },
+      { view: 'coaching', label: 'Coaching', viaPickleball: true },
       { view: 'nutrition', label: 'Nutrition' },
-      // Moved out of Insights. 75 Hard and the 90-day blocks are disciplines you
-      // *run*, checking in against rules each day — not analytics you read. They
-      // sat beside Stats and Trackers because they produce a streak, which is a
-      // fact about their output, not about what the page is for. Insights keeps
-      // the three surfaces that only ever look backwards.
-      { view: 'challenges', label: 'Challenges' },
       { view: 'recovery', label: 'Recovery', gate: 'nofap' },
       { view: 'cycle', label: 'Cycle', gate: 'cycle' },
     ],
@@ -264,6 +268,9 @@ export function tabsOf(id: SectionId, gates: SectionGates, phone = false): Secti
 
 /** Where a rail click lands: the section's first *visible* tab. */
 export function landingOf(id: SectionId, gates: SectionGates): ViewId {
+  // Body opens on the training page chosen last (round two: "Remember the
+  // last choice"), Cardio before any.
+  if (id === 'body') return lastTrainView()
   return tabsOf(id, gates)[0]?.view ?? 'today'
 }
 

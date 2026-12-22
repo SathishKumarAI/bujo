@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useJournal } from '../../store'
 import { useStickyState } from '../../lib/useStickyState'
+import { PROGRAM_PICK_KEY } from '../shell/training'
 import {
   PROGRAMS, allDays, dayComplete as isDayComplete, dayStats, daysComplete, exerciseKey, resumeAt,
   type Program,
@@ -22,7 +23,7 @@ export function useProgram(only?: string | readonly string[]) {
   const programs = ids ? PROGRAMS.filter((p) => ids.includes(p.id)) : PROGRAMS
   // Remembered when there is a choice (Program: Hypertrophy or Trainer); a
   // single pinned program has nothing to remember.
-  const [pid, setPid] = useStickyState<string>(programs.length > 1 ? 'program.pick' : null, programs[0].id, programs.map((p) => p.id))
+  const [pid, setPid] = useStickyState<string>(programs.length > 1 ? PROGRAM_PICK_KEY : null, programs[0].id, programs.map((p) => p.id))
   const p: Program = programs.find((x) => x.id === pid) ?? programs[0]
   const done = data.settings.programDone ?? []
   const actuals = data.settings.programActuals ?? {}
