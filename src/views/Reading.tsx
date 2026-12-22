@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { Band, BandRow } from '../components/mod'
 import { useJournal } from '../store'
 import { Page } from '../components/shell/Page'
 import { PageHeaderSlot } from '../components/shell/PageHeaderSlot'
@@ -152,12 +151,12 @@ export function Reading() {
       {/* Learnings and saved links share a row: the same question in two
           tenses, what a finished book left you with and what you have not
           started. */}
-      <Band>
-        <BandRow>
+      <div className="@container/later">
+        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 @3xl/later:grid-cols-2">
           <LearningFeed books={books} />
           <ReadLater />
-        </BandRow>
-      </Band>
+        </div>
+      </div>
     </Page>
   )
 }

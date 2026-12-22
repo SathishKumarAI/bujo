@@ -64,7 +64,7 @@ export function CollectionPanel({
       right={
         <Button
           variant="danger"
-          size="sm"
+          size="lg"
           onClick={async () => {
             // Asks first: it deleted the collection on the first tap once.
             if (!(await confirm({ title: `Delete “${collection.name}”?`, description: `${items.length} entr${items.length === 1 ? 'y stays' : 'ies stay'} in your journal; the collection page goes.`, confirmLabel: 'Delete', destructive: true }))) return

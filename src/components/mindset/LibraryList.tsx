@@ -130,29 +130,24 @@ export function LibraryList({
                         also why the badge below is no longer `aria-hidden`:
                         "Add" is painted, so it belongs in the name.
                       */
-                      className={`flex h-full w-full flex-col rounded-card border p-3 text-left transition-colors ${
-                        on
-                          ? 'border-brand bg-brand-wash'
-                          : 'border-line bg-ink-2 hover:border-line-strong'
+                      /* Round two: a filled tile means selected. */
+                      className={`flex h-full min-h-11 w-full flex-col rounded-control p-4 text-left transition-colors ${
+                        on ? 'bg-sec-fill text-sec-on-fill' : 'bg-ink-0 text-fg-1 hover:shadow-raise'
                       }`}
                     >
                       <span className="flex items-start justify-between gap-3">
-                        <span className={`text-label font-medium ${on ? 'text-brand-text' : 'text-fg-1'}`}>
+                        <span className="text-body font-medium">
                           {p.title}
                         </span>
                         <span
-                          className={`mt-0.5 shrink-0 rounded-pill border px-2 py-0.5 text-micro ${
-                            on
-                              ? 'border-brand text-brand-text'
-                              : full
-                                ? 'border-line text-fg-3'
-                                : 'border-line text-fg-2'
+                          className={`mt-0.5 shrink-0 rounded-pill border px-2 py-0.5 text-label ${
+                            on ? 'border-current' : full ? 'border-line text-fg-2' : 'border-line-strong text-sec-text'
                           }`}
                         >
                           {on ? 'In focus' : 'Add'}
                         </span>
                       </span>
-                      <span className="mt-1 text-label text-pretty text-fg-2">{bindDashes(p.why)}</span>
+                      <span className={`mt-1 text-label text-pretty ${on ? '' : 'text-fg-2'}`}>{bindDashes(p.why)}</span>
                     </button>
                   </li>
                 )

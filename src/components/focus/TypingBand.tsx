@@ -24,7 +24,7 @@ const SITES = [
 /** A function, not a constant — see `focus/LogSession.tsx`. */
 const blankOf = () => ({ date: todayISO(), durationMin: '', wpm: '', accuracy: '', source: 'Monkeytype' as string })
 
-const field = 'w-full border-0 border-b border-line bg-transparent py-1 text-label text-fg-1 placeholder:text-fg-3 focus-visible:border-brand focus-visible:outline-none'
+const field = 'mt-1 h-12 w-full rounded-control border border-line-strong bg-transparent px-3 text-body text-fg-1 placeholder:text-fg-2'
 
 /**
  * TYPING PRACTICE · two cards under one rail row, from what was one band.
@@ -108,7 +108,7 @@ export function TypingDrill() {
         {/* `secondary`, not `primary`. The page is allowed one accent-filled
             action and it belongs to "Log session" in zone 2; a second one here
             would mean neither reads as the thing to do. */}
-        <Button variant="secondary" onClick={log} className="w-full">
+        <Button variant="secondary" size="lg" onClick={log} className="w-full">
           Add session
         </Button>
       </div>
@@ -216,13 +216,13 @@ export function TypingStats() {
               {s.wpm != null && <span className="num text-fg-2">{s.wpm} wpm</span>}
               {s.accuracy != null && <span className="num text-fg-2">{s.accuracy}% acc</span>}
               <Button
-                variant="ghost"
-                size="icon-sm"
+                variant="danger"
+                size="lg"
                 onClick={() => removeTypingSession(s.id)}
                 aria-label={`Delete typing session on ${prettyDay(s.date)}`}
-                className="reveal ml-auto text-fg-2 hover:text-danger-text"
+                className="ml-auto"
               >
-                ×
+                Delete
               </Button>
             </li>
           ))}

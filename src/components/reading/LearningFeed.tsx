@@ -1,17 +1,14 @@
-import { MagnifyingGlass } from '@/components/icons'
-import { Icon } from '@/components/Icon'
 import { useState } from 'react'
-import { Band, Eyebrow } from '../mod'
+import { Card } from '../ui'
 import { allLearnings } from '../../lib/reading'
 import { prettyDay } from '../../lib/date'
 import type { Book } from '../../lib/types'
 
 /**
- * Every dated learning from every book, newest first, searchable.
+ * Learnings: every dated note from every book, newest first, with a search.
  *
- * Read-only over `book.learnings` — writing one happens in the book's own row,
- * where the book is. Renders nothing when no book has a learning yet: an empty
- * feed with a search box is a promise of content the page cannot keep.
+ * Owns the card and the search text; `allLearnings` filters. Drawn only once
+ * a learning exists: the empty case is a book's own "What you learned".
  */
 export function LearningFeed({ books }: { books: Book[] }) {
   const [q, setQ] = useState('')
@@ -20,37 +17,31 @@ export function LearningFeed({ books }: { books: Book[] }) {
   if (total === 0) return null
 
   return (
-    <Band className="py-6">
-      <div className="mb-3 flex flex-wrap items-baseline gap-x-4 gap-y-2">
-        <h2 className="text-heading font-medium text-fg-1">Learnings</h2>
-        <Eyebrow className="tracking-[0.1em]">{total} across your books</Eyebrow>
-        <div className="ml-auto flex items-center gap-2 border-b border-line">
-          <Icon as={MagnifyingGlass} size="sm" className="shrink-0 text-fg-3" />
-          <input
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="Search learnings"
-            aria-label="Search learnings"
-            className="w-44 border-0 bg-transparent py-1 text-label text-fg-1 placeholder:text-fg-3 focus-visible:outline-none"
-          />
-        </div>
-      </div>
-
+    <Card title="Learnings" right={<span className="text-label text-fg-2">{total} across your books</span>} hideInfo>
+      <label className="block text-label text-fg-2">
+        Search learnings
+        <input
+          type="search"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          className="mt-1 h-12 w-full rounded-control border border-line-strong bg-transparent px-3 text-body text-fg-1"
+        />
+      </label>
       {entries.length === 0 ? (
-        <p className="py-6 text-body text-fg-2">No learning matches that search.</p>
+        <p className="mt-4 text-body text-fg-2">No learning matches that search.</p>
       ) : (
-        <ul className="max-h-96 overflow-y-auto" tabIndex={0} aria-label="Learning feed">
+        <ul className="mt-3 max-h-96 divide-y divide-line overflow-y-auto" tabIndex={0} aria-label="Learning feed">
           {entries.map((l, i) => (
-            <li key={i} className="grid grid-cols-[6rem_1fr] gap-4 border-t border-line py-2 text-label">
-              <span className="text-fg-3">{prettyDay(l.date)}</span>
+            <li key={i} className="grid grid-cols-[6rem_1fr] gap-4 py-2.5 text-body">
+              <span className="text-label text-fg-2">{prettyDay(l.date)}</span>
               <span>
                 <span className="text-fg-1">{l.text}</span>
-                <span className="mt-0.5 block text-caption text-fg-3">{l.bookTitle}</span>
+                <span className="mt-0.5 block text-label text-fg-2">{l.bookTitle}</span>
               </span>
             </li>
           ))}
         </ul>
       )}
-    </Band>
+    </Card>
   )
 }

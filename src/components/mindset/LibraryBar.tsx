@@ -46,8 +46,10 @@ export function LibraryBar({
   total: number
 }) {
   return (
-    <div className="sticky top-[var(--header-h)] z-20 flex flex-nowrap items-center gap-4 border-b-2 border-line bg-ink-0 py-2">
-      <div className="flex flex-none basis-32 items-center gap-2 border-b border-line sm:basis-44">
+    <div className="sticky top-[var(--header-h)] z-20 flex flex-nowrap items-center gap-4 bg-ink-0 py-2">
+      {/* A boxed 48px field (round two: fields are 12px-radius boxes with a
+          3:1 border), the icon inside it. */}
+      <div className="flex h-12 flex-none basis-36 items-center gap-2 rounded-control border border-line-strong px-3 sm:basis-56">
         <Icon as={MagnifyingGlass} size="sm" className="shrink-0 text-fg-3" />
         {/* Placeholder is "Search", not "Search principles": the box is 128px
             below `sm` and the longer string clipped mid-word there. The
@@ -57,11 +59,11 @@ export function LibraryBar({
           onChange={(e) => onQuery(e.target.value)}
           placeholder="Search"
           aria-label="Search principles"
-          className="w-full border-0 bg-transparent py-1 text-label text-fg-1 placeholder:text-fg-3 focus-visible:outline-none"
+          className="h-full w-full min-w-0 border-0 bg-transparent text-body text-fg-1 placeholder:text-fg-2 focus-visible:outline-none"
         />
       </div>
 
-      <div className="flex min-w-0 flex-1 items-center gap-3.5 overflow-x-auto whitespace-nowrap [scrollbar-width:thin]">
+      <div className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto whitespace-nowrap [scrollbar-width:thin]">
         {['All', ...MINDSET_CATEGORIES].map((c) => {
           const active = filter === c
           return (
@@ -69,8 +71,9 @@ export function LibraryBar({
               key={c}
               onClick={() => onFilter(c)}
               aria-pressed={active}
-              className={`flex-none border-b-2 py-0.5 text-label ${
-                active ? 'border-brand text-fg-1' : 'border-transparent text-fg-2 hover:text-brand-text'
+              /* Round chips, 44px, filled when selected (round two). */
+              className={`min-h-11 flex-none rounded-pill border px-4 text-body ${
+                active ? 'border-transparent bg-sec-fill text-sec-on-fill' : 'border-line-strong text-fg-1 hover:bg-ink-2'
               }`}
             >
               {c === 'All'
@@ -81,7 +84,7 @@ export function LibraryBar({
         })}
       </div>
 
-      <span className="hidden flex-none text-caption text-fg-3 sm:inline">
+      <span className="hidden flex-none text-label text-fg-2 sm:inline">
         {shown} of {total} shown
       </span>
     </div>

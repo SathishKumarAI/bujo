@@ -1,6 +1,4 @@
 import { useContext, useState } from 'react'
-import { Trash } from '@/components/icons'
-import { Icon } from '@/components/Icon'
 import { FlatCards } from '../ui/flatCards'
 import { Sheet } from '../ui/sheet'
 import { Button } from '../ui/button'
@@ -91,7 +89,7 @@ function SessionRow({ s, onSave, onDelete }: { s: DevSession; onSave: (patch: Pa
     setEditing(true)
   }
 
-  const field = 'w-full border-0 border-b border-line bg-transparent py-1 text-label text-fg-1 focus-visible:border-brand focus-visible:outline-none'
+  const field = 'mt-1 h-12 w-full rounded-control border border-line-strong bg-transparent px-3 text-body text-fg-1 placeholder:text-fg-2'
 
   function save() {
     const mins = Number(d.durationMin)
@@ -130,10 +128,10 @@ function SessionRow({ s, onSave, onDelete }: { s: DevSession; onSave: (patch: Pa
         <input value={d.notes} onChange={(e) => setD((c) => ({ ...c, notes: e.target.value }))} className={field} />
       </label>
       <div className="flex gap-3">
-        <Button variant="primary" onClick={save} className="flex-1">
-          Save
+        <Button variant="secondary" size="lg" onClick={save} className="flex-1">
+          Save changes
         </Button>
-        <Button variant="secondary" onClick={() => setEditing(false)} className="flex-1">
+        <Button variant="ghost" size="lg" onClick={() => setEditing(false)} className="flex-1">
           Cancel
         </Button>
       </div>
@@ -146,24 +144,24 @@ function SessionRow({ s, onSave, onDelete }: { s: DevSession; onSave: (patch: Pa
   return (
     <li className="group border-t border-line py-2.5">
       <div className="flex items-baseline gap-3">
-        <span className="text-label text-fg-1">{s.project || 'Session'}</span>
-        <span className="text-label text-fg-3">{prettyDay(s.date)}</span>
+        <span className="text-body text-fg-1">{s.project || 'Session'}</span>
+        <span className="text-label text-fg-2">{prettyDay(s.date)}</span>
         {/* `-my-2.5` cancels the row's own `py-2.5`, so a 44px hit target
             (COD-96) does not make a long list 17% taller. The controls were a
             bare "Edit" and a bare "×" whose targets were the glyphs. */}
-        <div className="reveal -my-2.5 ml-auto flex items-center gap-1">
+        <div className="-my-2.5 ml-auto flex items-center gap-1">
           <button
             onClick={startEditing}
-            className="min-h-11 rounded-control px-2 text-label text-fg-2 hover:bg-ink-2 hover:text-brand-text"
+            className="min-h-11 rounded-control px-2 text-label font-medium text-sec-text hover:underline"
           >
             Edit
           </button>
           <button
             onClick={onDelete}
             aria-label={`Delete session on ${prettyDay(s.date)}`}
-            className="min-h-11 rounded-control px-2.5 text-label text-fg-2 hover:bg-ink-2 hover:text-danger-text"
+            className="min-h-11 rounded-control px-2.5 text-label font-medium text-danger-text hover:bg-danger-wash"
           >
-            {flat ? <Icon as={Trash} size="sm" /> : '×'}
+            Delete
           </button>
         </div>
       </div>
