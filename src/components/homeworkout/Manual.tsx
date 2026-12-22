@@ -100,7 +100,7 @@ export function FamilyChapter({ family, onAdd }: { family: Family; onAdd?: (ex: 
             <span className="text-fg-1">{m.name}</span>
             <span className="capitalize">{m.difficulty}</span>
             <span className="ml-auto flex items-center gap-2">
-              <VideoLink name={m.name} yt={m.yt} label="" size="sm" />
+              <VideoLink name={m.name} yt={m.yt} label="" size="sm" className="min-h-11 min-w-11 justify-center" />
               {onAdd && (
                 <Button variant="secondary" size="sm" onClick={() => onAdd(m)} className="text-fg-1 hover:border-mauve"
                   /* Leads with the painted "Add 3×12" — WCAG 2.5.3 wants

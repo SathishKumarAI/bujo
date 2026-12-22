@@ -1,10 +1,9 @@
 /**
- * The built-in training programs, as UI. One cursor (`useProgram`) and three
- * children a view can arrange as it likes — see README.md.
+ * The built-in training programs, as UI. One cursor (`useProgram`) and the
+ * children a view arranges as it likes — see README.md.
  */
 export { useProgram, type ProgramState } from './useProgram'
-export { ProgramMap } from './ProgramMap'
-export { DayChecklist } from './DayChecklist'
+export { ProgramMap, WeekTiles } from './ProgramMap'
+export { ExerciseList } from './ExerciseList'
 export { DayAnatomy } from './DayAnatomy'
 export { RestTimer } from './RestTimer'
-export { ProgramTracker } from './ProgramTracker'

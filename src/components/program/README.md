@@ -10,14 +10,15 @@ pure question about it ("which day am I on", "is this day finished") live in
 |---|---|
 | Where the cursor opens, what ticking writes, any derived count | `useProgram.ts` |
 | The block/day grid, the progress bar, cell states | `ProgramMap.tsx` |
-| An exercise row, the actual-result field | `DayChecklist.tsx` |
+| **Desktop:** this week's (block's) day tiles | `ProgramMap.tsx` `WeekTiles` |
+| **Desktop:** the day's numbered list, current lift, Log set, set circles, Mark all done | `ExerciseList.tsx` (Program and Pull-ups) |
+| What the day works, the body map behind its link | `DayAnatomy.tsx` |
+| The program changes when the training row picks one | `useProgram.ts` (the `seen` check) |
 | The rest countdown, its controls | `RestTimer.tsx` |
-| The body map under a day | `DayAnatomy.tsx` |
-| The one-card layout Pull-ups uses | `ProgramTracker.tsx` |
 | **Phone:** the selection bar, lift rows, set counter, Log dock, date chip | `phone/ProgramPhone.tsx` (styles: `src/styles/phone.css`, Program section) |
 | **Phone:** plan → set rows, last-time weight, next-weight hint, follow-on edits | `phone/programLog.ts` (tested in `programLog.test.ts`) |
 | What logging a whole day writes in one go | `useProgram.ts` `logDay` |
-| The three-zone layout the Program tab uses | `src/views/Program.tsx` |
+| The Program page's layout, header status, Start workout | `src/views/Program.tsx` |
 | The exercises themselves, rest rules, `resumeAt` | `src/lib/programs.ts` |
 
 ## Why the split
@@ -28,8 +29,10 @@ and impossible for the Program tab, where the same program is spread across
 three zones — siblings cannot share state held inside a fourth.
 
 So the state moved into `useProgram` and the pieces became children. Both call
-sites read the *same* hook and the *same* two children; the only difference is
-the arrangement. Copying the derivations into the view instead is how
+sites read the *same* hook and the *same* children (`ExerciseList`,
+`WeekTiles`, `ProgramMap`); the only difference is the arrangement.
+`ProgramTracker` and `DayChecklist` were deleted in the round two redesign,
+when Pull-ups' desktop started drawing `ExerciseList` like Program. Copying the derivations into the view instead is how
 `lib/pullups.ts` went dead (see the trap in the root `CLAUDE.md`).
 
 ## Traps

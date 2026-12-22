@@ -23,7 +23,7 @@ import { setLines } from '../../lib/pullups'
  * per exercise carrying everything (tap-per-set counter, "what you did", a
  * how-to link — nothing opens, COD-585), and a dock that logs the day.
  * DOES NOT OWN: where you are or what is done (`useProgram('pullup-zero')`,
- * the same state the desktop's `ProgramTracker` draws), nor the free-form
+ * the same state the desktop's `ExerciseList` draws), nor the free-form
  * session log (`QuickLog`).
  *
  * Not `ProgramPhone` itself: that one is built for loaded lifts — weights,

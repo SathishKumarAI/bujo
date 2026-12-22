@@ -35,6 +35,17 @@ export function useProgram(only?: string | readonly string[]) {
   // the day you were looking at.
   const [week, setWeek] = useState(() => resumeAt(p, done).week)
   const [day, setDay] = useState(() => resumeAt(p, done).day)
+  // The pick can change from OUTSIDE this hook: on a desktop the Body
+  // training row writes the same sticky `program.pick`. Same rule as mount
+  // and as `pickProgram`: a new program opens on its own next day. Adjusted
+  // during render (not in an effect) so the old program's cursor never paints.
+  const [seen, setSeen] = useState(p.id)
+  if (seen !== p.id) {
+    setSeen(p.id)
+    const at = resumeAt(p, done)
+    setWeek(at.week)
+    setDay(at.day)
+  }
 
   const curWeek = p.weeks.find((w) => w.week === week) ?? p.weeks[0]
   const cur = curWeek.days.find((x) => x.day === day) ?? curWeek.days[0]
@@ -66,12 +77,9 @@ export function useProgram(only?: string | readonly string[]) {
     setDay(d)
   }
 
+  /** Switching lands on that program's next day (the `seen` check above). */
   function pickProgram(id: string) {
     setPid(id)
-    // Same rule as mount: switching programs lands on that program's next day,
-    // not on its first. Each program keeps its own place in the same store.
-    const at = resumeAt(programs.find((x) => x.id === id) ?? programs[0], done)
-    goTo(at.week, at.day)
   }
 
   function toggleEx(i: number) {

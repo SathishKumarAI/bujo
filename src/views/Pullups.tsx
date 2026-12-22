@@ -7,9 +7,11 @@ import { Card, Input, Segmented, Textarea } from '../components/ui'
 import { Button } from '../components/ui/button'
 import { StatefulButton } from '../components/ui/stateful'
 import { ChipPick, Stepper, type ChipTone } from '../components/ui/quickpick'
-import { ProgramTracker } from '../components/program'
+import { ExerciseList, ProgramMap, WeekTiles, useProgram } from '../components/program'
 import { VideoLink } from '../components/VideoLink'
 import { useDevice } from '../components/shell/device'
+import { PageHeaderSlot } from '../components/shell/PageHeaderSlot'
+import { notify } from '../lib/notify'
 import { PullupQuickLog } from '../components/pullups/QuickLog'
 import { PullupProgramDay } from '../components/pullups/ProgramDay'
 import { PullupTodayGuide } from '../components/pullups/TodayGuide'
@@ -18,10 +20,8 @@ import { Sheet } from '../components/ui/sheet'
 import { DayStrip } from '../components/ui/dayStrip'
 import { buyingGuideUrl } from '../lib/video'
 import {
-  ActHide,
-  PageLayout, StatBar, SummaryStrip, CalendarHeatmap, EmptyFrame, SectionRail,
-  PanelGrid, PanelCard, DefList, Tag, ActStrip,
-  useActColumn,
+  PageLayout, SummaryStrip, CalendarHeatmap, EmptyFrame, SectionRail,
+  PanelGrid, PanelCard, DefList, Tag,
 } from '../components/page'
 import { onRaised } from '../lib/colors'
 import { dayDiff, prettyDay, todayISO } from '../lib/date'
@@ -80,21 +80,6 @@ export function Pullups() {
   // would quietly outrank the real one.
   const logged = useMemo(() => bestSet(sessions), [sessions])
   const [maxInput, setMaxInput] = useState('')
-  /* The act column's fold. Here rather than in the card, because shut it stops
-     being a column at all: the grid becomes `1fr auto` and the review takes the
-     width. Default open — a panel that ships collapsed is one `npm run a11y`
-     never walks into (COD-93). */
-  /* `useActColumn`, not a bare `useStickyState`.
-     The two are the same line until you reach a phone. The hook adds the one
-     rule a hand-rolled copy cannot have: **shut by default when the page
-     STACKS**, which it learns from the shell through `onSplitChange` because
-     the split is a container query on the 900px shell and no viewport test can
-     answer it. Without it this page opened its form on a phone and put the
-     record below it — measured at 390 before this change: the act column was
-     **1,117px**, against the 41px strip every page using the hook collapses to.
-     `useActColumn`'s own docstring carries the three measurements that decided
-     the default. */
-  const logCol = useActColumn('pullups')
   const max = maxInput === '' ? logged : Number(maxInput) || 0
   const ability = pullupAbility(max)
 
@@ -103,37 +88,14 @@ export function Pullups() {
     .reduce((a, s) => a + repsOf(s.sets), 0)
   const last = sessions[0]
 
-  /**
-   * TWO facts, not four. The contract's test is whether a fact changes what you
-   * do in the next thirty seconds, and the two that were dropped failed it by
-   * being said better somewhere else on the same screen:
-   *
-   * - *Weekly target* was a bare range (`75–150 progression reps`) with nothing
-   *   to compare it against, while the `ability` panel states daily AND weekly
-   *   for every group. It is now the denominator of the fact beside it, which
-   *   is what a target is for — and that fact gets a track, so the week reads
-   *   without being parsed.
-   * - *Last session* is the first row of the log form, next to the button that
-   *   repeats it (`20 reps · Wed, Oct 14`). On an empty journal both read
-   *   `None yet` / `0 reps`, so half of zone 1 was a bar of absences.
-   */
-  const facts = [
-    { label: 'Training set', value: `${ability.trainingSet} rep${ability.trainingSet === 1 ? '' : 's'}/set` },
-    {
-      /*
-        `320 / 120–210`, not `320 of 120–210 pull-ups`. Two facts share the bar,
-        so each gets about 138px on a 390px phone, and the long form measured
-        **200px needed against 138 shown** — caught by `npm run clipped`, which
-        is the gate for exactly this and the reason the unit is not here. The
-        unit is in the Training set panel, which states daily and weekly in
-        full for every group.
-      */
-      label: 'This week',
-      value: `${weekReps} / ${ability.weeklyLow}–${ability.weeklyHigh}`,
-      amount: weekReps,
-      of: ability.weeklyLow,
-    },
-  ]
+  /* Desktop: the program day, the in-place log and guides, the full map.
+     Called before the phone's early return (hooks). The chapter is the same
+     sticky key `Review` reads, so "History and calendar" can open it there. */
+  const prog = useProgram('pullup-zero')
+  const [logOpen, setLogOpen] = useState(false)
+  const [guides, setGuides] = useState(false)
+  const [allDays, setAllDays] = useState(false)
+  const [, setChapter] = useStickyState<string>('pullups.chapter', 'formats', PU_PANELS.map((c) => c.id))
 
   const totalReps = sessions.reduce((a, s) => a + repsOf(s.sets), 0)
   // Was `slice(0, 12)` with no affordance — row 13 was unreachable, and
@@ -209,41 +171,96 @@ export function Pullups() {
     )
   }
 
+  /* DESKTOP, round two redesign: the program day is the page (`ExerciseList`,
+     the same list as Program), the free-session log opens from the header,
+     and the manual is "Guides", opened in place under the page. */
+  const status = `${prog.p.name.split(' — ')[0]}, week ${prog.week} of ${prog.p.weeks.length}. ${prog.cur.focus}, day ${prog.day}. Your training set is ${ability.trainingSet} ${ability.trainingSet === 1 ? 'rep' : 'reps'}.`
+  function openGuides(id?: string) {
+    if (id) setChapter(id)
+    setGuides(true)
+    requestAnimationFrame(() => document.getElementById('pullup-guides')?.scrollIntoView({ block: 'start' }))
+  }
+  function repeat() {
+    if (!last) return
+    addWorkout(repeatOf(last, logDate))
+    notify.success(`Repeated ${repsOf(last.sets)} reps`, prettyDay(logDate))
+  }
+
   return (
-    <PageLayout
-      tier={1180}
-      zone1={<StatBar facts={facts} />}
-      onSplitChange={logCol.onSplitChange}
-      actShut={logCol.shut}
-      zone2={logCol.shut ? (
-        <ActStrip
-          label="Log a session"
-          summary={last ? `last: ${repsOf(last.sets)} reps` : 'nothing logged yet'}
-          onOpen={logCol.open}
-        />
-      ) : (
-        <>
-          {/* The act column stacks its cards flush; the strip is not a card,
-              so it gets 12px before the one below it. */}
-          <div className="pb-3">{strip}</div>
-          <LogSessionCard date={logDate} defaultTop={ability.trainingSet} onSave={addWorkout} last={last} onShut={logCol.close} />
-        </>
+    <>
+      <PageHeaderSlot
+        status={status}
+        action={<Button onClick={() => setLogOpen(true)} aria-expanded={logOpen}>Log a session</Button>}
+      />
+      <PageLayout
+        tier={1180}
+        zone2={
+          <div className="flex flex-col gap-5">
+            {logOpen && (
+              /* Every control in the log card at the 44px floor: its chips and
+                 segments come from shared primitives that draw 28 to 31px. */
+              <div className="[&_button]:min-h-11 [&_button]:min-w-11 [&_input]:min-h-11">
+                {/* The act column stacks its cards flush; the strip is not a
+                    card, so it gets 12px before the one below it. */}
+                <div className="pb-3">{strip}</div>
+                <LogSessionCard date={logDate} defaultTop={ability.trainingSet} onSave={addWorkout} last={last} onShut={() => setLogOpen(false)} />
+              </div>
+            )}
+            <Card hideInfo title={`Week ${prog.week} of ${prog.p.weeks.length}`} right={<span className="text-body text-fg-2">{prog.curWeek.days.length} days a week</span>}>
+              <WeekTiles s={prog} />
+              <button type="button" aria-expanded={allDays} onClick={() => setAllDays((o) => !o)}
+                className="mt-3 min-h-11 text-body font-semibold text-sec-text underline-offset-2 hover:underline">
+                {allDays ? 'Hide the full program' : `See all ${prog.totalDays} days`}
+              </button>
+              {allDays && <div className="mt-3"><ProgramMap s={prog} /></div>}
+            </Card>
+            {!logOpen && (
+              <Card hideInfo title="Last session" right={last && <span className="text-body text-fg-2">{prettyDay(last.date)}</span>}>
+                <div className="flex flex-wrap gap-x-8 gap-y-2">
+                  {last && <p><span className="num block text-title font-bold text-fg-1">{repsOf(last.sets)}</span><span className="text-body text-fg-2">reps</span></p>}
+                  <p><span className="num block text-title font-bold text-fg-1">{weekReps}</span><span className="text-body text-fg-2">this week, goal {ability.weeklyLow} to {ability.weeklyHigh}</span></p>
+                </div>
+                {last
+                  ? <Button size="lg" className="mt-4 w-full" onClick={repeat}>Repeat</Button>
+                  : <p className="mt-3 text-body text-fg-2">Your first session shows here. Log one from the header.</p>}
+                <button type="button" onClick={() => openGuides('history')} className="mt-2 min-h-11 text-body font-semibold text-sec-text underline-offset-2 hover:underline">
+                  History and calendar
+                </button>
+              </Card>
+            )}
+            <Card hideInfo title="Guides">
+              <p className="text-body text-fg-2">Formats, your training set, form, progressions, principles and equipment.</p>
+              <button type="button" aria-expanded={guides} aria-controls="pullup-guides" onClick={() => (guides ? setGuides(false) : openGuides())}
+                className="mt-2 min-h-11 text-body font-semibold text-sec-text underline-offset-2 hover:underline">
+                {guides ? 'Close guides' : 'Open guides'}
+              </button>
+            </Card>
+          </div>
+        }
+        zone3={<ExerciseList s={prog} />}
+      />
+      {guides && (
+        <section id="pullup-guides" aria-label="Pull-up guides" className="shell-fluid mx-auto mt-6 w-full scroll-mt-24 rounded-card bg-card p-6 [&_button]:min-h-11">
+          <Review
+            sessions={sessions}
+            history={history}
+            heat={heat}
+            totalReps={totalReps}
+            best={logged}
+            max={max}
+            maxInput={maxInput}
+            onMax={setMaxInput}
+            onRemove={removeWorkout}
+          />
+        </section>
       )}
-      zone3={
-        <Review
-          sessions={sessions}
-          history={history}
-          heat={heat}
-          totalReps={totalReps}
-          best={logged}
-          max={max}
-          maxInput={maxInput}
-          onMax={setMaxInput}
-          onRemove={removeWorkout}
-        />
-      }
-    />
+    </>
   )
+}
+
+/** The previous session again, on `date`: the most common log, as one tap. */
+function repeatOf(last: Workout, date: string) {
+  return { date, activity: 'pullups' as const, durationMin: last.durationMin, rpe: last.rpe, sets: last.sets ?? [], notes: '' }
 }
 
 /**
@@ -506,14 +523,7 @@ function LogSessionCard({
   /** The previous session again, on the day to log. The most common log, as one tap. */
   function repeatLast() {
     if (!last) return
-    onSave({
-      date,
-      activity: 'pullups',
-      durationMin: last.durationMin,
-      rpe: last.rpe,
-      sets: last.sets ?? [],
-      notes: '',
-    })
+    onSave(repeatOf(last, date))
     done(`Repeated ${repsOf(last.sets)} reps`)
   }
 
@@ -532,19 +542,12 @@ function LogSessionCard({
 
   return (
     <Card
-      band
-      /* `right={<ActHide/>}` and NOT `collapsible`, which is the fault this
-         sweep is about. `Card collapsible` folds a card's BODY: on a desktop
-         that frees height and no width at all, because the act column is a
-         grid TRACK — a folded card left a ~400px empty lane beside the thing
-         you were reading. The strip is what takes the track away
-         (`ActStrip`'s docstring: review 678px → 1054px), and this is its
-         inverse. It also announced itself as `Collapse Log a pull-up
-         session`, a fifth name for a gesture seven other pages already had
-         four names for. */
-      right={<ActHide what="the log" onHide={onShut} />}
+      hideInfo
+      /* Opened from the header's "Log a session" (round two redesign), so it
+         closes the same way: a link, not the old act-column fold. */
+      right={<button type="button" onClick={onShut} className="min-h-11 px-1 text-body font-semibold text-sec-text underline-offset-2 hover:underline">Close</button>}
       title="Log a pull-up session"
-      subtitle="Steps for each method are under Training set"
+      subtitle="Steps for each method are in the guides, under Training set"
     >
       <div className="space-y-4">
         {/* The previous session, as a card rather than a button with a grey
@@ -719,7 +722,7 @@ function LogSessionCard({
           <Textarea rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Grip, how the last set felt…" className="mt-1" />
         </label>
 
-        <StatefulButton onClick={() => save()} disabled={reps.length === 0} className="press-3d w-full">Log session</StatefulButton>
+        <StatefulButton size="lg" onClick={() => save()} disabled={reps.length === 0} className="press-3d w-full">Log session</StatefulButton>
         {/* What pressing it writes, before it is pressed. The card already had
             a confirmation AFTER the fact (`justLogged`) and nothing before —
             and the home logger's equivalent line is the thing that makes a
@@ -794,25 +797,24 @@ function LogSessionCard({
  *
  * Doing first, in the order the questions actually arrive:
  *
- * 1. **Today** — the program's current day, with its boxes to tick. The one
- *    panel that answers "what am I doing right now" with a specific answer.
- * 2. **Formats** — the menu, for a session off-program.
- * 3. **Training set** — the numbers for whichever you picked.
- * 4. **Form** — the cues, which are read *while* doing it.
+ * 1. **Formats** — the menu, for a session off-program.
+ * 2. **Training set** — the numbers for whichever you picked.
+ * 3. **Form** — the cues, which are read *while* doing it.
  *
  * Then the record, then the reference:
  *
- * 5. **History** · 6. **Progressions** · 7. **Principles** · 8. **Equipment**
+ * 4. **History** · 5. **Progressions** · 6. **Principles** · 7. **Equipment**
+ *
+ * The program's day was row 1 ("Today") until the round two redesign made it
+ * the page itself; this rail is now the Guides, behind "Open guides".
  *
  * Progressions sits with the reference rather than with the acts even though
  * it is a set of exercises, because it is the answer to "I cannot do one yet"
  * — a question you ask once and then work from for weeks.
  */
 const PU_PANELS = [
-  // The blurb used to read 'Starting From Zero · your current day', and the
-  // card directly underneath is titled 'Starting From Zero — Pull-up Program'.
-  // The row names the row; the card names which programme it is showing.
-  { id: 'program', label: 'Today', blurb: 'The day you are on, ticked off' },
+  // No 'program' row since the round two redesign: the program day IS the
+  // page on both a phone (`PullupProgramDay`) and a desktop (`ExerciseList`).
   { id: 'formats', label: 'Formats', blurb: `${PULLUP_WORKOUTS.length} session structures, solo first` },
   { id: 'ability', label: 'Training set', blurb: 'Your set, the methods and your volume' },
   { id: 'form', label: 'Form', blurb: 'Set-up & execution' },
@@ -837,7 +839,7 @@ type ChapterProps = {
 function Review(rest: ChapterProps) {
   const { history } = rest
   const [stored, setChapter] = useStickyState<string>(
-    'pullups.chapter', 'program', PU_PANELS.map((c) => c.id),
+    'pullups.chapter', 'formats', PU_PANELS.map((c) => c.id),
   )
   const panels = PU_PANELS
   const current = panels.find((c) => c.id === stored) ?? panels[0]
@@ -878,6 +880,7 @@ function Chapter({
   id: chapter, sessions, history, heat, totalReps, best, max, maxInput, onMax, onRemove,
 }: ChapterProps & { id: string }) {
   const phone = useDevice() === 'mobile'
+  const [openId, setOpenId] = useState<string | null>(null)
   return (<>
           {chapter === 'history' && (<>
         {/* A phone reads the sessions, not a calendar (owner, 2026-11-13: no
@@ -899,35 +902,35 @@ function Chapter({
         ) : (
     <ul className="mt-3">
       {history.shown.map((w) => (
-        <li key={w.id} className="group flex items-center justify-between gap-2 border-b border-line py-2 last:border-b-0">
-          <span className="flex min-w-0 flex-1 flex-col">
-            <span className="flex min-w-0 items-baseline gap-2">
-              <span className="truncate font-medium text-fg-1">{w.notes.split('\n')[0] || 'Pull-ups'}</span>
-              <span className="shrink-0 text-label text-fg-2">{prettyDay(w.date)}</span>
+        <li key={w.id} className="border-b border-line last:border-b-0">
+          {/* Tap a session to open it; Delete is inside (round two redesign:
+              no bare × per row). The store's delete offers Undo. */}
+          <button type="button" aria-expanded={openId === w.id} onClick={() => setOpenId(openId === w.id ? null : w.id)}
+            className="flex min-h-11 w-full items-center justify-between gap-2 py-2 text-left">
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className="flex min-w-0 items-baseline gap-2">
+                <span className="truncate font-medium text-fg-1">{w.notes.split('\n')[0] || 'Pull-ups'}</span>
+                <span className="shrink-0 text-label text-fg-2">{prettyDay(w.date)}</span>
+              </span>
+              {/* A program day's lines: what you did, timer results included. */}
+              {w.notes.split('\n').slice(1).filter(Boolean).map((l) => <span key={l} className="text-label text-fg-2">{l}</span>)}
             </span>
-            {/* A program day's lines: what you did, timer results included. */}
-            {w.notes.split('\n').slice(1).filter(Boolean).map((l) => <span key={l} className="text-label text-fg-2">{l}</span>)}
-          </span>
-          <span className="num flex shrink-0 items-center gap-2 text-label text-fg-2">
-            <span>{repsOf(w.sets)} reps</span>
-            {w.durationMin != null && <span>{w.durationMin}m</span>}
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              onClick={() => onRemove(w.id)}
-              aria-label={`Delete pull-up session on ${prettyDay(w.date)}`}
-              className="text-fg-2 reveal hover:text-red"
-            >×</Button>
-          </span>
+            <span className="num flex shrink-0 items-center gap-2 text-label text-fg-2">
+              <span>{repsOf(w.sets)} reps</span>
+              {w.durationMin != null && <span>{w.durationMin} min</span>}
+            </span>
+          </button>
+          {openId === w.id && (
+            <Button variant="danger" size="lg" className="mb-2" aria-label={`Delete session, pull-ups on ${prettyDay(w.date)}`}
+              onClick={() => { setOpenId(null); onRemove(w.id) }}>
+              Delete session
+            </Button>
+          )}
         </li>
       ))}
     </ul>
         )}
     </>)}
-    {/* The programme was a peer section above the rail. It is 859px and 47
-        controls — the largest single thing on the page, and nothing you
-        need while logging today's set. */}
-    {chapter === 'program' && <ProgramTracker only="pullup-zero" />}
     {chapter === 'form' && (
       <PanelGrid>
         {PULLUP_FORM.map((f, i) => (
