@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import { Card, Input } from '../ui'
 import { Button } from '../ui/button'
 import { ChipPick } from '../ui/quickpick'
@@ -23,10 +23,10 @@ const OTHER = '__other__'
  * Kind words, and never red: a hard moment logged is information, not a
  * failure. Both tiles are the same soft tile; the chosen one fills.
  *
- * `extra` is the rare acts (count today, restart the counter), passed in by
- * the view behind a second link at the foot of the card.
+ * The detailed log (full urge form, count today, restart the counter) is the
+ * view's `LogCard`, one link below this card.
  */
-export function MomentCard({ extra }: { extra?: ReactNode }) {
+export function MomentCard() {
   const {
     urge, setUrge, intensity, setIntensity, technique, setTechnique, halt, setHalt,
     addictionId, setAddictionId, lonelyKind, setLonelyKind, addictions, label, matchedPlan, logUrge,
@@ -164,7 +164,6 @@ export function MomentCard({ extra }: { extra?: ReactNode }) {
             />
           )}
         </MoreLink>
-        {extra}
       </div>
     </Card>
   )

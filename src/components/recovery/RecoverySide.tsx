@@ -1,42 +1,20 @@
 import { Card } from '../ui'
 import { prettyDay } from '../../lib/date'
-import type { Milestone } from '../../lib/streak'
 import type { UrgeWin } from '../../lib/types'
 import { TECH_LABEL, techniqueRanking, tiedLabel, topTied } from '../../lib/urge'
 
 /**
- * THE DESKTOP'S RIGHT COLUMN on Recovery (round two brief): progress to the
- * next milestone, what works for you, and the last three moments.
+ * THE DESKTOP'S RIGHT COLUMN on Recovery (round two brief): what works for
+ * you and the last three moments. Progress to the next milestone is
+ * `StreakRingCard`, above these.
  *
- * Owns: these three small cards. Does NOT own the streak arithmetic
+ * Owns: these two small cards. Does NOT own the streak arithmetic
  * (`lib/streak.ts`) or the full history and its editor (`UrgeHistoryCard`,
  * behind "See all and edit").
  *
  * PRIVACY: someone may glance at this screen, so a recent row names no item,
  * only when and how it went.
  */
-
-/** One bar, from zero to the milestone the header names (`progressPct`). */
-export function ProgressCard({ pct, next }: { pct: number; next?: Milestone }) {
-  return (
-    <Card hideInfo title="Progress">
-      <div
-        className="h-3 overflow-hidden rounded-pill bg-ink-2"
-        role="progressbar"
-        aria-label={next ? `Progress to ${next.label}` : 'Progress'}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={pct}
-      >
-        <div className="h-full rounded-pill bg-sec-fill" style={{ width: `${pct}%` }} />
-      </div>
-      <div className="mt-2 flex justify-between text-body text-fg-2">
-        <span>Start</span>
-        <span>{next ? next.label : 'Every milestone reached'}</span>
-      </div>
-    </Card>
-  )
-}
 
 /**
  * WHAT WORKS FOR YOU · the most helpful fact on the page, as one sentence.

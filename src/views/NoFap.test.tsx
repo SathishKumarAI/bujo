@@ -397,3 +397,19 @@ describe('Recovery on a phone · one select picks the panel', () => {
     expect(card.querySelectorAll('li').length).toBe(before)
   })
 })
+
+describe('Recovery · the ring and the detailed log are on the page', () => {
+  // Owner, 2026-12-22: "use them". StreakRingCard, LogCard and
+  // UrgeSurfingCard had been left unmounted by the redesign; this fails if
+  // either goes unused again.
+  it('draws the days-clean ring, and "Log in detail" opens the three logs', async () => {
+    mount()
+    expect(screen.getAllByText(/^days clean$/i).length).toBeGreaterThan(0)
+    const more = screen.getByRole('button', { name: 'Log in detail: an urge, a count or a reset' })
+    expect(more).toHaveAttribute('aria-expanded', 'false')
+    await userEvent.click(more)
+    for (const tab of ['An urge', 'It happened', 'A reset']) {
+      expect(screen.getByRole('radio', { name: new RegExp(`^${tab}`) })).toBeTruthy()
+    }
+  })
+})
