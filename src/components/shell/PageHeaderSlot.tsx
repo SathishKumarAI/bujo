@@ -1,6 +1,6 @@
-import { useSyncExternalStore, type ReactNode } from 'react'
+import { useLayoutEffect, useSyncExternalStore, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { useHeaderSlot } from './barSlot'
+import { setHeaderTitle, useHeaderSlot } from './barSlot'
 
 /**
  * A page's own part of the colored header (round two redesign): where things
@@ -13,6 +13,9 @@ import { useHeaderSlot } from './barSlot'
  * `status` is one short line ("1 task open, 8 habits to go"). `action` is the
  * header's one button, a plain `Button`; `.page-banner .banner-action`
  * (`styles/sections.css`) draws it white with the section's deep color.
+ * `title`, when given, replaces the page's static title in the one h1
+ * (`PageHeader` and `PhoneTopBar` read it). Drawn inline, it is also the
+ * first line, so a phone still sees it; the h1 itself stays one per page.
  */
 // `PageHeader` is `hidden md:block`, but its slot element still mounts below
 // `md`, so a portal there was in the page and invisible: every phone lost the
@@ -27,12 +30,20 @@ const subscribe = (f: () => void) => {
 }
 const wide = () => !!window.matchMedia?.(WIDE).matches
 
-export function PageHeaderSlot({ status, action }: { status?: ReactNode; action?: ReactNode }) {
+export function PageHeaderSlot({ status, action, title }: { status?: ReactNode; action?: ReactNode; title?: string }) {
   const slot = useHeaderSlot()
   const isWide = useSyncExternalStore(subscribe, wide, () => false)
-  if (!status && !action) return null
+  // Layout effect: the h1 changes before paint, so "Today" never flashes.
+  useLayoutEffect(() => {
+    if (!title) return
+    setHeaderTitle(title)
+    return () => setHeaderTitle(null)
+  }, [title])
+  const inline = !(slot && isWide)
+  if (!status && !action && !(title && inline)) return null
   const body = (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      {title && inline && <p className="basis-full text-heading font-semibold">{title}</p>}
       {/* A 16rem basis, not `flex-1` alone: beside a wide action (Mindset's
           two buttons) a zero basis squeezed the status to 66px on a phone and
           its words overflowed (CI clipped-text). Now the action wraps below. */}
@@ -40,5 +51,5 @@ export function PageHeaderSlot({ status, action }: { status?: ReactNode; action?
       {action && <div className="banner-action shrink-0">{action}</div>}
     </div>
   )
-  return slot && isWide ? createPortal(body, slot) : <div className="mb-4 text-fg-1">{body}</div>
+  return inline ? <div className="mb-4 text-fg-1">{body}</div> : createPortal(body, slot)
 }

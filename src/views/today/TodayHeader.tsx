@@ -16,7 +16,8 @@ import { nextUps } from './nextUp'
 /**
  * TODAY'S PART OF THE COLORED HEADER (redesign brief, Today and 8.2).
  *
- * Owns: the date said once, where the day stands ("1 task open, 8 habits to
+ * Owns: the date said once (as the page's h1, through `PageHeaderSlot`'s
+ * `title`), where the day stands ("1 task open, 8 habits to
  * go"), the habit ring, the day stepper, and the one Next up suggestion with
  * its button and "Not now". Does NOT own the header itself (`PageHeader`,
  * which draws the h1) or the choice of suggestion (`nextUp.ts`).
@@ -85,7 +86,6 @@ export function TodayHeader() {
 
   const status = (
         <>
-          <span className="block text-heading font-semibold">{dateLabel}</span>
           {next ? (
             <span className="mt-1 block">
               <span className="font-semibold">Next up: {next.title}.</span> {next.reason}
@@ -123,7 +123,7 @@ export function TodayHeader() {
         </span>
   )
 
-  return <PageHeaderSlot status={status} action={action} />
+  return <PageHeaderSlot title={dateLabel} status={status} action={action} />
 }
 
 /** "3 of 8 habits" as a ring on the header. The words are the figure; the

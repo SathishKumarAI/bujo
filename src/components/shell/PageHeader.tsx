@@ -1,5 +1,5 @@
 import { DateNav } from './topbar/DateNav'
-import { setHeaderSlot } from './barSlot'
+import { setHeaderSlot, useHeaderTitle } from './barSlot'
 import { SectionTabs } from './SectionTabs'
 import { TrainRow } from './TrainRow'
 import type { SectionGates } from './sections'
@@ -38,6 +38,8 @@ export function PageHeader({ view, gates, onNavigate }: {
   onNavigate: (id: ViewId) => void
 }) {
   const chrome = VIEW_CHROME[view]
+  // A page may set its own title (`PageHeaderSlot` `title`): Today's date.
+  const title = useHeaderTitle() ?? chrome.title
   const dateNav = chrome.dateNav && view !== 'today' ? chrome.dateNav : undefined
   return (
     // `shell-fluid`, the cap most pages use (`styles/layout.css`), so the
@@ -46,7 +48,7 @@ export function PageHeader({ view, gates, onNavigate }: {
       <div className="page-banner shell-fluid mx-auto flex w-full flex-col gap-4 rounded-[1.5rem] p-6 lg:p-8">
         <div className="flex flex-wrap items-start gap-4">
           <div className="min-w-0 flex-1">
-            <h1 className="text-display leading-tight font-bold tracking-tight">{chrome.title}</h1>
+            <h1 className="text-display leading-tight font-bold tracking-tight">{title}</h1>
             {/* No static subtitle (2026-12-22): "where things stand" is the
                 page's own status line, `PageHeaderSlot`, just below. The
                 subtitle text stays in `viewChrome` for search and help. */}
