@@ -27,6 +27,8 @@
  * See `docs/import/apple-health-research.md` for where these figures come from.
  */
 
+import { NO_PERIOD } from '../cycleInsights'
+
 /** What a day's worth of samples for one identifier is reduced to. */
 export type Reduce =
   /** Every sample added up — steps, energy burned, food eaten. */
@@ -274,11 +276,17 @@ export const ASLEEP_VALUES: readonly string[] = [
 
 export const IN_BED_VALUE = 'HKCategoryValueSleepAnalysisInBed'
 
-/** Menstrual-flow enum → the free-text flags `CyclePoint.flags` already uses. */
+/**
+ * Menstrual-flow enum → the free-text flags `CyclePoint.flags` already uses.
+ *
+ * `None` is Health's "no flow" answer, the same fact as the Cycle editor's
+ * "No period" (`NO_PERIOD`), so it lands as that flag rather than as nothing.
+ * A day that also carries a bleeding sample keeps the bleeding (`aggregate.ts`).
+ */
 export const FLOW_FLAG: Readonly<Record<string, string>> = {
   HKCategoryValueMenstrualFlowLight: 'period',
   HKCategoryValueMenstrualFlowMedium: 'period',
   HKCategoryValueMenstrualFlowHeavy: 'period',
   HKCategoryValueMenstrualFlowUnspecified: 'spotting',
-  HKCategoryValueMenstrualFlowNone: '',
+  HKCategoryValueMenstrualFlowNone: NO_PERIOD,
 }

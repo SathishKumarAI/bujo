@@ -353,7 +353,7 @@ envelope, already converted, already day-resolved.
 | `HKQuantityTypeIdentifierBodyFatPercentage` | 0–1 fraction | `bodyMetrics[date].bodyFat` | `× 100` | 1 dp |
 | `HKQuantityTypeIdentifierLeanBodyMass` | kg | `bodyMetrics[date].measurements.lean` | same weight-unit rule | 1 dp |
 | `HKQuantityTypeIdentifierWaistCircumference` | m | `bodyMetrics[date].measurements.waist` | `× 100` → cm | 1 dp |
-| `HKCategoryTypeIdentifierMenstrualFlow` | category | `cycle[date].flags` | `light`/`medium`/`heavy` → `"period"`, `unspecified` → `"spotting"` | — |
+| `HKCategoryTypeIdentifierMenstrualFlow` | category | `cycle[date].flags` | `light`/`medium`/`heavy` → `"period"`, `unspecified` → `"spotting"`, `none` → `"no-period"` (a flow sample the same day wins; an answer already on the day wins) | — |
 | `HKQuantityTypeIdentifierMindfulSession` *(as `HKCategoryTypeIdentifierMindfulSession`)* | s | a `count`/`timer` habit, if one exists whose name matches | minutes, `÷ 60` | integer |
 
 > **Trap — `BodyMetric.weight` is NOT canonical.** `Workout.distanceKm` is
