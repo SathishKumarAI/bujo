@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useSyncExternalStore, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useHeaderSlot } from './barSlot'
 
@@ -14,8 +14,21 @@ import { useHeaderSlot } from './barSlot'
  * header's one button, a plain `Button`; `.page-banner .banner-action`
  * (`styles/sections.css`) draws it white with the section's deep color.
  */
+// `PageHeader` is `hidden md:block`, but its slot element still mounts below
+// `md`, so a portal there was in the page and invisible: every phone lost the
+// status line and the action (found by the Today redesign). Portal only from
+// `md` (48rem) up, the same boundary as the header.
+const WIDE = '(min-width: 48rem)'
+const subscribe = (f: () => void) => {
+  const mq = window.matchMedia(WIDE)
+  mq.addEventListener('change', f)
+  return () => mq.removeEventListener('change', f)
+}
+const wide = () => !!window.matchMedia?.(WIDE).matches
+
 export function PageHeaderSlot({ status, action }: { status?: ReactNode; action?: ReactNode }) {
   const slot = useHeaderSlot()
+  const isWide = useSyncExternalStore(subscribe, wide, () => false)
   if (!status && !action) return null
   const body = (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -23,5 +36,5 @@ export function PageHeaderSlot({ status, action }: { status?: ReactNode; action?
       {action && <div className="banner-action shrink-0">{action}</div>}
     </div>
   )
-  return slot ? createPortal(body, slot) : <div className="mb-4 text-fg-1">{body}</div>
+  return slot && isWide ? createPortal(body, slot) : <div className="mb-4 text-fg-1">{body}</div>
 }
