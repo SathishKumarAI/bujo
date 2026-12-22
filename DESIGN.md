@@ -112,7 +112,11 @@ The solid saturated accent fill stays retired. That decision was correct and the
 reasoning in `button.tsx` still holds — a wash plus real elevation reads as
 primary without adding a third competing surface.
 
-## Clay, the default theme (2026-12-13)
+## Clay, the default theme until 2026-12-22 (2026-12-13)
+
+Cadence replaced it as the default for new journals in v2.0.0 (below);
+Clay stays a theme and keeps every journal that chose it.
+
 
 Owner: "entire redesign and modernization, like the Claude app". Built as
 two themes (`clay`, `claydark`) rather than a rewrite of the five, so every

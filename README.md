@@ -20,8 +20,8 @@ to try it instantly, no account, then add `?demo=1` for a month of sample data.
 The host name still says `bujo`; that was the product's name until 2026-09-15
 and is not worth breaking links over.
 
-**Try this first:** press **Quick add**, type `bench 80x5`, press Add. Relay
-works out that a lift belongs to Strength, writes it, takes you there, and tells
+**Try this first:** press **Search or add** (or `n`), type `bench 80x5`, press
+Enter. It shows what it will save before saving, then works out that a lift belongs to Strength, writes it, takes you there, and tells
 you what it wrote with an Undo. `mood 7`, `water 6` and `called mum` each land
 somewhere different. `docs/hosting/DEMO-REVIEW.md` is the short version to send
 to someone whose review you want.
@@ -102,7 +102,7 @@ paper *feel* (dot-grid, handwriting, stickers) in a calm, modern tool with digit
 | **Smart** | **Correlation** insights (sleep↔stress↔mood), 7-day rolling averages, **year-in-review**, index. |
 | **Daily life** | **Reminders** + browser notifications, opt-in **weather + auto-location**, **PWA** install + offline. |
 | **Backups** | Export/import **JSON**, export **Markdown** (Obsidian/Logseq friendly). |
-| **Polish** | Seven themes: **Clay** (warm ivory, the default) and **Clay Dark**, plus Mocha, Latte, Neon, VS Code and Dawn. Serif for large type only, clean line icons, Log buttons that show their own receipt, fully responsive, keyboard-friendly, image uploads auto-downscaled. |
+| **Polish** | Eight themes: **Cadence** (the round two redesign, the default for new journals: one color per section, Figtree), **Clay** and **Clay Dark**, plus Mocha, Latte, Neon, VS Code and Dawn. Every page starts with a colored header; one solid main button per screen; an Undo after every change. Serif for large type only, clean line icons, Log buttons that show their own receipt, fully responsive, keyboard-friendly, image uploads auto-downscaled. |
 
 ## Architecture
 

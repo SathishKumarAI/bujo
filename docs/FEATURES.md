@@ -48,8 +48,8 @@ Signifiers stack: `* t book the campsite #travel`.
 
 ## App shell
 
-- **Auto-hide sidebar** — ⋯ menu → *Auto-hide sidebar* slides the nav off-screen
-  for max screen; hover the left edge to reveal it. (Or *Collapse* for an icon rail.)
+- **Auto-hide sidebar**: retired. The sidebar itself was replaced by a top bar
+  in v2.0.0 (see "Round two redesign" at the end).
 - **Recommendations** live as a **lightbulb + count badge** in the top bar (no
   wasted vertical space); the dropdown lists suggestions with one-tap nav.
 - **Sticky top bar** — current view title + subtitle, a contextual date-nav
@@ -108,7 +108,7 @@ Signifiers stack: `* t book the campsite #travel`.
 
 - **Command palette** (`⌘K`), **zoom** + **hover-zoom**,
   **demo data** + `?demo=1` / `?view=` deep links.
-- **Pipeline nav**: sidebar grouped Journal → Health → Review → System.
+- **Pipeline nav**: retired; five sections in a top bar since v2.0.0.
 - **Global units**: kg/lb, km/mi, °F/°C, week start (Sun/Mon) — Settings.
 - **Carry-forward** yesterday's tasks (Today); **per-habit streaks** (Trackers);
   **urge-surfing** counter (Streak).
@@ -316,4 +316,34 @@ See `docs/UX-CARD-LAYOUT.csv` for the per-card arrangement recommendation.
   your four-week normal, with a floor of three scored sessions.
 - **Recipes** (Nutrition → Build a recipe from foods): ingredients from the
   library, portions, a preview of one portion; logged and kept as your own food.
+
+## Round two redesign, v2.0.0 (appended 2026-12-22)
+
+v1.0.0 is the app before this; the session record is
+`docs/sessions/2026-12-22-round-two-redesign.md`.
+
+- **Cadence theme**: the default for new journals. One color per section
+  (Today blue, Plan brown, Body green, Mind purple, Insights and Settings
+  grey-green), Figtree, 20px cards with no border, nothing under 13px. Section
+  colors work in all eight themes.
+- **Navigation**: a top bar (Cadence, five sections, Search or add, Settings)
+  replaces the sidebar. Every page starts with a colored header: title, status
+  line, the one next action, and the tabs. Phones keep the bottom bar.
+- **Body**: tabs Train, Nutrition, Recovery, Cycle. A row of training buttons
+  (Hypertrophy, Trainer, Strength, Pull-ups, Home workout, Cardio, Pickleball)
+  remembers the last one; Coaching opens from Pickleball. Challenges moved to
+  Plan.
+- **Controls**: one solid main button per screen in the section color, soft
+  second buttons, chips, switches, minus and plus buttons, 44px targets. Delete
+  lives inside the opened item, with Undo.
+- **Pages**: Today (habit tiles, Next up, check off left and check in right),
+  Plan (Week, Month, Goals, Challenges), every training page, Nutrition,
+  Recovery, Cycle, the Mind pages, Insights in six tabs, Settings.
+- **New flows**: workout mode (one set at a time, rest started for you), sort
+  old tasks one at a time, a three-step weekly review, one History page for
+  every sport, one Guides page.
+- **Settings**: Rest after 11 reps (30 seconds to 3 minutes, default 2).
+- **Cycle** (after v2.0.0, #625): log any day as Period, Spotting or No period
+  from a calendar beside the editor; estimates drawn and named; a forgotten day
+  no longer splits one period into two.
 

@@ -80,17 +80,19 @@ field.
 The goal of this five minutes is to have **one real day in the journal** and
 **one backup on disk**. Everything else can wait.
 
-1. **Load the demo and look around.** Settings → Demo & reset → *Load demo data*
+1. **Load the demo and look around.** Settings → Data → Reset → *Load demo data*
    fills about thirty days of samples so every chart has something in it. Do this
    *before* you write anything of your own — it replaces the journal.
-2. **Write three lines in Today.** One task, one event, one note:
-   `t buy milk`, then `e dentist 3pm`, then `n slept badly`. Enter after each.
-3. **Close a task.** Click the `·` glyph beside it; it becomes `✕`. Click again
-   to cycle through migrated and dropped. **The status is the glyph** — there is
-   no separate checkbox anywhere in this app.
-4. **Rate the day.** Mood, stress, sleep, on 0–10 scales. Three taps. These three
-   numbers are what every chart and correlation is built from, so a day without
-   them is a blank in Stats.
+2. **Write three lines in Today.** Press *Add task*, or *Search or add* (`n`)
+   from anywhere: `t buy milk`, then `e dentist 3pm`, then `n slept badly`.
+   Search or add shows where each will land before it saves.
+3. **Close a task.** Tick its checkbox on Today. Tap the task's words to open it:
+   Important, Move to tomorrow, Drop and Delete live there, and every change
+   offers Undo for ten seconds.
+4. **Check in.** Today's *How are you?* card: mood, stress and energy from 0 to
+   10, then *Save check-in*; *Add sleep* for hours slept. A scale you did not
+   touch saves nothing. These numbers are what every chart and correlation is
+   built from.
 5. **Export a backup.** Settings → Data → *Export JSON*. Do it now, while it
    costs nothing, so the habit exists before the journal is worth losing.
 
@@ -188,10 +190,11 @@ becomes a pickleball session. It tells you what it wrote and offers an Undo.
 
 | Thing | Where | Does |
 |---|---|---|
-| Section rail / bottom bar | Left on desktop, bottom on phone | The five sections |
-| Tab row | Under the header | The surfaces inside a section |
-| Date arrows | Top bar, on date screens | Move through days or months |
-| **Search or add** | Rail head, or the phone's top bar | Find, capture or jump from anywhere. `⌘K`, `Ctrl-K` or `n`. It shows what it will save before it saves |
+| Top bar / bottom bar | Top on desktop, bottom on phone | The five sections: Today, Plan, Body, Mind, Insights. Each has its own color |
+| Colored page header | Top of every page | Where you are, where things stand, the one next action, and the section's tabs |
+| Training buttons | Under Body's header | Hypertrophy, Trainer, Strength, Pull-ups, Home workout, Cardio, Pickleball; Body opens on the last one you chose. History and Guides sit at the end |
+| Date arrows | In the header, on date screens | Move through days or months |
+| **Search or add** | Top bar, or the phone's top bar | Find, capture or jump from anywhere. `⌘K`, `Ctrl-K` or `n`. It shows what it will save before it saves |
 | **?** | Top bar | What this page is for, plus suggestions from your own data — and the full guide |
 | **⋯** | Top bar | Theme, zoom, undo/redo, paper and handwriting toggles |
 | **⛶** | On any chart | Enlarge it |
