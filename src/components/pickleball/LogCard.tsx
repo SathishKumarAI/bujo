@@ -53,7 +53,7 @@ export function LogCard({ f, set, onLog, day, dayLabel, recentPartners, allPartn
         </RevealLink>
       </div>
       {more.open && (
-        <div {...more.panel} className="collapse-in mt-5 flex flex-col gap-4 border-t border-line pt-4">
+        <div {...more.panel} className="collapse-in mt-5 flex flex-col gap-4 border-t border-line pt-4 [&_button]:min-h-11 [&_input]:min-h-11">
           {day}
           <SessionFields
             f={f}

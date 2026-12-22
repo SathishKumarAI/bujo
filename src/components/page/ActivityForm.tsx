@@ -156,7 +156,7 @@ export function ActivityForm({
       </div>
 
       {more.open && (
-        <div {...more.panel} className="collapse-in flex flex-col gap-4 border-t border-line pt-4">
+        <div {...more.panel} className="collapse-in flex flex-col gap-4 border-t border-line pt-4 [&_button]:min-h-11 [&_input]:min-h-11">
           {kinds.length > 0 && (
             <ChipPick
               label={`${labelOf(activity)} type`}
