@@ -32,8 +32,8 @@ const searchOf = (a: HTMLElement) => new URL(a.getAttribute('href')!).searchPara
 describe('watch-how links reach every page that names a thing', () => {
   it("Pickleball's today's drill searches for that drill", () => {
     render(<NavProvider navigate={() => {}}><JournalProvider><TodayDrill /></JournalProvider></NavProvider>)
-    const a = screen.getByRole('link', { name: /^Watch how: / })
-    const drill = a.getAttribute('aria-label')!.replace('Watch how: ', '')
+    const a = screen.getByRole('link', { name: /^Watch form: / })
+    const drill = a.getAttribute('aria-label')!.replace('Watch form: ', '')
     expect(searchOf(a)).toBe(`pickleball ${drill} drill`)
   })
 
@@ -95,7 +95,7 @@ describe('watch-how links on Strength, Fitness, Nutrition and Focus', () => {
       const card = screen.getByRole('region', { name: ex })
       // A lift goes through `videoUrl`: the owner's pinned clip when the
       // catalogue has one (Romanian deadlift does), else a proper-form search.
-      expect(within(card).getByRole('link', { name: `Watch: ${ex}` }).getAttribute('href')).toBe(videoUrl(ex))
+      expect(within(card).getByRole('link', { name: `Watch form: ${ex}` }).getAttribute('href')).toBe(videoUrl(ex))
     }
   })
 
@@ -103,14 +103,14 @@ describe('watch-how links on Strength, Fitness, Nutrition and Focus', () => {
     const form = (draft: ReturnType<typeof emptyDraft>, mode: 'cardio' | 'sport' = 'cardio') =>
       <ActivityForm mode={mode} draft={draft} onChange={() => {}} onSubmit={() => {}} unit="km" />
     const { rerender } = render(form(emptyDraft('cardio')))
-    expect(searchOf(screen.getByRole('link', { name: 'Watch how: Run' }))).toBe('Run technique for beginners')
+    expect(searchOf(screen.getByRole('link', { name: 'Watch form: Run' }))).toBe('Run technique for beginners')
     rerender(form({ ...emptyDraft('cardio'), subActivity: 'Intervals' }))
-    expect(searchOf(screen.getByRole('link', { name: 'Watch how: Run · Intervals' }))).toBe('Run · Intervals technique for beginners')
+    expect(searchOf(screen.getByRole('link', { name: 'Watch form: Run · Intervals' }))).toBe('Run · Intervals technique for beginners')
     // A catch-all with no kind has nothing worth searching for.
     rerender(form({ ...emptyDraft('sport'), activity: 'sport' }, 'sport'))
-    expect(screen.queryByRole('link', { name: /^Watch how/ })).toBeNull()
+    expect(screen.queryByRole('link', { name: /^Watch form/ })).toBeNull()
     rerender(form({ ...emptyDraft('sport'), activity: 'sport', subActivity: 'Tennis' }, 'sport'))
-    expect(searchOf(screen.getByRole('link', { name: 'Watch how: Tennis' }))).toBe('Tennis technique for beginners')
+    expect(searchOf(screen.getByRole('link', { name: 'Watch form: Tennis' }))).toBe('Tennis technique for beginners')
   })
 
   it("Fitness phone: the link is in the sheet's details, not on the one-screen log", () => {
@@ -118,9 +118,9 @@ describe('watch-how links on Strength, Fitness, Nutrition and Focus', () => {
     Element.prototype.scrollTo = () => {}
     const draft = { ...emptyDraft('cardio'), activity: 'swim' as const }
     const { rerender } = render(<ActivityFieldsPhone part="main" mode="cardio" draft={draft} onChange={() => {}} unit="km" />)
-    expect(screen.queryByRole('link', { name: /^Watch how/ })).toBeNull()
+    expect(screen.queryByRole('link', { name: /^Watch form/ })).toBeNull()
     rerender(<ActivityFieldsPhone part="more" mode="cardio" draft={draft} onChange={() => {}} unit="km" />)
-    expect(searchOf(screen.getByRole('link', { name: 'Watch how: Swim' }))).toBe('Swim technique for beginners')
+    expect(searchOf(screen.getByRole('link', { name: 'Watch form: Swim' }))).toBe('Swim technique for beginners')
   })
 
   it('Nutrition desktop: each logged food asks how to cook it, in its own row', () => {
