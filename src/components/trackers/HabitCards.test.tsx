@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { HabitCards } from './HabitCards'
 import { HabitRows } from './HabitRows'
 import { emptyJournal } from '../../lib/storage'
-import { todayISO } from '../../lib/date'
+import { addDays, todayISO } from '../../lib/date'
 import type { Habit } from '../../lib/types'
 
 afterEach(cleanup)
@@ -43,7 +43,39 @@ describe('HabitCards, today as tiles', () => {
     const data = { ...emptyJournal(), habits: [read, sugar], habitLog: { [today]: ['h1', 'h3'] } }
     render(<HabitCards habits={[read, sugar]} data={data} today={today} onToggle={() => {}} onSetValue={() => {}} />)
     expect(screen.getByRole('button', { name: /^Read .*, today$/ }).textContent).toContain('Done')
-    expect(screen.getByRole('button', { name: /^Sugar .*, today$/ }).textContent).toContain('Slipped')
+    expect(screen.getByRole('button', { name: /^No sugar .*, today$/ }).textContent).toContain('Slipped')
+  })
+
+  // The failure: a check that meant "you slipped", and a clean day that read
+  // as nothing done. An avoid habit is worded as the win.
+  it('names an avoid habit as the win, kept with a check when no slip is logged', async () => {
+    const today = todayISO()
+    const sugar: Habit = { id: 'h3', name: 'Sugar', category: 'food', color: 'red', startedOn: '2020-01-01', avoid: true }
+    const onToggle = vi.fn()
+    const { container } = render(<HabitCards habits={[sugar]} data={{ ...emptyJournal(), habits: [sugar] }} today={today} onToggle={onToggle} onSetValue={() => {}} />)
+    const tile = screen.getByRole('button', { name: /^No sugar Kept today, tap to log a slip, today$/ })
+    expect(tile.getAttribute('data-on')).toBe('true')
+    await userEvent.click(tile)
+    expect(onToggle).toHaveBeenCalledWith(today, 'h3')
+    expect(container.textContent).not.toContain('Tap if you slipped')
+  })
+
+  it('never calls a future day kept', () => {
+    const tomorrow = addDays(todayISO(), 1)
+    const sugar: Habit = { id: 'h3', name: 'Sugar', category: 'food', color: 'red', startedOn: '2020-01-01', avoid: true }
+    render(<HabitCards habits={[sugar]} data={{ ...emptyJournal(), habits: [sugar] }} today={tomorrow} onToggle={() => {}} onSetValue={() => {}} />)
+    const tile = screen.getByRole('button', { name: /^No sugar/ })
+    expect(tile.textContent).toContain('Not yet')
+    expect(tile.textContent).not.toContain('Kept')
+    expect(tile.getAttribute('data-on')).toBeNull()
+  })
+
+  it('keeps the weekly count on a capped avoid habit', () => {
+    const today = todayISO()
+    const caffeine: Habit = { id: 'h4', name: 'Caffeine', category: 'stimulant', color: 'peach', startedOn: '2020-01-01', avoid: true, weeklyGoal: 3 }
+    const data = { ...emptyJournal(), habits: [caffeine], habitLog: { [today]: ['h4'] } }
+    render(<HabitCards habits={[caffeine]} data={data} today={today} onToggle={() => {}} onSetValue={() => {}} />)
+    expect(screen.getByRole('button', { name: /^Caffeine/ }).textContent).toContain('1 of 3 at most this week')
   })
 })
 
