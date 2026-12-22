@@ -13,16 +13,18 @@ import { useDevice } from '../components/shell/device'
 import { PlanPhone } from '../components/plan/PlanPhone'
 import { OverdueCard } from '../components/plan/OverdueCard'
 import { RepeatsCard } from '../components/plan/RepeatsCard'
+import { SortOldTasks } from '../components/plan/SortOldTasks'
+import { takeSortRequest } from '../components/plan/overdue'
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
-const OVERDUE_ID = 'plan-overdue'
 
 /**
  * PLAN · WEEK (round two redesign): see the week and clear old tasks.
  *
  * OWNS: the header status ("4 open, 28 overdue"), the seven day tiles, Coming
  * up, the .ics import (desktop and phone share it), and the page's layout.
- * DOES NOT OWN: the overdue decisions (`plan/OverdueCard.tsx`), the repeats
+ * DOES NOT OWN: the overdue decisions (`plan/OverdueCard.tsx`, and one at a
+ * time in `plan/SortOldTasks.tsx`, which replaces the page while open), the repeats
  * (`plan/RepeatsCard.tsx`), the phone drawing (`plan/PlanPhone.tsx`).
  *
  * What went, and where it went:
@@ -39,6 +41,8 @@ export function Plan() {
   const fileRef = useRef<HTMLInputElement>(null)
   const [icsNote, setIcsNote] = useState<string | null>(null)
   const phone = useDevice() === 'mobile'
+  // Sort old tasks, one at a time: opened here, from Today's Next up or the weekly review.
+  const [sorting, setSorting] = useState(takeSortRequest)
 
   function onIcs(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
@@ -54,10 +58,18 @@ export function Plan() {
   const fileInput = <input ref={fileRef} type="file" accept=".ics,text/calendar" onChange={onIcs} className="hidden" aria-label="Calendar file" />
   const importIcs = () => fileRef.current?.click()
 
+  if (sorting) {
+    return (
+      <Page width="wide" className="gap-5 sm:gap-5">
+        <SortOldTasks today={today} onClose={() => setSorting(false)} />
+      </Page>
+    )
+  }
+
   if (phone) {
     return (
       <>
-        <PlanPhone today={today} onImport={importIcs} importNote={icsNote} />
+        <PlanPhone today={today} onImport={importIcs} importNote={icsNote} onSort={() => setSorting(true)} />
         {fileInput}
       </>
     )
@@ -83,11 +95,7 @@ export function Plan() {
       <PageHeaderSlot
         status={`${weekOpen} open this week, ${overdue} overdue.`}
         action={overdue > 0 && (
-          <Button variant="primary" size="lg" onClick={() => {
-            const el = document.getElementById(OVERDUE_ID)
-            el?.scrollIntoView({ block: 'start' })
-            el?.focus({ preventScroll: true })
-          }}>Sort old tasks</Button>
+          <Button variant="primary" size="lg" onClick={() => setSorting(true)}>Sort old tasks</Button>
         )}
       />
 
@@ -119,7 +127,7 @@ export function Plan() {
       </Card>
 
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
-        <OverdueCard today={today} cardId={OVERDUE_ID} />
+        <OverdueCard today={today} />
         <div className="grid gap-5">
           <Card title="Coming up" hideInfo>
             {ahead.length === 0 ? (

@@ -30,6 +30,9 @@ export const notify = {
       action: { label: 'Undo', onClick: onUndo },
     }),
 
+  /** Take the Undo toast down, when its step was already taken back another way. */
+  dismissUndo: () => toast.dismiss('undo'),
+
   /** Resolve a promise with pending → success/error toasts (sync, import, export). */
   promise: <T>(p: Promise<T>, msgs: { loading: string; success: string; error: string }) =>
     toast.promise(p, msgs),

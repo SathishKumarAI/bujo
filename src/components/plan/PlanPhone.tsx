@@ -27,10 +27,12 @@ const RULE_PRESETS = ['Take vitamins', 'Journal', 'Stretch 10 min']
  * half columns with every title wrapped a word per line. A phone reads one
  * day at a time, the way Program now reads one training day.
  */
-export function PlanPhone({ today, onImport, importNote }: {
+export function PlanPhone({ today, onImport, importNote, onSort }: {
   today: string
   onImport: () => void
   importNote: string | null
+  /** Opens Sort old tasks, one at a time (`SortOldTasks`). */
+  onSort: () => void
 }) {
   const { data, addEntry, updateEntry, deleteEntry, migrateEntry, addRecurrence, updateRecurrence, removeRecurrence } = useJournal()
   const [sel, setSel] = useState(today)
@@ -78,7 +80,7 @@ export function PlanPhone({ today, onImport, importNote }: {
         {items.length === 0 && <p className="px-1 text-label text-fg-2">Nothing on this day yet.</p>}
       </section>
 
-      <OverdueCard today={today} />
+      <OverdueCard today={today} onSortOne={onSort} />
 
       <Cells>
         <Cell icon={ArrowsClockwise} tone="teal" title="Recurring" subtitle={`${data.recurrences.length} ${data.recurrences.length === 1 ? 'rule' : 'rules'} that repeat a task`} onPress={() => setRules(true)} />

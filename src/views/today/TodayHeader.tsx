@@ -9,6 +9,7 @@ import { Button } from '../../components/ui/button'
 import { PageHeaderSlot } from '../../components/shell/PageHeaderSlot'
 import { useCursor } from '../../components/shell/Page'
 import { useNav } from '../../components/shell/nav'
+import { requestSort } from '../../components/plan/overdue'
 import { useDevice } from '../../components/shell/device'
 import { nextUps } from './nextUp'
 
@@ -60,6 +61,9 @@ export function TodayHeader() {
       const card = document.getElementById('today-checkin')
       card?.scrollIntoView({ behavior: 'smooth', block: 'center' })
       card?.querySelector<HTMLElement>('input, button')?.focus({ preventScroll: true })
+    } else if (next.action.does === 'sort-tasks') {
+      requestSort()
+      navigate('plan')
     } else if (next.action.to) navigate(next.action.to)
   }
   const notNow = () => next && setHidden(`${todayISO()}|${[...dismissed, next.key].filter(Boolean).join(',')}`)

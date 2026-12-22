@@ -64,3 +64,32 @@ export function groupByAge(rows: OverdueRow[], today: string) {
     .map((g) => ({ ...g, rows: rows.filter((r) => overdueBucketOf(dayDiff(r.oldest, today)) === g.key) }))
     .filter((g) => g.rows.length > 0)
 }
+
+/**
+ * One decision on one row, through the store's own actions. Moving moves the
+ * NEWEST copy and drops the older ones, so a pile of nine lands once; `to`
+ * null drops every copy (a status, never a delete). Returns the number of
+ * store changes made, which is how many Undo steps take it back.
+ */
+export function decideRow(
+  row: OverdueRow,
+  to: string | null,
+  act: { migrateEntry: (id: string, toDate: string) => void; dropEntry: (id: string) => void },
+): number {
+  const newest = row.ids[row.ids.length - 1]
+  for (const id of row.ids) {
+    if (to && id === newest) act.migrateEntry(id, to)
+    else act.dropEntry(id)
+  }
+  return row.ids.length
+}
+
+/**
+ * "Open the sort flow when Plan mounts", for a caller on another page (Today's
+ * Next up, the weekly review). One-shot: Plan takes it once on mount.
+ * shortcut: a module flag, not a URL, so a reload opens the Week; make it a
+ * `?view=` parameter if the flow ever needs to be linkable.
+ */
+let sortRequested = false
+export const requestSort = () => { sortRequested = true }
+export const takeSortRequest = () => { const r = sortRequested; sortRequested = false; return r }
