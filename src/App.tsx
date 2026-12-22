@@ -54,6 +54,8 @@ const Insights = lazy(() => import('./views/Insights').then((m) => ({ default: m
 const insightsTab = (tab: 'mood' | 'habits' | 'body' | 'tasks' | 'records') =>
   lazy(() => import('./views/Insights').then((m) => ({ default: () => <m.Insights tab={tab} /> })))
 const NoFap = lazy(() => import('./views/NoFap').then((m) => ({ default: m.NoFap })))
+const History = lazy(() => import('./views/History').then((m) => ({ default: m.History })))
+const Guides = lazy(() => import('./views/Guides').then((m) => ({ default: m.Guides })))
 const Help = lazy(() => import('./views/Help').then((m) => ({ default: m.Help })))
 const KitchenSink = lazy(() => import('./views/KitchenSink').then((m) => ({ default: m.KitchenSink })))
 const Settings = lazy(() => import('./views/Settings').then((m) => ({ default: m.Settings })))
@@ -64,7 +66,7 @@ const VIEWS: Record<ViewId, React.ComponentType> = {
   insights: Insights,
   'insights-mood': insightsTab('mood'), 'insights-habits': insightsTab('habits'), 'insights-body': insightsTab('body'),
   'insights-tasks': insightsTab('tasks'), 'insights-records': insightsTab('records'),
-  cycle: Cycle, recovery: NoFap, coaching: Coaching, mindset: Mindset, help: Help,
+  cycle: Cycle, recovery: NoFap, coaching: Coaching, mindset: Mindset, history: History, guides: Guides, help: Help,
   'kitchen-sink': KitchenSink,
   settings: Settings,
 }

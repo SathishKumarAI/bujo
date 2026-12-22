@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useGuideArrival } from '../lib/useGuideArrival'
 import { useJournal } from '../store'
 import { notify } from '../lib/notify'
 import { prettyDay, todayISO, dayDiff } from '../lib/date'
@@ -104,7 +105,8 @@ export function Fitness() {
   const last = sessions[0]
   const pace = cadence(sessions, 8, today)
   /* The full record, opened in place from the History card's link. */
-  const record = useReveal(false)
+  // Open on arrival from Guides or History's questions (`?guide=1`).
+  const record = useReveal(useGuideArrival())
 
   function submit() {
     // An untouched form must not write an empty workout that then counts as a

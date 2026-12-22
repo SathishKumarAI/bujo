@@ -174,7 +174,7 @@ export function GymHistory({ list, unit, onLoad }: {
 }
 
 /** Correcting the sets of a session already logged. */
-function SetEditor({ workout, unit, onSave, onCancel }: {
+export function SetEditor({ workout, unit, onSave, onCancel }: {
   workout: Workout
   unit: string
   onSave: (patch: Partial<Workout>) => void

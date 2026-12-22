@@ -70,6 +70,9 @@ export interface SectionTab {
   /** Reached from Pickleball on a desktop (the training row adds it there),
    *  not a header tab. The phone strip still lists it. */
   viaPickleball?: true
+  /** Reached from the training row's History and Guides links on a desktop,
+   *  not a header tab. The phone strip still lists it. */
+  viaTraining?: true
 }
 
 export interface SectionGates {
@@ -200,6 +203,12 @@ export const SECTIONS: Section[] = [
       { view: 'nutrition', label: 'Nutrition' },
       { view: 'recovery', label: 'Recovery', gate: 'nofap' },
       { view: 'cycle', label: 'Cycle', gate: 'cycle' },
+      // Round two 8.6: past entries and reading, gathered from the training
+      // pages' tabs. Body members so the header is Body's color and a phone
+      // reaches them from Body's strip; on a desktop the training row links
+      // them (`TrainRow`), so they are not header tabs.
+      { view: 'history', label: 'History', viaTraining: true },
+      { view: 'guides', label: 'Guides', viaTraining: true },
     ],
   },
   {

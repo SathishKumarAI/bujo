@@ -1,4 +1,5 @@
 import { Trophy } from '@/components/icons'
+import { useGuideArrival } from '../lib/useGuideArrival'
 import { Icon as AppIcon } from '@/components/Icon'
 import { useEffect, useMemo, useState } from 'react'
 import { useJournal } from '../store'
@@ -81,7 +82,8 @@ export function Gym() {
   /* Which record row is open. Sticky, and owned here. */
   const [panel, setPanel] = useStickyState<string>('gym.panel', 'week', GYM_PANELS.map((p) => p.id))
   /* The rest of the record, opened in place from "Where you stand". */
-  const record = useReveal(false)
+  // Open on arrival from Guides or History's questions (`?guide=1`).
+  const record = useReveal(useGuideArrival())
   /* Bumped when a routine loads, so the log card starts on its first lift. */
   const [loadKey, setLoadKey] = useState(0)
   /* The exercises of the session just finished, for "save as a routine". */

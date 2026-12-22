@@ -222,6 +222,10 @@ const COMPANIONS = [
   // mostly interactive controls, which is to say it is exactly the kind of
   // page this gate exists for.
   ['Help', 'help'],
+  // Round two 8.6. Body members but not header tabs on a desktop (the
+  // training row links them), so reached by URL like the others here.
+  ['History', 'history'],
+  ['Guides', 'guides'],
 ]
 
 /**

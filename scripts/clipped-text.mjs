@@ -51,6 +51,8 @@ const VIEWS = [
   'coaching', 'help', 'settings',
   // Insights' category tabs (round two); `stats` above lands on Overview.
   'insights-mood', 'insights-habits', 'insights-body', 'insights-tasks', 'insights-records',
+  // Round two 8.6: the one training history and the one guide shelf.
+  'history', 'guides',
   // `account` is retired — its content is Settings' first tab now (COD-297), and
   // `settings` above opens on it, so this list lost an id and no coverage.
 ]

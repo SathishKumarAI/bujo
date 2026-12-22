@@ -1,4 +1,5 @@
 import { todayISO } from './date'
+import type { ViewId } from '../components/shell/viewChrome'
 
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/
 
@@ -153,7 +154,34 @@ export function readDeepLink(search = typeof window === 'undefined' ? '' : windo
     surface: surface && (SURFACES as string[]).includes(surface) ? (surface as Surface) : null,
     /** Raw; the tabbed view validates it. Null when absent. */
     tab,
+    /** `?guide=1`: open the page's own guide or record on arrival (Guides,
+     *  History's questions). Read once by the page; see `PAGE_PARAMS`. */
+    guide: params.get('guide') === '1',
+    /** Guides: the page whose help to lead with ("Help with this page"). */
+    topic: params.get('topic'),
+    /** History: the kind to filter by on arrival (`lib/trainingHistory.ts`). */
+    kind: params.get('kind'),
   }
+}
+
+/**
+ * Params that belong to ONE arrival on one page. Dropped whenever the view
+ * changes, or `?guide=1` set for Pull-ups would reopen its guides the next
+ * time any link led back there (`hrefFor` keeps every other param).
+ */
+const PAGE_PARAMS = ['guide', 'topic', 'kind']
+
+/**
+ * Go to a view with page params (`guide`, `topic`, `kind`, `tab`). Pushes
+ * the address first, then switches the view, so the page reads its params on
+ * mount; `DeepLinkSync` then finds the address already current.
+ */
+export function openView(navigate: (view: ViewId) => void, view: ViewId, extra: Record<string, string>) {
+  if (typeof window !== 'undefined') {
+    const day = new URLSearchParams(window.location.search).get('day') ?? undefined
+    window.history.pushState(null, '', hrefFor(view, day, extra))
+  }
+  navigate(view)
 }
 
 /**
@@ -198,6 +226,7 @@ export function canonicalizeDeepLink() {
 export function hrefFor(view: string, day?: string, extra?: Record<string, string | null>): string {
   if (typeof window === 'undefined') return '#'
   const params = new URLSearchParams(window.location.search)
+  if (params.get('view') !== view) for (const k of PAGE_PARAMS) params.delete(k)
   params.set('view', view)
   if (day && day !== todayISO()) params.set('day', day)
   else params.delete('day')
