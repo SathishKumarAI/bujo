@@ -49,7 +49,8 @@ export function DayMore({ entry, onPatch, fertilityFirst = false }: {
   const isOpen = phone ? sheet : open === '1'
 
   const flags = entry?.flags ?? []
-  const chips = CHIP_FIELDS
+  // Flow sits under the bleeding answer in `DayEditor`, one tap from it.
+  const chips = CHIP_FIELDS.filter((f) => f.key !== 'flow')
   /* Trying-to-conceive mode puts the cycle signs first — the SECTION moves,
      not the fields within it, which is what makes the reordering legible
      instead of a shuffle. */

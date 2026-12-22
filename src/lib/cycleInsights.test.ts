@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { CyclePoint } from './types'
 import { addDays } from './date'
 import {
-  avgCycleLength, coverline, cycleDay, cycleHistory, daysUntilNextPeriod,
+  avgCycleLength, calendarEstimates, NO_PERIOD, coverline, cycleDay, cycleHistory, daysUntilNextPeriod,
   driveByPhase, drivePeak, flagPatternByDay, nextPeriodEstimate, periodStarts,
   morningsSinceTemp, nextStep, phaseBands, phaseOf,
 } from './cycleInsights'
@@ -17,6 +17,48 @@ describe('periodStarts finds the first day of each flagged run', () => {
 
   it('ignores entries without the period flag', () => {
     expect(periodStarts([p('2026-08-01', ['cramps']), p('2026-08-02', ['spotting'])])).toEqual([])
+  })
+
+  it('does not start a second period after a forgotten day mid-bleed', () => {
+    // Day 3 not logged: it used to restart the cycle on day 4.
+    const starts = periodStarts([p('2026-08-01'), p('2026-08-02'), p('2026-08-04'), p('2026-08-05')])
+    expect(starts).toEqual(['2026-08-01'])
+    expect(cycleDay([p('2026-08-01'), p('2026-08-02'), p('2026-08-04')], '2026-08-05')).toBe(5)
+  })
+
+  it('lets a logged no-period day end the run even across a short gap', () => {
+    const starts = periodStarts([p('2026-08-01'), p('2026-08-02', [NO_PERIOD]), p('2026-08-03')])
+    expect(starts).toEqual(['2026-08-01', '2026-08-03'])
+  })
+})
+
+describe('calendarEstimates marks estimates, never records', () => {
+  const log = [...cyc('2026-01-01', 28), ...cyc('2026-01-29', 5)]
+
+  it('draws nothing until two periods give an average', () => {
+    expect(calendarEstimates(cyc('2026-01-01', 5), '2026-01-10', { periodLen: 5, ovulationDay: null }).size).toBe(0)
+  })
+
+  it('puts the next period on days still to come, and the fertile windows around length - 14', () => {
+    const est = calendarEstimates(log, '2026-02-10', { periodLen: 4, ovulationDay: null })
+    // Average 28 from Jan 29: next period Feb 26 to Mar 1.
+    expect(['2026-02-26', '2026-02-27', '2026-02-28', '2026-03-01'].map((d) => est.get(d))).toEqual(['period', 'period', 'period', 'period'])
+    expect(est.get('2026-03-02')).toBeUndefined()
+    // This cycle's ovulation is day 14 (Feb 11): window Feb 6 to Feb 11.
+    expect(est.get('2026-02-06')).toBe('fertile')
+    expect(est.get('2026-02-11')).toBe('fertile')
+    expect(est.get('2026-02-12')).toBeUndefined()
+  })
+
+  it('uses the measured ovulation when the chart found one', () => {
+    const est = calendarEstimates(log, '2026-02-20', { periodLen: 5, ovulationDay: 17 })
+    expect(est.get('2026-02-14')).toBe('fertile') // day 17
+    expect(est.get('2026-02-08')).toBeUndefined() // day 11, before day 12
+  })
+
+  it('draws no period estimate once the date has passed', () => {
+    const est = calendarEstimates(log, '2026-03-03', { periodLen: 5, ovulationDay: null })
+    expect([...est.values()].includes('period')).toBe(false)
   })
 })
 
@@ -122,6 +164,13 @@ describe('cycleHistory', () => {
     expect(h[0].current).toBe(false)
     expect(h.filter((c) => !c.current).map((c) => c.length)).toEqual([29])
   })
+
+  it('counts a period with a forgotten day as one run of its bleeding days', () => {
+    const e = [p('2026-01-01'), p('2026-01-02'), p('2026-01-04'), p('2026-01-29')]
+    const h = cycleHistory(e, '2026-02-01')
+    expect(h.map((c) => c.start)).toEqual(['2026-01-01', '2026-01-29'])
+    expect(h[0]).toMatchObject({ length: 28, periodDays: 3 })
+  })
 })
 
 describe('daysUntilNextPeriod', () => {
@@ -173,6 +222,12 @@ describe('flagPatternByDay', () => {
     const cramps = pat.find((p) => p.flag === 'cramps')!
     expect(cramps.cycles).toBe(2)
     expect(cramps.days.find((d) => d.day === 2)!.count).toBe(2)
+  })
+
+  it('never reports a logged no-period day as a symptom row', () => {
+    const e: CyclePoint[] = [...cyc('2026-01-01', 28), ...cyc('2026-01-29', 28), ...cyc('2026-02-26', 3)]
+    for (const d of ['2026-01-06', '2026-02-03']) e.find((x) => x.date === d)!.flags.push(NO_PERIOD)
+    expect(flagPatternByDay(e, '2026-02-28').map((r) => r.flag)).not.toContain(NO_PERIOD)
   })
 })
 

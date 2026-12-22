@@ -3,6 +3,7 @@ import { fromISODay, prettyDay } from '../../lib/date'
 import type { CyclePoint } from '../../lib/types'
 import { FLAGS, FLAG_COLOR } from './flags'
 import { LH_GLYPH, MUCUS_GLYPH } from './dayFields'
+import { NO_PERIOD, type DayEstimate } from '../../lib/cycleInsights'
 
 /**
  * THE MONTH, SHAPED LIKE A MONTH.
@@ -77,13 +78,19 @@ import { LH_GLYPH, MUCUS_GLYPH } from './dayFields'
  * with nothing on it — the same rule `DayCell.future` states for the
  * heatmaps, and the reason `onSelect` can no longer reach one.
  */
-export function CycleMonth({ days, entries, selected, today, onSelect }: {
+export function CycleMonth({ days, entries, selected, today, onSelect, estimates }: {
   /** Every day of the month being browsed, ascending. */
   days: string[]
   entries: CyclePoint[]
   selected: string
   today: string
   onSelect: (date: string) => void
+  /**
+   * Days to draw as ESTIMATES (`calendarEstimates`): an outline, never a fill,
+   * and the word "estimate" in the cell's name and in the key below. A logged
+   * period always wins over an estimate on the same day.
+   */
+  estimates?: Map<string, DayEstimate>
 }) {
   const ground = cardSurface()
   /* The wash is 0.45 rather than a border because a run of bleed days has to
@@ -102,7 +109,7 @@ export function CycleMonth({ days, entries, selected, today, onSelect }: {
           stray letters before the grid would be read as seven words. */}
       <div aria-hidden className="mb-1 grid grid-cols-7 gap-1">
         {WEEKDAY.map((d, i) => (
-          <span key={i} className="text-center text-micro uppercase text-fg-2">{d}</span>
+          <span key={i} className="text-center text-label uppercase text-fg-2">{d}</span>
         ))}
       </div>
 
@@ -130,7 +137,12 @@ export function CycleMonth({ days, entries, selected, today, onSelect }: {
           // tinted a whole calendar.
           const ink = fill ? onAccent(fill) : future ? cat('subtext0') : cat('text')
           const marks = FLAGS.filter((f) => f !== 'period' && (c?.flags ?? []).includes(f))
-          const glyph = `${c?.mucus ? MUCUS_GLYPH[c.mucus] : ''}${c?.lh ? LH_GLYPH[c.lh] : ''}`
+          // `○` is the logged "no period": an answer, so it is drawn, where a
+          // day nobody answered stays blank.
+          const none = (c?.flags ?? []).includes(NO_PERIOD)
+          const glyph = `${none ? NONE_GLYPH : ''}${c?.mucus ? MUCUS_GLYPH[c.mucus] : ''}${c?.lh ? LH_GLYPH[c.lh] : ''}`
+          const est = period ? undefined : estimates?.get(d)
+          const estEdge = est === 'period' ? 'border-2 border-dashed border-red' : est === 'fertile' ? 'border-2 border-dotted border-green' : ''
 
           const inner = (
             <>
@@ -141,8 +153,8 @@ export function CycleMonth({ days, entries, selected, today, onSelect }: {
                   a 44px cell, which is the one thing that step exists for.
                   Fixed height so a cell with marks and a cell without are the
                   same size and the grid does not jitter down a column. */}
-              <span aria-hidden className="mt-0.5 flex h-2.5 items-center justify-center gap-0.5">
-                {glyph && <span className="num text-micro leading-none" style={{ color: ink }}>{glyph}</span>}
+              <span aria-hidden className="mt-0.5 flex h-3.5 items-center justify-center gap-0.5">
+                {glyph && <span className="num text-label leading-none" style={{ color: ink }}>{glyph}</span>}
                 {marks.map((f) => (
                   <span
                     key={f}
@@ -172,7 +184,7 @@ export function CycleMonth({ days, entries, selected, today, onSelect }: {
                   style={{ background: ink, opacity: 0.4 }}
                 />
               )}
-              <span className="sr-only">{cellName(d, c, future)}</span>
+              <span className="sr-only">{cellName(d, c, future, est)}</span>
             </>
           )
 
@@ -184,7 +196,10 @@ export function CycleMonth({ days, entries, selected, today, onSelect }: {
             return (
               <div
                 key={d}
-                className="relative flex h-11 flex-col items-center justify-center rounded-control border border-dashed border-line"
+                /* No outline unless it is an estimate: the dashed grey edge
+                   every future day used to wear is the shape an estimate
+                   needs, and "not yet" already reads in the quieter date. */
+                className={`relative flex h-11 flex-col items-center justify-center rounded-control ${estEdge}`}
               >
                 {inner}
               </div>
@@ -209,10 +224,12 @@ export function CycleMonth({ days, entries, selected, today, onSelect }: {
                  3:1 rather than text at 4.5. */
               className={`relative flex h-11 flex-col items-center justify-center rounded-control border transition-colors active:scale-95 ${
                 isSel
-                  ? 'border-mauve'
-                  : isToday
-                    ? 'border-line-strong'
-                    : 'border-transparent hover:border-line'
+                  ? 'border-2 border-mauve'
+                  : estEdge
+                    ? estEdge
+                    : isToday
+                      ? 'border-line-strong'
+                      : 'border-transparent hover:border-line'
               }`}
               style={fill ? { background: fill } : undefined}
             >
@@ -221,11 +238,25 @@ export function CycleMonth({ days, entries, selected, today, onSelect }: {
           )
         })}
       </div>
+
+      {/* THE DAY STATES, IN WORDS, always drawn. A fill, an outline style and
+          a mark tell them apart without the hue, and this key is what says
+          which one is a record and which one is a guess. */}
+      <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-label text-fg-2">
+        <li className="flex items-center gap-1.5"><span aria-hidden className="inline-block size-4 rounded-[4px]" style={{ background: periodFill }} />Period, logged</li>
+        <li className="flex items-center gap-1.5"><span aria-hidden className="num text-fg-1">{NONE_GLYPH}</span>No period, logged</li>
+        <li className="flex items-center gap-1.5"><span aria-hidden className="inline-block size-4 rounded-[4px] border-2 border-dashed border-red" />Period, estimate</li>
+        <li className="flex items-center gap-1.5"><span aria-hidden className="inline-block size-4 rounded-[4px] border-2 border-dotted border-green" />Fertile window, estimate</li>
+        <li className="flex items-center gap-1.5"><span aria-hidden className="inline-block size-4 rounded-[4px] border border-line" />Plain: bleeding not logged</li>
+      </ul>
     </div>
   )
 }
 
 const WEEKDAY = ['s', 'm', 't', 'w', 't', 'f', 's']
+/** The logged "no period" mark: an empty circle beside the filled bleed. */
+const NONE_GLYPH = '○'
+const EST_WORDS: Record<DayEstimate, string> = { period: 'period, estimate', fertile: 'fertile window, estimate' }
 
 /**
  * The cell's whole sentence, which is also its accessible name.
@@ -236,12 +267,13 @@ const WEEKDAY = ['s', 'm', 't', 'w', 't', 'f', 's']
  * which a calendar is more tempting to get wrong than a list, because an
  * empty cell looks like an answer.
  */
-function cellName(date: string, c: CyclePoint | undefined, future: boolean): string {
-  if (future) return `${prettyDay(date)}, not yet`
+function cellName(date: string, c: CyclePoint | undefined, future: boolean, est?: DayEstimate): string {
+  const guess = est ? ` · ${EST_WORDS[est]}` : ''
+  if (future) return `${prettyDay(date)}, not yet${guess}`
   const parts: string[] = [prettyDay(date)]
   if (c?.temp != null) parts.push(`${c.temp}°${c.tempDisturbed ? ', reading flagged' : ''}`)
-  if (c?.flags.length) parts.push(c.flags.join(', '))
+  if (c?.flags.length) parts.push(c.flags.map((f) => f.replace('-', ' ')).join(', '))
   if (c?.mucus) parts.push(`mucus ${c.mucus.replace('-', ' ')}`)
   if (c?.lh && c.lh !== 'not-taken') parts.push(`LH ${c.lh}`)
-  return parts.length === 1 ? `${parts[0]}, nothing logged` : parts.join(' · ')
+  return (parts.length === 1 ? `${parts[0]}, nothing logged` : parts.join(' · ')) + guess
 }

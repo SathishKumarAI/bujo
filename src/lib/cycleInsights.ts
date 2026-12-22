@@ -14,10 +14,39 @@ import type { CycleGroup } from './cycleCards'
  * distinguishable from a real value).
  */
 
-/** Dates where a `period` flag starts a run — flagged, previous day not. */
+/**
+ * The flag a person sets to say "no bleeding today": a logged fact, distinct
+ * from a day with nothing on it. It lives in the free-tag `flags` field, so no
+ * stored shape changes; it is an answer and not a symptom, so pattern tallies
+ * skip it.
+ */
+export const NO_PERIOD = 'no-period'
+
+/**
+ * Unlogged days a period run may skip and still be ONE period. A forgotten
+ * day 3 used to start a second "period" on day 4: the cycle day fell back to
+ * 1 mid-bleed, and a 3-day "cycle" joined `analyseCycles`' lengths, which
+ * marks the whole log irregular and widens every estimate. A day logged as
+ * `no-period` still ends a run, because that is a fact and a gap is not.
+ */
+export const PERIOD_GAP = 2
+
+/** Dates where a period run starts: a `period` day with no `period` day in
+ *  the `PERIOD_GAP + 1` days before it, unless a `no-period` day closed it. */
 export function periodStarts(entries: CyclePoint[]): string[] {
   const flagged = new Set(entries.filter((e) => e.flags.includes('period')).map((e) => e.date))
-  return [...flagged].filter((d) => !flagged.has(addDays(d, -1))).sort()
+  const none = new Set(entries.filter((e) => e.flags.includes(NO_PERIOD)).map((e) => e.date))
+  return [...flagged].filter((d) => !continuesRun(d, flagged, none)).sort()
+}
+
+/** True when `d` belongs to a run that began earlier (see `PERIOD_GAP`). */
+function continuesRun(d: string, flagged: Set<string>, none: Set<string>): boolean {
+  for (let back = 1; back <= PERIOD_GAP + 1; back++) {
+    const prev = addDays(d, -back)
+    if (none.has(prev)) return false
+    if (flagged.has(prev)) return true
+  }
+  return false
 }
 
 /** 1-based day of the current cycle, from the latest start on or before today. */
@@ -126,8 +155,13 @@ export function cycleHistory(entries: CyclePoint[], today: string): CycleSpan[] 
   const flagged = new Set(entries.filter((e) => e.flags.includes('period')).map((e) => e.date))
   return starts.map((start, i) => {
     const next = starts[i + 1]
+    // Bleeding days in this run, bridging the unlogged gaps `periodStarts` does.
     let periodDays = 0
-    while (flagged.has(addDays(start, periodDays))) periodDays++
+    for (let d = 0, miss = 0; miss <= PERIOD_GAP; d++) {
+      const date = addDays(start, d)
+      if ((next && date >= next) || date > today) break
+      if (flagged.has(date)) { periodDays++; miss = 0 } else miss++
+    }
     return {
       start,
       length: dayDiff(start, next ?? today) + (next ? 0 : 1),
@@ -154,6 +188,44 @@ export function avgPeriodLength(history: CycleSpan[]): number | null {
   const finished = history.filter((c) => !c.current)
   if (finished.length === 0) return null
   return Math.round(finished.reduce((s, c) => s + c.periodDays, 0) / finished.length)
+}
+
+/** What the calendar may draw on a day as an ESTIMATE, never as a record. */
+export type DayEstimate = 'period' | 'fertile'
+
+/**
+ * The days the month calendar marks as estimates: this cycle's fertile
+ * window, the next period's likely bleed days, and the next cycle's fertile
+ * window.
+ *
+ * Empty until there is an average, i.e. two logged periods. The same numbers
+ * the header says in words — `nextPeriodEstimate` for the date and `phaseOf`'s
+ * ovulation (the measured one when the chart found it, else length − 14) —
+ * so the calendar and the sentence cannot disagree. A period estimate is
+ * drawn only on days still to come: a past day with no period logged is
+ * "no entry", not "probably bled". The fertile window is the five days before
+ * ovulation and the day itself, the same span `detectOvulation` reports.
+ */
+export function calendarEstimates(entries: CyclePoint[], today: string, opts: {
+  periodLen: number | null
+  /** Measured ovulation of the RUNNING cycle, as a cycle day, or null. */
+  ovulationDay: number | null
+}): Map<string, DayEstimate> {
+  const out = new Map<string, DayEstimate>()
+  const starts = periodStarts(entries).filter((d) => d <= today)
+  const length = avgCycleLength(entries, today)
+  if (starts.length === 0 || length == null) return out
+  const start = starts[starts.length - 1]
+  const next = addDays(start, length)
+  const fertile = (from: string, ov: number) => {
+    for (let d = Math.max(1, ov - 5); d <= ov; d++) out.set(addDays(from, d - 1), 'fertile')
+  }
+  fertile(start, opts.ovulationDay ?? length - 14)
+  fertile(next, length - 14)
+  if (next > today) {
+    for (let i = 0; i < (opts.periodLen ?? 5); i++) out.set(addDays(next, i), 'period')
+  }
+  return out
 }
 
 export function daysUntilNextPeriod(entries: CyclePoint[], today: string): number | null {
@@ -211,6 +283,7 @@ export function flagPatternByDay(
   for (const c of history) {
     for (let d = 0; d < c.length; d++) {
       for (const f of byDate.get(addDays(c.start, d)) ?? []) {
+        if (f === NO_PERIOD) continue // an answer, not a symptom
         const row = tally.get(f) ?? Array(maxLen).fill(0)
         row[d]++
         tally.set(f, row)

@@ -1,7 +1,9 @@
-import { ChipPick } from '../ui/quickpick'
+import { ChipPick, type ChipTone } from '../ui/quickpick'
 import { Seg } from '../ui/seg'
 import { Input } from '../ui'
-import { prettyDay } from '../../lib/date'
+import { prettyDay, todayISO } from '../../lib/date'
+import { NO_PERIOD } from '../../lib/cycleInsights'
+import { CHIP_FIELDS } from './dayFields'
 import type { CyclePoint } from '../../lib/types'
 import { glossaryTerm } from '../../lib/glossary'
 import { FLAGS, FLAG_COLOR, FLAG_NAME } from './flags'
@@ -49,7 +51,7 @@ import { useDevice } from '../shell/device'
  * solid fill with a computed neutral becomes the app's calibrated
  * border-plus-wash, which is the one `ChipPick` solves for every theme.
  */
-export function DayEditor({ date, entry, unit, cycleDay, onTemp, onToggleFlag, onDrive }: {
+export function DayEditor({ date, entry, unit, cycleDay, onTemp, onToggleFlag, onDrive, onPatch, onClear }: {
   date: string
   entry: CyclePoint | undefined
   /** 'F' or 'C'. */
@@ -67,10 +69,27 @@ export function DayEditor({ date, entry, unit, cycleDay, onTemp, onToggleFlag, o
   onToggleFlag: (flag: string) => void
   /** `undefined` clears the rating — an unrated day is not a day rated 1. */
   onDrive: (drive: number | undefined) => void
+  /** Writes the bleeding answer and the flow together, as one change. */
+  onPatch: (patch: Partial<CyclePoint>) => void
+  /** Take the whole day off the log. Absent where nothing can be cleared. */
+  onClear?: () => void
 }) {
-  const today = new Date().toISOString().slice(0, 10)
+  /* LOCAL day, not `toISOString()`: that is the UTC date, so from the evening
+     on (west of Greenwich) the "today" pill sat on tomorrow's row. */
+  const today = todayISO()
   const flags = entry?.flags ?? []
   const phone = useDevice() === 'mobile'
+  const bleed = BLEED.find((b) => flags.includes(b)) ?? null
+  /** One answer to "bleeding today?"; pressing the current one clears it. Flow
+   *  only means something on a period day, so it goes when the answer moves. */
+  const answer = (b: Bleed) => {
+    const next = b === bleed ? null : b
+    onPatch({
+      flags: [...flags.filter((f) => !(BLEED as readonly string[]).includes(f)), ...(next ? [next] : [])],
+      ...(next !== 'period' ? { flow: undefined } : {}),
+    })
+  }
+  const others = FLAGS.filter((f) => !(BLEED as readonly string[]).includes(f))
 
   return (
     <div className="rounded-card bg-ink-2 p-3">
@@ -83,7 +102,7 @@ export function DayEditor({ date, entry, unit, cycleDay, onTemp, onToggleFlag, o
           /* A quiet pill rather than a grey word: "today" is a state of the
              thing being edited, and the rest of this app draws a state as a
              pill. */
-          <span className="rounded-pill border border-line px-2 py-0.5 text-micro font-normal text-fg-2">today</span>
+          <span className="rounded-pill border border-line px-2 py-0.5 text-label font-normal text-fg-2">today</span>
         )}
       </p>
 
@@ -120,6 +139,36 @@ export function DayEditor({ date, entry, unit, cycleDay, onTemp, onToggleFlag, o
           inside a button is invalid markup and unusable with a keyboard. A
           flag with no glossary entry keeps its bare name rather than
           inventing one. */}
+      {/* BLEEDING TODAY · one answer of three, or none.
+          It was two checkboxes among five symptoms, so a day could say "period"
+          and could never say "no period": an unticked box is also what a day
+          nobody answered looks like. `no-period` makes that answer a record, and
+          a run of them is what tells the calendar the period ended. */}
+      {phone ? (
+        <div className="mt-3 flex items-center gap-3">
+          <span className="w-16 shrink-0 text-body font-medium text-fg-1">Bleeding</span>
+          <Seg label="Bleeding today" className="seg-on-card min-w-0 flex-1" value={bleed}
+            onChange={(b) => answer(b ?? (bleed as Bleed))} allowNone
+            options={BLEED.map((b) => ({ value: b, label: BLEED_LABEL[b] }))} />
+        </div>
+      ) : (
+        <ChipPick className="mt-3" label="Bleeding today" value={bleed} onChange={answer}
+          hint="Press the current answer again to clear it"
+          options={BLEED.map((b) => ({ value: b, label: BLEED_LABEL[b], tone: BLEED_TONE[b] }))} />
+      )}
+      {bleed === 'period' && (phone ? (
+        <div className="mt-3 flex items-center gap-3">
+          <span className="w-16 shrink-0 text-body font-medium text-fg-1">Flow</span>
+          <Seg label="Flow" className="seg-on-card min-w-0 flex-1" value={entry?.flow ?? null} allowNone
+            onChange={(v) => onPatch({ flow: v ?? undefined })}
+            options={FLOW.options.map((o) => ({ value: o.value as Flow, label: o.label }))} />
+        </div>
+      ) : (
+        <ChipPick className="mt-3" label="Flow" tone="red" value={entry?.flow ?? null}
+          onChange={(v) => onPatch({ flow: entry?.flow === v ? undefined : v })}
+          options={FLOW.options.map((o) => ({ value: o.value as Flow, label: o.label }))} />
+      ))}
+
       {phone ? (
         /* ONE ROW ON A PHONE. At chip size the five need 368px of a 334px
            column (measured) and wrapped 4 + 1; as 13px toggles with 8px sides
@@ -128,9 +177,9 @@ export function DayEditor({ date, entry, unit, cycleDay, onTemp, onToggleFlag, o
            outline, not a fill: the log card is `ink-2` already, and an `ink-2`
            toggle on it read as plain words (screenshot). */
         <fieldset className="mt-3">
-          <legend className="mb-1.5 text-body font-medium text-fg-1">What happened</legend>
+          <legend className="mb-1.5 text-body font-medium text-fg-1">Other signs</legend>
           <div className="flex gap-1">
-            {FLAGS.map((f) => {
+            {others.map((f) => {
               const on = flags.includes(f)
               return (
                 <button key={f} type="button" aria-pressed={on} title={glossaryTerm(f)?.expansion} onClick={() => onToggleFlag(f)}
@@ -150,9 +199,9 @@ export function DayEditor({ date, entry, unit, cycleDay, onTemp, onToggleFlag, o
            checkbox says; the colored outline chips needed a key to read. The
            stored value is still the short key. */
         <fieldset className="mt-3">
-          <legend className="mb-1.5 text-body font-semibold text-fg-1">What happened</legend>
+          <legend className="mb-1.5 text-body font-semibold text-fg-1">Other signs</legend>
           <div className="grid grid-cols-1 gap-1 @min-[30rem]/act:grid-cols-2">
-            {FLAGS.map((f) => (
+            {others.map((f) => (
               <CheckRow key={f} checked={flags.includes(f)} onCheckedChange={() => onToggleFlag(f)}>
                 {FLAG_NAME[f]}
               </CheckRow>
@@ -186,9 +235,29 @@ export function DayEditor({ date, entry, unit, cycleDay, onTemp, onToggleFlag, o
         hint={phone ? undefined : 'Optional — press the current number again to clear it'}
         options={DRIVE_SCALE.map((n) => ({ value: n, label: String(n) }))}
       />}
+
+      {/* THE WAY TO TAKE A DAY BACK. Every field above clears on its own, but
+          a day logged by mistake had no way off the log at all
+          (docs/USER-CONTROL.md: add without remove is a bug). The caller asks
+          first and offers Undo after. */}
+      {onClear && entry && (
+        <button type="button" onClick={onClear}
+          className="mt-3 inline-flex min-h-11 items-center text-body text-fg-2 underline-offset-4 hover:text-fg-1 hover:underline">
+          Clear this day
+        </button>
+      )}
     </div>
   )
 }
+
+/** The three answers to "bleeding today?", each a value in `flags`. */
+const BLEED = ['period', 'spotting', NO_PERIOD] as const
+type Bleed = typeof BLEED[number]
+const BLEED_LABEL: Record<Bleed, string> = { period: 'Period', spotting: 'Spotting', [NO_PERIOD]: 'No period' }
+const BLEED_TONE: Record<Bleed, ChipTone> = { period: FLAG_COLOR.period, spotting: FLAG_COLOR.spotting, [NO_PERIOD]: 'teal' }
+type Flow = NonNullable<CyclePoint['flow']>
+/** The flow choices `DayMore` used to hold, read from the one field list. */
+const FLOW = CHIP_FIELDS.find((f) => f.key === 'flow')!
 
 /** 1–5, the same self-rating scale the urge log already uses. */
 const DRIVE_SCALE = [1, 2, 3, 4, 5] as const

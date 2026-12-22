@@ -182,6 +182,8 @@ interface Store {
   setMonthly: (ym: string, patch: Partial<MonthlyMeta>) => void
   // cycle
   setCycle: (date: string, patch: Partial<CyclePoint>) => void
+  /** Take one day off the cycle log entirely, with an Undo toast. */
+  removeCycleDay: (date: string) => void
   // nofap
   logRelapse: (r: Omit<Relapse, 'id'>) => void
   /** Correct a logged reset — its day, its reason, its note or its count. */
@@ -781,6 +783,9 @@ export function JournalProvider({ children }: { children: ReactNode }) {
             : [...d.cycle, { date, flags: [], ...cp }].sort((a, b) => a.date.localeCompare(b.date))
           return { ...d, cycle }
         }, `cyc:${date}`),
+
+      removeCycleDay: (date) =>
+        removeWithUndo('Day', (d) => ({ ...d, cycle: d.cycle.filter((c) => c.date !== date) })),
 
       logRelapse: (r) =>
         patch((d) => {

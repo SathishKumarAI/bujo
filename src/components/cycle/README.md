@@ -19,8 +19,9 @@ renders it. None of them reads the store, which is what keeps
 | Cycle-length bars, the normal band, the average line | `CycleHistoryChart.tsx` |
 | Temperature, coverline, period/ovulation shading | `BbtChart.tsx` |
 | Which cycle day each flag lands on | `SymptomPattern.tsx` |
-| The temperature field and the five chips | `DayEditor.tsx` |
-| The month as a calendar — the period run, the marks, the selection | `CycleMonth.tsx` |
+| The temperature field, the bleeding answer (Period, Spotting, No period), flow, the other signs, Clear this day | `DayEditor.tsx` |
+| The month as a calendar: the period run, the marks, the selection, the estimate outlines and the day-state key | `CycleMonth.tsx` |
+| Which days are drawn as estimates (next period, fertile windows) | `../../lib/cycleInsights.ts` `calendarEstimates` |
 | Any number any of them shows | `../../lib/cycleInsights.ts` |
 
 ## Rules
@@ -53,6 +54,9 @@ cannot show that the bleed ran Monday to Friday.
 logged, every function returns `null` when the log cannot answer, and the
 phase and next-period values are labelled estimates at every call site. The
 coverline is explicitly retrospective: it says a rise *already happened*.
+The calendar's estimate days (next period, fertile windows) are the same
+labelled estimates: drawn as an outline and never a fill, named "estimate"
+in each cell and in the key, and never drawn over a logged period.
 
 **One flag, one hue, everywhere.** `FLAG_COLOR` is the single map. Five
 surfaces read it now — the legend included — and a second copy is a copy that

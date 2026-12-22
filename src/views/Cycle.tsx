@@ -11,8 +11,9 @@ import { PageHeaderSlot } from '../components/shell/PageHeaderSlot'
 import { WhereYouAre } from '../components/cycle/WhereYouAre'
 import { useCursor } from '../components/shell/Page'
 import { useStickyState } from '../lib/useStickyState'
+import { useConfirm } from '../components/ConfirmDialog'
 import {
-  avgCycleLength, avgPeriodLength, coverline, cycleDay, cycleHistory, daysUntilNextPeriod,
+  avgCycleLength, avgPeriodLength, calendarEstimates, coverline, NO_PERIOD, cycleDay, cycleHistory, daysUntilNextPeriod,
   driveByPhase, drivePeak, flagPatternByDay, nextPeriodEstimate, nextStep, periodStarts,
   phaseBands, phaseOf,
 } from '../lib/cycleInsights'
@@ -57,11 +58,15 @@ import {
  *          and the month cursor, which is the page's only one.
  * Zone 2 · **today**. The day editor (temperature, flags, drive), the optional
  *          panel, and the legend that decodes the flag colours.
- * Zone 3 · **a rail over seven groups**, one on screen at a time, with the
- *          month CALENDAR beside the log in `Your log`. `lib/cycleCards.ts` is
- *          the registry and `Cycle.test.tsx` binds it to what renders.
+ * Zone 3 · **a rail over seven groups**, one on screen at a time.
+ *          `lib/cycleCards.ts` is the registry and `Cycle.test.tsx` binds it
+ *          to what renders. The month CALENDAR is in "Pick a day" beside
+ *          "Log today" on a desktop (2026-12-22), not in `Your log`.
  *
- * **The calendar is in zone 3 and not zone 2**, which is the one piece of this
+ * (Superseded 2026-12-22: the calendar now sits in "Pick a day" BESIDE the
+ * editor, so a tap selects the day in place and neither the scroll nor the
+ * dialog below is needed. The history is kept for the reasoning.)
+ * **The calendar was in zone 3 and not zone 2**, which is the one piece of this
  * page's shape that was argued twice. It shipped at the bottom of the act
  * column, under the editor and two folds — so a tap on a cell selected the day
  * in a form ~900px above it, inside a panel that is itself an 868px scroller.
@@ -101,7 +106,7 @@ import {
  * a fake zero, and nothing here predicts. See `lib/cycleInsights.ts`.
  */
 export function Cycle() {
-  const { data, setCycle, setSettings } = useJournal()
+  const { data, setCycle, removeCycleDay, setSettings } = useJournal()
   const { month: ym, setMonth } = useCursor()
   const unit = data.settings.tempUnit
   const days = monthDays(ym)
@@ -152,7 +157,11 @@ export function Cycle() {
    * just looking at rather than wherever it started.
    */
   const pickDay = (d: string) => { setMonth(d.slice(0, 7)); setSelected(d); setWindowDay(d) }
-  const sel = days.includes(selected) ? selected : days[0]
+  /* NEVER A DAY STILL TO COME. Paging to next month made `days[0]` the
+     selection, and the desktop's Log card then wrote a period onto a future
+     date, which `periodStarts` counts as a cycle start. */
+  const picked = days.includes(selected) ? selected : days[0]
+  const sel = picked > today ? today : picked
   const selEntry = log.find((x) => x.date === sel)
 
   /**
@@ -300,10 +309,29 @@ export function Cycle() {
   const finished = history.filter((c) => !c.current)
   const periodLen = avgPeriodLength(history)
   const shift = coverline(bbt)
+  /** What the calendars draw as estimates — the same numbers the header says. */
+  const estimates = useMemo(
+    () => calendarEstimates(log, today, { periodLen, ovulationDay: detectedDay }),
+    [log, today, periodLen, detectedDay],
+  )
 
   function toggleFlag(date: string, flag: string) {
     const cur = log.find((c) => c.date === date)?.flags ?? []
     setCycle(date, { flags: cur.includes(flag) ? cur.filter((f) => f !== flag) : [...cur, flag] })
+  }
+
+  /** Take a day off the log: asks first, names the day, and offers Undo. */
+  const confirm = useConfirm()
+  async function clearDay(date: string) {
+    if (await confirm({
+      title: `Clear ${prettyDay(date)}?`,
+      description: 'Its temperature, bleeding answer, signs and every other field on that day come off the log. You can undo for ten seconds after.',
+      confirmLabel: 'Clear day',
+      destructive: true,
+    })) {
+      removeCycleDay(date)
+      if (windowDay === date) setWindowDay(null)
+    }
   }
 
   /**
@@ -460,65 +488,13 @@ export function Cycle() {
          twice, which is the fault this page's own history is made of. A
          `Card` with no title renders no header at all. */
       <Card band hideInfo>
-        {/* THE CALENDAR BESIDE THE LIST, which is where it was asked for:
-            *"what is the use of that staying in this low place? If I click on
-            it I need to scroll up and again make the changes."* Exactly
-            right, and measured — the calendar was the LAST thing in the act
-            column, and tapping a cell selected the day in an editor **~900px
-            above it**, inside a panel that is itself a 868px scroller. So the
-            one gesture the grid exists for ended in a scroll back up.
-
-            Here both halves share `pickDay`, so a tap opens that day in
-            `DayWindow` — a dialog over the page. No scrolling in either
-            direction, and the calendar is next to the record it indexes
-            rather than under a form.
-
-            Two halves, not two cards: they are one question asked two ways —
-            the month at a glance, and every day with everything on it. The
-            split is a CONTAINER query because this panel's width is decided
-            by the page split and by whether the act is open, never by the
-            window (`PAGE-SHAPE.md`). Measured with the act open: **579px at
-            1280, 678 at 1440, 854 at 1920** — so `@2xl` (672px) stacks the
-            1280 tier, where 19rem of calendar plus a gap would leave the list
-            250px, and splits everywhere above it. */}
-        <div className="grid gap-x-6 gap-y-5 @2xl/page:grid-cols-[19rem_minmax(0,1fr)]">
-          {/* STICKY, AND `self-start` IS WHAT MAKES IT POSSIBLE.
-              A grid child stretches to its row by default, so this column was
-              **858px of box around 290px of calendar** — a 570px hole beside
-              a list that is the taller half by design (ten records, each two
-              or three lines). `self-start` shrinks the box to its content and
-              is the precondition for `sticky`, which then earns the hole
-              back: the calendar is an INDEX, so it should still be there when
-              you have scrolled to Oct 9 in the list. Same offset token every
-              other sticky in the app uses, so it lands under the header
-              rather than behind it.
-              Sticky only where the two are side by side — stacked, a sticky
-              calendar would pin itself over the list it sits above. */}
-          {/* No month on a phone (COD-590): the day strip on top picks the day. */}
-          {!phone && <div className="@2xl/page:sticky @2xl/page:top-[calc(var(--header-h,3.5rem)+1rem)] @2xl/page:self-start">
-            {/* Each half says what it is. Without the captions this is a
-                calendar next to a list with no statement of how they differ —
-                and they do differ: the grid is ONE month, the list is every
-                day you have ever logged, newest first. */}
-            {/* THE MONTH STEPPER, beside the month it steps. It was in zone 1's
-                box, which the round two desktop replaced with a phase bar. */}
-            <div className="mb-1.5 flex items-center gap-1">
-              <button type="button" onClick={() => shiftMonth(-1)} aria-label="Previous month" className="grid h-11 w-11 place-items-center rounded-control text-fg-2 hover:bg-ink-2 hover:text-fg-1">
-                <Icon as={CaretLeft} size="sm" />
-              </button>
-              <p className="num min-w-[9ch] text-center text-body font-medium text-fg-1">{prettyMonth(ym)}</p>
-              <button type="button" onClick={() => shiftMonth(1)} aria-label="Next month" className="grid h-11 w-11 place-items-center rounded-control text-fg-2 hover:bg-ink-2 hover:text-fg-1">
-                <Icon as={CaretRight} size="sm" />
-              </button>
-            </div>
-            <CycleMonth
-              days={days}
-              entries={log}
-              selected={sel}
-              today={today}
-              onSelect={pickDay}
-            />
-          </div>}
+        {/* THE LIST ONLY. The month calendar moved up beside "Log today" on
+            a desktop, where a tap selects the day in the editor next to it
+            (it was here, behind "Cycle details" and a rail row: three presses
+            from the only editor for a past day). A phone picks days with the
+            strip under the header (COD-590). A row here still opens that day
+            in `DayWindow`. */}
+        <div>
           <div className="min-w-0">
             <p className="mb-1.5 text-label font-medium text-fg-1">Everything you logged</p>
             <DayLog
@@ -585,6 +561,7 @@ export function Cycle() {
       mark={(d) => {
         const e = log.find((x) => x.date === d)
         if (e?.flags.includes('period')) return <span style={{ color: cat('red') }}>●<span className="sr-only"> period</span></span>
+        if (e?.flags.includes(NO_PERIOD)) return <>○<span className="sr-only"> no period</span></>
         return e?.temp != null ? <>{e.temp}<span className="sr-only"> degrees</span></> : null
       }} />
   )
@@ -694,6 +671,7 @@ export function Cycle() {
             onToggleFlag={(fl) => windowDay && toggleFlag(windowDay, fl)}
             onDrive={(drive) => windowDay && setCycle(windowDay, { drive })}
             onPatch={(patch) => windowDay && setCycle(windowDay, patch)}
+            onClear={() => windowDay && clearDay(windowDay)}
           />
 
           <section aria-labelledby="cycle-caveat" className="mt-4 rounded-card bg-red/10 p-3 text-label text-fg-2">
@@ -744,8 +722,8 @@ export function Cycle() {
                 <Card
                   hideInfo
                   title={sel === today ? 'Log today' : `Log ${prettyDay(sel)}`}
-                  right={!thisMonth && (
-                    <button type="button" onClick={() => setMonth(today.slice(0, 7))} className="inline-flex min-h-11 items-center text-body font-semibold text-sec-text underline-offset-4 hover:underline">
+                  right={sel !== today && (
+                    <button type="button" onClick={() => { setMonth(today.slice(0, 7)); setSelected(today) }} className="inline-flex min-h-11 items-center text-body font-semibold text-sec-text underline-offset-4 hover:underline">
                       Back to today
                     </button>
                   )}
@@ -760,11 +738,38 @@ export function Cycle() {
                       onTemp={(temp) => setCycle(sel, { temp })}
                       onToggleFlag={(f) => toggleFlag(sel, f)}
                       onDrive={(drive) => setCycle(sel, { drive })}
+                      onPatch={(patch) => setCycle(sel, patch)}
+                      onClear={() => clearDay(sel)}
                     />
                   </div>
                   {/* Mood, energy, fertility signs and tests: the optional half. */}
                   <DayMore entry={selEntry} onPatch={(patch) => setCycle(sel, patch)} fertilityFirst={goal === 'conceive'} />
                   <p className="mt-3 text-body text-fg-2">Saved as you go.</p>
+                </Card>
+                <div className="flex min-w-0 flex-col gap-5">
+                {/* PICK A DAY, beside the editor it fills. Before this the
+                    only way to log a past day on a desktop was Cycle details,
+                    then the Your log row, then a cell, then a dialog. Every
+                    day is drawn with its state, and the key says which marks
+                    are records and which are estimates. */}
+                <Card hideInfo title="Pick a day">
+                  <div className="mb-1.5 flex items-center gap-1">
+                    <button type="button" onClick={() => shiftMonth(-1)} aria-label="Previous month" className="grid h-11 w-11 place-items-center rounded-control text-fg-2 hover:bg-ink-2 hover:text-fg-1">
+                      <Icon as={CaretLeft} size="sm" />
+                    </button>
+                    <p className="num min-w-[9ch] text-center text-body font-medium text-fg-1">{prettyMonth(ym)}</p>
+                    <button type="button" onClick={() => shiftMonth(1)} aria-label="Next month" className="grid h-11 w-11 place-items-center rounded-control text-fg-2 hover:bg-ink-2 hover:text-fg-1">
+                      <Icon as={CaretRight} size="sm" />
+                    </button>
+                  </div>
+                  <CycleMonth
+                    days={days}
+                    entries={log}
+                    selected={sel}
+                    today={today}
+                    onSelect={(d) => { setMonth(d.slice(0, 7)); setSelected(d) }}
+                    estimates={estimates}
+                  />
                 </Card>
                 <Card hideInfo title="Learn more">
                   <SummaryStrip items={[
@@ -782,6 +787,7 @@ export function Cycle() {
                   </button>
                   <CyclePrivacyLine />
                 </Card>
+                </div>
               </div>
             </div>
           </div>
@@ -894,7 +900,7 @@ export function Cycle() {
             {!thisMonth && (
               <button
                 type="button"
-                onClick={() => setMonth(todayISO().slice(0, 7))}
+                onClick={() => { setMonth(today.slice(0, 7)); setSelected(today) }}
                 className="shrink-0 text-label text-mauve underline underline-offset-2 hover:text-fg-1"
               >
                 Back to today
@@ -911,6 +917,8 @@ export function Cycle() {
             onTemp={(temp) => setCycle(sel, { temp })}
             onToggleFlag={(f) => toggleFlag(sel, f)}
             onDrive={(drive) => setCycle(sel, { drive })}
+            onPatch={(patch) => setCycle(sel, patch)}
+            onClear={() => clearDay(sel)}
           />
 
           {/* The optional half, folded. The fast path above is unchanged:
