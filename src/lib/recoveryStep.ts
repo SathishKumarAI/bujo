@@ -113,10 +113,14 @@ export function recoveryStep(data: JournalData, today = todayISO()): RecoverySte
       group: 'progress',
     }
   }
+  // `best` already holds the live run, so it cannot be the OLD record: equal
+  // to the previous best is level with it, and only above it is past it.
   if (hasHistory && approach.tier === 'record' && stats.current > 0) {
     return {
       id: 'record',
-      text: `${stats.current} days — past your old record of ${stats.best}. Every day from here is new ground.`,
+      text: stats.current > stats.prevBest
+        ? `${stats.current} days — past your old record of ${stats.prevBest}. Every day from here is new ground.`
+        : `${stats.current} days — level with your record. One more day and it is a new one.`,
       group: 'progress',
     }
   }

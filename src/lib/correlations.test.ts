@@ -509,3 +509,14 @@ describe('a lapse is not an improvement', () => {
     expect(mood!.window).toBe(7)
   })
 })
+
+describe('weeklyDigest · avoid habits', () => {
+  it('a drop in a habit to limit is not reported as a slip', () => {
+    const today = '2026-06-30'
+    const d = emptyJournal()
+    d.habits.push({ id: 'caf', name: 'Caffeine', category: 'stimulant', color: 'peach', startedOn: '2026-01-01', avoid: true, weeklyGoal: 5 })
+    // Five coffees last week, none this week: good news, not a warning.
+    for (let i = 7; i < 12; i++) d.habitLog[addDays(today, -i)] = ['caf']
+    expect(weeklyDigest(d, today).slip).toBeNull()
+  })
+})

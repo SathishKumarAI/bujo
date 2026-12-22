@@ -47,9 +47,22 @@ function scheduledRate(
 export function coachTips(data: JournalData, today = todayISO()): CoachTip[] {
   const tips: CoachTip[] = []
 
+  // A weekly goal on an AVOID habit is a cap, not a target: "Caffeine 0/5, do
+  // it today" told people to drink more coffee. Caps get their own wording and
+  // go last, so a good-news line never pushes out a tip that asks for action.
+  const capTips: CoachTip[] = []
+
   // 1. Habits with a weekly goal that are behind pace and due today.
   for (const h of data.habits) {
     if (h.archived || !h.weeklyGoal) continue
+    if (h.avoid) {
+      const used = weeklyHabitCount(data, h.id, today)
+      const name = `${h.emoji ? h.emoji + ' ' : ''}${h.name}`
+      capTips.push(used > h.weeklyGoal
+        ? { id: 'cap-' + h.id, title: name, detail: `${used} of ${h.weeklyGoal} at most this week. You are over your limit.`, to: 'trackers', tone: 'info' }
+        : { id: 'cap-' + h.id, title: name, detail: `${used} of ${h.weeklyGoal} at most this week. You are under your limit.`, to: 'trackers', tone: 'win' })
+      continue
+    }
     const scheduledToday = isScheduledOn(h, today)
     const doneToday = (data.habitLog[today] ?? []).includes(h.id)
     const cnt = weeklyHabitCount(data, h.id, today)
@@ -109,7 +122,7 @@ export function coachTips(data: JournalData, today = todayISO()): CoachTip[] {
     tips.unshift({ id: 'log', title: 'Check in', detail: 'Rate today’s mood & sleep and tick your habits.', to: 'today', tone: 'do' })
   }
 
-  return tips.slice(0, 4)
+  return [...tips, ...capTips].slice(0, 4)
 }
 
 export interface CoachDigest {

@@ -133,12 +133,11 @@ export function Coaching() {
     setSettings({ coachingWeeksDone: done.includes(w) ? done.filter((x) => x !== w) : [...done, w] })
   }
 
-  // Open on the first week you have not finished, not on week 1 and not merely
-  // on the calendar week — the same fix `ProgramTracker` got in COD-20. A
-  // roadmap that opens cold on week 1 for someone in week 6 is asking them to
-  // find their place on a page whose whole promise is "follow this in order".
-  const firstUnfinished = TWELVE_WEEK.find((w) => !done.includes(w.week))?.week ?? ACADEMY_TOTAL_WEEKS
-  const [openWeek, setOpenWeek] = useState<number | null>(start ? firstUnfinished : 1)
+  // Open on the calendar week, the one the header names. It used to open the
+  // first UNFINISHED week, so a header reading "Week 6/12" sat above week 3
+  // held open: two answers to "where am I" on one screen. An unticked earlier
+  // week is still one tap away in the list below.
+  const [openWeek, setOpenWeek] = useState<number | null>(start ? week : 1)
   // A phone shows ONE step of the roadmap from a select (`CoachingPhone`) —
   // twelve stacked rows were 2,222px of a 4.4-screen page (COD-468). The open
   // week, else the calendar week.

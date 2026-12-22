@@ -103,3 +103,40 @@ describe('coachDigest', () => {
     expect(Math.abs(dig.insight!.r)).toBeGreaterThanOrEqual(0.4)
   })
 })
+
+/**
+ * A weekly goal means "at least" on a habit to build and "at most" on a habit
+ * to avoid. Caffeine with a cap of 5 used to read "0/5 this week, do it today
+ * to stay on pace": the app asking you to drink coffee.
+ */
+describe('coach · weekly goal by polarity', () => {
+  const TODAY = '2026-06-18'
+  const withHabit = (h: { avoid?: boolean; weeklyGoal?: number }, logged: number) => {
+    const d = emptyJournal()
+    d.metrics.push({ date: TODAY, mood: 7 })
+    d.habits.push({ id: 'h', name: 'Caffeine', category: 'stimulant', color: 'peach', startedOn: '2026-01-01', ...h })
+    for (let i = 1; i <= logged; i++) d.habitLog[`2026-06-${String(18 - i).padStart(2, '0')}`] = ['h']
+    return coachTips(d, TODAY)
+  }
+  const tip = (tips: ReturnType<typeof coachTips>) => tips.find((t) => t.id.endsWith('-h'))
+
+  it('build habit: nudges at zero, quiet on target and over', () => {
+    expect(tip(withHabit({ weeklyGoal: 3 }, 0))?.detail).toMatch(/do it today/)
+    expect(tip(withHabit({ weeklyGoal: 3 }, 3))).toBeUndefined()
+    expect(tip(withHabit({ weeklyGoal: 3 }, 5))).toBeUndefined()
+  })
+
+  it('capped habit: never asks for more, says under or over the limit', () => {
+    for (const n of [0, 3, 5]) {
+      const t = tip(withHabit({ avoid: true, weeklyGoal: 5 }, n))
+      expect(t?.detail).not.toMatch(/do it today|stay on pace/)
+    }
+    expect(tip(withHabit({ avoid: true, weeklyGoal: 5 }, 0))?.detail).toBe('0 of 5 at most this week. You are under your limit.')
+    expect(tip(withHabit({ avoid: true, weeklyGoal: 5 }, 5))?.tone).toBe('win')
+    expect(tip(withHabit({ avoid: true, weeklyGoal: 5 }, 6))?.detail).toMatch(/over your limit/)
+  })
+
+  it('avoid habit with no cap: no habit tip at zero, on target or over', () => {
+    for (const n of [0, 3, 6]) expect(tip(withHabit({ avoid: true }, n))).toBeUndefined()
+  })
+})

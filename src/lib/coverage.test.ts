@@ -34,3 +34,13 @@ describe('coverage', () => {
     expect(w[6].date).toBe('2026-06-12')
   })
 })
+
+describe('coverage · avoid habits', () => {
+  it('an unlogged avoid habit is a clean day, not a miss', () => {
+    // Weekly review's "Most missed" listed Caffeine, Sugar and Alcohol for
+    // staying off them.
+    const d = emptyJournal()
+    d.habits = [habit('read'), { ...habit('alcohol'), avoid: true }]
+    expect(dayCoverage(d, '2026-06-11').habits.missed).toEqual(['read'])
+  })
+})
