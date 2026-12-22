@@ -11,12 +11,12 @@ The finding in one line: the first view of every page follows the redesign,
 and the sections that open inside a page (folds, panels, "Log in detail",
 "Patterns and reference", expanded rows) are still the old design.
 
-## Ask the owner first
+## Owner answers (December 22)
 
-| Question | Why |
-|---|---|
-| Recovery's detailed log: drop its urge mode? | The review says two forms log the same urge; keep "Log a moment" only. The owner said "use them" to `LogCard` and `UrgeSurfingCard` earlier the same day (#627), and the review was taken after it. Newest wins says drop it; confirm before reversing #627 |
-| Private labels on by default for new installs? | The review asks to confirm. It is a `settings` default, not a stored-shape change |
+| Question | Answer | Where |
+|---|---|---|
+| Recovery's detailed log: drop its urge mode? | Yes: "drop the urge mode" | #630: Log a moment is the one urge form; Count what happened and Restart my streak are a row each |
+| Private labels on by default? | Yes | #630: on for new journals, an existing journal keeps names shown until the switch is used; the switch is on the Recovery page |
 
 ## Already in progress when this was written
 
@@ -45,7 +45,7 @@ The review's own order (its last section), mapped to the code.
 | 4 | **No carousels**: panels of the selected tab in a two-column grid | `components/page/SectionRail.tsx` and Recovery's rail (`views/NoFap.tsx`, `lib/recoveryCards.ts`) |
 | 5 | **44px everywhere in sub-screens**: row checkboxes and select circles (20px), carousel dots, row Edit and ×, "Watch form" (a quiet link in the section color, not red), muscle chips, Week/Month/Year switches, Settings small buttons, outside links | `components/VideoLink*` (red), `program/ExerciseList`, `plan/OverdueCard`, `gym/**`, `ui/seg.tsx` |
 | 6 | **13px floor in sub-screens**, charts included | `page/chartStyle.ts` `CHART_FONT`; Today's "How the day adds up", Strength, Focus |
-| 7 | **Recovery**, review items 1 to 10, then stop and show the owner | `views/NoFap.tsx`, `components/recovery/**`. Restart confirmation: "Restart your 16-day streak? Your best (24 days) and total (58 days) are kept." One name per thing: `Nicotine` vs "Smoking" is `lib/addictionUnits.ts` against the urge presets (`URGE_PRESETS`, CLAUDE.md trap COD-251) |
+| 7 | **Recovery**, review items 3 to 8 and 10 (1, 2 and 9 are done in #630), then stop and show the owner | `views/NoFap.tsx`, `components/recovery/**`. Restart confirmation: "Restart your 16-day streak? Your best (24 days) and total (58 days) are kept." One name per thing: `Nicotine` vs "Smoking" is `lib/addictionUnits.ts` against the urge presets (`URGE_PRESETS`, CLAUDE.md trap COD-251) |
 | 8 | **History**: one row open, the editor in a side panel; Cardio and Pickleball get one "See all in History" link instead of their own record; History and Guides keep the training row with themselves selected | `views/History.tsx`, `shell/TrainRow.tsx`, `views/Fitness.tsx`, `views/Pickleball.tsx` |
 | 9 | **Program and Pull-ups**: only the current exercise has controls; other rows show name and target | `components/program/ExerciseList.tsx` |
 | 10 | **Insights**: Mood and sleep in three groups (Mood, Sleep, What moves them), Habits in two (Consistency, Streaks), Records one tile style with a Locked word | `views/Insights.tsx`, `lib/insightsFilter.ts`, `components/insights/**` |
