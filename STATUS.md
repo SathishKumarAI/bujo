@@ -16,8 +16,8 @@ after v2.0.0. Record: `docs/sessions/2026-12-22-round-two-redesign.md`.
 - Plan: bulk overdue decisions cap at 80 changes for one Undo (a
   `migrateEntries` store action would make it one step).
 - Workout mode on Pull-ups and Home workout; resume a workout after closing.
-- Unused, kept pending a delete OK: Recovery's `StreakRingCard`,
-  `UrgeSurfingCard`, `LogCard`.
+- Recovery's `StreakRingCard`, `LogCard` and `UrgeSurfingCard` are back on
+  the page (owner: "use them", #627).
 - Cycle: say "early estimate" in words with one finished cycle; map
   HealthKit "no flow" to `no-period`.
 
