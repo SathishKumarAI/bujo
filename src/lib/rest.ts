@@ -43,12 +43,18 @@ export const WARMUP_REST = 45
 /** The fallback when there are no reps to reason from yet. */
 export const DEFAULT_REST = 90
 
+/** Rest after exactly 11 reps when Settings has no choice: the 8 to 11 rule. */
+export const REST_AFTER_11 = 120
+
 /**
  * The rest a rep count implies, by the same thresholds `lib/programs.ts`
  * applies to the hypertrophy block: `>= 12 → 30s`, `>= 8 → 120s`, else `180s`.
+ * Exactly 11 reps is the one count a person can set (Settings, Workouts,
+ * "Rest after 11 reps"); `after11` is that choice, 120 when unset.
  */
-export function restFromReps(reps: number): number {
+export function restFromReps(reps: number, after11 = REST_AFTER_11): number {
   if (!(reps > 0)) return DEFAULT_REST
+  if (reps === 11) return after11
   return reps >= 12 ? 30 : reps >= 8 ? 120 : 180
 }
 
@@ -59,12 +65,12 @@ export function restFromReps(reps: number): number {
  */
 export function restFor(
   row: { exercise: string; reps?: string | number; kind?: 'warmup' | 'working' | 'drop' },
-  settings?: Pick<Settings, 'restByExercise'>,
+  settings?: Pick<Settings, 'restByExercise' | 'restAfter11'>,
 ): number {
   if (row.kind === 'warmup') return WARMUP_REST
   const saved = settings?.restByExercise?.[row.exercise.trim().toLowerCase()]
   if (saved && saved > 0) return saved
-  return restFromReps(Number(row.reps) || 0)
+  return restFromReps(Number(row.reps) || 0, settings?.restAfter11)
 }
 
 /**
@@ -77,7 +83,7 @@ export function restFor(
  */
 export function sessionMinutes(
   rows: { exercise: string; reps?: string | number; kind?: 'warmup' | 'working' | 'drop' }[],
-  settings?: Pick<Settings, 'restByExercise'>,
+  settings?: Pick<Settings, 'restByExercise' | 'restAfter11'>,
 ): { minutes: number; sets: number; restMin: number; workMin: number } {
   const real = rows.filter((r) => r.exercise.trim() && Number(r.reps) > 0)
   if (real.length === 0) return { minutes: 0, sets: 0, restMin: 0, workMin: 0 }

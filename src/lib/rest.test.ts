@@ -24,6 +24,18 @@ describe('restFor', () => {
     expect(restFromReps(0)).toBe(DEFAULT_REST)
   })
 
+  it('rests exactly 11 reps by the Settings choice, 2 minutes when unset, and moves no other count', () => {
+    expect(restFromReps(11)).toBe(120)
+    expect(restFor({ exercise: 'Curl', reps: 11 }, { restAfter11: 30 })).toBe(30)
+    expect(restFor({ exercise: 'Curl', reps: 11 }, { restAfter11: 180 })).toBe(180)
+    expect(restFor({ exercise: 'Curl', reps: 12 }, { restAfter11: 180 })).toBe(30)
+    expect(restFor({ exercise: 'Curl', reps: 10 }, { restAfter11: 30 })).toBe(120)
+    expect(restFor({ exercise: 'Curl', reps: 8 }, { restAfter11: 30 })).toBe(120)
+    expect(restFor({ exercise: 'Curl', reps: 7 }, { restAfter11: 30 })).toBe(180)
+    // A remembered per-exercise rest still wins over the rep rule.
+    expect(restFor({ exercise: 'Curl', reps: 11 }, { restAfter11: 30, restByExercise: { curl: 90 } })).toBe(90)
+  })
+
   it('short-circuits a warm-up', () => {
     expect(restFor({ exercise: 'Squat', reps: 5, kind: 'warmup' }, { restByExercise: { squat: 300 } })).toBe(WARMUP_REST)
   })
