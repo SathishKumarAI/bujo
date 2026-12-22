@@ -13,6 +13,7 @@ The header's individual controls live one level down in
 | Page frame, `<main>`, quick-add dialog, global hotkeys | `AppShell.tsx` |
 | The desktop top bar: Cadence, the five sections, Search or add, Settings, the corner menu | `SectionBar.tsx` |
 | The desktop colored page header: title, subtitle, tabs, date cursor | `PageHeader.tsx` (colors: `.page-banner`, `.banner-tab` in `styles/sections.css`) |
+| Body's row of training buttons, the remembered choice, Body's landing | `training.ts` (data), `TrainRow.tsx` (drawing); a training tab is `train: true` in `sections.ts` |
 | Which section color a page uses | `AppShell.tsx` sets `<html data-section>` from `sectionOf(view)` |
 | The five section links, active treatment, where a section click lands | `SectionNav.tsx` (`horizontal` in the top bar) |
 | The two header rows and their order | `TopBar.tsx` (+ `topbar/`) |

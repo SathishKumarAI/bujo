@@ -1,5 +1,6 @@
 import { DateNav } from './topbar/DateNav'
 import { SectionTabs } from './SectionTabs'
+import { TrainRow } from './TrainRow'
 import type { SectionGates } from './sections'
 import { VIEW_CHROME, type ViewId } from './viewChrome'
 
@@ -23,6 +24,9 @@ import { VIEW_CHROME, type ViewId } from './viewChrome'
  * Not sticky. It scrolls away with the page; the top bar above it stays.
  * Not `.app-header` either: `--header-h` is the sticky chrome a sticky child
  * must clear, and this is no longer chrome that stays.
+ *
+ * On a Body training page the row of training buttons (`TrainRow`) sits
+ * under it; the header's one "Train" tab stands for all of them.
  *
  * Today keeps its own day stepper (`DayMasthead`), so the cursor is not drawn
  * here for it, as before.
@@ -54,6 +58,7 @@ export function PageHeader({ view, gates, onNavigate }: {
         </div>
         <SectionTabs view={view} gates={gates} onNavigate={onNavigate} banner />
       </div>
+      <TrainRow view={view} onNavigate={onNavigate} />
     </div>
   )
 }

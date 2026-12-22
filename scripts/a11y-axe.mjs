@@ -92,19 +92,27 @@ const BASE = process.env.BUJO_URL ?? 'http://localhost:4173'
 // its section — Trackers is reachable from Insights and from nowhere else, and
 // clicking straight for it from Plan finds nothing. `null` means the view is
 // its own rail row.
+//
+// Since the round two Body regroup (2026-12-22) a tab may differ by viewport:
+// `{ desktop, phone }`. A desktop reaches a training page through the row of
+// training buttons (Cardio, Hypertrophy, ...) and Coaching through Pickleball,
+// so a side may also be a list of names clicked in order. The phone strip
+// still names every page.
 const VIEWS = [
   ['Today', null],
   ['Plan', null],
   ['Plan', 'Goals'],
-  ['Body', 'Fitness'],
+  ['Body', { desktop: 'Cardio', phone: 'Fitness' }],
   ['Body', 'Strength'],
-  ['Body', 'Program'],
+  ['Body', { desktop: 'Hypertrophy', phone: 'Program' }],
   ['Body', 'Pickleball'],
   ['Body', 'Pull-ups'],
   ['Body', 'Nutrition'],
-  ['Body', 'Challenges'],
+  ['Plan', 'Challenges'],
   ['Body', 'Recovery'],
-  ['Body', 'Coaching'],
+  // From Recovery, the entry before it, Body is already current: Train opens
+  // the training row, and Pickleball adds Coaching to it.
+  ['Body', { desktop: ['Train', 'Pickleball', 'Coaching'], phone: 'Coaching' }],
   ['Mind', 'Mindset'],
   ['Mind', 'Reading'],
   ['Mind', 'Collections'],
@@ -1246,7 +1254,9 @@ async function runUnit(w, unit) {
     // no bottom tab, no grid tile, so there is no door to walk through. Its
     // four pages are still scanned at desktop width on every run.
     if (w.viewport === 'phone' && section === 'Mind') continue
-    const label = tab ? `${section} · ${tab}` : section
+    const side = tab && typeof tab === 'object' && !Array.isArray(tab) ? tab[w.viewport === 'phone' ? 'phone' : 'desktop'] : tab
+    const clicks = side == null ? [] : [side].flat()
+    const label = clicks.length ? `${section} · ${clicks.at(-1)}` : section
     // Named BEFORE the navigation, not after. `w.at` is what a crash dump
     // reports, and setting it only inside `scan` made it name the *previous*
     // view — the injected-crash test said "died at Plan · Goals" while the url
@@ -1254,7 +1264,7 @@ async function runUnit(w, unit) {
     // at the wrong page is the evidence problem COD-202 cost a session to.
     w.at = label
     await goOrDie(w, section, 'no rail row with that name — the gate could not reach it.')
-    if (tab) await goOrDie(w, tab, `no tab with that name inside ${section}.`)
+    for (const c of clicks) await goOrDie(w, c, `no tab with that name inside ${section}.`)
     await scan(w, label)
     // COD-575: a phone page keeps its detail in bottom sheets (exercise Edit,
     // Coaching's shots and drills, Nutrition's add-food), portalled outside

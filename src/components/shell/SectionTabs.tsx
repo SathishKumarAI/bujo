@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { hrefFor } from '../../lib/deepLink'
 import { tabsOf, sectionOf, type SectionGates } from './sections'
+import { lastTrainView } from './training'
 import type { ViewId } from './viewChrome'
 
 /**
@@ -101,7 +102,18 @@ export function SectionTabs({
 
   const section = sectionOf(view)
   if (!section) return null
-  const tabs = tabsOf(section, gates)
+  const all = tabsOf(section, gates)
+  // The header form on a desktop: every training page is one "Train" tab
+  // (the training row picks which), and Coaching is a link from Pickleball.
+  const training = all.some((t) => t.view === view && (t.train || t.viaPickleball))
+  const tabs = banner
+    ? all.flatMap((t, i) => {
+        if (t.viaPickleball) return []
+        if (!t.train) return [t]
+        if (all.findIndex((x) => x.train) !== i) return []
+        return [{ ...t, view: training ? view : lastTrainView(), label: 'Train' }]
+      })
+    : all
   if (tabs.length < 2) return null
 
   return (
