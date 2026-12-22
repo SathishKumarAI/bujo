@@ -172,7 +172,7 @@ export function FitnessHistory({ list, unit }: {
  * numbers. `workoutOf` rewrites every stored field, including the `distanceKm`
  * conversion, so a 5-mile run edited to 6 is 9.66km in the journal and not 6.
  */
-function SessionEdit({ workout, unit, onSave, onCancel }: {
+export function SessionEdit({ workout, unit, onSave, onCancel }: {
   workout: Workout
   unit: DistanceUnit
   onSave: (patch: Omit<Workout, 'id'>) => void
