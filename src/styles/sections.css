@@ -89,3 +89,11 @@
 .page-banner :focus-visible {
   outline-color: #ffffff;
 }
+
+/* The header's one action (`PageHeaderSlot`): white with the deep color as
+   text, the brief's "In a colored header it is white". Same pair as the
+   current tab, so the contrast gate's white/deep check covers it. */
+.page-banner .banner-action :is(button, a) {
+  background: #ffffff;
+  color: var(--sec-deep);
+}

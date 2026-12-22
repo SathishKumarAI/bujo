@@ -1,4 +1,5 @@
 import { DateNav } from './topbar/DateNav'
+import { setHeaderSlot } from './barSlot'
 import { SectionTabs } from './SectionTabs'
 import { TrainRow } from './TrainRow'
 import type { SectionGates } from './sections'
@@ -47,6 +48,8 @@ export function PageHeader({ view, gates, onNavigate }: {
           <div className="min-w-0 flex-1">
             <h1 className="text-display leading-tight font-bold tracking-tight">{chrome.title}</h1>
             {chrome.subtitle && <p className="mt-1 text-body">{chrome.subtitle}</p>}
+            {/* The page's status line and next action (`PageHeaderSlot`). */}
+            <div ref={setHeaderSlot} className="mt-3 empty:hidden" />
           </div>
           {dateNav && (
             // The cursor's own controls draw in page colors, so they sit on a
