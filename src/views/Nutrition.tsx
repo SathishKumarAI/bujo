@@ -97,7 +97,7 @@ function calorieState(kcal: number, target: number): { color: string; line: stri
 }
 
 export function Nutrition() {
-  const { data, setMetric, setSettings } = useJournal()
+  const { data, setMetric, setSettings, undo } = useJournal()
   const confirm = useConfirm()
   const today = todayISO()
   const [date, setDate] = useState(today)
@@ -161,7 +161,10 @@ export function Nutrition() {
   }
 
   /** Take one logged food back off the day, numbers and all. */
-  const removeFood = (entry: LoggedFood) => setMetric(date, withFoodRemoved(m, entry))
+  const removeFood = (entry: LoggedFood) => {
+    setMetric(date, withFoodRemoved(m, entry))
+    notify.undo(`${entry.name} deleted`, undo)
+  }
 
   /**
    * Correct a logged food — and apply the same implausible-total guard an ADD

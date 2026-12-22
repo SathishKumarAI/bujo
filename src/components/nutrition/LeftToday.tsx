@@ -41,7 +41,14 @@ export function LeftToday({ metric, targets }: {
             : value > target * OVER_SLACK ? { tone: 'peach', text: `${value - target} g over` } : { tone: value === 0 ? 'overlay0' : 'green', text: `${Math.max(0, target - value)} g left` }
           return (
             <li key={r.key} className="flex min-w-0 flex-col items-center text-center">
-              <Ring value={Math.min(value, target)} max={target} display={value} size={88} stroke={8} color={state.tone} />
+              <Ring
+                value={Math.min(value, target)}
+                max={target}
+                display={value}
+                size={88}
+                stroke={8}
+                color={state.tone}
+              />
               <span className="mt-1 text-body font-semibold text-fg-1">{r.label}</span>
               <span className="text-body whitespace-nowrap text-fg-2">{r.floor ? 'at least' : 'up to'} {target} g</span>
               <span className="text-body text-fg-2">{state.text}</span>

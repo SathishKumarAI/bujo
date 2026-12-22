@@ -45,8 +45,8 @@ export function LapseCountCard({ name, byWeekday, peak, trend }: {
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={byWeekday} margin={{ top: 4, right: 8, bottom: 0, left: -20 }}>
             <CartesianGrid stroke={cat('surface0')} vertical={false} />
-            <XAxis dataKey="label" stroke={cat('overlay0')} fontSize={11} tickLine={false} />
-            <YAxis stroke={cat('overlay0')} fontSize={11} />
+            <XAxis dataKey="label" stroke={cat('overlay0')} fontSize={13} tickLine={false} />
+            <YAxis stroke={cat('overlay0')} fontSize={13} />
             <Tooltip contentStyle={{ background: cat('mantle'), border: `1px solid ${cat('surface0')}`, borderRadius: 8, color: onRaised('text') }} cursor={{ fill: cat('surface0') }}
               formatter={(v, _n, item) => {
                 const w = item?.payload as LapseWeekday | undefined

@@ -93,8 +93,8 @@ export function CalorieWaveCard({ series, targets }: {
               ifOverflow="extendDomain"
             />
             <CartesianGrid {...chartGrid()} />
-            <XAxis dataKey="label" {...chartAxis()} />
-            <YAxis domain={['auto', 'auto']} {...chartAxis()} tickFormatter={compactNum} width={44} />
+            <XAxis dataKey="label" {...chartAxis()} tick={{ fill: cat('subtext0'), fontSize: 13 }} />
+            <YAxis domain={['auto', 'auto']} {...chartAxis()} tick={{ fill: cat('subtext0'), fontSize: 13 }} tickFormatter={compactNum} width={44} />
             <Tooltip
               contentStyle={rechartsTooltip()}
               formatter={(v) => [`${Number(v).toLocaleString()} kcal`, 'Eaten'] as [string, string]}
@@ -103,7 +103,7 @@ export function CalorieWaveCard({ series, targets }: {
               y={targets.calories}
               stroke={cat('green')}
               strokeDasharray="4 4"
-              label={{ value: 'target', position: 'insideTopRight', fill: cat('subtext0'), fontSize: 11 }}
+              label={{ value: 'target', position: 'insideTopRight', fill: cat('subtext0'), fontSize: 13 }}
             />
             <Area
               type="monotone"

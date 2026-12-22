@@ -70,15 +70,15 @@ export function CycleHistoryChart({ history, average, unitLabel = 'days' }: {
           <BarChart data={rows} margin={{ top: 8, right: 8, bottom: 0, left: -20 }}>
             <CartesianGrid stroke={cat('surface0')} strokeDasharray="3 3" vertical={false} />
             <ReferenceArea y1={NORMAL.from} y2={NORMAL.to} fill={cat('green')} fillOpacity={0.08} />
-            <XAxis dataKey="label" stroke={cat('overlay0')} fontSize={11} />
-            <YAxis domain={[min, max]} allowDecimals={false} stroke={cat('overlay0')} fontSize={11} />
+            <XAxis dataKey="label" stroke={cat('overlay0')} fontSize={13} />
+            <YAxis domain={[min, max]} allowDecimals={false} stroke={cat('overlay0')} fontSize={13} />
             <Tooltip contentStyle={rechartsTooltip()} formatter={(v) => [`${v} ${unitLabel}`, 'Cycle']} />
             {average != null && (
               <ReferenceLine
                 y={average}
                 stroke={cat('mauve')}
                 strokeDasharray="4 3"
-                label={{ value: `avg ${average}`, position: 'right', fill: cat('subtext0'), fontSize: 10 }}
+                label={{ value: `avg ${average}`, position: 'right', fill: cat('subtext0'), fontSize: 13 }}
               />
             )}
             {/* A neutral surface for an in-range cycle: a row of accent bars

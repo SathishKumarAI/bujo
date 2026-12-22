@@ -86,12 +86,12 @@ export function CycleWheel({ day, length, bands, size = 200 }: {
             <text x={cx} y={cy - 4} textAnchor="middle" className="num" fontSize={30} fontWeight={600} fill={cat('text')}>
               {day}
             </text>
-            <text x={cx} y={cy + 16} textAnchor="middle" fontSize={11} fill={cat('subtext0')}>
+            <text x={cx} y={cy + 16} textAnchor="middle" fontSize={13} fill={cat('subtext0')}>
               of ~{length}
             </text>
           </>
         ) : (
-          <text x={cx} y={cy + 4} textAnchor="middle" fontSize={11} fill={cat('subtext0')}>
+          <text x={cx} y={cy + 4} textAnchor="middle" fontSize={13} fill={cat('subtext0')}>
             no start yet
           </text>
         )}

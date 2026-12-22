@@ -17,8 +17,8 @@ export function RiskiestDaysCard({ weekdayPattern, peakWeekday }: { weekdayPatte
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={weekdayPattern} margin={{ top: 4, right: 8, bottom: 0, left: -20 }}>
             <CartesianGrid stroke={cat('surface0')} vertical={false} />
-            <XAxis dataKey="label" stroke={cat('overlay0')} fontSize={11} tickLine={false} />
-            <YAxis allowDecimals={false} stroke={cat('overlay0')} fontSize={11} />
+            <XAxis dataKey="label" stroke={cat('overlay0')} fontSize={13} tickLine={false} />
+            <YAxis allowDecimals={false} stroke={cat('overlay0')} fontSize={13} />
             <Tooltip contentStyle={{ background: cat('mantle'), border: `1px solid ${cat('surface0')}`, borderRadius: 8, color: onRaised('text') }} cursor={{ fill: cat('surface0') }}
               formatter={(v) => [`${v} reset${v === 1 ? '' : 's'}`, 'Resets'] as [string, string]} />
             <Bar maxBarSize={MAX_BAR} dataKey="count" radius={[4, 4, 0, 0]}>

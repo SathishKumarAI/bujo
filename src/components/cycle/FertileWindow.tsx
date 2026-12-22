@@ -35,7 +35,8 @@ export function FertileWindow({ bands, length }: {
   // A diagram: not drawn on a phone (COD-590); the card's sentences stay.
   if (useContext(FlatCards)) return null
   const W = 360
-  const H = 128
+  // 13px text throughout (round two: nothing under 13), so the rows sit apart.
+  const H = 138
   const PAD = 12
   /** Day boundary → x. `0` is the start of day 1, `length` the end of the last. */
   const x = (d: number) => PAD + (d / length) * (W - PAD * 2)
@@ -70,7 +71,7 @@ export function FertileWindow({ bands, length }: {
         <g stroke={cat('blue')} strokeWidth={1.5} fill="none">
           <path d={`M ${x(fertileFrom - 1)} 26 v -8 H ${x(fertileTo)} v 8`} />
         </g>
-        <text x={x(fertileFrom - 1)} y={12} fontSize={9} fill={cat('subtext0')}>
+        <text x={x(fertileFrom - 1)} y={12} fontSize={13} fill={cat('subtext0')}>
           fertile window · ~6 days
         </text>
 
@@ -97,20 +98,20 @@ export function FertileWindow({ bands, length }: {
           x1={x(ovDay - 0.5)} y1={18} x2={x(ovDay - 0.5)} y2={104}
           stroke={cat('green')} strokeWidth={1} strokeDasharray="3 3"
         />
-        <text x={x(ovDay - 0.5)} y={62} fontSize={9} textAnchor="middle" fill={onRaised('green')}>
+        <text x={x(ovDay - 0.5) + 4} y={66} fontSize={13} textAnchor="start" fill={onRaised('green')}>
           ovulation
         </text>
 
         {/* The two signals, in the order they happen: LH before, temperature
             after. The whole point of the diagram is that they are not the same
             event and neither one is "ovulation day". */}
-        <g fontSize={9} fill={cat('subtext0')}>
+        <g fontSize={13} fill={cat('subtext0')}>
           {/* Label to the LEFT of its marker and the marker left of the
               ovulation line, because that is where the surge is in time — and
               because a label running rightwards from here crosses the dashed
               line it is defined against. */}
-          <path d={`M ${x(ovDay - 1.5) - 4} 74 l 4 -6 l 4 6 z`} fill={cat('peach')} />
-          <text x={x(ovDay - 1.5) - 12} y={74} textAnchor="end" fill={onRaised('peach')}>LH surge · predicts</text>
+          <path d={`M ${x(ovDay - 1.5) - 4} 80 l 4 -6 l 4 6 z`} fill={cat('peach')} />
+          <text x={x(ovDay - 1.5) - 12} y={80} textAnchor="end" fill={onRaised('peach')}>LH surge · predicts</text>
 
           {/* A step, not a curve: the reading sits low, then sits high. */}
           <path
@@ -122,9 +123,9 @@ export function FertileWindow({ bands, length }: {
 
         {/* Day axis. Every fifth day plus day 1 — thirty numbers in 336px is a
             grey blur and the bar is read by position. */}
-        <g fontSize={8} fill={cat('subtext0')}>
+        <g fontSize={13} fill={cat('subtext0')}>
           {Array.from({ length }, (_, i) => i + 1).filter(tick).map((d) => (
-            <text key={d} x={x(d - 0.5)} y={124} textAnchor="middle" className="num">{d}</text>
+            <text key={d} x={x(d - 0.5)} y={134} textAnchor="middle" className="num">{d}</text>
           ))}
         </g>
       </svg>

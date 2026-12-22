@@ -166,11 +166,13 @@ describe('Nutrition on a phone', () => {
     return j.metrics.find((m: { foodLog?: unknown[] }) => m.foodLog?.length)
   }
 
-  it('keeps the desktop act: date field and chip picker, no dock', () => {
+  // Round two (2026-12-22): the desktop is Your usual as tiles and a day
+  // strip in the same card, so the strip is there; the phone's dock is not.
+  it('keeps the desktop drawing: usual tiles and the day strip, no dock', () => {
     desktop()
     wrap(<Nutrition />)
     expect(screen.queryByRole('button', { name: 'Add food' })).toBeNull()
-    expect(screen.queryByRole('radiogroup', { name: 'Day to log' })).toBeNull()
+    expect(screen.getByRole('heading', { name: 'Your usual' })).toBeTruthy()
   })
 
   // The failure: the phone going back to a page of chips and charts. The

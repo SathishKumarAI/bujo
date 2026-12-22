@@ -1,9 +1,8 @@
 import { useState } from 'react'
-import { Check, PencilSimple, X } from '@/components/icons'
+import { Check } from '@/components/icons'
 import { Icon } from '@/components/Icon'
 import { Input } from '../ui'
 import { Button } from '../ui/button'
-import { useConfirm } from '../ConfirmDialog'
 import { prettyDay } from '../../lib/date'
 import type { LoggedFood } from '../../lib/types'
 import { VideoLink } from '../VideoLink'
@@ -12,8 +11,9 @@ import { recipeQuery } from '../../lib/video'
 /**
  * WHAT YOU LOGGED TODAY, AND EVERY WAY BACK OUT OF IT.
  *
- * WHAT THIS FILE OWNS: the day's food rows, their inline editor, and the
- * confirmation in front of a delete.
+ * WHAT THIS FILE OWNS: the day's food rows and their inline editor, which
+ * holds Delete (round two: no one-tap delete on a row; the view offers Undo
+ * for ten seconds instead of asking first).
  * WHAT IT DOES NOT OWN: the arithmetic (`withFoodEdited` / `withFoodRemoved` in
  * `lib/foods.ts`) or where the list sits.
  *
@@ -24,7 +24,7 @@ import { recipeQuery } from '../../lib/video'
  * | Ask | Before | Now |
  * |---|---|---|
  * | Edit a logged item | nothing — a wrong number cost the entry | an inline editor on the row, name and all four numbers |
- * | Delete without fear | a `×` that removed it on the first click | `useConfirm`, naming the food and the calories it takes back |
+ * | Delete without fear | a `×` that removed it on the first click | Delete inside the opened item, then Undo for ten seconds |
  * | Warn when values exceed | only when ADDING pushed the day over 5,000 | also when an EDIT does, and on a single item over 3,000 |
  * | More of the same thing | a second identical row | `−` / `×3` / `+` on the row |
  *
@@ -55,7 +55,6 @@ export function DayLog({ date, today, foods, onEdit, onRemove, onServings }: {
    */
   onServings: (entry: LoggedFood, servings: number) => void
 }) {
-  const confirm = useConfirm()
   const [editing, setEditing] = useState<string | null>(null)
 
   if (foods.length === 0) return null
@@ -73,68 +72,36 @@ export function DayLog({ date, today, foods, onEdit, onRemove, onServings }: {
                 entry={f}
                 onCancel={() => setEditing(null)}
                 onSave={async (patch) => { if (await onEdit(f, patch)) setEditing(null) }}
+                onDelete={() => { setEditing(null); onRemove(f) }}
               />
             ) : (
-              <div className="flex items-center justify-between gap-2">
-                <span className="min-w-0 truncate text-body text-fg-1" title={`${f.name} · ${f.protein} g protein · ${f.carbs} g carbs · ${f.fat} g fat`}>
-                  {f.name}
-                </span>
-                <span className="flex shrink-0 items-center gap-1.5">
-                  {/* MORE OF IT, OR LESS. `−` disappears at one serving rather
-                      than sitting there disabled: removing the last serving is
-                      a delete, and a delete asks first. */}
-                  {(f.servings ?? 1) > 1 && (
+              /* ROUND TWO ROW (2026-12-22): the name, a minus and plus stepper
+                 for servings, the calories, and one labelled Edit. Delete moved
+                 INSIDE the opened item, so nothing on the row deletes on one
+                 tap; the recipe link stays on the row (COD-479). */
+              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                <span className="min-w-0 flex-1 text-body text-fg-1">{f.name}</span>
+                <span className="flex shrink-0 items-center gap-2">
+                  <span className="inline-flex items-center rounded-pill bg-ink-2">
                     <Button
                       variant="ghost"
                       size="icon-lg"
                       aria-label={`One fewer serving of ${f.name}`}
-                      title={`One fewer serving of ${f.name}`}
+                      disabled={(f.servings ?? 1) <= 1}
                       onClick={() => onServings(f, (f.servings ?? 1) - 1)}
                     >−</Button>
-                  )}
-                  {(f.servings ?? 1) > 1 && (
-                    <span className="num text-label text-fg-1" title={`${f.servings} servings`}>×{f.servings}</span>
-                  )}
-                  <Button
-                    variant="ghost"
-                    size="icon-lg"
-                    aria-label={`One more serving of ${f.name}`}
-                    title={`One more serving of ${f.name}`}
-                    onClick={() => onServings(f, (f.servings ?? 1) + 1)}
-                  >+</Button>
-                  <span className="num text-label text-fg-2">{f.kcal} kcal</span>
-                  {/* COD-479: quiet, one icon among the row's controls. */}
+                    <span className="num min-w-[2ch] text-center text-body text-fg-1" aria-label={`${f.servings ?? 1} servings`}>{f.servings ?? 1}</span>
+                    <Button
+                      variant="ghost"
+                      size="icon-lg"
+                      aria-label={`One more serving of ${f.name}`}
+                      onClick={() => onServings(f, (f.servings ?? 1) + 1)}
+                    >+</Button>
+                  </span>
+                  <span className="num w-[8ch] text-right text-body text-fg-2">{f.kcal} kcal</span>
+                  {/* COD-479 (owner): every food row carries its own recipe link. */}
                   <VideoLink name={f.name} query={recipeQuery(f.name)} label="" quiet className="min-h-11 min-w-11 justify-center" />
-                  {/* Edit before delete, and both named: "Remove" alone would
-                      give a screen reader eleven identical controls. */}
-                  <Button
-                    variant="ghost"
-                    size="icon-lg"
-                    aria-label={`Edit ${f.name}`}
-                    title={`Edit ${f.name}`}
-                    onClick={() => setEditing(f.id)}
-                  >
-                    <Icon as={PencilSimple} size="sm" />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon-lg"
-                    aria-label={`Remove ${f.name}`}
-                    title={`Remove ${f.name}`}
-                    onClick={async () => {
-                      /* It deleted on the first click. A tap meant for the row
-                         above took the entry and its calories with it, and
-                         there was nothing to undo it with. */
-                      if (await confirm({
-                        title: `Remove ${f.name}?`,
-                        description: `${f.kcal} kcal comes back off ${date === today ? 'today' : prettyDay(date)}. You can add it again from the chips.`,
-                        confirmLabel: 'Remove it',
-                        destructive: true,
-                      })) onRemove(f)
-                    }}
-                  >
-                    <Icon as={X} size="sm" />
-                  </Button>
+                  <Button variant="secondary" size="lg" aria-label={`Edit ${f.name}`} onClick={() => setEditing(f.id)}>Edit</Button>
                 </span>
               </div>
             )}
@@ -146,10 +113,12 @@ export function DayLog({ date, today, foods, onEdit, onRemove, onServings }: {
 }
 
 /** The four numbers and the name, in the row itself. */
-export function FoodEditor({ entry, onSave, onCancel }: {
+export function FoodEditor({ entry, onSave, onCancel, onDelete }: {
   entry: LoggedFood
   onSave: (patch: Pick<LoggedFood, 'name' | 'kcal' | 'protein' | 'carbs' | 'fat'>) => void
   onCancel: () => void
+  /** Delete, inside the opened item; the caller offers Undo for ten seconds. */
+  onDelete?: () => void
 }) {
   const [d, setD] = useState({
     name: entry.name,
@@ -165,10 +134,10 @@ export function FoodEditor({ entry, onSave, onCancel }: {
         value={d.name}
         onChange={(e) => setD((c) => ({ ...c, name: e.target.value }))}
         aria-label={`Name of ${entry.name}`}
-        className="py-1"
+        className="min-h-11 py-1"
       />
       <div className="grid grid-cols-4 gap-1.5">
-        {([['kcal', 'kcal'], ['protein', 'P g'], ['carbs', 'C g'], ['fat', 'F g']] as const).map(([key, label]) => (
+        {([['kcal', 'Calories'], ['protein', 'Protein, g'], ['carbs', 'Carbs, g'], ['fat', 'Fat, g']] as const).map(([key, label]) => (
           <label key={key} className="block text-micro text-fg-2">
             {label}
             <Input
@@ -176,7 +145,7 @@ export function FoodEditor({ entry, onSave, onCancel }: {
               value={d[key]}
               onChange={(e) => setD((c) => ({ ...c, [key]: e.target.value }))}
               aria-label={`${entry.name} ${key === 'kcal' ? 'calories' : key}`}
-              className="num mt-0.5 py-1 text-right"
+              className="num mt-0.5 min-h-11 py-1 text-right"
             />
           </label>
         ))}
@@ -184,6 +153,7 @@ export function FoodEditor({ entry, onSave, onCancel }: {
       <div className="flex flex-wrap gap-2">
         <Button
           variant="secondary"
+          size="lg"
           className="press-3d inline-flex flex-1 items-center justify-center gap-1.5"
           onClick={() => onSave({
             name: d.name.trim() || entry.name,
@@ -193,8 +163,10 @@ export function FoodEditor({ entry, onSave, onCancel }: {
             fat: num(d.fat),
           })}
         ><Icon as={Check} size="sm" /> Save</Button>
-        <Button variant="ghost" onClick={onCancel}>Cancel</Button>
+        <Button variant="ghost" size="lg" onClick={onCancel}>Cancel</Button>
+        {onDelete && <Button variant="danger" size="lg" onClick={onDelete}>Delete</Button>}
       </div>
+
     </div>
   )
 }

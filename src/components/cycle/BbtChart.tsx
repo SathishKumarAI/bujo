@@ -97,15 +97,15 @@ export function BbtChart({ points, unit, label, ovulationDay, fertileFrom, ferti
             {runs('ovulation').map(([a, b], i) => (
               <ReferenceArea key={`o${i}`} x1={a} x2={b} fill={cat(FLAG_COLOR.ovulation)} fillOpacity={0.14} />
             ))}
-            <XAxis dataKey="day" stroke={cat('overlay0')} fontSize={11} />
-            <YAxis domain={['auto', 'auto']} stroke={cat('overlay0')} fontSize={11} />
+            <XAxis dataKey="day" stroke={cat('overlay0')} fontSize={13} />
+            <YAxis domain={['auto', 'auto']} stroke={cat('overlay0')} fontSize={13} />
             <Tooltip contentStyle={rechartsTooltip()} formatter={(v) => [`${v}°${unit}`, 'Temp']} />
             {line != null && (
               <ReferenceLine
                 y={line}
                 stroke={cat('teal')}
                 strokeDasharray="4 3"
-                label={{ value: 'coverline', position: 'right', fill: cat('subtext0'), fontSize: 10 }}
+                label={{ value: 'coverline', position: 'right', fill: cat('subtext0'), fontSize: 13 }}
               />
             )}
             {/* THE FERTILE WINDOW, under the line rather than over it: it is
@@ -121,7 +121,7 @@ export function BbtChart({ points, unit, label, ovulationDay, fertileFrom, ferti
                 x={ovulationDay}
                 stroke={cat('green')}
                 strokeDasharray={confidence === 'confirmed' ? undefined : '4 3'}
-                label={{ value: 'ovulation', position: 'top', fill: cat('subtext0'), fontSize: 10 }}
+                label={{ value: 'ovulation', position: 'top', fill: cat('subtext0'), fontSize: 13 }}
               />
             )}
             {/* HOLLOW for a disturbed reading. It is still plotted — hiding it

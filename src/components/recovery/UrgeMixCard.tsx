@@ -26,8 +26,8 @@ export function UrgeMixCard({ byType }: { byType: ByType }) {
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={byType} layout="vertical" margin={{ top: 4, right: 12, bottom: 0, left: 4 }}>
             <CartesianGrid stroke={cat('surface0')} horizontal={false} />
-            <XAxis type="number" allowDecimals={false} stroke={cat('overlay0')} fontSize={11} />
-            <YAxis type="category" dataKey="type" width={84} stroke={cat('overlay0')} fontSize={11} />
+            <XAxis type="number" allowDecimals={false} stroke={cat('overlay0')} fontSize={13} />
+            <YAxis type="category" dataKey="type" width={84} stroke={cat('overlay0')} fontSize={13} />
             <Tooltip contentStyle={{ background: cat('mantle'), border: `1px solid ${cat('surface0')}`, borderRadius: 8, color: onRaised('text') }} cursor={{ fill: cat('surface0') }} />
             <Bar maxBarSize={MAX_BAR} dataKey="count" radius={[0, 4, 4, 0]}>
               {byType.map((_, i) => <Cell key={i} fill={cat(URGE_COLORS[i % URGE_COLORS.length])} />)}

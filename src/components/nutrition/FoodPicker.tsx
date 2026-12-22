@@ -110,10 +110,11 @@ export function FoodPicker({ usual, mine, onAdd }: {
                 type="button"
                 onClick={() => setGroup(group === id ? null : id)}
                 aria-expanded={group === id}
-                className={`flex min-h-11 items-center justify-between gap-2 rounded-control border px-3 text-label transition-colors ${
+                /* A round chip (round two): soft section color when open. */
+                className={`flex min-h-11 items-center justify-between gap-2 rounded-pill px-4 text-body transition-colors ${
                   group === id
-                    ? 'border-line-strong bg-ink-3 text-fg-1'
-                    : 'border-line bg-ink-2 text-fg-2 hover:border-line-strong hover:text-fg-1'
+                    ? 'bg-sec-soft font-semibold text-sec-text'
+                    : 'bg-ink-2 text-fg-1 hover:bg-sec-soft hover:text-sec-text'
                 }`}
               >
                 {label}
