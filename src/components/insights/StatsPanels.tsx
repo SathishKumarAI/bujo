@@ -1,5 +1,6 @@
 import { useDevice } from '../shell/device'
-import { ArrowsOut, CaretLeft, CaretRight, X } from '@/components/icons'
+import { useNav } from '../shell/nav'
+import { X } from '@/components/icons'
 import { Icon } from '@/components/Icon'
 import {
   Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, PolarAngleAxis, PolarGrid,
@@ -10,7 +11,8 @@ import { useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useJournal } from '../../store'
 import { SPAN_2 } from '../shell/CardGrid'
-import { Card, Empty, Segmented } from '../ui'
+import { Card, Empty } from '../ui'
+import { Seg } from '../ui/seg'
 import { Button } from '../ui/button'
 import { Heatmap } from '../Heatmap'
 import { AchievementsCard } from '../AchievementsCard'
@@ -71,7 +73,10 @@ export function useStatsCards(): StatsCards {
   const { data } = useJournal()
   // Built here, outside `FlatCards`, so the phone is asked directly (COD-590).
   const phone = useDevice() === 'mobile'
-  const [ym, setYm] = useState(ymOf(todayISO()))
+  // This month only: the month stepper merged into Plan, Month (round two:
+  // "Mood calendar buttons, Merge, Plan, Month"), linked from the card.
+  const ym = ymOf(todayISO())
+  const nav = useNav()
   const [heatWeeks, setHeatWeeks] = useState(26)
   // Merged mood view: one card toggles between the month calendar and the
   // year-in-pixels grid (same daily-mood tint, two zoom levels).
@@ -89,11 +94,6 @@ export function useStatsCards(): StatsCards {
   const hasSleep = debt.some((d) => d.sleep != null)
   const peakDebt = debt.reduce((m, d) => Math.max(m, d.debt), 0)
   const focusSleep = focusSleepCorrelation(data)
-
-  function shift(d: number) {
-    const [y, m] = ym.split('-').map(Number)
-    setYm(ymOf(new Date(y, m - 1 + d, 1)))
-  }
 
   /**
    * Mood tint, as **hex** rather than `hsl()`.
@@ -219,7 +219,7 @@ export function useStatsCards(): StatsCards {
 
 
   const cards: StatsCards['cards'] = {
-    activity: (<Card band className={heatWeeks === 52 ? SPAN_2 : undefined} title="Activity" subtitle="Every day you showed up" enlargeable right={<Segmented value={heatWeeks} onChange={setHeatWeeks} options={[{ value: 13, label: '3mo' }, { value: 26, label: '6mo' }, { value: 52, label: '1yr' }]} />}>
+    activity: (<Card band className={heatWeeks === 52 ? SPAN_2 : undefined} title="Activity" subtitle="Every day you showed up" enlargeable right={<Seg label="Activity range" value={heatWeeks} onChange={(v) => { if (v != null) setHeatWeeks(v) }} options={[{ value: 13, label: '3 months' }, { value: 26, label: '6 months' }, { value: 52, label: '1 year' }]} />}>
   <Heatmap cols={heat} />
 </Card>),
     pace: <PaceCard />,
@@ -285,18 +285,18 @@ export function useStatsCards(): StatsCards {
 <Card band
   enlargeable={false}
   title="Mood calendar"
-  subtitle={`Each day tinted by your mood (0–10)${lapses.size > 0 ? ' · a ring marks a logged lapse' : ''}${phone ? '' : ', tap ⛶ to enlarge'}`}
+  subtitle={`Each day tinted by your mood (0 to 10)${lapses.size > 0 ? '; a ring marks a logged lapse' : ''}`}
   right={
     /* Five controls do not fit a 390px row, and `Card` can only cap the
        width of the slot — it cannot wrap a cluster whose markup it does
        not own. Without `flex-wrap` here this one overflowed *left*, to
        x=-38. Same fix as the Trackers toolbar. */
     <div className="flex flex-wrap justify-end gap-1">
-      <Segmented value={moodView} onChange={setMoodView} options={[{ value: 'calendar', label: 'Calendar' }, { value: 'pixels', label: 'Year' }]} />
-      <Button variant="secondary" onClick={() => shift(-1)} aria-label="Previous month" className="press-3d">{phone ? <Icon as={CaretLeft} size="sm" /> : '←'}</Button>
-      <Button variant="secondary" onClick={() => setYm(ymOf(todayISO()))} className="press-3d">This month</Button>
-      <Button variant="secondary" onClick={() => shift(1)} aria-label="Next month" className="press-3d">{phone ? <Icon as={CaretRight} size="sm" /> : '→'}</Button>
-      <Button variant="secondary" onClick={() => setEnlarged('mood')} aria-label="Enlarge mood calendar" title="Enlarge" className="press-3d"><Icon as={ArrowsOut} size="sm" /></Button>
+      <Seg label="Mood view" value={moodView} onChange={(v) => { if (v) setMoodView(v) }} options={[{ value: 'calendar', label: 'Month' }, { value: 'pixels', label: 'Year' }]} />
+      {/* Labelled, not a ⛶ glyph; other months live on Plan, Month (a
+          desktop page, so a phone keeps this month only). */}
+      <Button variant="secondary" onClick={() => setEnlarged('mood')} className="min-h-11">Full size</Button>
+      {!phone && <Button variant="ghost" onClick={() => nav('monthly')} className="min-h-11 text-sec-text">Other months</Button>}
     </div>
   }
 >
@@ -317,7 +317,7 @@ export function useStatsCards(): StatsCards {
   {moodCalGrid(false)}
   {/* The scale key — colour here IS the value — plus the ring, which is a
       second variable on the same cells and therefore needs saying. */}
-  <div className="mt-3 flex flex-wrap items-center justify-center gap-x-2 gap-y-1.5 text-micro text-fg-2">
+  <div className="mt-3 flex flex-wrap items-center justify-center gap-x-2 gap-y-1.5 text-label text-fg-2">
     <span>low</span>
     {[0, 2, 4, 6, 8, 10].map((m) => <span key={m} className="h-3 w-5 rounded-sm" style={{ background: moodColor(m) }} />)}
     <span>great</span>
@@ -333,8 +333,8 @@ export function useStatsCards(): StatsCards {
 <Card band title="Year in pixels" subtitle={`${ym.slice(0, 4)}, one square per day, tinted by mood${lapses.size > 0 ? ' · outlined where a lapse was logged' : ''}`} enlargeable={false}
   right={
     <div className="flex flex-wrap justify-end gap-1">
-      <Segmented value={moodView} onChange={setMoodView} options={[{ value: 'calendar', label: 'Calendar' }, { value: 'pixels', label: 'Year' }]} />
-      <Button variant="secondary" onClick={() => setEnlarged('year')} aria-label="Enlarge year in pixels" title="Enlarge" className="press-3d"><Icon as={ArrowsOut} size="sm" /></Button>
+      <Seg label="Mood view" value={moodView} onChange={(v) => { if (v) setMoodView(v) }} options={[{ value: 'calendar', label: 'Month' }, { value: 'pixels', label: 'Year' }]} />
+      <Button variant="secondary" onClick={() => setEnlarged('year')} className="min-h-11">Full size</Button>
     </div>
   }>
   {yearPixels(false)}

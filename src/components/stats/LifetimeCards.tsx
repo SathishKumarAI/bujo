@@ -75,7 +75,7 @@ export function LifetimeCards() {
             <ul className="grid grid-cols-2 gap-1 text-body">
               {months.map((ym) => (
                 <li key={ym}>
-                  <button onClick={() => { setMonth(ym); nav('monthly') }} className="inline-flex w-full items-center gap-1.5 rounded px-1.5 py-0.5 text-left text-fg-1 hover:bg-ink-2 hover:text-fg-1">
+                  <button onClick={() => { setMonth(ym); nav('monthly') }} className="inline-flex min-h-11 w-full items-center gap-1.5 rounded-control px-1.5 text-left text-fg-1 hover:bg-ink-2 hover:text-fg-1">
                     <AppIcon as={BookOpen} size="sm" style={{ color: onRaised('overlay1') }} /> {prettyMonth(ym)}
                   </button>
                 </li>

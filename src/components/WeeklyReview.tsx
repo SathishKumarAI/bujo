@@ -16,11 +16,15 @@ import { Button } from './ui/button'
  * Collapsed by default so it doesn't crowd Insights until you want to sit down
  * for a review.
  */
-export function WeeklyReview({ bare = false }: { bare?: boolean } = {}) {
+/**
+ * The three steps as a card. Insights' header holds the "Start weekly review"
+ * button (round two redesign), opens this card, and passes `onClose` so a
+ * saved reflection closes it again.
+ */
+export function WeeklyReview({ onClose }: { onClose?: () => void } = {}) {
   const { data, addEntry } = useJournal()
   const navigate = useNav()
   const today = todayISO()
-  const [open, setOpen] = useState(false)
   const [reflection, setReflection] = useState('')
 
   const week = weekCoverage(data, today, 7)
@@ -36,7 +40,7 @@ export function WeeklyReview({ bare = false }: { bare?: boolean } = {}) {
     if (!t) return
     addEntry(today, `n ${t} #review`)
     setReflection('')
-    setOpen(false)
+    onClose?.()
     // The reflection lands in today's log, which is a different view — without
     // this the form just empties and nothing tells you it saved (and a screen
     // reader gets no announcement at all).
@@ -48,31 +52,32 @@ export function WeeklyReview({ bare = false }: { bare?: boolean } = {}) {
       <div className="space-y-4">
         {/* Step 1 · migrate */}
         <div>
-          <p className="mb-1 text-label font-medium tracking-wide text-fg-2 uppercase">1. Clear the backlog</p>
+          <p className="mb-1 text-label font-medium text-fg-2">1. Clear the backlog</p>
           {overdue === 0
-            ? <p className="text-body text-green">Nothing overdue, clean slate. 🎉</p>
-            : <p className="text-body text-fg-1">{overdue} overdue task{overdue === 1 ? '' : 's'} waiting. <button onClick={() => navigate('plan')} className="text-mauve hover:underline">Migrate them →</button></p>}
+            ? <p className="text-body text-fg-1">Nothing overdue. A clean slate.</p>
+            : <p className="text-body text-fg-1">{overdue} overdue task{overdue === 1 ? '' : 's'} waiting. <button onClick={() => navigate('plan')} className="min-h-11 font-medium text-sec-text underline underline-offset-2">Sort them in Plan</button></p>}
         </div>
 
         {/* Step 2 · review */}
         <div className="border-t border-line pt-3">
-          <p className="mb-2 text-label font-medium tracking-wide text-fg-2 uppercase">2. How the week went</p>
+          <p className="mb-2 text-label font-medium text-fg-2">2. How the week went</p>
           <div className="mb-2 flex gap-1.5">
             {week.map((d) => (
               <div key={d.date} className="flex flex-1 flex-col items-center gap-1" title={`${prettyDay(d.date)}: ${Math.round(d.score * 100)}%`}>
                 <div className="h-6 w-full rounded" style={{ background: d.score >= 0.99 ? cat('green') : d.score >= 0.5 ? cat('yellow') : d.score > 0 ? cat('peach') : cat('surface1') }} />
-                <span className="text-micro text-fg-2">{d.date.slice(8)}</span>
+                <span className="text-label text-fg-2">{d.date.slice(8)}</span>
+                <span className="num text-label text-fg-1">{Math.round(d.score * 100)}%</span>
               </div>
             ))}
           </div>
           {topMissed.length > 0
-            ? <p className="text-label text-fg-2"><span className="text-peach">Most missed:</span> {topMissed.map(([n, c]) => `${n} (${c}×)`).join(', ')}</p>
-            : <p className="text-label text-green">No habits missed this week.</p>}
+            ? <p className="text-label text-fg-2"><span className="font-medium text-fg-1">Most missed:</span> {topMissed.map(([n, c]) => `${n} (${c}×)`).join(', ')}</p>
+            : <p className="text-label text-fg-1">No habits missed this week.</p>}
         </div>
 
         {/* Step 3 · reflect */}
         <div className="border-t border-line pt-3">
-          <p className="mb-2 text-label font-medium tracking-wide text-fg-2 uppercase">3. Reflect</p>
+          <p className="mb-2 text-label font-medium text-fg-2">3. Reflect</p>
           <Textarea value={reflection} onChange={(e) => setReflection(e.target.value)} placeholder="What went well? What will you change next week?" rows={3} />
           <div className="mt-2 flex justify-end">
             <Button variant="secondary" onClick={saveReflection} className="press-3d min-h-11">Save reflection</Button>
@@ -81,29 +86,10 @@ export function WeeklyReview({ bare = false }: { bare?: boolean } = {}) {
       </div>
   )
 
-  // Bare: only the three steps, as a card. Insights' desktop header holds the
-  // "Start weekly review" button (round two redesign), so the page draws this
-  // card when that button opens it, and the trigger is not drawn twice.
-  if (bare) {
-    return (
-      <Card band hideInfo title={<span className="inline-flex items-center gap-2"><Icon as={ClipboardText} size="md" className="text-sec-text" /> Weekly review</span>}>
-        <p className="mb-3 text-label text-fg-2">Last 7 days, <span className="num text-fg-1">{score}%</span> covered</p>
-        {steps}
-      </Card>
-    )
-  }
-
   return (
-    <Card band
-      title={<span className="inline-flex items-center gap-2"><Icon as={ClipboardText} size="md" className="text-mauve" /> Weekly review</span>}
-      subtitle={`Last 7 days, ${score}% covered`}
-      right={<Button variant="secondary" onClick={() => setOpen((o) => !o)} className="press-3d min-h-11">{open ? 'Close' : 'Start review'}</Button>}
-    >
-      {!open ? (
-        <p className="text-body text-fg-2">A 1-minute Sunday ritual: clear overdue tasks, see what slipped, and write one reflection.</p>
-      ) : (
-        steps
-      )}
+    <Card band hideInfo title={<span className="inline-flex items-center gap-2"><Icon as={ClipboardText} size="md" className="text-sec-text" /> Weekly review</span>}>
+      <p className="mb-3 text-label text-fg-2">Last 7 days, <span className="num text-fg-1">{score}%</span> covered</p>
+      {steps}
     </Card>
   )
 }

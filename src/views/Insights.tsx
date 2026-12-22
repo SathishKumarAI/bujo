@@ -128,16 +128,12 @@ export function Insights({ tab = 'overview' }: { tab?: Domain }) {
   return (
     /* Cards, not folds, on a phone: no ⓘ, subtitles drawn (COD-590). */
     <FlatCards.Provider value={phone}>
-    {!phone && <PageHeaderSlot status={status} action={review} />}
+    {/* In the colored header from 48rem up, inline above the cards below. */}
+    <PageHeaderSlot status={status} action={review} />
     <PageLayout
       tier={1440}
       stacked
-      zone2={phone ? (
-        <div className="grid gap-4">
-          <p className="text-body text-fg-2">{status}</p>
-          <WeeklyReview />
-        </div>
-      ) : reviewing ? <WeeklyReview bare /> : undefined}
+      zone2={reviewing ? <WeeklyReview onClose={() => setReviewing(false)} /> : undefined}
       zone3={
         /* `@container/page` on this wrapper: the grids below query it, and an
            element cannot query itself. */
