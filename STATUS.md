@@ -1,16 +1,26 @@
 # STATUS
 
-**Stopped:** 2026-12-22, phase 2 of the cadence redesign, step 1 of 9 (the
-brief's "Order of work", `redesign-prompt.md` section 7). Owner said "start
-phase 2". Step 1 is the `cadence` theme (COD-696): the round two colors,
-Figtree, 20/12px corners, a 13px floor, and section colors for all eight
-themes in `src/styles/sections.css`. New journals start on it; existing ones
-keep their theme (pick Cadence in Settings, Appearance to see it).
-**Next:** step 2, the shared parts: a FILLED main button in `sec-fill`,
-field, tile, chip, stepper, switch, list row, progress ring, tabs, page
-header. Then step 3, the top bar that replaces `SideRail`.
-Open in step 1: Recharts axis ticks are 11px (set in chart code, 17 on
-Insights); fix them in the Insights page step.
+**Stopped:** 2026-12-22, phase 2 of the cadence redesign (owner: "start
+phase 2"), steps 1 to 3a of the brief's order of work
+(`redesign-prompt.md` section 7):
+- #608 merged: the `cadence` theme (round two colors, Figtree, 20/12px
+  corners, 13px floor) and section colors in all 8 themes
+  (`src/styles/sections.css`). Default for new journals only.
+- #609: solid section-color main button, soft second buttons, every theme.
+- #610: `SectionBar` top bar replaces `SideRail`; colored `PageHeader` with
+  the tabs. Stacked on #609.
+
+**Next:** step 3b, the Body regroup: tabs Train, Nutrition, Recovery,
+Cycle; the row of training buttons (Hypertrophy, Trainer, Strength,
+Pull-ups, Home workout, Cardio, Pickleball, last choice remembered);
+Challenges into Plan; Coaching one link from Pickleball; Insights' six
+categories as tabs. Old `?view=` addresses must keep working.
+
+Open: Recharts axis ticks are 11px (17 on Insights), fix in the Insights
+step. The unrendered rail files (`SideRail`, `RailToggle`, `railGestures`,
+`RailTimer`, `SyncPill` if unused) wait for the owner's OK to delete.
+Trap: gate desktop chrome on CSS `md`, never `useDevice()`: a touch tablet
+at 768 to 1023px is "mobile" there while `PhoneTopBar` is `md:hidden`.
 
 **Stopped:** 2026-12-22, phase 1 of the cadence redesign handoff
 (`docs/cadence-redesign.zip`, untracked, 12 MB; its `START-HERE.md` is the
