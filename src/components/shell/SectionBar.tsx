@@ -11,7 +11,7 @@ import type { ViewId } from './viewChrome'
  * THE DESKTOP TOP BAR (round two redesign, step 3, 2026-12-22).
  *
  * Owns: the one row of navigation from `md` up. The word Cadence, the five
- * sections (`SectionNav horizontal`), Search or add, Settings, and the corner
+ * sections (`SectionNav`), Search or add, Settings, and the corner
  * menu. Does NOT own the page's title or tabs (`PageHeader`), or the phone
  * header (`PhoneTopBar`, unchanged).
  *
@@ -38,7 +38,7 @@ export function SectionBar({
     <header className="app-header sticky top-0 z-30 hidden h-16 items-center gap-4 border-b border-line bg-card px-6 md:flex">
       <span className="shrink-0 text-title font-bold tracking-tight text-fg-1">Cadence</span>
       <div className="flex min-w-0 flex-1 justify-center">
-        <SectionNav view={view} gates={gates} onNavigate={onNavigate} horizontal />
+        <SectionNav view={view} gates={gates} onNavigate={onNavigate} />
       </div>
       <div className="flex shrink-0 items-center gap-2">
         <Button variant="secondary" onClick={onCommand} title="Search or add (Ctrl+K, or n)">

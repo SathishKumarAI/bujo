@@ -27,7 +27,6 @@ The header's individual controls live one level down in
 | The shared day/month cursor and URL sync | `cursor.tsx` |
 | `useNav()` — let a view switch views | `nav.tsx` |
 | `useDevice()` — mobile vs desktop, by width *and* pointer | `device.tsx` |
-| The week strip and streak in the header | `WeekStrip.tsx` |
 | Account status, sign in/out | `AccountMenu.tsx` |
 | Year/month jump popover behind the date label | `DateJumpPicker.tsx` |
 

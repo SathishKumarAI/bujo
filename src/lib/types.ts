@@ -1019,7 +1019,10 @@ export interface Settings {
   layout?: 'focused' | 'classic'
 
   /**
-   * Desktop only: `SideRail` is collapsed away and `<main>` takes the width.
+   * UNREAD since 2026-12-22: the rail it hid is gone (round two top bar).
+   * Kept so the saved format does not change.
+   *
+   * Was: desktop only, `SideRail` is collapsed away and `<main>` takes the width.
    *
    * **A choice the reader makes and that stays made** — which is what
    * separates it from the `collapsed` / `sidebarAutoHide` / hover-reveal /

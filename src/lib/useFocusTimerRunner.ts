@@ -6,7 +6,8 @@ import { useFocusTimer, secondsLeft, isRunning, advance } from './focusTimer'
 /**
  * The timer's one completion handler, mounted once in the shell.
  *
- * Kept out of the views on purpose. Both `RailTimer` and the Focus page's ring
+ * Kept out of the views on purpose. The rail's `RailTimer` (deleted 2026-12-22)
+ * and the Focus page's ring both
  * render the same store, so if either of them handled "the phase ended" the
  * work block would be logged twice whenever both were on screen — which is
  * exactly the case this feature creates. One owner, in the shell, which is the

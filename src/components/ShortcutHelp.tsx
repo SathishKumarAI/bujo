@@ -1,5 +1,7 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from './ui/dialog'
 import { Kbd } from './Kbd'
+import { EXTRA_JUMPS, SECTIONS } from './shell/sections'
+import { VIEW_CHROME } from './shell/viewChrome'
 
 const MOD = navigator.platform.toLowerCase().includes('mac') ? '⌘' : 'Ctrl'
 
@@ -16,16 +18,13 @@ const GROUPS: { title: string; items: { keys: string[]; desc: string }[] }[] = [
     ],
   },
   {
+    // Built from the same tables `AppShell`'s `g` chords are, so the sheet
+    // cannot list a key that goes nowhere. It did: `g s` for Stats, with Body
+    // and Mind missing (round two brief, "Keyboard shortcuts list").
     title: 'Go to',
     items: [
-      { keys: ['g', 't'], desc: 'Today' },
-      { keys: ['g', 'p'], desc: 'Plan' },
-      { keys: ['g', 'h'], desc: 'Trackers (habits)' },
-      { keys: ['g', 'f'], desc: 'Fitness' },
-      { keys: ['g', 'c'], desc: 'Collections' },
-      { keys: ['g', 'i'], desc: 'Insights' },
-      { keys: ['g', 's'], desc: 'Stats' },
-      { keys: ['g', ','], desc: 'Settings' },
+      ...SECTIONS.map((s) => ({ keys: ['g', s.jump], desc: s.label })),
+      ...Object.entries(EXTRA_JUMPS).map(([k, v]) => ({ keys: ['g', k], desc: VIEW_CHROME[v].title })),
     ],
   },
 ]
