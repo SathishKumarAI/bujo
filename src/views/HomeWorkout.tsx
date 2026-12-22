@@ -1,13 +1,20 @@
 import { useMemo, useState } from 'react'
 import { useJournal } from '../store'
-import { PageLayout, StatBar, ActStrip, useActColumn } from '../components/page'
+import { PageLayout, ActStrip, useActColumn } from '../components/page'
 import { ProgressionNudge, Review, SessionCard, type SessionItem } from '../components/homeworkout'
+import { RoutineTiles } from '../components/homeworkout/RoutineTiles'
+import { HW_PANELS, HW_PANEL_KEY } from '../components/homeworkout/panels'
 import { SessionPhone } from '../components/homeworkout/SessionPhone'
+import { Card } from '../components/ui'
+import { Button } from '../components/ui/button'
+import { PageHeaderSlot } from '../components/shell/PageHeaderSlot'
 import { dayDiff, prettyDay, todayISO } from '../lib/date'
-import { homeSetRows, type HomeExercise } from '../lib/homeExercises'
+import { exerciseById, homeSetRows, HOME_EXERCISES, type HomeExercise } from '../lib/homeExercises'
+import { HOME_ROUTINES } from '../lib/homeProgramming'
 import { readyToProgress } from '../lib/homeProgress'
 import { notify } from '../lib/notify'
 import { useCappedList } from '../lib/useCappedList'
+import { useStickyState } from '../lib/useStickyState'
 import { useDevice } from '../components/shell/device'
 import { DayStrip } from '../components/ui/dayStrip'
 
@@ -15,29 +22,24 @@ import { DayStrip } from '../components/ui/dayStrip'
  * HOME WORKOUT · an 83-movement training library, and the place a home session
  * is recorded.
  *
- * On the three-zone contract (`docs/PAGE-SHAPE.md`):
- * - ORIENT · what you have done this week against the public-health floor, and
- *   what is in the session you are building. Facts that change the next thirty
- *   seconds; totals-all-time belong in zone 3 and are there.
- * - ACT    · build the session and log it. One primary button.
- * - REVIEW · one bar, five panels: History, Movements, How to train, Equipment,
- *   Sources. It was four peer sections, the last of which carried a rail of its
- *   own twelve rows — see `components/homeworkout/Review.tsx` for why two
- *   navigations on one page is the fault and where the other nine rows went.
+ * Desktop, round two redesign ("start a workout with little equipment"):
+ * - HEADER · days this week against the guideline of 2, and Start full body
+ *   while the session is empty.
+ * - TOP    · `RoutineTiles`: every routine as a large tile, full names.
+ * - LEFT   · today's session (the list a tile or an Add filled) and Ready to
+ *   progress, two rows.
+ * - RIGHT  · Recent: the last two sessions, and Guides.
+ * - GUIDES · the existing five-panel bar (History, Movements, How to train,
+ *   Equipment, Sources) opens in place under the page; "See calendar and
+ *   history" and "Make your own" open it on History and Movements.
  *
- * It was a flat three-card `CardGrid` on the legacy `shell/Page`: a session
- * builder, a history list and a catalogue, all peers, with the catalogue — the
- * widest and least urgent of the three — spanning the row. Nothing was broken;
- * the page just had no shape, which is the fault `PAGE-SHAPE.md` was written
- * about.
+ * The phone is unchanged: the three-zone layout with `SessionPhone`, a log
+ * strip and the review as sheets (`components/homeworkout/Review.tsx`).
  *
  * A session is stored as a plain `Workout` with `activity: 'homeWorkout'`, so
  * the CSV export, achievements and search read it without knowing this page
- * exists. The *analytics* did not: this docstring used to claim they already
- * read it, and they did not, because the session carried only free-text `sets`
- * lines and `fitness.parseSet` cannot read one without an `@ <weight>`. It now
- * writes `setRows` through `homeSetRows` as well — see that helper for why one
- * row per set and why zero load.
+ * exists. It writes `setRows` through `homeSetRows` as well, so the analytics
+ * read it too — see that helper for why one row per set and why zero load.
  *
  * The library, the manual and the programming live in `lib/homeExercises.ts`,
  * `lib/homeManual.ts` and `lib/homeProgramming.ts`; **this view imports them and
@@ -51,20 +53,13 @@ export function HomeWorkout() {
   const [dur, setDur] = useState('')
   const [notes, setNotes] = useState('')
   const [date, setDate] = useState(today)
-  /* The act column's fold lives HERE, not in the card: shut, the page grid
-     turns the act into a 40px rail and hands its width to the review. Default
-     open — `npm run a11y` walks the rendered page, so a panel that ships
-     collapsed is one the gate never scans (COD-93). */
-  /* `useActColumn`, not a bare `useStickyState`.
-     The two are the same line until you reach a phone. The hook adds the one
-     rule a hand-rolled copy cannot have: **shut by default when the page
-     STACKS**, which it learns from the shell through `onSplitChange` because
-     the split is a container query on the 900px shell and no viewport test can
-     answer it. Without it this page opened its form on a phone and put the
-     record below it — measured at 390 before this change: the act column was
-     **752px**, against the 41px strip every page using the hook collapses to.
-     `useActColumn`'s own docstring carries the three measurements that decided
-     the default. */
+  const [routine, setRoutine] = useState<string | null>(null)
+  const [guides, setGuides] = useState(false)
+  // The same sticky key `Review` reads, so a link here opens it on a panel.
+  const [, setPanel] = useStickyState<string>(HW_PANEL_KEY, 'history', HW_PANELS.map((p) => p.id))
+  /* The phone's act column fold (`useActColumn`: shut by default when the
+     page STACKS; its docstring carries the measurements). The desktop has no
+     act column to fold since the round two redesign. */
   const logCol = useActColumn('homeworkout')
   const phone = useDevice() === 'mobile'
 
@@ -98,6 +93,17 @@ export function HomeWorkout() {
     setItems((cur) => (cur.some((i) => i.id === ex.id) ? cur : [...cur, { id: ex.id, name: ex.name, reps: ex.reps }]))
   }
 
+  /** A routine replaces the list. Ids from `lib/homeProgramming.ts`, reps from the library. */
+  function loadRoutine(id: string) {
+    const r = HOME_ROUTINES.find((x) => x.id === id)
+    if (!r) return
+    setRoutine(id)
+    setItems(r.items.flatMap((exId) => {
+      const ex = exerciseById(exId)
+      return ex ? [{ id: ex.id, name: ex.name, reps: ex.reps }] : []
+    }))
+  }
+
   /** `sel`: the phone logs only the exercises you ticked, when you ticked any. */
   function logSession(sel: SessionItem[] = items) {
     if (sel.length === 0) { notify.info('Nothing in this session', 'Pick a routine, or tap Add on an exercise.'); return false }
@@ -106,24 +112,22 @@ export function HomeWorkout() {
       activity: 'homeWorkout',
       durationMin: dur ? Number(dur) : undefined,
       sets: sel.map((i) => `${i.name} ${i.reps}`),
-      /* The strings stay exactly as they were — the history list below renders
-         them verbatim and three counters on this page read `sets.length` as an
-         exercise count, so expanding them into one line per set would silently
-         relabel "exercises" as "sets". `setRows` is the structured path every
-         analytic in `lib/fitness.ts` prefers, and this logger was the only one
-         in the app writing neither it nor a weight-bearing line. */
+      /* The strings stay exactly as they were — the history list renders them
+         verbatim and three counters read `sets.length` as an exercise count,
+         so expanding them into one line per set would silently relabel
+         "exercises" as "sets". `setRows` is the structured path every
+         analytic in `lib/fitness.ts` prefers. */
       setRows: homeSetRows(sel),
       notes: notes.trim(),
     })
     // The day stays picked: the strip always shows it, so a second session
     // caught up for the same missed day does not silently jump to today.
-    setItems([]); setDur(''); setNotes('')
+    setItems([]); setDur(''); setNotes(''); setRoutine(null)
   }
 
   /* THE DAY TO LOG (COD-558): the shared strip, bound to the date the log
-     writes. On a phone it portals into the top bar, so it is drawn even when
-     the act is shut; on a desktop it heads the open act column. The mark is
-     that day's exercise count. */
+     writes. On a phone it portals into the top bar. The mark is that day's
+     exercise count. */
   const strip = (
     <DayStrip value={date} onChange={setDate} today={today} label="Day to log"
       mark={(d) => {
@@ -132,73 +136,120 @@ export function HomeWorkout() {
       }} />
   )
 
+  const review = (
+    <Review sessions={sessions} history={history} heat={heat} totalExercises={totalExercises}
+      onAdd={add} onRemove={removeWorkout} onEdit={updateWorkout} />
+  )
+
+  if (phone) {
+    return (
+      <PageLayout
+        tier={1180}
+        /* One line on a phone: the last session. No week (owner, 2026-11-13:
+           "I don't want to see week"). */
+        zone1={last ? <p className="px-1 text-label text-fg-2">Last workout {prettyDay(last.date)}</p> : undefined}
+        onSplitChange={logCol.onSplitChange}
+        actShut={logCol.shut}
+        zone2={logCol.shut ? (
+          <>
+            {strip}
+            <ActStrip
+              label="Today’s session"
+              summary={items.length ? `${items.length} exercise${items.length === 1 ? '' : 's'} ready to log` : 'Empty'}
+              onOpen={logCol.open}
+            />
+          </>
+        ) : (
+          <>
+            {strip}
+            <SessionPhone
+              items={items}
+              onReps={(id, reps) => setItems((cur) => cur.map((i) => (i.id === id ? { ...i, reps } : i)))}
+              onDrop={(id) => setItems((cur) => cur.filter((i) => i.id !== id))}
+              onLoadRoutine={setItems}
+              dur={dur} onDur={setDur}
+              notes={notes} onNotes={setNotes}
+              onLog={logSession}
+            />
+            {/* The session first (COD-468). The nudges are a suggestion; the
+                session is the act. */}
+            <ProgressionNudge rows={progress} onAdd={add} />
+          </>
+        )}
+        zone3={review}
+      />
+    )
+  }
+
+  function openGuides(panel?: string) {
+    if (panel) setPanel(panel)
+    setGuides(true)
+    requestAnimationFrame(() => document.getElementById('home-guides')?.scrollIntoView({ block: 'start' }))
+  }
+
   return (
-    <PageLayout
-      tier={1180}
-      zone1={phone ? (
-        /* One line on a phone: the last session. No week (owner,
-           2026-11-13: "I don't want to see week"); the desktop keeps it. */
-        last ? <p className="px-1 text-label text-fg-2">Last workout {prettyDay(last.date)}</p> : undefined
-      ) : <StatBar facts={[
-        { label: 'Trained this week', value: `${weekDays} day${weekDays === 1 ? '' : 's'}` },
-        { label: 'Guideline', value: weekDays >= 2 ? 'Met — 2+ days' : `${2 - weekDays} more to reach 2`, prose: true },
-        { label: 'In this session', value: items.length ? `${items.length} exercise${items.length === 1 ? '' : 's'}` : 'Empty', prose: true },
-        { label: 'Last session', value: last ? `${last.sets.length} exercises · ${prettyDay(last.date)}` : 'None yet', prose: true },
-      ]} />}
-      onSplitChange={logCol.onSplitChange}
-      actShut={logCol.shut}
-      zone2={logCol.shut ? (
-        <>
-        {phone && strip}
-        <ActStrip
-          label="Today’s session"
-          summary={items.length ? `${items.length} exercise${items.length === 1 ? '' : 's'} ready to log` : 'Empty'}
-          onOpen={logCol.open}
-        />
-        </>
-      ) : (
-        <>
-        {/* On a desktop the column stacks its cards flush; the strip is not a
-            card, so it gets 12px before the one below it. On a phone it
-            portals into the bar, and a wrapper would be an empty box. */}
-        {phone ? strip : <div className="pb-3">{strip}</div>}
-        {phone ? (
-          <SessionPhone
-            items={items}
-            onReps={(id, reps) => setItems((cur) => cur.map((i) => (i.id === id ? { ...i, reps } : i)))}
-            onDrop={(id) => setItems((cur) => cur.filter((i) => i.id !== id))}
-            onLoadRoutine={setItems}
-            dur={dur} onDur={setDur}
-            notes={notes} onNotes={setNotes}
-            onLog={logSession}
-          />
-        ) : <SessionCard
-          items={items}
-          onReps={(id, reps) => setItems((cur) => cur.map((i) => (i.id === id ? { ...i, reps } : i)))}
-          onDrop={(id) => setItems((cur) => cur.filter((i) => i.id !== id))}
-          onLoadRoutine={setItems}
-          dur={dur} onDur={setDur}
-          notes={notes} onNotes={setNotes}
-          onLog={() => logSession()}
-          onShut={logCol.close}
-        />}
-        {/* The session first on both (COD-468 on a phone; COD-593 on a
-            desktop, where the nudges put the builder below the fold at 900px
-            tall). The nudges are a suggestion; the session is the act. */}
-        <ProgressionNudge rows={progress} onAdd={add} />
-        </>
+    <>
+      <PageHeaderSlot
+        status={`${weekDays} ${weekDays === 1 ? 'day' : 'days'} this week. The guideline is 2.`}
+        action={items.length === 0 && <Button onClick={() => loadRoutine('fullbody')}>Start full body</Button>}
+      />
+      <PageLayout
+        tier={1180}
+        zone1={<RoutineTiles value={routine} onPick={loadRoutine} onBrowse={() => openGuides('movements')} count={HOME_EXERCISES.length} />}
+        zone2={
+          <div className="flex flex-col gap-5">
+            <Card hideInfo title="Recent" right={<span className="text-body text-fg-2">{sessions.length} {sessions.length === 1 ? 'session' : 'sessions'}</span>}>
+              {sessions.length === 0
+                ? <p className="text-body text-fg-2">Your sessions show here. Pick a routine to start one.</p>
+                : (
+                  <ul className="divide-y divide-line">
+                    {sessions.slice(0, 2).map((s) => (
+                      <li key={s.id} className="flex flex-wrap justify-between gap-x-4 py-2.5 text-body">
+                        <span className="text-fg-1">{prettyDay(s.date)}</span>
+                        <span className="text-fg-2">
+                          {s.sets.length} {s.sets.length === 1 ? 'exercise' : 'exercises'}{s.durationMin != null && `, ${s.durationMin} min`}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              <button type="button" onClick={() => openGuides('history')}
+                className="mt-2 min-h-11 text-body font-semibold text-sec-text underline-offset-2 hover:underline">
+                See calendar and history
+              </button>
+            </Card>
+            <Card hideInfo title="Guides">
+              <p className="text-body text-fg-2">Every movement, how to train, equipment and sources.</p>
+              <button type="button" aria-expanded={guides} aria-controls="home-guides" onClick={() => (guides ? setGuides(false) : openGuides())}
+                className="mt-2 min-h-11 text-body font-semibold text-sec-text underline-offset-2 hover:underline">
+                {guides ? 'Close guides' : 'Open guides'}
+              </button>
+            </Card>
+          </div>
+        }
+        zone3={
+          <div className="flex flex-col gap-5">
+            <div>
+              <div className="pb-3">{strip}</div>
+              <SessionCard
+                items={items}
+                routine={routine}
+                onReps={(id, reps) => setItems((cur) => cur.map((i) => (i.id === id ? { ...i, reps } : i)))}
+                onDrop={(id) => setItems((cur) => cur.filter((i) => i.id !== id))}
+                dur={dur} onDur={setDur}
+                notes={notes} onNotes={setNotes}
+                onLog={() => logSession()}
+              />
+            </div>
+            <ProgressionNudge rows={progress} onAdd={add} max={2} />
+          </div>
+        }
+      />
+      {guides && (
+        <section id="home-guides" aria-label="Home workout guides" className="shell-fluid mx-auto mt-6 w-full scroll-mt-24 rounded-card bg-card p-6">
+          {review}
+        </section>
       )}
-      zone3={
-        <Review
-          sessions={sessions}
-          history={history}
-          heat={heat}
-          totalExercises={totalExercises}
-          onAdd={add}
-          onRemove={removeWorkout}
-          onEdit={updateWorkout}
-        />
-      }
-    />
+    </>
   )
 }

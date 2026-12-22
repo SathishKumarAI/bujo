@@ -1,7 +1,7 @@
 import { plain } from '../../lib/plain'
 import { Plus } from '@/components/icons'
 import { Icon } from '@/components/Icon'
-import { Card, Pill } from '../ui'
+import { Card } from '../ui'
 import { Button } from '../ui/button'
 import { EQUIPMENT_LABEL, type HomeExercise } from '../../lib/homeExercises'
 import type { Progression } from '../../lib/homeProgress'
@@ -32,67 +32,53 @@ import type { Progression } from '../../lib/homeProgress'
  * Renders nothing when there is nothing to suggest. An empty "ready to
  * progress" frame is a page telling you it has an opinion when it does not.
  */
-export function ProgressionNudge({ rows, onAdd }: {
+export function ProgressionNudge({ rows, onAdd, max = 3 }: {
   rows: Progression[]
   onAdd: (ex: HomeExercise) => void
+  /** Rows drawn; the desktop passes 2. */
+  max?: number
 }) {
   if (rows.length === 0) return null
 
-  /* Three, because `readyToProgress` sorts by evidence and this is a suggestion
-     rather than a list: four at once is not four times as useful, and measured
-     on a phone each row costs ~240px on a page already over its budget. The
-     rest are named in the subtitle rather than dropped silently — a count that
-     shrinks with no explanation is how "3 of 5" becomes "there are only 3". */
-  const shown = rows.slice(0, 3)
-  const more = rows.length - shown.length
+  /* `max`: the desktop draws two rows (round two redesign: "two rows with
+     the new movement in bold"); the phone keeps three. The rest are counted
+     in the title's figure rather than dropped silently: a count that shrinks
+     with no explanation is how "3 of 5" becomes "there are only 3". */
+  const shown = rows.slice(0, max)
 
   return (
-    /* `hideInfo`: the ⓘ only repeated the subtitle printed under the title. */
     <Card
       hideInfo
       title="Ready to progress"
-      subtitle={more > 0
-        ? `${shown.length} of ${rows.length} movements you have been completing, best evidenced first`
-        : `${rows.length} movement${rows.length === 1 ? '' : 's'} you have been completing`}
+      right={<span className="text-body text-fg-2">{shown.length < rows.length ? `${shown.length} of ${rows.length}` : rows.length} movement{rows.length === 1 ? '' : 's'}</span>}
     >
-      <ul className="space-y-2">
+      <ul className="divide-y divide-line">
         {shown.map((r) => (
-          <li key={r.from.id} className="min-w-0 rounded-card bg-ink-2 p-3">
-            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-              <span className="text-label text-fg-2">{r.from.name}</span>
+          <li key={r.from.id} className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2 py-3">
+            <div className="min-w-0 flex-1">
+              <p className="text-body font-semibold text-fg-1">{r.to.name}</p>
               {/* In words, not an arrow (owner, 2026-11-13: no symbols). */}
-              <span className="text-label text-fg-2">moves up to</span>
-              <span className="text-body font-medium text-fg-1">{r.to.name}</span>
-              {r.to.equipment !== 'none' && (
-                <Pill tone="muted" size="micro" className="px-2">needs {EQUIPMENT_LABEL[r.to.equipment]}</Pill>
-              )}
+              <p className="text-body text-fg-2">
+                Replaces {r.from.name.toLowerCase()}.{r.to.equipment !== 'none' && <> Needs {EQUIPMENT_LABEL[r.to.equipment].toLowerCase()}.</>}
+              </p>
+              {/* The sentence IS the evidence. `met` against `logged` rather
+                  than `met` alone, so three good sessions out of nine cannot
+                  read the same as three out of three. */}
+              <p className="text-label text-fg-2">
+                <span>{plain(r.target)}</span> met in <span className="num">{r.met}</span> of{' '}
+                <span className="num">{r.logged}</span> session{r.logged === 1 ? '' : 's'}, best set{' '}
+                <span className="num">{r.bestReps}</span>
+              </p>
             </div>
-            {/* The sentence IS the evidence. `met` against `logged` rather than
-                `met` alone, so three good sessions out of nine cannot read the
-                same as three out of three. */}
-            <p className="mt-1 text-label text-fg-2">
-              <span>{plain(r.target)}</span> met in <span className="num">{r.met}</span> of{' '}
-              <span className="num">{r.logged}</span> session{r.logged === 1 ? '' : 's'}, best set{' '}
-              <span className="num">{r.bestReps}</span>
-            </p>
-            {/* `flex-wrap` on the cluster: `Card` caps its own slots and cannot
-                wrap markup it does not own. */}
-            <div className="mt-2 flex flex-wrap items-center gap-2">
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => onAdd(r.to)}
-                className="ml-auto text-fg-1 hover:border-mauve"
-                /* Leads with the painted "Add 3×12". */
-                aria-label={`Add ${plain(r.to.reps)} of ${r.to.name} to today’s session`}
-              >
-                {/* "Add 3×12", not the bare spec the library tile uses — there
-                    the movement name sits directly above the button, and here
-                    the row already carries a different rep spec in its evidence
-                    line. Two numbers, one of them a button, needs the verb. */}
-                <Icon as={Plus} size="sm" /> Add {plain(r.to.reps)}
-              </Button>
-            </div>
+            <Button
+              variant="secondary"
+              onClick={() => onAdd(r.to)}
+              className="shrink-0"
+              /* Leads with the painted "Add 3 sets of 12". */
+              aria-label={`Add ${plain(r.to.reps)} of ${r.to.name} to today’s session`}
+            >
+              <Icon as={Plus} size="sm" /> Add {plain(r.to.reps)}
+            </Button>
           </li>
         ))}
       </ul>

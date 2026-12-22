@@ -16,6 +16,7 @@ import { useDevice } from '../shell/device'
 import { Programming, Equipment, Sources } from './Manual'
 import { Cell, Cells } from '../ui/cells'
 import { Sheet } from '../ui/sheet'
+import { HW_PANELS, HW_PANEL_KEY } from './panels'
 import { plain } from '../../lib/plain'
 
 /**
@@ -42,17 +43,8 @@ import { plain } from '../../lib/plain'
  * That is also what makes a horizontal bar possible at all: fourteen chips is
  * the 1085px strip in a 730px box that CLAUDE.md already records, and five fit.
  *
- * Ordered for someone who has just trained: History first, because the page's
- * act is in zone 2 and the first question after logging is "what does that make
- * this week look like". Reference last, in the order it gets consulted.
+ * The panels and their order: `panels.ts`.
  */
-const HW_PANELS = [
-  { id: 'history', label: 'History', blurb: 'Sessions, the calendar and what you logged' },
-  { id: 'movements', label: 'Movements', blurb: `${HOME_EXERCISES.length} exercises · pick a family for its chapter` },
-  { id: 'programming', label: 'How to train', blurb: 'Sets, reps, rest — and getting harder without a rack' },
-  { id: 'equipment', label: 'Equipment', blurb: 'In the order it is worth buying' },
-  { id: 'sources', label: 'Sources', blurb: 'Every claim in the manual, traced' },
-] as const
 
 export function Review({ sessions, history, heat, totalExercises, onAdd, onRemove, onEdit }: {
   sessions: Workout[]
@@ -66,7 +58,7 @@ export function Review({ sessions, history, heat, totalExercises, onAdd, onRemov
   const confirm = useConfirm()
   const [editing, setEditing] = useState<string | null>(null)
   const [panel, setPanel] = useStickyState<string>(
-    'homeworkout.panel', 'history', HW_PANELS.map((p) => p.id),
+    HW_PANEL_KEY, 'history', HW_PANELS.map((p) => p.id),
   )
   const current = HW_PANELS.find((p) => p.id === panel) ?? HW_PANELS[0]
   // A phone logs, a desktop reads: the tiles and the month heatmap sat above

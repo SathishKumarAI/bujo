@@ -1,11 +1,9 @@
-import { useState } from 'react'
 import { Barbell } from '@/components/icons'
 import { Icon } from '@/components/Icon'
 import { Card, Input, Textarea } from '../ui'
 import { Button } from '../ui/button'
 import { StatefulButton } from '../ui/stateful'
-import { ChipPick } from '../ui/quickpick'
-import { ActHide, EmptyFrame } from '../page'
+import { EmptyFrame } from '../page'
 import { onRaised } from '../../lib/colors'
 import { HOME_ROUTINES } from '../../lib/homeProgramming'
 import { exerciseById, FAMILY_SHORT } from '../../lib/homeExercises'
@@ -13,7 +11,10 @@ import { exerciseById, FAMILY_SHORT } from '../../lib/homeExercises'
 export interface SessionItem { id: string; name: string; reps: string }
 
 /**
- * ZONE 2 · build today's session and log it.
+ * TODAY'S SESSION, desktop: the list a routine or an Add filled, edited and
+ * logged. The routine picker is `RoutineTiles` above it since the round two
+ * redesign (it was a chip row in here), so the view owns which routine is
+ * loaded and passes it in for the how-to line.
  *
  * Lifted out of `views/HomeWorkout.tsx` when the page went onto the three-zone
  * contract, for the reason the workspace rule gives — the view was one file
@@ -30,79 +31,30 @@ export interface SessionItem { id: string; name: string; reps: string }
  * page shipped when a view retyped the data module it should have read.
  */
 export function SessionCard({
-  items, onReps, onDrop, onLoadRoutine,
-  dur, onDur, notes, onNotes, onLog, onShut,
+  items, onReps, onDrop,
+  dur, onDur, notes, onNotes, onLog, routine,
 }: {
   items: SessionItem[]
   onReps: (id: string, reps: string) => void
   onDrop: (id: string) => void
-  onLoadRoutine: (items: SessionItem[]) => void
   dur: string
   onDur: (v: string) => void
   notes: string
   onNotes: (v: string) => void
   /** `false` means nothing was saved (the button then shows no check). */
   onLog: () => void | boolean
-  /** Fold the whole act column away. The VIEW owns the state, because the page
-   *  grid has to know: shut, the act column becomes a 40px rail and the review
-   *  takes the width. A card cannot collapse a column it does not own. */
-  onShut: () => void
+  /** The routine last loaded from `RoutineTiles`, for its how-to line. */
+  routine: string | null
 }) {
-  const [routine, setRoutine] = useState<string | null>(null)
   const loaded = HOME_ROUTINES.find((x) => x.id === routine)
-
-  function loadRoutine(id: string) {
-    const r = HOME_ROUTINES.find((x) => x.id === id)
-    if (!r) return
-    setRoutine(id)
-    onLoadRoutine(r.items.flatMap((exId) => {
-      const ex = exerciseById(exId)
-      return ex ? [{ id: ex.id, name: ex.name, reps: ex.reps }] : []
-    }))
-  }
 
   return (
     <Card
-      band
-      /* `right={<ActHide/>}` and NOT `collapsible`, which is the fault this
-         sweep is about. `Card collapsible` folds a card's BODY: on a desktop
-         that frees height and no width at all, because the act column is a
-         grid TRACK — a folded card left a ~400px empty lane beside the thing
-         you were reading. The strip is what takes the track away
-         (`ActStrip`'s docstring: review 678px → 1054px), and this is its
-         inverse. It also announced itself as `Collapse Today’s session`, a fifth name for a gesture seven other pages already had
-         four names for. */
-      right={<ActHide what="the session" onHide={onShut} />}
-      title={<span className="inline-flex items-center gap-2"><Icon as={Barbell} size="md" className="text-mauve" /> Today’s session</span>}
-      /* The subtitle has to say what is inside while it is shut, or the fold
-         hides the one number you would reopen it for. */
-      subtitle={items.length ? `${items.length} exercise${items.length === 1 ? '' : 's'} ready to log` : 'Start from a routine, or add from the library below'}
+      hideInfo
+      title={<span className="inline-flex items-center gap-2"><Icon as={Barbell} size="md" className="text-sec-text" /> Today’s session</span>}
+      subtitle={items.length ? `${items.length} exercise${items.length === 1 ? '' : 's'} ready to log` : undefined}
     >
       <div className="space-y-4">
-        {/* `Full`, not `Full body · no kit`. Seven full names wrapped to four
-            lines in a 424px act column; `name` keeps the full one as the
-            accessible name and `hint` as the hover title, so nothing is lost by
-            shortening what is drawn. Same rule as `FAMILY_SHORT`.
-
-            **GEOMETRY, MEASURED — all seven on one line was asked for, and the
-            margin is 3px.** On the built bundle at 1440 the row is **381px of
-            chips in a 384px card**: `Full · Upper · Legs · Core · DB · Cardio ·
-            New`, dense, with 4px gaps. Renaming any of them, or dropping
-            `dense`, wraps it. The previous labels measured 590px.
-
-            A phone is **2 lines** (381px in 324px) and that is the floor: seven
-            chips cannot fit 324px without going under a 44px touch target, and
-            this file is not the place to spend that. The comment above the
-            pull-up Rounds row is what a stale version of this note looks like —
-            re-measure it when you touch the card. */}
-        <ChipPick
-          label="Start from a routine"
-          value={routine}
-          onChange={loadRoutine}
-          dense
-          options={HOME_ROUTINES.map((r) => ({ value: r.id, label: r.short, name: r.name, hint: `${r.name} · ${r.focus} · needs ${r.needs.toLowerCase()}` }))}
-          hint="Replaces whatever is in the list. Every exercise stays editable."
-        />
 
         {/* `needs` and `how` had no call site at all — the routine told you how
             to run it and what to have in the room, and the page rendered
@@ -119,7 +71,7 @@ export function SessionCard({
         )}
 
         {items.length === 0 ? (
-          <EmptyFrame>Pick a routine above, or tap “Add” on an exercise in the library.</EmptyFrame>
+          <EmptyFrame>Pick a routine above, or add a movement from Ready to progress or the Movements guide.</EmptyFrame>
         ) : (
           <div className="space-y-2">
             {items.map((i, n) => {
@@ -139,7 +91,7 @@ export function SessionCard({
                     now the builder gave you no way to see the balance you were
                     building. */}
                 {ex && (
-                  <span className="hidden shrink-0 rounded-pill bg-ink-1 px-2 py-0.5 text-micro text-fg-2 sm:inline-block" title={`${i.name} · ${FAMILY_SHORT[ex.family]}`}>
+                  <span className="hidden shrink-0 rounded-pill bg-ink-1 px-2 py-0.5 text-label text-fg-2 sm:inline-block" title={`${i.name} · ${FAMILY_SHORT[ex.family]}`}>
                     {FAMILY_SHORT[ex.family]}
                   </span>
                 )}

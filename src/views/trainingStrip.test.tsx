@@ -98,12 +98,12 @@ describe('Home workout', () => {
     expect(journal().workouts.map((w) => w.date)).toEqual([day])
   })
 
-  it('desktop: the strip heads the act column and replaces Today / Yesterday', async () => {
+  it('desktop: the strip heads the session and replaces Today / Yesterday', async () => {
     desktop()
     wrap(<HomeWorkout />)
-    await userEvent.click(screen.getAllByRole('button', { expanded: false }).find((b) => /session/i.test(b.textContent ?? ''))!)
     const day = await pickTwoDaysAgo()
-    await userEvent.click(screen.getByRole('button', { name: HOME_ROUTINES[0].name }))
+    // A routine tile, named by its full name and then its focus (RoutineTiles).
+    await userEvent.click(screen.getByRole('button', { name: new RegExp(`^${HOME_ROUTINES[0].name.split(' · ')[0]}`) }))
     expect(screen.queryByRole('button', { name: 'Yesterday' })).toBeNull()
     expect(screen.queryByLabelText('Another date')).toBeNull()
     await userEvent.click(screen.getByRole('button', { name: 'Log workout' }))
