@@ -11,7 +11,7 @@ pure question about it ("which day am I on", "is this day finished") live in
 | Where the cursor opens, what ticking writes, any derived count | `useProgram.ts` |
 | The block/day grid, the progress bar, cell states | `ProgramMap.tsx` |
 | **Desktop:** this week's (block's) day tiles | `ProgramMap.tsx` `WeekTiles` |
-| **Desktop:** the day's numbered list, current lift, Log set, set circles, Mark all done | `ExerciseList.tsx` (Program and Pull-ups) |
+| **Desktop:** the day's numbered list; the current lift as a card (set circles, "Set N done", Watch form, the note); Mark all done | `ExerciseList.tsx` (Program and Pull-ups) |
 | What the day works, the body map behind its link | `DayAnatomy.tsx` |
 | The program changes when the training row picks one | `useProgram.ts` (the `seen` check) |
 | The rest countdown, its controls | `RestTimer.tsx` (the clock: `useCountdown.ts`) |

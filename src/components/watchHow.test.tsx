@@ -66,14 +66,12 @@ describe('Program shows "Watch" beside every lift without opening it', () => {
     }
   })
 
-  it('desktop: each exercise row names its Watch form link after the lift', () => {
+  it('desktop: the current lift names its Watch form link after the lift, and only it has one', () => {
     render(<NavProvider navigate={() => {}}><JournalProvider><DeskDay /></JournalProvider></NavProvider>)
-    const rows = screen.getAllByRole('listitem')
-    expect(rows.length).toBeGreaterThan(0)
-    for (const li of rows) {
-      const name = within(li).getByRole('checkbox').getAttribute('aria-label')!.replace(/^Done: /, '')
-      expect(within(li).getByRole('link', { name: `Watch form: ${name}` }).textContent).toContain('Watch form')
-    }
+    const cur = screen.getAllByRole('listitem').find((li) => li.getAttribute('aria-current') === 'step')!
+    const name = within(cur).getByRole('heading').textContent!.trim()
+    expect(within(cur).getByRole('link', { name: `Watch form: ${name}` }).textContent).toContain('Watch form')
+    expect(screen.getAllByRole('link', { name: /^Watch form: / })).toHaveLength(1)
   })
 })
 
