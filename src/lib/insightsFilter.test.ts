@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { CARDS, DOMAINS, DOMAIN_LABEL, entriesPerWeek, forDevice } from './insightsFilter'
+import { CARDS, DOMAINS, DOMAIN_LABEL, GROUPS, entriesPerWeek, forDevice } from './insightsFilter'
 import type { JournalData } from './types'
 
 /**
@@ -24,6 +24,15 @@ describe('the card registry', () => {
 
   it('labels every domain', () => {
     for (const d of DOMAINS) expect(DOMAIN_LABEL[d]).toBeTruthy()
+  })
+
+  it('puts every card on a grouped tab under one of its rows, and leaves no row empty', () => {
+    // A card with no group, or a misspelt one, is drawn under no row at all.
+    for (const [d, names] of Object.entries(GROUPS)) {
+      const cards = CARDS.filter((c) => c.domain === d)
+      for (const c of cards) expect(names, c.id).toContain(c.group)
+      for (const n of names!) expect(cards.some((c) => c.group === n), `${d}: ${n}`).toBe(true)
+    }
   })
 })
 

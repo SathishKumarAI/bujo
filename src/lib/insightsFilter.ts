@@ -91,6 +91,20 @@ export interface CardMeta {
    * chart-free.
    */
   phone?: true
+  /** The disclosure row it sits under, on a tab listed in `GROUPS`. */
+  group?: string
+}
+
+/**
+ * The tabs long enough to need grouping (sub-screen review: Mood and sleep
+ * was 15 panels in one page, Habits 11). Each name is one `DisclosureRow` on
+ * the tab, in this order, and only the first opens on arrival. A card on one
+ * of these tabs names its group in `CARDS`; `insightsFilter.test.ts` fails a
+ * card that names none, so a new card cannot fall out of every row.
+ */
+export const GROUPS: Partial<Record<Domain, string[]>> = {
+  mood: ['Mood', 'Sleep', 'What moves them'],
+  habits: ['Consistency', 'Streaks'],
 }
 
 export const CARDS: CardMeta[] = [
@@ -104,11 +118,11 @@ export const CARDS: CardMeta[] = [
   { id: 'donext', title: 'Do next', domain: 'overview' },
 
   // Only drawn once four rated days exist on both sides (Do next says so).
-  { id: 'momentum', title: 'Momentum', domain: 'mood', wide: true },
-  { id: 'patterns', title: 'Patterns', domain: 'mood' },
-  { id: 'matrix', title: 'Correlation matrix', domain: 'mood', chart: true },
-  { id: 'moodcal', title: 'Mood calendar', domain: 'mood', chart: true, phone: true },
-  { id: 'moodanalytics', title: 'Mood analytics', domain: 'mood' },
+  { id: 'momentum', title: 'Momentum', domain: 'mood', wide: true, group: 'Mood' },
+  { id: 'patterns', title: 'Patterns', domain: 'mood', group: 'What moves them' },
+  { id: 'matrix', title: 'Correlation matrix', domain: 'mood', chart: true, group: 'What moves them' },
+  { id: 'moodcal', title: 'Mood calendar', domain: 'mood', chart: true, phone: true, group: 'Mood' },
+  { id: 'moodanalytics', title: 'Mood analytics', domain: 'mood', group: 'Mood' },
   /* The four mood/recovery panels (COD-252) live in `mood` rather than in a
      seventh `recovery` domain. Two reasons and one of them is measured: the
      domain's blurb already reads "How you have felt, and what moves it", which
@@ -119,26 +133,26 @@ export const CARDS: CardMeta[] = [
      these plus the lapse-ringed calendar out of `mood` — is the right call if
      the count here keeps growing; at ten it is still the second-largest domain
      rather than the largest. */
-  { id: 'moodreasons', title: 'What moved your mood', domain: 'mood' },
-  { id: 'moodswing', title: 'Level & swing', domain: 'mood', chart: true },
-  { id: 'lapselag', title: 'The week around a lapse', domain: 'mood', chart: true },
-  { id: 'moodrisk', title: 'Urges by mood band', domain: 'mood' },
-  { id: 'sleepmood', title: 'Sleep vs mood', domain: 'mood', chart: true },
-  { id: 'sleepdebt', title: 'Sleep debt', domain: 'mood', chart: true, phone: true },
-  { id: 'focussleep', title: 'Focus vs sleep', domain: 'mood' },
-  { id: 'weekradar', title: 'This week at a glance', domain: 'mood', chart: true },
+  { id: 'moodreasons', title: 'What moved your mood', domain: 'mood', group: 'What moves them' },
+  { id: 'moodswing', title: 'Level & swing', domain: 'mood', chart: true, group: 'Mood' },
+  { id: 'lapselag', title: 'The week around a lapse', domain: 'mood', chart: true, group: 'What moves them' },
+  { id: 'moodrisk', title: 'Urges by mood band', domain: 'mood', group: 'What moves them' },
+  { id: 'sleepmood', title: 'Sleep vs mood', domain: 'mood', chart: true, group: 'Sleep' },
+  { id: 'sleepdebt', title: 'Sleep debt', domain: 'mood', chart: true, phone: true, group: 'Sleep' },
+  { id: 'focussleep', title: 'Focus vs sleep', domain: 'mood', group: 'Sleep' },
+  { id: 'weekradar', title: 'This week at a glance', domain: 'mood', chart: true, group: 'Mood' },
 
-  { id: 'activity', title: 'Activity', domain: 'habits', chart: true },
-  { id: 'checkin', title: 'Check-in times', domain: 'habits' },
-  { id: 'habitanalytics', title: 'Habit analytics', domain: 'habits' },
-  { id: 'consistency', title: 'Habit consistency', domain: 'habits' },
+  { id: 'activity', title: 'Activity', domain: 'habits', chart: true, group: 'Consistency' },
+  { id: 'checkin', title: 'Check-in times', domain: 'habits', group: 'Consistency' },
+  { id: 'habitanalytics', title: 'Habit analytics', domain: 'habits', group: 'Consistency' },
+  { id: 'consistency', title: 'Habit consistency', domain: 'habits', group: 'Consistency' },
   /* `TrackerVisuals` — the five grids that came over from Today. It had **no
      id and no `show()` gate**, so it rendered whatever the chips said and was
      invisible to this registry and to the test below. Registered rather than
      deleted: its overlap with `activity` and `habitanalytics` is real and
      wants a consolidation pass, and deleting a chart on the suspicion that
      another covers it is how a feature goes quiet. */
-  { id: 'habitgrids', title: 'Habit grids', domain: 'habits', chart: true },
+  { id: 'habitgrids', title: 'Habit grids', domain: 'habits', chart: true, group: 'Streaks' },
 
   { id: 'workoutmin', title: 'Workout minutes', domain: 'body', chart: true, phone: true },
   { id: 'workoutsplit', title: 'Workout split', domain: 'body', chart: true },

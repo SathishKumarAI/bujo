@@ -9,7 +9,7 @@ import { onRaised } from '../lib/colors'
 import { FlatCards } from '../components/ui/flatCards'
 import { insights, momentumIndicator, digestRangeLabel } from '../lib/correlations'
 import { loggedWeek } from '../lib/stats'
-import { PageLayout } from '../components/page'
+import { DisclosureRow, PageLayout } from '../components/page'
 import { useNav } from '../components/shell/nav'
 import { PageHeaderSlot } from '../components/shell/PageHeaderSlot'
 import { todayISO } from '../lib/date'
@@ -19,7 +19,7 @@ import { useStatsCards } from '../components/insights/StatsPanels'
 import { CorrelationMatrixCard, HabitConsistencyCard, JournalVolumeCard, TaskTrendCard } from '../components/insights/NewCharts'
 import { LapseLagCard, MoodBandRiskCard, MoodReasonsCard, MoodSwingCard } from '../components/insights/MoodPatterns'
 import { DoNextCard, FindingsRow, ThisWeekCard } from '../components/insights/Overview'
-import { CARDS, DOMAIN_LABEL, forDevice, type Domain } from '../lib/insightsFilter'
+import { CARDS, DOMAIN_LABEL, GROUPS, forDevice, type CardMeta, type Domain } from '../lib/insightsFilter'
 import { useDevice } from '../components/shell/device'
 
 /**
@@ -43,7 +43,10 @@ import { useDevice } from '../components/shell/device'
  * header, so it draws both inline.
  *
  * `lib/insightsFilter.ts` is still the registry: which cards a tab holds, and
- * which are charts a phone does not draw. `Insights.test.tsx` asserts the six
+ * which are charts a phone does not draw, and, for Mood and sleep and Habits,
+ * which disclosure row (`GROUPS`) a card sits under; only the first row opens
+ * on arrival, and the a11y gate's `openFolds()` opens the rest.
+ * `Insights.test.tsx` asserts the six
  * tabs together render exactly the registry.
  */
 export function Insights({ tab = 'overview' }: { tab?: Domain }) {
@@ -123,6 +126,19 @@ export function Insights({ tab = 'overview' }: { tab?: Domain }) {
   const all = forDevice(built, phone)
   const ids = CARDS.filter((c) => c.domain === tab && all[c.id])
   const card = (id: string) => <div key={id} data-card={id}>{all[id]}</div>
+  const groups = GROUPS[tab]
+  // Which group rows a person opened or shut; unset means the default (first open).
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({})
+  const panels = (list: CardMeta[]) => (
+    <>
+      {/* A `wide` card takes the whole pane above the columns. */}
+      {list.filter((c) => c.wide).map((c) => <div key={c.id} data-card={c.id} className="mb-5">{all[c.id]}</div>)}
+      {/* Two columns from a 52rem pane (two ~440px columns at 1024). */}
+      <div className="columns-1 gap-5 @min-[52rem]/page:columns-2 [&>*]:mb-5 [&>*]:break-inside-avoid">
+        {list.filter((c) => !c.wide).map((c) => card(c.id))}
+      </div>
+    </>
+  )
 
   const review = <Button className="min-h-11" onClick={() => setReviewing((o) => !o)} aria-expanded={reviewing}>{reviewing ? 'Close weekly review' : 'Start weekly review'}</Button>
 
@@ -155,16 +171,27 @@ export function Insights({ tab = 'overview' }: { tab?: Domain }) {
                   </div>
                 </div>
               </div>
-            ) : (
-              <>
-                {/* A `wide` card takes the whole pane above the columns. */}
-                {ids.filter((c) => c.wide).map((c) => <div key={c.id} data-card={c.id} className="mb-5">{all[c.id]}</div>)}
-                {/* Two columns from a 52rem pane (two ~440px columns at 1024). */}
-                <div className="columns-1 gap-5 @min-[52rem]/page:columns-2 [&>*]:mb-5 [&>*]:break-inside-avoid">
-                  {ids.filter((c) => !c.wide).map((c) => card(c.id))}
-                </div>
-              </>
-            )}
+            ) : groups ? (
+              /* A long tab is grouped under disclosure rows, the first open
+                 (sub-screen review). A row with nothing to draw is left out. */
+              <div className="grid gap-5">
+                {groups.map((g, i) => {
+                  const inGroup = ids.filter((c) => c.group === g)
+                  if (inGroup.length === 0) return null
+                  return (
+                    <DisclosureRow
+                      key={g}
+                      label={g}
+                      count={`${inGroup.length} ${inGroup.length === 1 ? 'panel' : 'panels'}`}
+                      open={openGroups[g] ?? i === 0}
+                      onOpenChange={(o) => setOpenGroups((s) => ({ ...s, [g]: o }))}
+                    >
+                      {panels(inGroup)}
+                    </DisclosureRow>
+                  )
+                })}
+              </div>
+            ) : panels(ids)}
           </section>
           {stats.modal}
           {tab === 'tasks' && (

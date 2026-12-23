@@ -2,7 +2,6 @@ import { Barbell, BookOpen, CalendarCheck, Camera, CheckCircle, Flame, Hourglass
 import { Icon } from '@/components/Icon'
 import { useJournal } from '../store'
 import { Card } from './ui'
-import { cat } from '../lib/colors'
 import { ACHIEVEMENTS, earnedAchievements } from '../lib/achievements'
 
 // One icon per achievement, in place of the emoji each used to carry (sub-screen
@@ -15,9 +14,9 @@ const ICON: Record<string, IconGlyph> = {
 }
 
 /**
- * Achievement badges (HarambeFit-inspired). Earned badges light up in their
- * colour; locked ones are dimmed with a padlock. Everything is derived from
- * existing journal data · no new state.
+ * Achievement badges (HarambeFit-inspired). Earned badges sit on the soft
+ * section fill; locked ones are plain, with a padlock and the word Locked.
+ * Everything is derived from existing journal data · no new state.
  *
  * Locked and earned must differ in the *text*, not only the tint. The padlock
  * was already drawn, but as a bare `<svg>` with no accessible name, so the two
@@ -49,21 +48,25 @@ export function AchievementsCard({ className }: { className?: string } = {}) {
                  because the book cover's gradient left axe unable to compute a
                  ground, so it reported "incomplete", not "fail". Dropping that
                  frame on phones (COD-454) made it measurable. Locked now reads
-                 as a padlock, a dashed edge and `fg-2` text: quieter by token,
+                 as a padlock, the word Locked and `fg-2` text: quieter by token,
                  still legible. */
-              className={`flex items-start gap-2 rounded-card border p-2.5 transition-colors ${got ? '' : 'border-dashed'}`}
-              style={{ borderColor: got ? cat(a.color) : cat('surface0'), background: got ? cat(a.color) + '14' : 'transparent' }}
+              /* ONE tile style (sub-screen review, Records): unlocked is the
+                 soft section fill, locked is plain with a padlock and the word
+                 Locked. The per-badge colour borders (five hues on one card)
+                 are gone; the icon still says which badge it is. */
+              className={`flex items-start gap-3 rounded-card p-3 ${got ? 'bg-sec-soft' : 'border border-line'}`}
             >
               <span
                 role="img"
                 aria-label={got ? 'Unlocked' : 'Locked'}
-                className="grid h-8 w-8 shrink-0 place-items-center rounded-control text-heading"
-                style={{ background: got ? cat(a.color) + '22' : cat('surface0') }}
+                className={`grid size-9 shrink-0 place-items-center rounded-control ${got ? 'bg-card text-sec-text' : 'bg-ink-2 text-fg-2'}`}
               >
-                {got ? <Icon as={ICON[a.id] ?? Trophy} size="md" /> : <Icon as={Lock} size="sm" className="text-fg-2" />}
+                <Icon as={got ? ICON[a.id] ?? Trophy : Lock} size="md" />
               </span>
               <div className="min-w-0">
-                <p className="text-body leading-snug font-medium" style={{ color: got ? cat('text') : cat('subtext0') }}>{a.label}</p>
+                <p className="text-body leading-snug font-medium text-fg-1">{a.label}</p>
+                {/* The word, beside the padlock; `aria-hidden` because the glyph's name says it. */}
+                {!got && <p aria-hidden="true" className="text-label font-semibold text-fg-2">Locked</p>}
                 {/* `label` is a name and stays tight; `desc` is a sentence. It was
                     `text-micro` — 10px, the step tokens.css reserves for data
                     chrome and says explicitly is "never for prose" — five steps

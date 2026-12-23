@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import { JournalProvider } from '../store'
 import { ConfirmProvider } from '../components/ConfirmDialog'
 import { NavProvider } from '../components/shell/nav'
@@ -43,6 +43,11 @@ function mount(tab?: Domain) {
 
 afterEach(() => localStorage.clear())
 
+/** Open every group row on the tab: a card in a shut row is not in the DOM. */
+function openGroups(container: HTMLElement) {
+  for (const b of container.querySelectorAll<HTMLElement>('[data-domain] [aria-expanded="false"]')) act(() => b.click())
+}
+
 describe('Insights · the registry is the page', () => {
   /**
    * Each category is a header tab since the round two redesign, so "every
@@ -53,6 +58,7 @@ describe('Insights · the registry is the page', () => {
     const seen = new Set<string>()
     for (const d of DOMAINS) {
       const { container, unmount } = mount(d)
+      openGroups(container)
       for (const el of container.querySelectorAll('[data-card]')) seen.add(el.getAttribute('data-card')!)
       unmount()
       localStorage.clear()
@@ -88,8 +94,20 @@ describe('Insights · the registry is the page', () => {
    * floor, so a card that silently fell to its empty state on the demo
    * journal would still satisfy the union above.
    */
+  it('groups Mood and sleep under three rows and Habits under two, only the first open', () => {
+    for (const [tab, names] of [['mood', ['Mood', 'Sleep', 'What moves them']], ['habits', ['Consistency', 'Streaks']]] as const) {
+      const { container, unmount } = mount(tab)
+      const rows = [...container.querySelectorAll('[data-domain] button[aria-controls]')]
+      expect(rows.map((r) => r.querySelector('span span')!.textContent), tab).toEqual(names)
+      expect(rows.map((r) => r.getAttribute('aria-expanded')), tab).toEqual(names.map((_, i) => String(i === 0)))
+      unmount()
+      localStorage.clear()
+    }
+  })
+
   it('renders all four mood-pattern panels with data, not with their empty states', () => {
     const { container } = mount('mood')
+    openGroups(container)
     for (const id of ['moodreasons', 'moodswing', 'lapselag', 'moodrisk']) {
       expect(container.querySelector(`[data-card="${id}"]`), `${id} is not on the page`).not.toBeNull()
     }
