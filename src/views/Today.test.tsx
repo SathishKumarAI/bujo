@@ -62,6 +62,16 @@ describe('Today · one tab, its own cards', () => {
     expect(has('How are you?')).toBe(true)
   })
 
+  it('names each category in the Add a habit select, and keeps the code as the value', () => {
+    mount('day')
+    fireEvent.click(screen.getByRole('button', { name: 'Add a habit' }))
+    const select = screen.getByRole('combobox', { name: 'Category for the new habit' }) as HTMLSelectElement
+    const options = [...select.options].map((o) => [o.value, o.text])
+    expect(options).toContainEqual(['stimulant', 'Stimulants'])
+    expect(options).toContainEqual(['custom', 'Other'])
+    expect(options.every(([value, text]) => value !== text)).toBe(true)
+  })
+
   it('on a phone, Day is Habits only and Check-in is How are you? only', () => {
     mount('day', 'focused', true)
     expect(has('Habits')).toBe(true)

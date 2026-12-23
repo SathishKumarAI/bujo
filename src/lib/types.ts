@@ -59,6 +59,10 @@ export type HabitCategory = 'stimulant' | 'food' | 'movement' | 'wellness' | 'cu
  * the one above it, and the compiler checks you did both.
  */
 export const HABIT_CATEGORIES: HabitCategory[] = ['stimulant', 'food', 'movement', 'wellness', 'custom']
+/** The name a person reads for each stored code. The code stays the stored value. */
+export const HABIT_CATEGORY_LABEL: Record<HabitCategory, string> = {
+  stimulant: 'Stimulants', food: 'Food', movement: 'Movement', wellness: 'Wellness', custom: 'Other',
+}
 /** check = a yes/no dot; count = a number toward a daily target. */
 /**
  * How a day's value is recorded and judged.

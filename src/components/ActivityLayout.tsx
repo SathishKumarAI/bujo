@@ -1,7 +1,7 @@
 import { DotsSixVertical, Flame, PersonSimpleRun, Prohibit, ShieldCheck, Star } from '@/components/icons'
 import { Icon } from '@/components/Icon'
 import { useState } from 'react'
-import { HABIT_CATEGORIES, type Habit, type HabitCategory, type JournalData } from '../lib/types'
+import { HABIT_CATEGORIES, HABIT_CATEGORY_LABEL, type Habit, type HabitCategory, type JournalData } from '../lib/types'
 import { addDays, fromISODay } from '../lib/date'
 import { cat, onAccent, onRaised } from '../lib/colors'
 import { habitStreak, cleanStreak, habitTarget, habitValueOn, habitIntensity, isSteppableHabit, weeklyHabitCount, nextHabitValue } from '../lib/stats'
@@ -38,7 +38,7 @@ export function ActivityLayout({
     <div className="space-y-4">
       {cats.map((category) => (
         <div key={category}>
-          <p className="mb-2 text-micro tracking-wide text-fg-2 uppercase">{category}</p>
+          <p className="mb-2 text-micro tracking-wide text-fg-2 uppercase">{HABIT_CATEGORY_LABEL[category]}</p>
           <div className="space-y-2">
             {habits
               .filter((h) => h.category === category)

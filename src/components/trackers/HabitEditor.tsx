@@ -13,7 +13,7 @@ import { cleanStreak, habitConsistency, habitDoneOn, habitStreak, habitTarget } 
 import { longestStreakEver } from '../../lib/streak'
 import { bestWeekday, monthlyHabitCompletion, perfectWeeks, valueSparkline, weeklyHeatRow } from '../../lib/habitStats'
 import { dayIntensity, intensityOpacity } from '../../lib/habitIntensity'
-import { HABIT_CATEGORIES as CATEGORIES, type Habit, type HabitCategory } from '../../lib/types'
+import { HABIT_CATEGORIES as CATEGORIES, HABIT_CATEGORY_LABEL, type Habit, type HabitCategory } from '../../lib/types'
 import { useConfirm } from '../ConfirmDialog'
 import { useFocusTrap } from '../../lib/useFocusTrap'
 
@@ -183,7 +183,7 @@ export function HabitEditor({ habit, onClose }: { habit: Habit; onClose: () => v
                 behind an edit mode the a11y gate does not enter, so it is fixed
                 by inspection rather than by a red run. */}
             <select value={habit.category} onChange={(e) => set({ category: e.target.value as HabitCategory })} aria-label="Category" className="rounded-control border border-line-strong bg-ink-0 px-2 py-2 text-body text-fg-1">
-              {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+              {CATEGORIES.map((c) => <option key={c} value={c}>{HABIT_CATEGORY_LABEL[c]}</option>)}
             </select>
           </div>
 
