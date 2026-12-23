@@ -162,15 +162,17 @@
 
      Derived off `--card` for the same reason `--card` is derived off the page:
      a theme that retunes its surfaces gets controls that follow, instead of a
-     palette slot that silently stops relating to anything. 14% and 24% put
-     every dark theme at 1.42-1.44 against its card.
+     palette slot that silently stops relating to anything. 12% and 24%.
+     ink-2 was 14% (1.35 to 1.42 against the card); at 12% it is 1.29 to 1.34,
+     and that is what lets fg-3 clear 4.5 on it while staying a tier under
+     fg-2 (2026-12-22, `npm run contrast` section 6).
 
      The light themes override with far smaller steps, because a light UI's
      control fill IS subtle — white-on-white is the correct look, and what
      separates a button there is its hairline. That is not a return to
      outlines: DESIGN.md's rule is that a border appears when the fill alone
      cannot separate, and on near-white it cannot. */
-  --muted: color-mix(in oklab, var(--card) 86%, var(--color-text) 14%);
+  --muted: color-mix(in oklab, var(--card) 88%, var(--color-text) 12%);
   --muted-foreground: var(--color-subtext0);
   --accent: color-mix(in oklab, var(--card) 76%, var(--color-text) 24%);
   --accent-foreground: var(--color-text);
@@ -205,10 +207,13 @@
 
   /* Tertiary text (the brief's `--text-3`), surfaced as `--color-fg-3`.
      Per-theme, because no single grey clears AA on both near-black and
-     near-white. Mocha uses overlay2 — palette-native, and 6.14:1 against the
-     page / 6.55:1 against a card after the surface retune. overlay1 (4.44:1)
-     and overlay0 (3.36:1) both fail and stay retired from text use. */
-  --fg-3: var(--color-overlay2);
+     near-white. Every theme's value is the darkest (dark themes) or lightest
+     (light themes) that clears 4.5 on the page, the card AND the inset ink-2,
+     and stays dE 3.5 or more from fg-2: `npm run contrast` section 6 checks
+     all eight. Mocha's overlay2 (#9399b2) was 3.88 on ink-2; this is 4.58,
+     between overlay2 and subtext0. overlay1 and overlay0 stay retired from
+     text use. */
+  --fg-3: #9ca3bd;
 
   /* The accent as text. Mocha's mauve clears AA on its own wash (7.00:1 at
      rest, 6.7:1 on hover), so it aliases the accent unchanged. See
@@ -901,9 +906,9 @@ body.handwriting textarea {
   /* Light themes invert the problem: overlay2 (#9aa0a6) is a mid grey that
      fails badly on near-white (2.50:1). The third tier has to go *darker*, and
      the usable band between subtext0 (5.74:1) and the 4.5:1 floor is narrow —
-     this value sits at 4.74:1. Not palette-native; there is no Catppuccin slot
-     in that band. */
-  --fg-3: #6b7075;
+     this value sits at 4.56:1 on the inset ink-2 (surface0), its worst ground.
+     Not palette-native; there is no Catppuccin slot in that band. */
+  --fg-3: #6a6f74;
 
   /* Accent-as-text. `#6c4cf0` on the 14% wash measures 4.39:1 — under the
      floor, and 4.04:1 once the hover wash deepens it. This darker violet reads
@@ -970,8 +975,9 @@ body.handwriting textarea {
   --color-yellow: #ffe66d;
   --color-pink: #ff8ad8;
 
-  /* overlay2 — 5.57:1 worst case. */
-  --fg-3: var(--color-overlay2);
+  /* Between overlay2 and subtext0: 4.57:1 on ink-2, its worst ground (overlay2
+     was 3.79 there). */
+  --fg-3: #9090c2;
 
   /* Neon's accent and red both clear AA on their own washes unchanged
      (5.94:1 and 5.66:1), so they alias the palette. */
@@ -1031,8 +1037,9 @@ body.handwriting textarea {
   --border: var(--border-hairline);
   --input: #3c3c3c;
 
-  /* overlay2 — 6.08:1 worst case. */
-  --fg-3: var(--color-overlay2);
+  /* Between overlay2 and subtext0: 4.55:1 on ink-2, its worst ground (overlay2
+     was 3.76 there). */
+  --fg-3: #a9a9a9;
 
   /* Accent-as-text, re-solved against the LIFTED card.
      `#cd92c8` was tuned when `--card` was `--color-mantle` (#181818, below the
@@ -1067,7 +1074,7 @@ body.handwriting textarea {
 :root[data-theme='dawn'] {
   --color-text: #3a322a;
   --color-subtext1: #574d40;
-  --color-subtext0: #6f6354;
+  --color-subtext0: #665a4b;
   --color-overlay2: #8a7d6b;
   --color-overlay1: #6a6154;
   --color-overlay0: #6f6354;
@@ -1118,13 +1125,11 @@ body.handwriting textarea {
   --shadow-ink: rgb(120 90 50 / 0.20);
   --shadow-ink-strong: rgb(120 90 50 / 0.14);
 
-  /* Dawn is the one theme where the third tier does not fit. Its cream surfaces
-     (#faf3e7 page, #fffdf8 card) leave a band between subtext0 (5.31:1) and the
-     4.5:1 floor barely one step wide — the best warm candidate, #7a6e5d, lands
-     at 4.52:1 with 0.02 of headroom, so any future surface tweak breaks it
-     silently. Collapsed to the secondary tier instead: dawn renders two text
-     tiers, not three. Flagged for review — see TASKS.md §H14. */
-  --fg-3: var(--color-subtext0);
+  /* Dawn's cream surfaces left no band between subtext0 (#6f6354, 4.87:1 on
+     ink-2) and the 4.5 floor, so fg-3 had collapsed into fg-2. Fixed by moving
+     fg-2 down instead (subtext0 #665a4b, 5.58 worst) to make the room: this
+     third tier is 4.59 on ink-2 and dE 5.3 from fg-2 (2026-12-22). */
+  --fg-3: #736758;
 
   /* Accent-as-text. Dawn's amber is the worst case in the app: `#b45309` on its
      own wash is 4.07:1, and 3.72:1 on hover. Darkened to hold 5.49:1 / 5.02:1
@@ -1194,8 +1199,9 @@ body.handwriting textarea {
   --edge-light-hover: transparent;
   --shadow-ink: rgb(80 60 30 / 0.12);
   --shadow-ink-strong: rgb(80 60 30 / 0.09);
-  /* Two text tiers, as dawn: the third has no room above 4.5 on ivory. */
-  --fg-3: var(--color-subtext0);
+  /* A third tier after all: 4.63 on ink-2 (surface0) and dE 5.0 from fg-2.
+     It had been aliased to fg-2 (one tier) until 2026-12-22. */
+  --fg-3: #6f6a60;
   --brand-text: #9a4626;
   --danger-text: #ad1c1c;
   /* White on the clay fill: crust (#ece9df) measured 4.49:1 on the phone's
@@ -1231,7 +1237,7 @@ body.handwriting textarea {
 :root[data-theme='claydark'] {
   --color-text: #eeece4;
   --color-subtext1: #d6d3c9;
-  --color-subtext0: #c6c2b6; /* 5.05 on the raised ground (#4a4947); #b8b4a8 was 4.33 */
+  --color-subtext0: #c6c2b6; /* 5.29 on the raised ground (#474644); #b8b4a8 was 4.33 */
   --color-overlay2: #a7a397;
   --color-overlay1: #9e9a8e;
   --color-overlay0: #9c988c;
@@ -1259,7 +1265,8 @@ body.handwriting textarea {
   --border-hairline: #34332e;
   --border: var(--border-hairline);
   --input: #3d3c36;
-  --fg-3: var(--color-overlay2);
+  /* Between overlay2 and subtext0: 4.60 on ink-2 (overlay2 was 3.53). */
+  --fg-3: #b9b5a9;
   --brand-text: #f1ab91; /* 5.40 on the brand wash (#493e39), 4.86 on its hover (#53443c); #e8977a was 4.49 / 4.04 */
   --danger-text: #f39494;
   --edge-light: color-mix(in srgb, var(--color-text) 5%, transparent);
