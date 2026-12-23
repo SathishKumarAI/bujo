@@ -2,6 +2,7 @@ import { Download } from '@/components/icons'
 import { Icon } from './Icon'
 import { Button } from './ui/button'
 import { useBackupNudge } from './useBackupNudge'
+import { useFolderBackup } from './useFolderBackup'
 
 /**
  * "Save a copy of your journal" on the CLASSIC Today, for a local-only
@@ -16,6 +17,16 @@ import { useBackupNudge } from './useBackupNudge'
  */
 export function BackupNudge() {
   const { due, said, records, save, later } = useBackupNudge()
+  const folder = useFolderBackup()
+  if (folder.needsAllow) {
+    return (
+      <section aria-label="Backup folder" className="flex items-center gap-3 rounded-card bg-card py-1 pr-1 pl-4 shadow-raise">
+        <Icon as={Download} size="md" className="shrink-0 text-sec-text" />
+        <p className="min-w-0 flex-1 text-body text-fg-1">The browser needs one tap to save your weekly copy to {folder.folderName ?? 'your folder'}.</p>
+        <Button size="md" onClick={() => void folder.allow()} className="shrink-0 px-4">Allow saving to your folder</Button>
+      </section>
+    )
+  }
   if (!due) return null
 
   return (

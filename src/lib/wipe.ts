@@ -73,8 +73,8 @@ const KEEP = new Set(['bujo:onboarded'])
 /** Everything this origin persists starts with one of these. */
 const PREFIXES = ['bujo:', 'bujo.ui.', 'sb-']
 
-/** The app's two IndexedDB databases — `imageStore.ts` and `fscloud.ts`. */
-const DATABASES = ['bujo-images', 'bujo-fs']
+/** The app's IndexedDB databases: `imageStore.ts`, `fscloud.ts` and the backup folder handle (`backupFolder.ts`). */
+const DATABASES = ['bujo-images', 'bujo-fs', 'bujo-backup-folder']
 
 function store(): Storage | null {
   try {

@@ -5,7 +5,6 @@ import { dataSummary } from '../lib/csv'
 import { backupDue, snoozeUntil } from '../lib/backupNudge'
 import { autoSyncEnabled } from '../lib/syncSecret'
 import { useAuthUser } from '../lib/authUser'
-import { notify } from '../lib/notify'
 import { downloadBackup } from './settings/download'
 
 /**
@@ -31,16 +30,17 @@ export function useBackupNudge() {
   const { user } = useAuthUser()
   const [snoozedUntil, setSnoozedUntil] = useState(readSnooze)
   const today = todayISO()
-  const records = dataSummary(data).totalRecords
+  const { totalRecords: records, activeDays } = dataSummary(data)
   const syncOn = !!user || autoSyncEnabled()
-  const due = backupDue({ today, lastBackup: data.settings.lastBackup, snoozedUntil, syncOn, records })
+  const due = backupDue({ today, lastBackup: data.settings.lastBackup, snoozedUntil, syncOn, records, activeDays })
 
   async function save() {
     try {
       await downloadBackup(data)
       setSettings({ lastBackup: today })
     } catch {
-      notify.error('Backup not saved', 'The download did not start. Nothing in your journal changed.')
+      // `downloadBackup` has already said why (a copy that failed its check).
+      // lastBackup did not move, so the ask stays.
     }
   }
 
