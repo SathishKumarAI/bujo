@@ -1,7 +1,8 @@
+import { useRef, useState } from 'react'
 import { Check, Minus, Plus, Warning } from '@/components/icons'
 import { Icon } from '@/components/Icon'
 import { prettyDay, todayISO } from '../../lib/date'
-import { habitDoneOn, habitTarget, habitValueOn, isNumericHabit, isSteppableHabit, limitStatus, nextHabitValue } from '../../lib/stats'
+import { habitDoneOn, habitTarget, habitValueOn, isNumericHabit, isSteppableHabit, limitStatus, nextHabitValue, weeklyHabitCount } from '../../lib/stats'
 import { HABIT_KEY } from '../../lib/recordKeys'
 import { justCapturedProps, useJustCaptured } from '../CaptureReceipt'
 import type { Habit, JournalData } from '../../lib/types'
@@ -13,11 +14,18 @@ import type { Habit, JournalData } from '../../lib/types'
  * tap anywhere; a counted one (water, minutes, a limit) has minus and plus at
  * 44px. Not done: the section's soft fill. Done: the section's solid fill and
  * a check, and the line under the name says "Done", so color is never the
- * only sign. A habit you avoid reads "Tap if you slipped" while clean and
- * "Slipped" with a warning mark once logged, never the done fill, because a
- * filled tile means success.
+ * only sign. A habit you avoid is worded as the win (owner, 2026-12-22): the
+ * tile reads "No caffeine", says "Kept today" with the done fill and a check
+ * while no slip is logged, and "Slipped" with a warning mark once one is. A
+ * future day is "Not yet", never kept. A tap still logs or removes the slip.
+ * An avoid habit with a `weeklyGoal` is a CAP and keeps its count instead:
+ * "2 of 5 at most this week". So a check means success everywhere.
  * DOES NOT OWN: which habits are drawn or how many (`HabitRows`), or what a
  * tap writes (its props, the same helpers every reader uses).
+ *
+ * A counted habit's number can be typed: press and hold + (half a second),
+ * or tap the "3 of 8" line (the keyboard path), and a number field opens in
+ * place. Enter or leaving the field sets it; Escape keeps the old value.
  *
  * No week squares: the history is the month grid in "How the day adds up".
  * Accessible names keep the old wording ("Read — mark done today"), which
@@ -31,6 +39,16 @@ export function HabitCards({ habits, data, today, onToggle, onSetValue }: {
   onSetValue: (date: string, id: string, value: number) => void
 }) {
   const justCaptured = useJustCaptured()
+  const [editing, setEditing] = useState<string | null>(null)
+  // Press and hold on +: a timer opens the field, and the click that ends
+  // the press must not also add one.
+  const hold = useRef<{ timer?: ReturnType<typeof setTimeout>; fired: boolean }>({ fired: false })
+  const holdStart = (id: string) => {
+    hold.current.fired = false
+    clearTimeout(hold.current.timer)
+    hold.current.timer = setTimeout(() => { hold.current.fired = true; setEditing(id) }, HOLD_MS)
+  }
+  const holdEnd = () => clearTimeout(hold.current.timer)
   const when = today === todayISO() ? 'today' : `on ${prettyDay(today)}`
 
   return (
@@ -41,11 +59,15 @@ export function HabitCards({ habits, data, today, onToggle, onSetValue }: {
         const val = habitValueOn(data, h, today)
         const on = habitDoneOn(data, h, today)
         const fresh = justCaptured.has(HABIT_KEY(today, h.id))
-        const win = on && !h.avoid
+        // An avoid habit's `on` is a logged SLIP (see the docstring).
+        const cap = h.avoid && h.weeklyGoal ? h.weeklyGoal : 0
+        const used = cap ? weeklyHabitCount(data, h.id, today) : 0
+        const future = today > todayISO()
+        const win = cap ? used <= cap : h.avoid ? !on && !future : on
         const tile = `flex h-full min-h-[5.5rem] w-full flex-col justify-between gap-2 rounded-[1rem] p-4 text-left ${
           win ? 'bg-sec-fill text-sec-on-fill' : 'bg-sec-soft text-sec-text'
         }`
-        const name = <span className="text-body leading-tight font-semibold break-words">{h.emoji && <span aria-hidden className="mr-1">{h.emoji}</span>}{h.name}</span>
+        const name = <span className="text-body leading-tight font-semibold break-words">{h.emoji && <span aria-hidden className="mr-1">{h.emoji}</span>}{h.avoid && !cap ? noName(h.name) : h.name}</span>
 
         if (isSteppableHabit(h) && !h.avoid) {
           const step = type === 'timer' && target >= 20 ? 5 : 1
@@ -54,10 +76,31 @@ export function HabitCards({ habits, data, today, onToggle, onSetValue }: {
           return (
             <li key={h.id} {...justCapturedProps(fresh)} className={tile} data-on={on || undefined}>
               {name}
-              <span className="text-body tabular-nums">{val} of {target}{unit}{over ? ', over the limit' : on ? ', done' : ''}</span>
+              {editing === h.id ? (
+                <SetValueField name={h.name} value={val} onDone={(n) => { setEditing(null); if (n != null) onSetValue(today, h.id, n) }} />
+              ) : (
+                <button type="button" className="-mx-1 min-h-11 rounded-control px-1 text-left text-body tabular-nums" onClick={() => setEditing(h.id)}>
+                  {/* Extra words BEFORE the visible ones (axe 2.5.3). */}
+                  <span className="sr-only">Set {h.name}:</span>{' '}{val} of {target}{unit}{over ? ', over the limit' : on ? ', done' : ''}
+                </button>
+              )}
               <span className="flex items-center justify-between gap-1">
                 <button type="button" className="grid size-11 place-items-center rounded-pill bg-card text-fg-1 disabled:text-fg-3" disabled={val <= 0} aria-label={`Decrease ${h.name}`} onClick={() => onSetValue(today, h.id, Math.max(0, val - step))}><Icon as={Minus} size="sm" /></button>
-                <button type="button" className="grid size-11 place-items-center rounded-pill bg-card text-fg-1" aria-label={`Increase ${h.name}`} onClick={() => onSetValue(today, h.id, val + step)}><Icon as={Plus} size="sm" /></button>
+                <button
+                  type="button"
+                  className="grid size-11 touch-none select-none place-items-center rounded-pill bg-card text-fg-1"
+                  aria-label={`Increase ${h.name}`}
+                  title="Hold to type a number"
+                  onPointerDown={() => holdStart(h.id)}
+                  onPointerUp={holdEnd}
+                  onPointerLeave={holdEnd}
+                  onPointerCancel={holdEnd}
+                  onContextMenu={(e) => e.preventDefault()}
+                  onClick={() => {
+                    if (hold.current.fired) { hold.current.fired = false; return }
+                    onSetValue(today, h.id, val + step)
+                  }}
+                ><Icon as={Plus} size="sm" /></button>
               </span>
             </li>
           )
@@ -68,17 +111,20 @@ export function HabitCards({ habits, data, today, onToggle, onSetValue }: {
             <button
               type="button"
               className={`${tile} motion-safe:transition-transform motion-safe:active:scale-[0.97]`}
-              aria-pressed={on}
-              data-on={on || undefined}
+              aria-pressed={h.avoid ? undefined : on}
+              data-on={win || undefined}
               onClick={() => (isNumericHabit(h) ? onSetValue(today, h.id, nextHabitValue(type, target, val)) : onToggle(today, h.id))}
             >
               <span className="flex w-full items-start justify-between gap-2">
                 {name}
-                {on && <Icon as={h.avoid ? Warning : Check} size="md" />}
+                {win ? <Icon as={Check} size="md" /> : (h.avoid && (cap || on)) && <Icon as={Warning} size="md" />}
               </span>{' '}
               <span className="text-body">
-                {h.avoid ? (on ? 'Slipped' : 'Tap if you slipped') : on ? 'Done' : 'Tap when done'}
+                {cap ? `${used} of ${cap} at most this week${used > cap ? ', over' : ''}`
+                  : h.avoid ? (on ? 'Slipped' : future ? 'Not yet' : today === todayISO() ? 'Kept today' : 'Kept')
+                  : on ? 'Done' : 'Tap when done'}
               </span>
+              {h.avoid && <span className="sr-only">, {on ? 'tap to remove the slip' : 'tap to log a slip'}</span>}
               {/* The visible words are the name (axe label-content-name-
                   mismatch: an aria-label that replaced them failed in every
                   theme); the day is said after them, never instead. */}
@@ -88,5 +134,40 @@ export function HabitCards({ habits, data, today, onToggle, onSetValue }: {
         )
       })}
     </ul>
+  )
+}
+
+/** "Caffeine" becomes "No caffeine": an avoid habit is named as the win. */
+function noName(name: string): string {
+  return `No ${name.charAt(0).toLowerCase()}${name.slice(1)}`
+}
+
+const HOLD_MS = 500
+
+/** The typed number, in place of the "3 of 8" line. `onDone(null)` keeps the old value. */
+function SetValueField({ name, value, onDone }: { name: string; value: number; onDone: (n: number | null) => void }) {
+  const done = useRef(false)
+  const finish = (raw: string | null) => {
+    if (done.current) return
+    done.current = true
+    const n = raw == null || raw.trim() === '' ? NaN : Number(raw)
+    onDone(Number.isFinite(n) ? Math.max(0, n) : null)
+  }
+  return (
+    <input
+      type="number"
+      inputMode="decimal"
+      min={0}
+      autoFocus
+      defaultValue={value}
+      aria-label={`${name} amount`}
+      className="min-h-11 w-full rounded-control border border-line-strong bg-card px-3 text-body tabular-nums text-fg-1"
+      onFocus={(e) => e.currentTarget.select()}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') finish(e.currentTarget.value)
+        else if (e.key === 'Escape') finish(null)
+      }}
+      onBlur={(e) => finish(e.currentTarget.value)}
+    />
   )
 }

@@ -15,11 +15,13 @@ import { useSyncExternalStore } from 'react'
  * - `headerSlot`: the desktop colored `PageHeader`'s status line and main
  *   action (round two: "where things stand, the next action"). Pages use
  *   `PageHeaderSlot` (`shell/PageHeaderSlot.tsx`), never this directly.
+ * - `headerTitle`: a page's own title for the h1, in place of `VIEW_CHROME`'s
+ *   static one (Today's full date). Also set through `PageHeaderSlot`.
  */
-function slotStore() {
-  let slot: HTMLElement | null = null
+function slotStore<T = HTMLElement>() {
+  let slot: T | null = null
   const subs = new Set<() => void>()
-  const set = (el: HTMLElement | null) => {
+  const set = (el: T | null) => {
     slot = el
     subs.forEach((f) => f())
   }
@@ -33,3 +35,4 @@ function slotStore() {
 
 export const [setBarSlot, useBarSlot] = slotStore()
 export const [setHeaderSlot, useHeaderSlot] = slotStore()
+export const [setHeaderTitle, useHeaderTitle] = slotStore<string>()

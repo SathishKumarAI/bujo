@@ -8,7 +8,7 @@ import { Button } from '../ui/button'
 import { PhoneMenu } from './PhoneMenu'
 import { SectionSheet } from './SectionSheet'
 import { DateNav } from './topbar/DateNav'
-import { setBarSlot } from './barSlot'
+import { setBarSlot, useHeaderTitle } from './barSlot'
 import { useSuggestionCount } from './topbar/useSuggestionCount'
 import { useSampleData } from '../useSampleData'
 import { SECTIONS, sectionOf, tabsOf, type SectionGates } from './sections'
@@ -56,6 +56,7 @@ export function PhoneTopBar({ view, gates, onNavigate, onQuickAdd }: {
   const [menuOpen, setMenuOpen] = useState(false)
   const [allOpen, setAllOpen] = useState(false)
   const chrome = VIEW_CHROME[view]
+  const pageTitle = useHeaderTitle() ?? chrome.title
   const current = sectionOf(view)
   const tabs = current ? tabsOf(current, gates, true) : []
   const hasTabs = tabs.length > 1
@@ -74,7 +75,7 @@ export function PhoneTopBar({ view, gates, onNavigate, onQuickAdd }: {
   // the button — a heading is not button content — so the h1 is beside it.
   const titleButton = current && (
     <>
-      <h1 className="sr-only">{chrome.title}</h1>
+      <h1 className="sr-only">{pageTitle}</h1>
       <button
         type="button"
         onClick={() => setAllOpen(true)}
@@ -152,7 +153,7 @@ export function PhoneTopBar({ view, gates, onNavigate, onQuickAdd }: {
              width on the date you are logging, not on the word. A second tap
              on the Today tab opens every page. */
           <>
-            <h1 className="sr-only">{chrome.title}</h1>
+            <h1 className="sr-only">{pageTitle}</h1>
             <div className="flex min-w-0 flex-1 justify-center">
               <DateNav view={view} mode={chrome.dateNav} />
             </div>
@@ -160,7 +161,7 @@ export function PhoneTopBar({ view, gates, onNavigate, onQuickAdd }: {
           </>
         ) : (
           <>
-            <h1 className="min-w-0 flex-1 truncate px-1 text-heading leading-tight font-semibold text-foreground">{chrome.title}</h1>
+            <h1 className="min-w-0 flex-1 truncate px-1 text-heading leading-tight font-semibold text-foreground">{pageTitle}</h1>
             {gridButton}
           </>
         )}

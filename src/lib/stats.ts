@@ -327,17 +327,27 @@ export function reminderMessage(
 /**
  * Overall habit completion for one day: of the check-habits scheduled that day
  * (active weekday + already started + not archived), how many were done.
+ * An avoid habit is done when no slip is logged; on a future day it is left out.
  * `ratio` is 0–1, or null when nothing was scheduled (renders blank, not "missed").
  */
-export function dayCompletion(data: JournalData, date: string): { done: number; total: number; ratio: number | null } {
+export function dayCompletion(
+  data: JournalData,
+  date: string,
+  today = todayISO(),
+): { done: number; total: number; ratio: number | null } {
+  // An AVOID habit's log entry is a SLIP, so it is done when the day has NO
+  // entry (COD-692: this used to count a slip as done). A day that has not
+  // happened yet has kept nothing, so a future day leaves avoid habits out.
+  const future = date > today
   const scheduled = data.habits.filter((h) =>
     !h.archived &&
     (h.type ?? 'check') === 'check' &&
+    !(h.avoid && future) &&
     isScheduledOn(h, date),
   )
   if (scheduled.length === 0) return { done: 0, total: 0, ratio: null }
   const log = data.habitLog[date] ?? []
-  const done = scheduled.filter((h) => log.includes(h.id)).length
+  const done = scheduled.filter((h) => log.includes(h.id) !== !!h.avoid).length
   return { done, total: scheduled.length, ratio: done / scheduled.length }
 }
 

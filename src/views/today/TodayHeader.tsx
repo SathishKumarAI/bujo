@@ -10,13 +10,15 @@ import { PageHeaderSlot } from '../../components/shell/PageHeaderSlot'
 import { useCursor } from '../../components/shell/Page'
 import { useNav } from '../../components/shell/nav'
 import { requestSort } from '../../components/plan/overdue'
+import { requestReview } from '../../components/insights/reviewRequest'
 import { useDevice } from '../../components/shell/device'
 import { nextUps } from './nextUp'
 
 /**
  * TODAY'S PART OF THE COLORED HEADER (redesign brief, Today and 8.2).
  *
- * Owns: the date said once, where the day stands ("1 task open, 8 habits to
+ * Owns: the date said once (as the page's h1, through `PageHeaderSlot`'s
+ * `title`), where the day stands ("1 task open, 8 habits to
  * go"), the habit ring, the day stepper, and the one Next up suggestion with
  * its button and "Not now". Does NOT own the header itself (`PageHeader`,
  * which draws the h1) or the choice of suggestion (`nextUp.ts`).
@@ -61,6 +63,11 @@ export function TodayHeader() {
       const card = document.getElementById('today-checkin')
       card?.scrollIntoView({ behavior: 'smooth', block: 'center' })
       card?.querySelector<HTMLElement>('input, button')?.focus({ preventScroll: true })
+    } else if (next.action.does === 'show-log') {
+      document.querySelector('#today-log > *')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    } else if (next.action.does === 'weekly-review') {
+      requestReview()
+      navigate('insights')
     } else if (next.action.does === 'sort-tasks') {
       requestSort()
       navigate('plan')
@@ -85,7 +92,6 @@ export function TodayHeader() {
 
   const status = (
         <>
-          <span className="block text-heading font-semibold">{dateLabel}</span>
           {next ? (
             <span className="mt-1 block">
               <span className="font-semibold">Next up: {next.title}.</span> {next.reason}
@@ -123,7 +129,7 @@ export function TodayHeader() {
         </span>
   )
 
-  return <PageHeaderSlot status={status} action={action} />
+  return <PageHeaderSlot title={dateLabel} status={status} action={action} />
 }
 
 /** "3 of 8 habits" as a ring on the header. The words are the figure; the

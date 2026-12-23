@@ -29,4 +29,24 @@ describe('nextUps, the order the brief sets', () => {
     const done = { ...emptyJournal(), metrics: [{ date: day, mood: 5, stress: 5, energy: 5 }] }
     expect(nextUps(done, day, at(20))).toEqual([])
   })
+
+  // 2026-12-22 is a Tuesday; the week (Sunday start) ends Saturday 12-26.
+  it('puts an event dated today right after a fast, and never one from another day', () => {
+    const ev = (id: string, date: string, text: string): Entry => ({ ...task(0, date), id, type: 'event', text })
+    const data = { ...emptyJournal(), settings: { ...emptyJournal().settings, fastActiveStart: '2026-12-22T08:00:00' },
+      entries: [ev('e1', day, 'Dentist at 3pm'), ev('e2', '2026-12-23', 'Gym'), ...Array.from({ length: OLD_TASK_LIMIT + 1 }, (_, i) => task(i, '2026-12-01'))] }
+    const ups = nextUps(data, day, new Date('2026-12-22T09:00:00'))
+    expect(ups.map((n) => n.key)).toEqual(['fast', 'event-e1', 'old-tasks'])
+    expect(ups[1].title).toBe('Dentist at 3pm today')
+  })
+
+  it('offers the weekly review only on the last day of the week, before old tasks', () => {
+    const old = Array.from({ length: OLD_TASK_LIMIT + 1 }, (_, i) => task(i, '2026-12-01'))
+    const keysOn = (d: string, weekStart: 0 | 1) => nextUps({ ...emptyJournal(), entries: old, settings: { ...emptyJournal().settings, weekStart } }, d, new Date(`${d}T09:00:00`)).map((n) => n.key)
+    expect(keysOn('2026-12-26', 0)).toEqual(['weekly-review', 'old-tasks'])
+    expect(keysOn(day, 0)).toEqual(['old-tasks'])
+    // A Monday-start week ends on Sunday.
+    expect(keysOn('2026-12-27', 1)).toEqual(['weekly-review', 'old-tasks'])
+    expect(keysOn('2026-12-26', 1)).toEqual(['old-tasks'])
+  })
 })

@@ -10,6 +10,7 @@ import { DateNav } from './topbar/DateNav'
 import { useHideOnScroll } from './useHideOnScroll'
 import { useDevice } from './device'
 import { PhoneTopBar } from './PhoneTopBar'
+import { useHeaderTitle } from './barSlot'
 import { sectionOf, tabsOf, type SectionGates } from './sections'
 import { VIEW_CHROME, type ViewId } from './viewChrome'
 
@@ -66,6 +67,7 @@ export function TopBar({
   onCommand: () => void
 }) {
   const chrome = VIEW_CHROME[view]
+  const pageTitle = useHeaderTitle() ?? chrome.title
   const current = sectionOf(view)
   // Ask the same question `SectionTabs` asks itself, so the title and the tabs
   // cannot both decide to render — or both decide not to.
@@ -124,7 +126,7 @@ export function TopBar({
               is in the accessibility tree at each breakpoint — the other is
               `display: none`, not merely invisible. */}
           <div className="hidden min-w-0 flex-1 flex-col justify-center md:flex">
-            <h1 className="truncate text-heading leading-tight font-medium text-foreground">{chrome.title}</h1>
+            <h1 className="truncate text-heading leading-tight font-medium text-foreground">{pageTitle}</h1>
             {chrome.subtitle && <p className="truncate text-label text-muted-foreground">{chrome.subtitle}</p>}
           </div>
 
@@ -196,7 +198,7 @@ export function TopBar({
                 outline; the tab marked `aria-current` is what a sighted
                 reader sees. Its desktop twin in row 1 is `display: none`
                 here, so exactly one `h1` is in the accessibility tree. */}
-            <h1 className="sr-only">{chrome.title}</h1>
+            <h1 className="sr-only">{pageTitle}</h1>
             <div className="flex min-w-0 flex-1">
               <SectionTabs view={view} gates={gates} onNavigate={onNavigate} />
             </div>
@@ -204,7 +206,7 @@ export function TopBar({
         ) : (
           /* No tabs to stand in for it, so the heading is drawn. */
           <div className="flex min-w-0 flex-1 flex-col justify-center py-2">
-            <h1 className="truncate text-heading leading-tight font-medium text-foreground">{chrome.title}</h1>
+            <h1 className="truncate text-heading leading-tight font-medium text-foreground">{pageTitle}</h1>
             {chrome.subtitle && <p className="truncate text-label text-muted-foreground">{chrome.subtitle}</p>}
           </div>
         )}

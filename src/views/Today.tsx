@@ -81,7 +81,8 @@ function TodayFocused() {
         <div className="grid grid-cols-1 items-start gap-5 @min-[52rem]/today:grid-cols-[minmax(0,1fr)_380px]">
           <div className="flex min-w-0 flex-col gap-5">
             <HabitsSurface slot="capture" />
-            <LogCard date={date} />
+            {/* `#today-log`: Next up's "See the log" scrolls to it. */}
+            <div id="today-log" className="contents"><LogCard date={date} /></div>
           </div>
           <div className="flex min-w-0 flex-col gap-5">
             <CheckInCard key={`w-${date}`} date={date} />
