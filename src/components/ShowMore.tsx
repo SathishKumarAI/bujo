@@ -30,10 +30,9 @@ export function ShowMore({ list, className = '' }: { list: Pick<CappedList<unkno
     <Button
       variant="ghost"
       onClick={list.toggle}
-      // `h-auto p-0 text-label` matches the inline toggle Fitness already had,
-      // which is the one call site that got this right before the sweep. A
-      // header affordance is a quiet row, not a button the eye lands on first.
-      className={`h-auto p-0 text-label ${className}`}
+      // A quiet row, not a button the eye lands on first: no padding at the
+      // sides, but 44px tall, the sub-screen review's target floor.
+      className={`h-auto min-h-11 px-0 text-label ${className}`}
     >
       {list.expanded ? 'Show less' : `Show all (${list.total})`}
     </Button>

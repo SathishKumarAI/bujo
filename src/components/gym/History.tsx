@@ -231,7 +231,7 @@ export function SetEditor({ workout, unit, onSave, onCancel }: {
           />
           <Button
             variant="ghost"
-            size="icon-sm"
+            size="icon"
             onClick={() => setRows((cur) => cur.filter((_, n) => n !== i))}
             aria-label={`Remove ${r.exercise} from this session`}
             className="shrink-0 text-fg-2 hover:text-red"

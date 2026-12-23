@@ -84,7 +84,7 @@ export function CategoryRows({
         <td colSpan={days.length + 2} className="pt-3 pb-1">
           {/* No enter animation here: the body is table rows, which cannot be
               wrapped in an animating element without breaking the grid. */}
-          <button onClick={onToggleCollapse} aria-expanded={!collapsed} className="text-micro tracking-wide text-fg-2 uppercase hover:text-fg-1">
+          <button onClick={onToggleCollapse} aria-expanded={!collapsed} className="min-h-11 text-micro tracking-wide text-fg-2 uppercase hover:text-fg-1">
             <span className="caret-turn caret-turn-quarter inline-block" data-open={!collapsed}>▸</span> {category} {collapsed && <span className="text-fg-2">({habits.length})</span>}
           </button>
         </td>

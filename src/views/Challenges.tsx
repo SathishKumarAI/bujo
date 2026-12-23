@@ -188,7 +188,7 @@ function TodayCard({ challenge: c, today, active, onFocus, notStarted, finished 
             return (
               <li key={i} className={`rounded-[1rem] p-4 ${on ? 'bg-sec-soft' : 'bg-ink-2'}`}>
                 <label className="flex min-h-11 cursor-pointer items-start gap-3">
-                  <Checkbox checked={on} onCheckedChange={() => toggleChallengeRule(c.id, today, i)} className="mt-0.5" />
+                  <Checkbox checked={on} onCheckedChange={() => toggleChallengeRule(c.id, today, i)} className="mt-[-0.625rem]" />
                   <span className="min-w-0">
                     <span className="block text-body font-semibold text-fg-1">{rule}</span>
                     <span className="block text-label text-fg-2">{r.done} of {r.of} days</span>
@@ -296,7 +296,7 @@ function ChallengeCalendar({ challenge: c, today, picked, onPick }: {
 }) {
   const { data } = useJournal()
   return (
-    <ul data-challenge-days className="grid grid-cols-[repeat(auto-fill,minmax(2.25rem,1fr))] gap-1.5">
+    <ul data-challenge-days className="grid grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))] gap-1.5">
       {Array.from({ length: c.durationDays }).map((_, i) => {
         const d = addDays(c.startDate, i)
         const complete = isDayComplete(data, c, d)
@@ -312,7 +312,7 @@ function ChallengeCalendar({ challenge: c, today, picked, onPick }: {
               type="button"
               onClick={() => onPick(d)}
               aria-pressed={d === picked}
-              className={`grid h-9 w-full place-items-center rounded-[0.5rem] text-label font-semibold tabular-nums ${look} ${isToday ? 'outline-2 outline-offset-1 outline-sec-text' : ''} ${d === picked ? 'ring-2 ring-fg-1' : ''}`}
+              className={`grid h-11 w-full place-items-center rounded-[0.5rem] text-label font-semibold tabular-nums ${look} ${isToday ? 'outline-2 outline-offset-1 outline-sec-text' : ''} ${d === picked ? 'ring-2 ring-fg-1' : ''}`}
             >
               {i + 1}
               <span className="sr-only">{` · day ${i + 1}, ${d}, ${state}`}</span>

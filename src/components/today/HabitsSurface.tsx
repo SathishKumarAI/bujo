@@ -463,7 +463,7 @@ export function HabitsSurface({ slot }: { slot: 'capture' | 'review' }) {
                 {([
                   { id: 'classic', icon: <Icon as={SquaresFour} size="sm" />, title: 'Grid' },
                   { id: 'cards', icon: <Icon as={GridFour} size="sm" />, title: 'Cards (heatmap grids)' },
-                  { id: 'activity', icon: <Icon as={PersonSimpleRun} size="sm" />, title: 'PersonSimpleRun' },
+                  { id: 'activity', icon: <Icon as={PersonSimpleRun} size="sm" />, title: 'Activity' },
                   { id: 'routine', icon: <Icon as={Clock} size="sm" />, title: 'Routine (by time of day)' },
                 ] as const).map((o) => (
                   <button
@@ -472,7 +472,7 @@ export function HabitsSurface({ slot }: { slot: 'capture' | 'review' }) {
                     aria-label={`${o.title} layout`}
                     aria-pressed={layout === o.id}
                     title={o.title}
-                    className="px-2 py-1.5"
+                    className="min-h-11 min-w-11 px-2 py-1.5"
                     /* Neutral fill, not mauve. The page is allowed one
                        accent-filled control and it belongs to "Add habit"; a
                        layout switcher that also fills with accent makes two,

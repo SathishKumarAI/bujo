@@ -703,11 +703,10 @@ export function Segmented<T extends string | number>({
   onChange: (v: T) => void
   options: { value: T; label: ReactNode }[]
   /**
-   * `touch` raises each segment to a 44px target (WCAG 2.5.5). Opt-in rather
-   * than the default because ~30 call sites are desktop-dense surfaces where a
-   * 44px row would be the tallest thing in a stat header — but any segmented
-   * control that is a *primary* control on a phone should ask for it. The Today
-   * surface switcher is the first.
+   * Every segment is a 44px target since the sub-screen review (2026-12-22,
+   * fix 5: Week, Month, Year switches measured 31px on Mindset and Home
+   * workout). `touch` adds wider side padding, for a switcher that is a
+   * page's primary control on a phone.
    */
   size?: 'default' | 'touch'
   /**
@@ -758,8 +757,8 @@ export function Segmented<T extends string | number>({
             // class list instead of overriding with the brand text colour.
             style={selected && !neutral ? { color: 'var(--brand-text)' } : undefined}
             className={cn(
-              'h-auto rounded-[calc(var(--radius-control)-2px)] px-2.5 py-1 text-body text-fg-2 hover:bg-transparent hover:text-fg-1 data-[state=on]:font-medium data-[state=on]:shadow-raise',
-              size === 'touch' && 'min-h-11 px-4',
+              'h-auto min-h-11 rounded-[calc(var(--radius-control)-2px)] px-2.5 py-1 text-body text-fg-2 hover:bg-transparent hover:text-fg-1 data-[state=on]:font-medium data-[state=on]:shadow-raise',
+              size === 'touch' && 'px-4',
               neutral ? 'data-[state=on]:bg-ink-3 data-[state=on]:text-fg-1' : 'data-[state=on]:bg-brand-wash',
             )}
           >

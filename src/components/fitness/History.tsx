@@ -82,11 +82,11 @@ export function FitnessHistory({ list, unit }: {
                  saying "Edit…" then fails WCAG 2.5.3 — which only ever
                  shows up in a gate that opens folds before it scans. */
               aria-label={editing === w.id ? `Close the editor for ${name} on ${prettyDay(w.date)}` : `Edit ${name} on ${prettyDay(w.date)}`}
-              className="h-auto p-0 text-label text-fg-2 hover:text-fg-1"
+              className="min-h-11 px-2 text-label text-fg-2 hover:text-fg-1"
             >{editing === w.id ? 'Close' : 'Edit'}</Button>
             <Button
               variant="ghost"
-              size="icon-sm"
+              size="icon"
               onClick={async () => {
                 if (await confirm({
                   title: 'Delete this session?',

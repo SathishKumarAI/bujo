@@ -97,7 +97,7 @@ const AT = {
   // Reached through the wrapper rather than by giving `ExercisePicker` a
   // `className`: its height is this row's decision, not the component's, and
   // it is used elsewhere (the anatomy lookup) where 44 is not wanted.
-  picker: 'col-start-2 col-span-3 row-start-1 min-w-0 [&_button]:h-11 @min-[30rem]/act:col-auto @min-[30rem]/act:col-span-1 @min-[30rem]/act:row-auto @min-[30rem]/act:[&_button]:h-auto',
+  picker: 'col-start-2 col-span-3 row-start-1 min-w-0 [&_button]:h-11 @min-[30rem]/act:col-auto @min-[30rem]/act:col-span-1 @min-[30rem]/act:row-auto',
   weight: 'col-start-1 row-start-2 @min-[30rem]/act:col-auto @min-[30rem]/act:row-auto',
   reps: 'col-start-2 row-start-2 @min-[30rem]/act:col-auto @min-[30rem]/act:row-auto',
   rpe: 'col-start-3 row-start-2 @min-[30rem]/act:col-auto @min-[30rem]/act:row-auto',
@@ -105,8 +105,9 @@ const AT = {
   remove: 'col-start-4 row-start-1 justify-self-end @min-[30rem]/act:col-auto @min-[30rem]/act:row-auto',
 }
 
-/** 44px while the row is two lines, compact once it is one. */
-const TOUCH = 'h-11 w-full @min-[30rem]/act:h-7'
+/** 44px on both layouts: the sub-screen review's target floor (fix 5) holds
+ *  on the one-line desktop row too, where these were 28px. */
+const TOUCH = 'h-11 w-full'
 
 export function SessionLogger({
   data, split, setSplit, rows, setRows, setRow, addRow, onLoadRoutine,
@@ -273,7 +274,7 @@ export function SessionLogger({
                 <Input type="number" value={row.reps} onChange={(e) => setRow(i, { reps: e.target.value })} placeholder="reps" aria-label="Reps" className={`${AT.reps} h-11 py-1.5 @min-[30rem]/act:h-auto`} />
                 <Input type="number" value={row.rpe ?? ''} onChange={(e) => setRow(i, { rpe: e.target.value })} placeholder="RPE" aria-label="RPE, effort 1 to 10" title="RPE · effort 1–10" className={`${AT.rpe} h-11 py-1.5 @min-[30rem]/act:h-auto`} />
                 <button onClick={() => setRow(i, { kind: nextKind })} title={kindMeta.title} aria-label={`Set type: ${kindMeta.title}`} className={`${AT.kind} ${TOUCH} grid place-items-center rounded-control text-label font-medium @min-[30rem]/act:w-8`} style={{ background: cat('surface0'), color: onRaised(kindMeta.color) }}>{kindMeta.label}</button>
-                <Button variant="ghost" size="icon-sm" onClick={() => setRows((r) => r.filter((_, idx) => idx !== i))} aria-label="Remove row" className={`${AT.remove} h-11 w-11 text-fg-2 hover:text-red @min-[30rem]/act:h-7 @min-[30rem]/act:w-7`}><AppIcon as={X} size="sm" /></Button>
+                <Button variant="ghost" size="icon-sm" onClick={() => setRows((r) => r.filter((_, idx) => idx !== i))} aria-label="Remove row" className={`${AT.remove} h-11 w-11 text-fg-2 hover:text-red`}><AppIcon as={X} size="sm" /></Button>
               </div>
               {(prev || oneRM || row.exercise.trim()) && (
                 <div className="mt-0.5 flex items-center gap-3 text-micro text-fg-2 @min-[30rem]/act:ml-9">

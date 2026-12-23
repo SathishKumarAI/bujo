@@ -159,8 +159,8 @@ export function PickleRow({ p, onSave, onDelete, partnerNames, venueNames, tap =
       </span>
       <span className="flex items-center gap-2">
         <span style={{ color: onRaised('green') }}>{p.gamesWon}</span>–<span style={{ color: onRaised('red') }}>{p.gamesLost}</span>
-        <Button variant="ghost" size="sm" onClick={() => { setD(draftFrom(p)); setEditing(true) }} aria-label="Edit session" className="text-fg-2 reveal hover:text-sec-text">Edit</Button>
-        <Button variant="ghost" size="icon-sm" onClick={onDelete} aria-label="Remove" className="text-fg-2 reveal hover:text-red">×</Button>
+        <Button variant="ghost" size="md" onClick={() => { setD(draftFrom(p)); setEditing(true) }} aria-label="Edit session" className="text-fg-2 reveal hover:text-sec-text">Edit</Button>
+        <Button variant="ghost" size="icon" onClick={onDelete} aria-label="Remove" className="text-fg-2 reveal hover:text-red">×</Button>
       </span>
     </li>
   )
@@ -510,7 +510,7 @@ export function PickleballReview({ panel: asked, onPanel }: {
         <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line pt-3 text-label text-fg-2">
           Rules and reading:
           {RESOURCES.map((r) => (
-            <a key={r.url} href={r.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-blue hover:underline">
+            <a key={r.url} href={r.url} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-1 text-sec-text hover:underline">
               {r.name} <Icon as={ArrowSquareOut} size="sm" />
             </a>
           ))}

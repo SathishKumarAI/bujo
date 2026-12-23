@@ -1,7 +1,6 @@
 import { Play } from '@/components/icons'
 import { Icon } from '@/components/Icon'
 import { videoUrl, youtubeSearchUrl } from '../lib/video'
-import { cat, onRaised } from '../lib/colors'
 import { cn } from '../lib/cn'
 
 /**
@@ -9,26 +8,12 @@ import { cn } from '../lib/cn'
  * (`yt`) or a proper-form YouTube search. Mirrors the Home Workout demo link so
  * every exercise list in the app gets a video the same way.
  *
- * **The colour is `onRaised('red')`, not `text-red`, and that is a measured
- * fix.** `text-red` is the RAW palette value, and on vscode it computes to
- * **4.14:1** against the raised surface — under 4.5 as text. (The two hex
- * values are deliberately not written out: `npm run design` greps the source
- * for a hardcoded colour and cannot tell a comment from a call, so quoting the
- * measurement verbatim fails the gate. That is the right trade — the rule is
- * worth more than the two literals.) `views/HomeWorkout.tsx` knew this and
- * carried the fix *locally*, in a comment on its own anchor;
- * this component was extracted from that anchor without it, so every other
- * adopter (Pullups' progressions, Gym's session logger, the program day
- * checklist) has been failing on vscode ever since, invisibly — all three sit
- * inside a fold or a rail group no rendering gate reaches.
- *
- * It surfaced when Home Workout's library started using this component: the
- * local fix went away and 83 movement tiles failed at once. A defect in a
- * shared primitive gets found once per adopter, not once, and the fix belongs
- * here where all five callers route through.
- *
- * `onRaised` is a no-op in the four themes where red already clears both
- * grounds, so this is a correction and not a recolouring.
+ * **The section color, not red** (sub-screen review, 2026-12-22, fix 5):
+ * red means a problem, and a "Watch form" link is not one. `text-sec-text` is
+ * the section's link color, solved for the card and the soft ground in every
+ * theme by `npm run contrast`, so it needs none of the per-theme correction
+ * the red did (`onRaised('red')` once fixed a 4.14:1 vscode failure here).
+ * 44px tall (`min-h-11`): it was a 19px word.
  */
 export function VideoLink({
   name,
@@ -53,17 +38,8 @@ export function VideoLink({
    *  invent a fourteenth icon size any more. */
   size?: 'sm' | 'md' | 'lg'
   /**
-   * Recede to the quiet neutral instead of carrying the YouTube red.
-   *
-   * For a list where the link is one affordance among many and the red would
-   * be the loudest thing on the row — `components/program/DayChecklist.tsx`
-   * wanted exactly that and expressed it as `className="text-fg-2
-   * hover:text-red"`, which an inline colour silently beats. A prop rather
-   * than a class, because the colour has to be computed (see above) and a
-   * computed colour cannot be overridden by a utility.
-   *
-   * `subtext0`, not `fg-2` at an opacity: a faded token is a colour no gate
-   * can check.
+   * Recede to the quiet neutral (`fg-2`) instead of the section color, for a
+   * list where the link is one affordance among many.
    */
   quiet?: boolean
   className?: string
@@ -87,8 +63,9 @@ export function VideoLink({
       // axe's `label-content-name-mismatch` needs the visible words inside
       // the name, and "Watch demo" is not inside "Watch a form demo for …".
       aria-label={label ? `${label}: ${name}` : query ? `Watch a video: ${name}` : `Watch a form demo for ${name}`}
-      style={{ color: quiet ? cat('subtext0') : onRaised('red') }}
-      className={cn('inline-flex items-center gap-1 text-label hover:underline', className)}
+      // The section color, not red: red means a problem (sub-screen review,
+      // fix 5). 44px tall, so the link is a target and not only a word.
+      className={cn('inline-flex min-h-11 items-center gap-1 text-label hover:underline', quiet ? 'text-fg-2' : 'text-sec-text', className)}
       onClick={(e) => e.stopPropagation()}
     >
       <Icon as={Play} size={size} /> {label}
