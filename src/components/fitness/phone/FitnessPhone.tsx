@@ -84,7 +84,7 @@ export function FitnessPhone({ mode, onMode, sessions, unit, day, onDay, mark }:
         <ActivityFieldsPhone part="main" mode={mode} draft={draft} onChange={patch} unit={unit} />
 
         <Cells>
-          <Cell icon={SlidersHorizontal} tone="mauve" title="Type, calories, notes" subtitle={added > 0 ? `${added} added` : 'Optional'} onPress={() => setMore(true)} />
+          <Cell icon={SlidersHorizontal} tone="sec" title="Type, calories, notes" subtitle={added > 0 ? `${added} added` : 'Optional'} onPress={() => setMore(true)} />
         </Cells>
 
         <button type="button" className="cta" onClick={log}><Icon as={Check} size="md" />{verb}</button>
@@ -96,7 +96,7 @@ export function FitnessPhone({ mode, onMode, sessions, unit, day, onDay, mark }:
 
       <StatTiles label="This week" tiles={[
         { k: 'All training', v: `${minutes}/${goal}`, icon: Timer, tone: minutes >= goal ? 'green' : 'sky' },
-        { k: mode === 'sport' ? 'Games' : 'Sessions', v: String(weekCount), icon: Clock, tone: 'mauve' },
+        { k: mode === 'sport' ? 'Games' : 'Sessions', v: String(weekCount), icon: Clock, tone: 'sec' },
         { k: 'Cadence', v: pace.avgGap != null ? `${pace.avgGap}d` : '–', icon: Gauge, tone: 'teal' },
       ]} />
 

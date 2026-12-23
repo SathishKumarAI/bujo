@@ -149,7 +149,7 @@ export function TrackerVisuals({ data, today }: { data: JournalData; today: stri
                   className="w-full rounded-t"
                   style={r == null
                     ? { height: '100%', background: cat('surface0'), opacity: 0.4 }
-                    : { height: `${Math.max(3, r * 100)}%`, background: cat('mauve'), opacity: i === bestDow ? 1 : 0.45 + r * 0.35 }}
+                    : { height: `${Math.max(3, r * 100)}%`, background: cat('sec'), opacity: i === bestDow ? 1 : 0.45 + r * 0.35 }}
                   title={r == null ? 'nothing scheduled' : `${Math.round(r * 100)}%${i === bestDow ? ' · your strongest day' : ''}`}
                 />
               </div>

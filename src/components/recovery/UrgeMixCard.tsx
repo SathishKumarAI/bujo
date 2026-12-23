@@ -17,7 +17,7 @@ type ByType = ReturnType<typeof urgesByType>
  * in a restructure, because a colour decision quietly folded into a file move
  * is exactly the kind of change nobody can review.
  */
-const URGE_COLORS = ['mauve', 'teal', 'peach', 'sky', 'green', 'pink', 'yellow', 'lavender', 'sapphire', 'flamingo']
+const URGE_COLORS = ['sec', 'teal', 'peach', 'sky', 'green', 'pink', 'yellow', 'lavender', 'sapphire', 'flamingo']
 
 /** Urges by addiction · what you resist most, as a horizontal bar chart. */
 export function UrgeMixCard({ byType }: { byType: ByType }) {

@@ -65,9 +65,9 @@ import { cat } from '../../lib/colors'
  */
 
 /** Token name, as `lib/colors.ts` spells it. */
-type Tone = 'mauve' | 'blue' | 'green' | 'peach' | 'red' | 'teal' | 'yellow' | 'pink' | 'fg-2'
+type Tone = 'sec' | 'mauve' | 'blue' | 'green' | 'peach' | 'red' | 'teal' | 'yellow' | 'pink' | 'fg-2'
 
-const TONE_FALLBACK: Tone = 'mauve'
+const TONE_FALLBACK: Tone = 'sec'
 
 /**
  * A filled track, which may overflow its own end.

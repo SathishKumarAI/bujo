@@ -18,21 +18,21 @@ export function CommitmentCard() {
   const daysSinceQuit = commitment?.quitDate ? Math.max(0, dayDiff(commitment.quitDate, today)) : null
 
   return (
-    <Card band hideInfo title={<span className="inline-flex items-center gap-2"><Icon as={Heart} size="sm" className="text-mauve" /> My commitment</span>}
+    <Card band hideInfo title={<span className="inline-flex items-center gap-2"><Icon as={Heart} size="sm" className="text-sec-text" /> My commitment</span>}
       subtitle="Your quit-date contract, the reason you’re doing this"
       right={hasCommitment && !editing ? <Button variant="secondary" size="sm" onClick={() => setEditing(true)} className="text-label">Edit</Button> : undefined}>
       {hasCommitment && !editing ? (
         <div>
           {commitment?.reason && (
-            <blockquote className="border-l-2 pl-3 text-heading font-medium italic" style={{ borderColor: cat('mauve'), color: onRaised('text') }}>
+            <blockquote className="border-l-2 pl-3 text-heading font-medium italic" style={{ borderColor: cat('sec'), color: onRaised('text') }}>
               “{commitment.reason}”
             </blockquote>
           )}
           {commitment?.quitDate && (
             <p className="mt-3 text-body text-fg-2">
               Committed on <span className="font-medium text-fg-1">{prettyDay(commitment.quitDate)}</span>
-              {daysSinceQuit != null && daysSinceQuit > 0 && <> · <span className="font-medium" style={{ color: onRaised('mauve') }}>{daysSinceQuit}</span> day{daysSinceQuit === 1 ? '' : 's'} ago</>}
-              {daysSinceQuit === 0 && <> · <span style={{ color: onRaised('mauve') }}>today</span></>}
+              {daysSinceQuit != null && daysSinceQuit > 0 && <> · <span className="font-medium" style={{ color: onRaised('sec') }}>{daysSinceQuit}</span> day{daysSinceQuit === 1 ? '' : 's'} ago</>}
+              {daysSinceQuit === 0 && <> · <span style={{ color: onRaised('sec') }}>today</span></>}
             </p>
           )}
         </div>

@@ -224,7 +224,7 @@ export function CycleMonth({ days, entries, selected, today, onSelect, estimates
                  3:1 rather than text at 4.5. */
               className={`relative flex h-11 flex-col items-center justify-center rounded-control border transition-colors active:scale-95 ${
                 isSel
-                  ? 'border-2 border-mauve'
+                  ? 'border-2 border-sec-text'
                   : estEdge
                     ? estEdge
                     : isToday

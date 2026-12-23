@@ -337,6 +337,17 @@ const SEC = {}
 for (const m of secCss.matchAll(/--([a-z]+)-(deep|soft|mid):\s*(#[0-9a-f]{6})/g)) (SEC[m[1]] ??= {})[m[2]] = m[3]
 const LIGHT = new Set([...(secCss.match(/:root:is\(([^)]*)\)/)?.[1] ?? '').matchAll(/data-theme='([a-z]+)'/g)].map((m) => m[1]))
 if (Object.keys(SEC).length !== 5 || LIGHT.size === 0) problems.push(`sections.css parsed ${Object.keys(SEC).length} sections and ${LIGHT.size} light themes — the regex no longer matches the file`)
+// The JS copy (`SECTION_COLORS` in lib/colors.ts, for charts) must say the same.
+{
+  const colorsTs = readFileSync(join(SRC, 'lib', 'colors.ts'), 'utf8')
+  const js = {}
+  for (const m of colorsTs.matchAll(/^\s+([a-z]+): \{ deep: '(#[0-9a-f]{6})', soft: '(#[0-9a-f]{6})', mid: '(#[0-9a-f]{6})' \}/gm)) js[m[1]] = { deep: m[2], soft: m[3], mid: m[4] }
+  if (Object.keys(js).length !== Object.keys(SEC).length) problems.push(`lib/colors.ts SECTION_COLORS parsed ${Object.keys(js).length} sections, sections.css ${Object.keys(SEC).length}`)
+  for (const [sec, v] of Object.entries(SEC)) for (const role of ['deep', 'soft', 'mid'])
+    if (js[sec]?.[role] !== v[role]) problems.push(`section ${sec} ${role}: sections.css ${v[role]}, lib/colors.ts ${js[sec]?.[role]} — edit both`)
+  const jsLight = new Set([...(colorsTs.match(/LIGHT_SECTION_THEMES = new Set\(\[([^\]]*)\]/)?.[1] ?? '').matchAll(/'([a-z]+)'/g)].map((m) => m[1]))
+  if ([...LIGHT].sort().join() !== [...jsLight].sort().join()) problems.push(`light section themes: sections.css ${[...LIGHT]}, lib/colors.ts ${[...jsLight]}`)
+}
 console.log(`
 section colors, worst pair per theme — floor ${FLOOR}
 `)

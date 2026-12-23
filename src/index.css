@@ -1468,7 +1468,7 @@ body.handwriting textarea {
   border-radius: 0.3em;
 }
 .prose-doc blockquote {
-  border-left: 3px solid var(--color-mauve);
+  border-left: 3px solid var(--sec-text);
   padding-left: 1em;
   color: var(--color-subtext0);
   margin: 1em 0;

@@ -103,7 +103,7 @@ export function CategoryRows({
         return (
           <tr
             key={h.id}
-            className={`group ${overId === h.id && dragId !== h.id ? 'outline-dashed outline-1 outline-mauve' : ''} ${dragId === h.id ? 'opacity-40' : ''}`}
+            className={`group ${overId === h.id && dragId !== h.id ? 'outline-dashed outline-1 outline-sec-text' : ''} ${dragId === h.id ? 'opacity-40' : ''}`}
             onDragOver={(e) => { if (dragId) { e.preventDefault(); setOverId(h.id) } }}
             onDrop={(e) => { e.preventDefault(); if (dragId) onReorder(category as HabitCategory, dragId, h.id); setDragId(null); setOverId(null) }}
           >

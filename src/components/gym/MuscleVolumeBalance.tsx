@@ -73,7 +73,7 @@ export function MuscleVolumeBalance({ load, sets, unroled, setFocusEx }: {
     <Card
       band
       collapsible
-      title={<span className="inline-flex items-center gap-2"><Icon as={Target} size="md" className="text-mauve" /> Muscle balance</span>}
+      title={<span className="inline-flex items-center gap-2"><Icon as={Target} size="md" className="text-sec-text" /> Muscle balance</span>}
       subtitle={verdict}
     >
       {named.length === 0 ? (
@@ -116,12 +116,12 @@ export function MuscleVolumeBalance({ load, sets, unroled, setFocusEx }: {
                               that gets a tone. */}
                           <div
                             className="absolute inset-y-0 left-0 rounded-pill"
-                            style={{ width: `${pct}%`, background: low ? cat('peach') : cat('mauve') }}
+                            style={{ width: `${pct}%`, background: low ? cat('peach') : cat('sec') }}
                           />
                           {/* Past the end of the scale: a cap, so the row does
                               not pretend the bar stops where the track does. */}
                           {high && c.load > scaleMax && (
-                            <div className="absolute inset-y-0 right-0 w-1" style={{ background: cat('mauve') }} />
+                            <div className="absolute inset-y-0 right-0 w-1" style={{ background: cat('sec') }} />
                           )}
                         </div>
                         <span

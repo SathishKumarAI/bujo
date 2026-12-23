@@ -51,7 +51,7 @@ export function VolumeTrendCard({ series, unit, focusEx, progression, e1rm }: {
   return (
     <Card
       band
-      title={<span className="inline-flex items-center gap-2"><Icon as={ChartBar} size="md" className="text-mauve" /> Training volume</span>}
+      title={<span className="inline-flex items-center gap-2"><Icon as={ChartBar} size="md" className="text-sec-text" /> Training volume</span>}
       /* The finding: where this week sits against your own average, which is
          the only comparison that means anything for a number in kilogram-reps. */
       subtitle={
@@ -91,7 +91,7 @@ export function VolumeTrendCard({ series, unit, focusEx, progression, e1rm }: {
                    the neutral fill. Three states, not a gradient. */
                 <Cell
                   key={s.label}
-                  fill={i === series.length - 1 ? cat('surface2') : s.volume === best && best > 0 ? cat('mauve') : cat('overlay0')}
+                  fill={i === series.length - 1 ? cat('surface2') : s.volume === best && best > 0 ? cat('sec') : cat('overlay0')}
                 />
               ))}
             </Bar>
@@ -247,7 +247,7 @@ export function WeightTrendCard({ series, unit }: {
             {/* The raw reading: thin, dotted, unobtrusive. */}
             <Line type="monotone" dataKey="weight" stroke={cat('overlay0')} dot={{ r: 1.5 }} strokeWidth={1} isAnimationActive={false} />
             {/* The average: this is the line the card is about. */}
-            <Line type="monotone" dataKey="avg" stroke={onRaised('mauve')} dot={false} strokeWidth={2.5} isAnimationActive={false} />
+            <Line type="monotone" dataKey="avg" stroke={onRaised('sec')} dot={false} strokeWidth={2.5} isAnimationActive={false} />
           </LineChart>
         </ResponsiveContainer>
       </div>

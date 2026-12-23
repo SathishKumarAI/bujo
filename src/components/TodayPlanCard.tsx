@@ -88,7 +88,7 @@ export function TodayPlanCard({ date: day = todayISO() }: { date?: string }) {
   const chips: { label: string; color: string; icon: typeof CheckSquare; to: Parameters<typeof navigate>[0]; done: boolean }[] = [
     { label: habitsLeft > 0 ? `${habitsLeft} habit${habitsLeft === 1 ? '' : 's'} left` : 'Habits done', color: 'green', icon: CheckSquare, to: 'trackers', done: cov.due > 0 && habitsLeft === 0 },
     { label: workedOut ? 'Workout logged' : 'No workout yet', color: 'teal', icon: Barbell, to: 'fitness', done: workedOut },
-    { label: tasksDue > 0 ? `${tasksDue} task${tasksDue === 1 ? '' : 's'} due` : 'Tasks clear', color: 'mauve', icon: ListChecks, to: 'plan', done: tasksDue === 0 },
+    { label: tasksDue > 0 ? `${tasksDue} task${tasksDue === 1 ? '' : 's'} due` : 'Tasks clear', color: 'sec', icon: ListChecks, to: 'plan', done: tasksDue === 0 },
   ]
   // `short` and `home` come off the program record, so adding a third program
   // is a data change and nothing here needs finding. The chip has room for a
@@ -170,7 +170,7 @@ export function TodayPlanCard({ date: day = todayISO() }: { date?: string }) {
             <div key={d.date} className="flex flex-1 flex-col items-center gap-1" title={`${prettyDay(d.date)}: ${pct}% covered`}>
               <div
                 className="flex h-10 w-full items-end rounded"
-                style={{ background: over(cat('surface1'), cardSurface(), 0.5), outline: d.date === day ? `1px solid ${cat('mauve')}` : 'none' }}
+                style={{ background: over(cat('surface1'), cardSurface(), 0.5), outline: d.date === day ? `1px solid ${cat('sec')}` : 'none' }}
               >
                 {/* ONE HUE, STEPPED BY THE VALUE — not three buckets.
 

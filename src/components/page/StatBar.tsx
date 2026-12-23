@@ -32,7 +32,7 @@ export interface StatFact {
    */
   ramp?: readonly boolean[]
   /** Token name for the track. Defaults to the brand hue. */
-  tone?: 'mauve' | 'blue' | 'green' | 'peach' | 'red' | 'teal' | 'yellow' | 'pink' | 'fg-2'
+  tone?: 'sec' | 'mauve' | 'blue' | 'green' | 'peach' | 'red' | 'teal' | 'yellow' | 'pink' | 'fg-2'
   /** Optional destination — a fact you can act on becomes a button. */
   onClick?: () => void
   /**

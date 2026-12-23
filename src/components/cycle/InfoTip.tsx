@@ -72,7 +72,7 @@ export function InfoTip({ tip, onMore }: {
           <button
             type="button"
             onClick={() => onMore(entry.more!)}
-            className="mt-2 text-label text-mauve underline underline-offset-2"
+            className="mt-2 text-label text-sec-text underline underline-offset-2"
           >
             Learn more
           </button>

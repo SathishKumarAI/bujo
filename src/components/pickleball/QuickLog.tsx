@@ -137,7 +137,7 @@ export function QuickLog({ f, set, onLog, recentPartners, allPartners, recentVen
           subtitle={singles ? 'Opponent & court' : 'Partner & court'}
           onPress={() => setMore(true)}
         />
-        <Cell icon={SlidersHorizontal} tone="mauve" title="How it went, level, notes" subtitle={added > 0 ? `${added} added` : 'Optional'} onPress={() => setMore(true)} />
+        <Cell icon={SlidersHorizontal} tone="sec" title="How it went, level, notes" subtitle={added > 0 ? `${added} added` : 'Optional'} onPress={() => setMore(true)} />
       </Cells>
 
       <button type="button" className="cta" onClick={onLog}><Icon as={Check} size="md" />Log session</button>

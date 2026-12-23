@@ -28,7 +28,7 @@ export function SegmentScale({
   label,
   value,
   onChange,
-  color = 'mauve',
+  color = 'sec',
   hint,
   max = 10,
 }: {

@@ -26,7 +26,7 @@ export function CheckinTimesCard() {
               <div key={h} className="group flex flex-1 flex-col items-center justify-end" title={`${fmtHour(h)}, ${c} check-in${c === 1 ? '' : 's'}`}>
                 <div
                   className="w-full rounded-sm"
-                  style={{ height: `${Math.max(c ? 6 : 1, (c / max) * 100)}%`, background: h === peak ? cat('mauve') : cat('surface2'), opacity: c ? 1 : 0.4 }}
+                  style={{ height: `${Math.max(c ? 6 : 1, (c / max) * 100)}%`, background: h === peak ? cat('sec') : cat('surface2'), opacity: c ? 1 : 0.4 }}
                 />
               </div>
             ))}

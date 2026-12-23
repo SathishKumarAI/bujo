@@ -312,7 +312,7 @@ export function LapseLagCard() {
                 label={{ value: `your average ${lag.baseline}`, position: 'insideTopRight', fill: cat('subtext0'), fontSize: CHART_FONT }}
               />
             )}
-            <Line type="monotone" dataKey="avg" stroke={cat('mauve')} strokeWidth={2} dot={{ r: 4 }} connectNulls={false} isAnimationActive={false} />
+            <Line type="monotone" dataKey="avg" stroke={cat('sec')} strokeWidth={2} dot={{ r: 4 }} connectNulls={false} isAnimationActive={false} />
           </LineChart>
         </ResponsiveContainer>
       </div>

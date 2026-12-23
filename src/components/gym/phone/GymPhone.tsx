@@ -104,7 +104,7 @@ export function GymPhone({ data, split, setSplit, suggested, rows, setRows, day,
         {onStart && <Button variant="secondary" size="lg" className="w-full" onClick={onStart}>Start workout</Button>}
         {filled.length === 0 ? (
           <Cells>
-            <Cell icon={Plus} tone="mauve" title="Add an exercise" subtitle="Your recent lifts are one tap away" onPress={() => setAdding(true)} />
+            <Cell icon={Plus} tone="sec" title="Add an exercise" subtitle="Your recent lifts are one tap away" onPress={() => setAdding(true)} />
             <Cell icon={ClipboardText} tone="teal" title="Start from a routine" subtitle={`${data.routines.length + PPL_PRESETS.length} ready to load`} onPress={() => setAdding(true)} />
           </Cells>
         ) : (
@@ -133,7 +133,7 @@ export function GymPhone({ data, split, setSplit, suggested, rows, setRows, day,
       </section>
 
       <StatTiles label="This week" tiles={[
-        { k: 'Sets', v: String(setsThisWeek), icon: Stack, tone: 'mauve' },
+        { k: 'Sets', v: String(setsThisWeek), icon: Stack, tone: 'sec' },
         { k: 'Last', v: lastSession ? (lastGap === 0 ? 'Today' : lastGap === 1 ? '1d ago' : `${lastGap}d ago`) : '–', icon: Clock, tone: 'sky' },
         { k: 'Next', v: splitMeta(suggested).label, icon: Trophy, tone: 'green' },
       ]} />

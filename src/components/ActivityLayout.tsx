@@ -106,7 +106,7 @@ function ActivityRow({
   const dropTarget = reorder && reorder.overId === h.id && reorder.dragId !== h.id
   return (
     <div
-      className={`group flex items-center gap-3 rounded ${dropTarget ? 'outline-dashed outline-1 outline-mauve' : ''} ${dragging ? 'opacity-40' : ''}`}
+      className={`group flex items-center gap-3 rounded ${dropTarget ? 'outline-dashed outline-1 outline-sec-text' : ''} ${dragging ? 'opacity-40' : ''}`}
       onDragOver={reorder ? (e) => { if (reorder.dragId) { e.preventDefault(); reorder.onDragOver() } } : undefined}
       onDrop={reorder ? (e) => { e.preventDefault(); reorder.onDrop() } : undefined}
     >
@@ -122,7 +122,7 @@ function ActivityRow({
         )}
         <span>{avoid ? <Icon as={Prohibit} size="sm" style={{ color: onRaised('red') }} /> : h.emoji ?? <span style={{ color: onRaised(h.color) }}>●</span>}</span>
         <button onClick={() => onEdit(h.id)} title={[avoid ? `${h.name} · habit to avoid` : h.name, 'tap for activity & stats'].join(' · ')} className={`truncate text-body hover:text-fg-1 hover:underline ${h.archived ? 'text-fg-2 line-through' : 'text-fg-1'}`}>{h.name}</button>
-        <button onClick={() => onEdit(h.id)} aria-label={`View ${h.name} activity & stats`} title="View activity & stats" className="shrink-0 text-fg-2 hover:text-mauve"><Icon as={PersonSimpleRun} size="sm" /></button>
+        <button onClick={() => onEdit(h.id)} aria-label={`View ${h.name} activity & stats`} title="View activity & stats" className="shrink-0 text-fg-2 hover:text-sec-text"><Icon as={PersonSimpleRun} size="sm" /></button>
       </div>
       <span className="w-9 shrink-0 text-micro tabular-nums" style={{ color: streak > 0 ? (avoid ? cat('green') : cat('peach')) : cat('overlay0') }} title={avoid ? `${streak} days clean` : `${streak}-day streak`}>
         {streak > 0 ? <span className="inline-flex items-center gap-0.5">{avoid ? <Icon as={ShieldCheck} size="sm" /> : <Icon as={Flame} size="sm" />}{streak}</span> : '—'}

@@ -89,7 +89,7 @@ export function HabitEditor({ habit, onClose }: { habit: Habit; onClose: () => v
                 <span
                   key={c.day}
                   title={`${c.day}${!c.scheduled ? ', off-schedule' : c.level === 4 ? ', done' : c.level > 0 ? ', partial' : ', missed'}`}
-                  className={`h-4 w-4 rounded-[3px] ${c.day === today ? 'ring-1 ring-mauve' : ''}`}
+                  className={`h-4 w-4 rounded-[3px] ${c.day === today ? 'ring-1 ring-sec-text' : ''}`}
                   style={{
                     background: !c.scheduled || c.level === 0 ? cat('surface0') : cat(habit.color),
                     opacity: c.scheduled && c.level > 0 ? intensityOpacity(c.level) : c.scheduled ? 1 : 0.4,
@@ -108,7 +108,7 @@ export function HabitEditor({ habit, onClose }: { habit: Habit; onClose: () => v
                   <span
                     key={p.day}
                     title={`${p.day}: ${p.value}${habit.unit ? ` ${habit.unit}` : ''}`}
-                    className={`flex-1 rounded-sm ${p.day === today ? 'ring-1 ring-mauve' : ''}`}
+                    className={`flex-1 rounded-sm ${p.day === today ? 'ring-1 ring-sec-text' : ''}`}
                     style={{ height: `${Math.max(p.value > 0 ? 12 : 4, p.norm * 100)}%`, background: p.value > 0 ? cat(habit.color) : cat('surface0'), opacity: p.value > 0 ? 0.4 + p.norm * 0.6 : 1 }}
                   />
                 ))}
@@ -144,7 +144,7 @@ export function HabitEditor({ habit, onClose }: { habit: Habit; onClose: () => v
           <div>
             <div className="mb-1 flex items-center justify-between">
               <p className="text-label text-fg-2">{heatYear ? 'Last 12 months' : 'Last 12 weeks'}</p>
-              <Button variant="ghost" onClick={() => setHeatYear((v) => !v)} className="h-auto p-0 text-label text-mauve">{heatYear ? '12 weeks' : 'Full year'}</Button>
+              <Button variant="ghost" onClick={() => setHeatYear((v) => !v)} className="h-auto p-0 text-label text-sec-text">{heatYear ? '12 weeks' : 'Full year'}</Button>
             </div>
             <HabitHeatmap data={data} habit={habit} today={today} weeks={heatYear ? 53 : 12} />
           </div>
@@ -162,7 +162,7 @@ export function HabitEditor({ habit, onClose }: { habit: Habit; onClose: () => v
           {!habit.avoid && (
             <label className="flex items-center justify-between rounded-card bg-ink-2 px-3 py-2 text-body text-fg-1">
               <span>Never miss twice <span className="text-fg-2">(one missed day keeps the streak; two in a row end it)</span></span>
-              <input type="checkbox" checked={!!habit.grace} onChange={(e) => set({ grace: e.target.checked || undefined })} className="accent-mauve" aria-label="Never miss twice" />
+              <input type="checkbox" checked={!!habit.grace} onChange={(e) => set({ grace: e.target.checked || undefined })} className="accent-sec-text" aria-label="Never miss twice" />
             </label>
           )}
           <label className="block text-body text-fg-1">Weekly goal <span className="text-fg-2">(times/week, optional)</span><div className="mt-1"><Stepper value={habit.weeklyGoal ?? undefined} onChange={(v) => set({ weeklyGoal: v })} step={1} min={0} aria-label="Weekly goal" /></div></label>

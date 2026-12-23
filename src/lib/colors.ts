@@ -99,16 +99,95 @@ const THEME_PALETTES: Record<string, Record<string, string>> = {
 }
 
 let activePalette: Record<string, string> = CAT
+let activeThemeName = 'mocha'
 
 /** Select the palette `cat()` resolves against. Called synchronously from the
  *  store during render (resolving `system` → mocha/latte) so children — and the
  *  charts they render — pick up theme colors with no post-render flash. */
 export function setActiveTheme(theme: string): void {
   activePalette = THEME_PALETTES[theme] ?? CAT
+  activeThemeName = THEME_PALETTES[theme] ? theme : 'mocha'
+}
+
+/**
+ * SECTION COLORS · the same literals as `styles/sections.css`, for code that
+ * paints from JS (charts, inline styles). `npm run contrast` fails if the two
+ * drift. The redesign's rule: a chart, bar, ring or heat-map cell takes its
+ * section's color, never the old violet (`mauve`), which now only NAMES a
+ * thing (a habit color the person picked, a category).
+ */
+export const SECTION_COLORS: Record<string, { deep: string; soft: string; mid: string }> = {
+  today: { deep: '#1f3a8a', soft: '#e8edfb', mid: '#8fa3dd' },
+  plan: { deep: '#7c3d00', soft: '#fbeedd', mid: '#c9996a' },
+  body: { deep: '#0b5a48', soft: '#e0f1ec', mid: '#6fae9b' },
+  mind: { deep: '#4a2a8a', soft: '#eee8fb', mid: '#a993d8' },
+  insights: { deep: '#20302b', soft: '#e7ecea', mid: '#8a9e97' },
+}
+/** The themes where sections.css uses the literals (its `:root:is(...)` rule). */
+const LIGHT_SECTION_THEMES = new Set(['latte', 'dawn', 'clay', 'cadence'])
+
+let activeSection = 'today'
+
+/** Select the section `cat('sec')` resolves against. `AppShell` calls it
+ *  during render, before the page draws, the same way the store calls
+ *  `setActiveTheme`; `<html data-section>` is the CSS half of the same fact. */
+export function setActiveSection(section: string): void {
+  activeSection = SECTION_COLORS[section] ? section : 'today'
+}
+
+/**
+ * The section's color in one of three roles, resolved per theme the way
+ * sections.css resolves it:
+ *
+ * | Token | For | Light themes | Dark themes |
+ * |---|---|---|---|
+ * | `sec` | the main series, a key number, an icon | deep | mid mixed 45% into white |
+ * | `sec-mid` | the other series | mid | mid |
+ * | `sec-soft` | a ground: an empty cell, a track | soft | deep mixed 40% into the card |
+ *
+ * They are tokens for `cat()`, so every component that already takes a color
+ * NAME (`CalendarHeatmap color`, `Ring color`, `onRaised`, `washStyle`) takes
+ * the section with no new prop.
+ */
+function sectionToken(name: string): string | undefined {
+  if (name !== 'sec' && name !== 'sec-mid' && name !== 'sec-soft') return undefined
+  const s = SECTION_COLORS[activeSection]
+  const light = LIGHT_SECTION_THEMES.has(activeThemeName)
+  if (name === 'sec-mid') return s.mid
+  if (name === 'sec') return light ? s.deep : mixOklab(s.mid, '#ffffff', 45)
+  return light ? s.soft : mixOklab(s.deep, cardSurface(), 40)
 }
 
 export function cat(name: string): string {
-  return activePalette[name] || CAT[name] || CAT.mauve
+  return sectionToken(name) ?? (activePalette[name] || CAT[name] || CAT.mauve)
+}
+
+// `color-mix(in oklab, a pct%, b)`, the way sections.css mixes. Same math as
+// `scripts/check-contrast.mjs`.
+const lin = (v: number) => { const s = v / 255; return s <= 0.04045 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4) }
+const unlin = (v: number) => (v <= 0.0031308 ? v * 12.92 : 1.055 * Math.pow(v, 1 / 2.4) - 0.055)
+function toOklab(hex: string): number[] {
+  const [r, g, b] = rgb(hex).map(lin)
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b)
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b)
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b)
+  return [
+    0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+    1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+    0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
+  ]
+}
+function mixOklab(a: string, b: string, pct: number): string {
+  const A = toOklab(a), B = toOklab(b), w = pct / 100
+  const [L, A2, B2] = [0, 1, 2].map((i) => A[i] * w + B[i] * (1 - w))
+  const l = (L + 0.3963377774 * A2 + 0.2158037573 * B2) ** 3
+  const m = (L - 0.1055613458 * A2 - 0.0638541728 * B2) ** 3
+  const s = (L - 0.0894841775 * A2 - 1.291485548 * B2) ** 3
+  return toHex([
+    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+    -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
+  ].map((v) => unlin(v) * 255))
 }
 
 // ── Contrast helpers ────────────────────────────────────────────────────────
@@ -240,6 +319,7 @@ export function onRaised(token: string, target = 4.6): string {
 const ACCENT_TOKENS = new Set([
   'rosewater', 'flamingo', 'pink', 'mauve', 'red', 'maroon', 'peach',
   'yellow', 'green', 'teal', 'sky', 'sapphire', 'blue', 'lavender',
+  'sec', 'sec-mid',
 ])
 
 /**

@@ -216,7 +216,7 @@ export function SessionLogger({
         <button
           type="button"
           onClick={() => onLoadRoutine(preset.exercises, preset.split)}
-          className="mb-2 inline-flex items-center gap-1.5 text-label text-mauve hover:underline"
+          className="mb-2 inline-flex items-center gap-1.5 text-label text-sec-text hover:underline"
         >
           <AppIcon as={Stack} size="sm" /> Load the standard {splitLabel} day · {preset.exercises.length} exercises
         </button>
@@ -240,7 +240,7 @@ export function SessionLogger({
           const prev = row.exercise.trim() ? lastSetFor(data, row.exercise) : null
           const oneRM = row.weight && row.reps ? epley1RM(Number(row.weight), Number(row.reps)) : null
           const kind = row.kind ?? 'working'
-          const kindMeta = { working: { label: '•', color: 'mauve', title: 'Working set' }, warmup: { label: 'W', color: 'blue', title: 'Warm-up' }, drop: { label: 'D', color: 'maroon', title: 'Drop set' } }[kind]
+          const kindMeta = { working: { label: '•', color: 'sec', title: 'Working set' }, warmup: { label: 'W', color: 'blue', title: 'Warm-up' }, drop: { label: 'D', color: 'maroon', title: 'Drop set' } }[kind]
           const nextKind = { working: 'warmup', warmup: 'drop', drop: 'working' }[kind] as SetRow['kind']
           // Strong-style "completed set" · a filled weight+reps row reads as done (green accent).
           const complete = !!(row.weight.trim() && row.reps.trim())
@@ -254,7 +254,7 @@ export function SessionLogger({
                   aria-pressed={focused}
                   title="Show this exercise on the muscle map"
                   className={`${AT.focus} ${TOUCH} grid place-items-center rounded-control disabled:opacity-30 @min-[30rem]/act:w-7`}
-                  style={{ background: focused ? cat('mauve') : cat('surface0'), color: focused ? onAccent(cat('mauve')) : cat('subtext0') }}
+                  style={{ background: focused ? cat('sec') : cat('surface0'), color: focused ? onAccent(cat('sec')) : cat('subtext0') }}
                 >
                   <AppIcon as={Crosshair} size="sm" />
                 </button>
@@ -282,12 +282,12 @@ export function SessionLogger({
                       type="button"
                       onClick={() => setRow(i, { weight: String(prev.weight ?? ''), reps: String(prev.reps ?? '') })}
                       title="Repeat last set, fill weight & reps"
-                      className="inline-flex items-center gap-1 hover:text-mauve"
+                      className="inline-flex items-center gap-1 hover:text-sec-text"
                     >
                       <AppIcon as={ArrowCounterClockwise} size="sm" /> last: {prev.weight}{unit}×{prev.reps}
                     </button>
                   )}
-                  {oneRM && <span style={{ color: onRaised('mauve') }}>1RM ~{oneRM}{unit}</span>}
+                  {oneRM && <span style={{ color: onRaised('sec') }}>1RM ~{oneRM}{unit}</span>}
                   {complete && <span className="inline-flex items-center gap-0.5" style={{ color: onRaised('green') }}><AppIcon as={Check} size="sm" /> logged</span>}
                   {/* ONE CONTROL, NOT TWO. It starts the rest this set is due,
                       and the duration is not edited here — the timer's own

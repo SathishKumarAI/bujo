@@ -26,7 +26,7 @@ export function Cells({ title, aside, children }: { title?: string; aside?: Reac
   )
 }
 
-export function Cell({ icon, tone = 'mauve', lead, title, subtitle, trail, onPress, href, chevron = true, label, opensSheet }: {
+export function Cell({ icon, tone = 'sec', lead, title, subtitle, trail, onPress, href, chevron = true, label, opensSheet }: {
   icon?: IconGlyph
   /** Palette name for the icon tile. */
   tone?: string

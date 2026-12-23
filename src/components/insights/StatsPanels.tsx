@@ -89,7 +89,7 @@ export function useStatsCards(): StatsCards {
   const tasks = taskBreakdown(data)
   const moods = moodByDay(data)
   const splits = workoutSplitCounts(data)
-  const SPLIT_COLORS = ['mauve', 'blue', 'green', 'peach', 'teal', 'pink', 'yellow', 'sky']
+  const SPLIT_COLORS = ['sec', 'blue', 'green', 'peach', 'teal', 'pink', 'yellow', 'sky']
   const debt = sleepDebt(data)
   const hasSleep = debt.some((d) => d.sleep != null)
   const peakDebt = debt.reduce((m, d) => Math.max(m, d.debt), 0)
@@ -230,7 +230,7 @@ export function useStatsCards(): StatsCards {
       <RadarChart data={radar} outerRadius="72%">
         <PolarGrid stroke={cat('surface1')} />
         <PolarAngleAxis dataKey="axis" tick={{ fill: cat('subtext0'), fontSize: CHART_FONT }} />
-        <Radar dataKey="value" stroke={cat('mauve')} fill={cat('mauve')} fillOpacity={0.35} />
+        <Radar dataKey="value" stroke={cat('sec')} fill={cat('sec')} fillOpacity={0.35} />
         <Tooltip contentStyle={tip()} />
       </RadarChart>
     </ResponsiveContainer>
@@ -272,7 +272,7 @@ export function useStatsCards(): StatsCards {
   )}
 </Card>),
     focussleep: focusSleep.r != null ? (<Card band title="Focus vs sleep" subtitle={`Deep-work quality against the night before, ${focusSleep.days} paired days`}>
-  <p className="text-display font-medium tabular-nums" style={{ color: onRaised(Math.abs(focusSleep.r) >= 0.5 ? 'mauve' : 'subtext0') }}>
+  <p className="text-display font-medium tabular-nums" style={{ color: onRaised(Math.abs(focusSleep.r) >= 0.5 ? 'sec' : 'subtext0') }}>
     {focusSleep.r > 0 ? '+' : ''}{focusSleep.r}
     <span className="ml-1 text-body text-fg-2">r</span>
   </p>

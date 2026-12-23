@@ -70,7 +70,7 @@ const cellLabel = (d: DayCell) => d.srLabel ?? d.title ?? `${prettyDay(d.date)}:
 export function DayGrid({
   days,
   pad = 0,
-  color = 'mauve',
+  color = 'sec',
   emptyColor = 'surface0',
   colorFor,
   size = 11,
@@ -297,7 +297,7 @@ export function DayGrid({
 }
 
 /** The five-step legend that belongs with a level-ramped grid. */
-export function DayGridLegend({ color = 'mauve', emptyColor = 'surface0', size = 11 }: { color?: string; emptyColor?: string; size?: number }) {
+export function DayGridLegend({ color = 'sec', emptyColor = 'surface0', size = 11 }: { color?: string; emptyColor?: string; size?: number }) {
   return (
     <div className="mt-2 flex items-center gap-1 text-label text-fg-2" aria-hidden="true">
       <span>less</span>

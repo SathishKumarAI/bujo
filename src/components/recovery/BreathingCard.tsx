@@ -77,7 +77,7 @@ export function BreathingCard() {
   }
 
   const p = PHASES[phase]
-  const tone = phase === 2 ? 'teal' : 'mauve'
+  const tone = phase === 2 ? 'teal' : 'sec'
 
   return (
     <Card

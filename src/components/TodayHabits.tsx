@@ -93,7 +93,7 @@ export function TodayHabits({
           title={hasNote ? notes[h.id] : 'Add a note'}
           className="ml-0.5 grid size-6 shrink-0 place-items-center rounded-control opacity-45 transition-opacity hover:bg-ink-2 hover:opacity-100 focus-visible:opacity-100 group-hover/habit:opacity-100 data-[note]:opacity-100"
           data-note={hasNote || open ? '' : undefined}
-          style={{ color: hasNote || open ? cat('mauve') : cat('overlay0') }}
+          style={{ color: hasNote || open ? cat('sec') : cat('overlay0') }}
         >
           <Icon as={Note} size="sm" />
         </button>
@@ -208,7 +208,7 @@ export function TodayHabits({
             <Button
               variant="ghost"
               onClick={() => buildHabits.forEach((h) => { if (!log.includes(h.id)) toggleHabit(today, h.id) })}
-              className="h-auto p-0 text-label text-mauve"
+              className="h-auto p-0 text-label text-sec-text"
             >
               Mark {total - done} left
             </Button>
@@ -216,7 +216,7 @@ export function TodayHabits({
           <span className="inline-flex items-center gap-1.5">
             <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden>
               <circle cx="11" cy="11" r={R} fill="none" stroke={cat('surface1')} strokeWidth="2.5" />
-              <circle cx="11" cy="11" r={R} fill="none" stroke={cat(allDone ? 'green' : 'mauve')} strokeWidth="2.5" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - pct / 100)} transform="rotate(-90 11 11)" style={{ transition: 'stroke-dashoffset 0.3s' }} />
+              <circle cx="11" cy="11" r={R} fill="none" stroke={cat(allDone ? 'green' : 'sec')} strokeWidth="2.5" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - pct / 100)} transform="rotate(-90 11 11)" style={{ transition: 'stroke-dashoffset 0.3s' }} />
             </svg>
             <span className="text-label tabular-nums text-fg-2">{done}/{total}</span>
           </span>

@@ -24,7 +24,7 @@ export function Ring({
   max = 100,
   size = 84,
   stroke = 7,
-  color = 'mauve',
+  color = 'sec',
   label,
   display,
   suffix = '',

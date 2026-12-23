@@ -51,10 +51,10 @@ export function ReminderBanner() {
 
   return (
     <div className="flex items-center gap-3 border-b border-line bg-ink-1 px-4 py-2 text-body">
-      <span className="text-mauve">{urgent ? urgent.title.slice(0, 2) : '✦'}</span>
+      <span className="text-sec-text">{urgent ? urgent.title.slice(0, 2) : '✦'}</span>
       <span className="flex-1 text-fg-1">{body}</span>
       {'Notification' in window && Notification.permission === 'default' && (
-        <Button variant="ghost" size="sm" onClick={() => Notification.requestPermission()} className="text-label text-mauve">
+        <Button variant="ghost" size="sm" onClick={() => Notification.requestPermission()} className="text-label text-sec-text">
           Enable notifications
         </Button>
       )}

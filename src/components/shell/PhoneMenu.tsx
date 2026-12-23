@@ -81,7 +81,7 @@ export function PhoneMenu({ open, onOpenChange, onNavigate }: {
           {tab === 'notes' && (<>
             {sample.demo && (
               <Cells title="Sample data">
-                <Cell icon={Compass} tone="mauve" title="You’re exploring sample data" subtitle="Nothing here is yours yet" chevron={false} />
+                <Cell icon={Compass} tone="sec" title="You’re exploring sample data" subtitle="Nothing here is yours yet" chevron={false} />
                 <Cell icon={CheckCircle} tone="green" title="Keep this as mine" subtitle="Nothing is deleted" onPress={run(sample.keepAsMine)} chevron={false} />
                 {/* Closes first: the confirm is its own dialog, and two stacked
                     sheets on a phone is one too many. */}

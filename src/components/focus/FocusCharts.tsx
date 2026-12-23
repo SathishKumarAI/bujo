@@ -397,7 +397,7 @@ export function DeepWorkGrid({
 }) {
   if (heat.max <= 0) return <p className="text-label text-fg-3">Nothing logged yet — the grid fills in one day at a time.</p>
   const fill = (level: number) => ({
-    background: level === 0 ? cat('surface0') : cat('mauve'),
+    background: level === 0 ? cat('surface0') : cat('sec'),
     opacity: level === 0 ? 1 : 0.25 + (level / 4) * 0.75,
   })
   return (

@@ -100,7 +100,7 @@ export function TargetsCard({ targets, onChange }: {
     <Card
       band
       collapsible
-      title={<span className="inline-flex items-center gap-2"><Icon as={Target} size="md" className="text-mauve" /> Your targets</span>}
+      title={<span className="inline-flex items-center gap-2"><Icon as={Target} size="md" className="text-sec-text" /> Your targets</span>}
       subtitle="Every ring and verdict on this page is measured against these"
     >
       <div className="grid grid-cols-2 gap-3 @lg/page:grid-cols-4">

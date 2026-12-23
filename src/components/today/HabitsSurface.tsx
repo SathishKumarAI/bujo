@@ -264,7 +264,7 @@ export function HabitsSurface({ slot }: { slot: 'capture' | 'review' }) {
           {phone ? (
             <>
               <Cells>
-                <Cell icon={Plus} tone="mauve" title="Add a habit" subtitle="Quick add, or make your own" opensSheet onPress={() => setAdding(true)} />
+                <Cell icon={Plus} tone="sec" title="Add a habit" subtitle="Quick add, or make your own" opensSheet onPress={() => setAdding(true)} />
               </Cells>
               <Sheet open={adding} onOpenChange={setAdding} title="Add a habit">
                 <div>
@@ -276,7 +276,7 @@ export function HabitsSurface({ slot }: { slot: 'capture' | 'review' }) {
                   disabled={habitExists(p.name)}
                   title={habitExists(p.name) ? 'Already added' : undefined}
                   onClick={() => { if (habitExists(p.name)) return; addHabit({ name: p.name, emoji: p.emoji, category: p.category, color: p.color, type: p.type, target: p.target, unit: p.unit, weeklyGoal: p.weeklyGoal, avoid: p.avoid }) }}
-                  className="min-h-11 rounded-control border border-line-strong bg-ink-0 px-3 py-1 text-body text-fg-1 hover:border-mauve hover:text-fg-1 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-line-strong disabled:hover:text-fg-1"
+                  className="min-h-11 rounded-control border border-line-strong bg-ink-0 px-3 py-1 text-body text-fg-1 hover:border-sec-text hover:text-fg-1 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-line-strong disabled:hover:text-fg-1"
                 >
                   {p.emoji} {p.name}
                 </button>
@@ -347,7 +347,7 @@ export function HabitsSurface({ slot }: { slot: 'capture' | 'review' }) {
                   disabled={habitExists(p.name)}
                   title={habitExists(p.name) ? 'Already added' : undefined}
                   onClick={() => { if (habitExists(p.name)) return; addHabit({ name: p.name, emoji: p.emoji, category: p.category, color: p.color, type: p.type, target: p.target, unit: p.unit, weeklyGoal: p.weeklyGoal, avoid: p.avoid }) }}
-                  className="min-h-11 rounded-control border border-line-strong bg-ink-0 px-3 py-1 text-body text-fg-1 hover:border-mauve hover:text-fg-1 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-line-strong disabled:hover:text-fg-1"
+                  className="min-h-11 rounded-control border border-line-strong bg-ink-0 px-3 py-1 text-body text-fg-1 hover:border-sec-text hover:text-fg-1 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-line-strong disabled:hover:text-fg-1"
                 >
                   {p.emoji} {p.name}
                 </button>
@@ -540,7 +540,7 @@ export function HabitsSurface({ slot }: { slot: 'capture' | 'review' }) {
                 <tr>
                   <th className="sticky left-0 z-10 bg-ink-1 p-1 text-left font-normal text-fg-2">Habit</th>
                   {days.map((d) => (
-                    <th key={d} className={`p-0.5 text-center font-normal ${d === today ? 'text-mauve' : 'text-fg-2'}`}>{Number(d.slice(8))}</th>
+                    <th key={d} className={`p-0.5 text-center font-normal ${d === today ? 'text-sec-text' : 'text-fg-2'}`}>{Number(d.slice(8))}</th>
                   ))}
                   <th className="p-1 pr-2 text-fg-2">%</th>
                 </tr>
@@ -623,7 +623,7 @@ function Seg({ label, options, value, onChange }: { label: string; options: [str
       <p className="mb-1 text-label text-fg-2">{label}</p>
       <div className="flex gap-1">
         {options.map(([v, l]) => (
-          <button key={v} onClick={() => onChange(v)} className="rounded px-2 py-1 text-label" style={{ background: value === v ? cat('mauve') : cat('surface0'), color: value === v ? onAccent(cat('mauve')) : cat('subtext1') }}>{l}</button>
+          <button key={v} onClick={() => onChange(v)} className="rounded px-2 py-1 text-label" style={{ background: value === v ? cat('sec') : cat('surface0'), color: value === v ? onAccent(cat('sec')) : cat('subtext1') }}>{l}</button>
         ))}
       </div>
     </div>
@@ -632,7 +632,7 @@ function Seg({ label, options, value, onChange }: { label: string; options: [str
 function Check({ label, on, onClick }: { label: string; on: boolean; onClick: () => void }) {
   return (
     <button onClick={onClick} className="flex items-end gap-2 text-body text-fg-1">
-      <span className={`relative h-5 w-9 rounded-control transition-colors ${on ? 'bg-mauve' : 'bg-ink-3'}`}>
+      <span className={`relative h-5 w-9 rounded-control transition-colors ${on ? 'bg-sec-fill' : 'bg-ink-3'}`}>
         <span className={`absolute top-0.5 h-4 w-4 rounded-control bg-crust transition-all ${on ? 'left-[18px]' : 'left-0.5'}`} />
       </span>
       {label}

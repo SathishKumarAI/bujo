@@ -28,7 +28,7 @@ export interface SummaryItem {
   /** A run of day states. Earns a ramp. */
   ramp?: readonly boolean[]
   /** Token name for the encoding. The figure stays neutral; the shape carries the hue. */
-  tone?: 'mauve' | 'blue' | 'green' | 'peach' | 'red' | 'teal' | 'yellow' | 'pink' | 'fg-2'
+  tone?: 'sec' | 'mauve' | 'blue' | 'green' | 'peach' | 'red' | 'teal' | 'yellow' | 'pink' | 'fg-2'
 }
 
 /**

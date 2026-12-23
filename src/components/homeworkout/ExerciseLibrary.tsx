@@ -186,7 +186,7 @@ function Tile({ ex, open, onToggle, onAdd }: { ex: HomeExercise; open: boolean; 
           <span className="caret-turn caret-turn-quarter ml-1 inline-block text-micro" data-open={open}>▸</span>
         </button>
         <VideoLink name={ex.name} yt={ex.yt} className="min-h-11" />
-        <Button variant="secondary" size="sm" onClick={() => onAdd(ex)} className="ml-auto text-fg-1 hover:border-mauve">
+        <Button variant="secondary" size="sm" onClick={() => onAdd(ex)} className="ml-auto text-fg-1 hover:border-sec-text">
           <Icon as={Plus} size="sm" /> {ex.reps}
         </Button>
       </div>

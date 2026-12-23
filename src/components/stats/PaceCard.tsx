@@ -27,7 +27,7 @@ export function PaceCard() {
     <Card band title="Time left" subtitle="What is still on the board, and the pace you are keeping">
       <div className="space-y-4">
         <SpanRow label={prettyMonth(p.month.ym)} span={p.month} fill="teal" />
-        <SpanRow label={String(p.year.year)} span={p.year} fill="mauve" />
+        <SpanRow label={String(p.year.year)} span={p.year} fill="sec" />
       </div>
       <p className="mt-4 border-t border-line pt-3 text-label text-fg-2">
         Week <span className="tabular-nums text-fg-1">{p.week.index}</span> of {p.week.total}{flat ? ', ' : ' · '}

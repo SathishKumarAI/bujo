@@ -93,7 +93,7 @@ export function RadialTracker({
               fontSize={9}
               textAnchor="middle"
               dominantBaseline="middle"
-              fill={isToday ? cat('mauve') : cat('overlay0')}
+              fill={isToday ? cat('sec') : cat('overlay0')}
               fontWeight={isToday ? 700 : 400}
             >
               {di + 1}

@@ -86,7 +86,7 @@ export function CompetitionPanel() {
                     <span className="text-body font-medium text-fg-1">{e.name}</span>
                     <span className="block truncate text-label text-fg-2">{prettyDay(e.date)} · {FORMAT_LABEL[e.format]}{e.division ? ` · ${e.division}` : ''}</span>
                   </span>
-                  <Pill color={e.soon ? 'peach' : 'mauve'} className="px-2.5 py-1 font-medium">
+                  <Pill color={e.soon ? 'peach' : 'sec'} className="px-2.5 py-1 font-medium">
                     {e.daysUntil === 0 ? 'Today' : e.daysUntil === 1 ? 'Tomorrow' : `${e.daysUntil} days`}
                   </Pill>
                 </li>
@@ -113,7 +113,7 @@ export function CompetitionPanel() {
         {/* ── DUPR rating tracker ── */}
         <Card enlargeable
           band
-          title={<span className="inline-flex items-center gap-2"><Icon as={Gauge} size="md" className="text-mauve" /> DUPR rating</span>}
+          title={<span className="inline-flex items-center gap-2"><Icon as={Gauge} size="md" className="text-sec-text" /> DUPR rating</span>}
           subtitle="Log your DUPR over time, watch the trend climb"
           collapsible
           open={duprCardOpen}
@@ -149,7 +149,7 @@ export function CompetitionPanel() {
                       <XAxis dataKey="date" stroke={cat('overlay0')} fontSize={CHART_FONT} />
                       <YAxis domain={['dataMin - 0.2', 'dataMax + 0.2']} tickFormatter={(v: number) => String(+v.toFixed(2))} stroke={cat('overlay0')} fontSize={CHART_FONT} />
                       <Tooltip contentStyle={tip()} />
-                      <Line type="monotone" dataKey="rating" stroke={cat('mauve')} dot={{ r: 2 }} strokeWidth={2} />
+                      <Line type="monotone" dataKey="rating" stroke={cat('sec')} dot={{ r: 2 }} strokeWidth={2} />
                     </LineChart>
                   </ResponsiveContainer>
                 </div>
@@ -159,7 +159,7 @@ export function CompetitionPanel() {
                   <li key={p.date} className="group flex items-center justify-between gap-2 py-1.5 text-body">
                     <span className="text-fg-1">{prettyDay(p.date)}</span>
                     <span className="flex items-center gap-2">
-                      <span className="font-medium tabular-nums" style={{ color: onRaised('mauve') }}>{p.rating}</span>
+                      <span className="font-medium tabular-nums" style={{ color: onRaised('sec') }}>{p.rating}</span>
                       <Button variant="ghost" size="sm" onClick={() => editDupr(p)} aria-label={`Edit rating from ${p.date}`} className="text-fg-2 reveal">Edit</Button>
                       <Button variant="ghost" size="icon-sm" onClick={async () => { if (await confirm({ title: 'Remove this rating?', description: `${p.rating} on ${prettyDay(p.date)} comes off the trend.`, confirmLabel: 'Remove it', destructive: true })) removeDupr(p.date) }} aria-label={`Remove rating from ${p.date}`} className="text-fg-2 reveal hover:text-red">×</Button>
                     </span>

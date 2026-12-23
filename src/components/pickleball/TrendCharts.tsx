@@ -123,7 +123,7 @@ export function TrendCharts({ activeFacet, group }: { activeFacet: string | null
                 <XAxis dataKey="m" stroke={cat('overlay0')} fontSize={CHART_FONT} />
                 <YAxis stroke={cat('overlay0')} fontSize={CHART_FONT} />
                 <Tooltip contentStyle={tip()} cursor={{ fill: cat('surface0') }} formatter={(v, n) => [n === 'winPct' ? `${v}%` : `${v}`, n === 'winPct' ? 'Win %' : 'Games'] as [string, string]} />
-                <Bar maxBarSize={MAX_BAR} dataKey="games" fill={cat('mauve')} radius={[3, 3, 0, 0]} />
+                <Bar maxBarSize={MAX_BAR} dataKey="games" fill={cat('sec')} radius={[3, 3, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -141,7 +141,7 @@ export function TrendCharts({ activeFacet, group }: { activeFacet: string | null
                   <span className="text-fg-2">{fm.games} games · <span style={{ color: onRaised('green') }}>{fm.winPct}%</span></span>
                 </div>
                 <div className="h-2.5 overflow-hidden rounded-pill bg-ink-2" role="img" aria-label={`${fm.format} win rate ${fm.winPct}%`}>
-                  <div className="h-full rounded-pill" style={{ width: `${fm.winPct}%`, background: cat(fm.format === 'doubles' ? 'mauve' : 'teal') }} />
+                  <div className="h-full rounded-pill" style={{ width: `${fm.winPct}%`, background: cat(fm.format === 'doubles' ? 'sec' : 'sec-mid') }} />
                 </div>
               </li>
             ))}

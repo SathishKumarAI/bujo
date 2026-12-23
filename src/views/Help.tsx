@@ -210,7 +210,7 @@ function StartHere({
           <li key={s.title} className="flex gap-3">
             <span
               className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-pill text-micro font-medium"
-              style={{ background: 'var(--color-surface1)', color: onRaised('mauve') }}
+              style={{ background: 'var(--color-surface1)', color: onRaised('sec') }}
               aria-hidden
             >
               {i + 1}
@@ -283,7 +283,7 @@ function Bullets() {
       <ul className="grid gap-2 sm:grid-cols-2">
         {BULLET_LEGEND.map((b) => (
           <li key={b.label} className="flex items-center gap-3 rounded-card bg-ink-2 px-3 py-1.5 text-body">
-            <span className="w-5 text-center font-mono" style={{ color: onRaised('mauve') }}>{b.glyph}</span>
+            <span className="w-5 text-center font-mono" style={{ color: onRaised('sec') }}>{b.glyph}</span>
             <span className="text-fg-1">{b.label}</span>
           </li>
         ))}

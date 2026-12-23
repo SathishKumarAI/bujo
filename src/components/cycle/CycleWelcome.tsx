@@ -81,7 +81,7 @@ export function CycleWelcome({ onAccept }: { onAccept: (version: number) => void
         <Button disabled={!ticked} onClick={() => onAccept(CYCLE_DISCLAIMER_VERSION)} className="press-3d">
           Continue
         </Button>
-        <a href="#cycle-guide" className="text-label text-mauve underline">
+        <a href="#cycle-guide" className="text-label text-sec-text underline">
           Read the full guide
         </a>
       </div>

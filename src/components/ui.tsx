@@ -336,7 +336,7 @@ export function Card({
               <button onClick={(e) => { e.stopPropagation(); setLarge(true) }}
                 aria-label={titleText ? `Enlarge ${titleText}` : 'Enlarge'}
                 title="Enlarge"
-                className={`${CARD.headerButton} opacity-70 transition-all duration-200 hover:scale-110 hover:text-mauve group-hover/card:opacity-100`}>
+                className={`${CARD.headerButton} opacity-70 transition-all duration-200 hover:scale-110 hover:text-sec-text group-hover/card:opacity-100`}>
                 <AppIcon as={ArrowsOut} size="sm" />
               </button>
             )}

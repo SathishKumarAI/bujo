@@ -27,7 +27,7 @@ export function CategoryConsistencyCard({
           })}>
             <PolarGrid stroke={cat('surface1')} />
             <PolarAngleAxis dataKey="category" tick={{ fill: cat('overlay1'), fontSize: CHART_FONT }} />
-            <Radar dataKey="value" stroke={cat('mauve')} fill={cat('mauve')} fillOpacity={0.35} />
+            <Radar dataKey="value" stroke={cat('sec')} fill={cat('sec')} fillOpacity={0.35} />
             <Tooltip contentStyle={rechartsTooltip()} />
           </RadarChart>
         </ResponsiveContainer>

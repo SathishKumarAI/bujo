@@ -71,11 +71,11 @@ export function PickleballPhone({ day, f, set, onLog, sessions, recentPartners, 
       <StatTiles label="This week" tiles={[
         { k: 'Games', v: goal > 0 ? `${week.games}/${goal}` : String(week.games), icon: Target, tone: 'sky' },
         { k: 'Won', v: week.games ? `${week.winPct}%` : '–', icon: Trophy, tone: 'green' },
-        { k: 'Sessions', v: String(week.sessions), icon: Timer, tone: 'mauve' },
+        { k: 'Sessions', v: String(week.sessions), icon: Timer, tone: 'sec' },
       ]} />
 
       <Cells title="Today">
-        <Cell icon={Target} tone="mauve" title={drill.name} subtitle={`Drill · ${drill.skill}`} trail={<span className="flex items-center gap-1">
+        <Cell icon={Target} tone="sec" title={drill.name} subtitle={`Drill · ${drill.skill}`} trail={<span className="flex items-center gap-1">
           {/* Icon-only at 44px: the cell's title already names the drill. */}
           <VideoLink name={drill.name} query={drillQuery(drill.name)} label="" size="md" className="min-h-11 min-w-11 justify-center" />
           <PracticeTick kind="drill" name={drill.name} variant="circle" />

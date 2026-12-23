@@ -916,7 +916,7 @@ export function Cycle() {
               <button
                 type="button"
                 onClick={() => { setMonth(today.slice(0, 7)); setSelected(today) }}
-                className="shrink-0 text-label text-mauve underline underline-offset-2 hover:text-fg-1"
+                className="shrink-0 text-label text-sec-text underline underline-offset-2 hover:text-fg-1"
               >
                 Back to today
               </button>

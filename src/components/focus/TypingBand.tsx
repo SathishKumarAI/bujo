@@ -181,7 +181,7 @@ export function TypingStats() {
               <XAxis dataKey="date" stroke={cat('subtext0')} fontSize={CHART_FONT} />
               <YAxis domain={['auto', 'auto']} stroke={cat('subtext0')} fontSize={CHART_FONT} />
               <Tooltip contentStyle={rechartsTooltip()} />
-              <Line type="monotone" dataKey="wpm" stroke={cat('mauve')} dot={{ r: 2 }} strokeWidth={2} />
+              <Line type="monotone" dataKey="wpm" stroke={cat('sec')} dot={{ r: 2 }} strokeWidth={2} />
             </LineChart>
           </ResponsiveContainer>
         </div>

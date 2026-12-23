@@ -12,7 +12,7 @@ const SOS_SECONDS = 10 * 60 // 10-minute "ride it out" timer
 // 4-7-8 style breathing pacer: inhale 4s · hold 7s · exhale 8s (one 19s cycle).
 const BREATH_PHASES = [
   { label: 'Breathe in', secs: 4, scale: 1.35, color: 'teal' as const },
-  { label: 'Hold', secs: 7, scale: 1.35, color: 'mauve' as const },
+  { label: 'Hold', secs: 7, scale: 1.35, color: 'sec' as const },
   { label: 'Breathe out', secs: 8, scale: 0.8, color: 'sky' as const },
 ]
 const BREATH_CYCLE = BREATH_PHASES.reduce((n, p) => n + p.secs, 0)

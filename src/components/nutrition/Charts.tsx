@@ -142,7 +142,7 @@ export function CalorieCalendarCard({ cells, targets, weeks = 20 }: {
     <Card
       band
       collapsible
-      title={<span className="inline-flex items-center gap-2"><Icon as={CalendarBlank} size="md" style={{ color: onRaised('mauve') }} /> Calories by day</span>}
+      title={<span className="inline-flex items-center gap-2"><Icon as={CalendarBlank} size="md" style={{ color: onRaised('sec') }} /> Calories by day</span>}
       subtitle={logged.length === 0
         ? 'Nothing logged in this window yet'
         : `${logged.length} of ${cells.length} days logged · ${share}% of the window`}
@@ -156,7 +156,7 @@ export function CalorieCalendarCard({ cells, targets, weeks = 20 }: {
         weeks={weeks}
         data={cells}
         fluid
-        color="mauve"
+        color="sec"
         unit="kcal"
         label={`Calories eaten per day over the last ${weeks} weeks`}
         storageKey="nutrition.heat"

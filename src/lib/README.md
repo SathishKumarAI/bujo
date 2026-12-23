@@ -44,6 +44,7 @@ names the one to open first.
 | Glossary of abbreviations | `glossary.ts` |
 | **Theme and colour** | |
 | Theme list; palette for inline styles (`cat`, `onAccent`) | `themes.ts`, `colors.ts` |
+| A chart, bar or ring in the page's section color (`cat('sec')`, `'sec-mid'`, `'sec-soft'`; never `'mauve'` for the accent) | `colors.ts` `SECTION_COLORS`, same values as `styles/sections.css` |
 | `cn()` and the size tokens it must know | `cn.ts` |
 | **Today, habits, plan** | |
 | Entry bullets; time-of-day groups; timeline groups | `bullets.ts`, `timeofday.ts`, `timeline.ts` |

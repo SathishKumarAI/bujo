@@ -34,7 +34,7 @@ export function CalendarHeatmap({
   today = todayISO(),
   size,
   fluid = false,
-  color = 'mauve',
+  color = 'sec',
   ranges = false,
   storageKey,
 }: {
