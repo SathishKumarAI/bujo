@@ -174,6 +174,14 @@ CORS results come from real requests sent with a foreign `Origin` header on
   <https://developer.garmin.com/gc-developer-program/enterprise/health-api/>
 - Connect IQ is a watch-app SDK, not a data API; not researched.
 - CORS on the personal host: **not verified**.
+- Re-read 2026-12-23: the Personal API page documents only the token call,
+  `POST https://personal.connectapi.garmin.com/personalapitoken-service/personal-api/personal-api-key/token`
+  with `Authorization: ApiKey <key>`; tokens last 24 hours or until the key
+  expires; no refresh token ("call the token endpoint again"). The token reply
+  shape and every data path are **not published outside the Swagger page**,
+  which did not render. The build uses the Health API pull shapes as a
+  stated shortcut (`owner-setup.md` §4).
+  <https://developer.garmin.com/gc-developer-program/personal/personal-api/>
 
 ### Withings Public API
 

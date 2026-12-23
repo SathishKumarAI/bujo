@@ -56,6 +56,7 @@ live source and the existing `export.zip` import is the backfill.
 | Webhook receiver | `api/health-hook.ts` (not built) |
 | Allowed hosts | `vercel.json` `connect-src`, checked by `src/lib/csp.contract.test.ts`. Oura adds none: the browser calls only `/api/health-token` |
 | A new stored field (HRV, readiness) | `src/lib/types.ts`, only after `data-engineer` review |
+| Garmin: the parser, the key and passphrase check, the passphrase field on the row | `src/lib/import/garmin.ts`; `mint` in `api/health-token.ts`; `HealthConnectCard.tsx` (`auth: 'key'`). Switch-on steps: `owner-setup.md` §4 |
 
 The proxy is not a second function (`api/health-proxy.ts` in the first draft
 of this table): GET on `api/health-token.ts` is the proxy, POST is the token

@@ -77,9 +77,44 @@ The Fitbit Web API is off since 2026-11-02. This replaces it.
 |---|---|---|
 | 4.1 | Personal API (self-serve, personal use only): in Garmin Connect on the web, Settings, create a Personal API key. Pick the longest expiry (365 days) and write the expiry date here | |
 | 4.2 | Put the key in Vercel as `GARMIN_PERSONAL_API_KEY`. It is a long-lived secret: never in the bundle, never in a chat | |
+| 4.2a | Make a long random passphrase (a password manager, 24 characters or more) and put it in Vercel as `GARMIN_OWNER_PASSPHRASE`. The function is public: without this check any visitor could mint a token from your key and read your Garmin data | |
 | 4.3 | Set a calendar reminder for the key's expiry; the app cannot renew it | |
 | 4.4 | Until 4.1 is done, use the Garmin Connect data export (Account, Export your data) for file import | |
 | 4.5 | Business Health API (push webhooks, backfill): only if the personal tier is not enough. It needs an application and Garmin's approval | |
+
+### How to switch on Garmin
+
+1. Do 4.1, 4.2 and 4.2a, then redeploy. Local dev cannot test it: `vite`
+   serves no `api/` function.
+2. Open Settings › Data › Connected devices. The Garmin row changes from "Not
+   set up" to a Passphrase field and "Connect Garmin".
+3. Type the passphrase from 4.2a and tap Connect Garmin. The function checks
+   it, mints a 24-hour token from the key, and the app fetches the last 30
+   days.
+4. After that it fetches on every open, at most every 30 minutes. When the
+   token expires the app sends the stored passphrase again; there is no
+   refresh token.
+5. Disconnect forgets the token and the passphrase on this device. To stop
+   all access, delete the key in Garmin Connect.
+
+**Not verified until a real key answers** (each is a `shortcut:` in the code):
+the data host and paths (`/wellness-api/rest/dailies`, `sleeps`,
+`activities` on `personal.connectapi.garmin.com`), the window parameters
+(`uploadStartTimeInSeconds`, `uploadEndTimeInSeconds`; the Health API caps one
+call at 24 hours, which would refuse a 30-day backfill), the reply field
+names, and the token reply's field names. Garmin publishes only the token
+call; the Swagger page did not render. On the first real fetch, compare one
+reply with `src/lib/import/fixtures/garmin-week.json` and fix
+`garmin.ts`, `providers.ts` and `api/health-token.ts` together.
+
+| Garmin | Journal field |
+|---|---|
+| `sleeps` deep + light + REM seconds (else duration less awake) | `DailyMetric.sleep` (hours, 1 dp), Garmin's `calendarDate` |
+| `dailies.restingHeartRateInBeatsPerMinute` | `DailyMetric.restingHR` (never min or average) |
+| `dailies.steps` | `DailyMetric.steps` |
+| `dailies.activeKilocalories` | `DailyMetric.activeKcal` (BMR dropped) |
+| `activities` (walking, running, cycling, swimming, hiking, rowing, yoga, HIIT, strength, pickleball) | `workouts[]`, `src` `gm:<summaryId>`; any other kind is dropped and counted |
+| HRV, body battery, stress, sleep score, SpO2, respiration, heart-rate samples, women's health | **no home**; dropped and counted, or not fetched |
 
 ## 5. Withings
 
