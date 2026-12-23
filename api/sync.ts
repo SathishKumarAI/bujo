@@ -1,4 +1,5 @@
 import { put, list, copy, del } from '@vercel/blob'
+import { clientIp, take, tooMany } from './_limit.js'
 
 // Serverless sync endpoint. The client sends a `code` (a hash of the user's
 // secret passphrase — NOT the passphrase) and an already-**encrypted** payload,
@@ -13,8 +14,8 @@ import { put, list, copy, del } from '@vercel/blob'
 // not a licence to have none at all.
 //
 // So each overwrite now leaves the previous payload behind at
-// `sync/<code>/v<ms>.json`, three deep. `GET ?code=…&versions=1` lists them and
-// `GET ?code=…&v=<ms>` reads one.
+// `sync/<code>/v<ms>.json`, three deep. `GET ?versions=1` lists them and
+// `GET ?v=<ms>` reads one, with the code in the `x-sync-code` header.
 //
 // ponytail: recovery, not concurrency. There is deliberately no compare-and-
 // swap — and in this SDK version there could not be one: `PutCommandOptions`
@@ -43,24 +44,53 @@ interface Res {
 const ok = (c?: string) => typeof c === 'string' && /^[a-f0-9]{16,128}$/.test(c)
 
 /**
- * Where the code comes from, in order: the `x-sync-code` header, then the body
- * (POST), then `?code=` (COD-267).
+ * Where the code comes from: the `x-sync-code` header, else the body (POST).
  *
- * The query string is the LEGACY read and is here only so a bundle cached
- * before COD-267 keeps syncing. **Drop the `req.query.code` arm one release
- * after that ships** — a code in a URL is a secret written into serverless
- * access logs, CDN logs, browser history and `Referer` headers, which is the
- * whole reason the header exists. Leaving the fallback forever would mean the
- * logs keep filling with the thing the change was meant to stop.
+ * Never the query string. A code in a URL is a secret written into serverless
+ * access logs, CDN logs, browser history and `Referer` headers (COD-267). The
+ * `?code=` fallback stayed one release for cached bundles; AUTH-4 removed it.
+ * The client sends the header on GET and the body on POST (`bujocloud.ts`).
  */
 function codeFrom(req: Req): string | undefined {
   const h = req.headers?.['x-sync-code']
   const header = Array.isArray(h) ? h[0] : h
   if (header) return header
   if (req.method !== 'GET' && req.body?.code) return req.body.code
-  const q = req.query.code
-  return Array.isArray(q) ? q[0] : q
+  return undefined
 }
+
+/**
+ * The largest write, in characters of the encrypted payload (API-1).
+ *
+ * Measured 2026-12-23: the demo journal (`generateDemoData`) is 171 854
+ * characters of JSON and 229 443 on the wire after `encryptString`, so 1 MB
+ * is 4.4 times it. By `docs/DATA-STORE-DECISION.md` a journal is 0.29 MB of
+ * JSON (about 0.39 MB on the wire) after one year and 1.20 MB (about 1.6 MB)
+ * after five, so a daily user reaches this cap in about two and a half years.
+ * Raise it then; the client photo budget (`SYNC_INLINE_BUDGET`) follows it.
+ */
+export const MAX_PAYLOAD = 1_000_000
+
+/**
+ * Write limits (API-1). Reads are not counted: a code is 160 random bits, so
+ * a read of a guessed code finds nothing, and a count would double the cost
+ * of every pull.
+ *
+ * Why these numbers never stop a real person: auto-sync pushes 4 s after the
+ * last edit, so one device makes at most 150 writes in 10 minutes, and a real
+ * session makes far fewer (an edit, a pause, a push).
+ * - `perJournal` 400: two devices on one passphrase, both at that ceiling,
+ *   is 300. The manual Push button adds a few.
+ * - `perIp` 600: four devices behind one home router, each at the ceiling.
+ * - `newPerIp` 20 a day: a new journal is a new passphrase. A person sets one
+ *   once and changes it rarely. This is the brake on filling the store.
+ */
+export const SYNC_LIMITS = {
+  perJournal: { max: 400, windowMs: 10 * 60_000 },
+  perIp: { max: 600, windowMs: 10 * 60_000 },
+  newPerIp: { max: 20, windowMs: 24 * 60 * 60_000 },
+}
+const SLOW_DOWN = 'Too many saves in a short time. Wait a moment and sync again.'
 
 /** The live journal. */
 const livePath = (code: string) => `sync/${code}.json`
@@ -139,7 +169,19 @@ export default async function handler(req: Req, res: Res) {
   try {
     if (req.method === 'POST') {
       const payload = req.body?.payload
-      if (typeof payload !== 'string' || payload.length > 8_000_000) { res.status(400).json({ error: 'bad payload' }); return }
+      if (typeof payload !== 'string') { res.status(400).json({ error: 'bad payload' }); return }
+      if (payload.length > MAX_PAYLOAD) { res.status(413).json({ error: 'This journal is too large to sync.' }); return }
+      const ip = clientIp(req.headers)
+      const { perIp, perJournal, newPerIp } = SYNC_LIMITS
+      const wait = Math.max(...await Promise.all([
+        take('sync-ip', ip, perIp.max, perIp.windowMs),
+        take('sync-journal', code, perJournal.max, perJournal.windowMs),
+      ]))
+      if (wait) { tooMany(res, wait, SLOW_DOWN); return }
+      if (!(await list({ prefix: livePath(code), limit: 1 })).blobs.length) {
+        const w = await take('sync-new', ip, newPerIp.max, newPerIp.windowMs)
+        if (w) { tooMany(res, w, 'Too many new sync passphrases from this network today. Try again tomorrow.'); return }
+      }
       await archive(code)
       await put(livePath(code), payload, { access: 'public', addRandomSuffix: false, allowOverwrite: true, contentType: 'application/json' })
       res.status(200).json({ ok: true })

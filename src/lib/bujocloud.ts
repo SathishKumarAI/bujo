@@ -41,9 +41,7 @@ async function pathCode(passphrase: string): Promise<string> {
  * sense that matters — possession of it is what makes the passphrase cheap to
  * attack — and a query string is the one place a secret is guaranteed to be
  * written down by somebody else: serverless access logs, CDN logs, browser
- * history, `Referer`. The endpoint still reads `?code=` so a bundle cached
- * before this release keeps working; that fallback is marked for removal in
- * `api/sync.ts`.
+ * history, `Referer`. The endpoint no longer reads `?code=` (AUTH-4).
  */
 async function readAt(code: string): Promise<string | null> {
   const res = await fetch('/api/sync', { headers: { 'x-sync-code': code } })
@@ -62,13 +60,22 @@ async function writeAt(code: string, payload: string): Promise<void> {
   if (!res.ok) throw new Error(`Cloud push failed (${res.status})`)
 }
 
+/**
+ * How much inlined JSON a push to `/api/sync` may carry. The server refuses a
+ * payload over 1 MB (`MAX_PAYLOAD` in `api/sync.ts`, API-1), and the
+ * encrypted payload is 1.335 times the JSON (measured on the demo journal),
+ * so 700 000 leaves about 6% spare. Over it, photos stay behind and the
+ * journal still syncs. `api/_sync.test.ts` fails if the two drift.
+ */
+export const BLOB_SYNC_BUDGET = 700_000
+
 /** Encrypt + upload the journal under the passphrase. */
 export async function pushCloud(passphrase: string, data: JournalData): Promise<void> {
   emit('syncing')
   try {
     const code = await pathCode(passphrase)
-    // Inline photos so their bytes actually travel — but only within the budget
-    // Vercel's 4.5 MB body limit allows. Over it, the journal still syncs and
+    // Inline photos so their bytes actually travel, but only within the budget
+    // the server cap allows (BLOB_SYNC_BUDGET). Over it, the journal still syncs and
     // the photos stay behind, which beats the whole push failing.
     // `forEgress` drops the cycle log and this device's sync secrets — see
     // lib/cyclePrivacy. Applied BEFORE image inlining so a withheld domain
@@ -76,7 +83,7 @@ export async function pushCloud(passphrase: string, data: JournalData): Promise<
     // regretted. The secrets matter here even though the blob is encrypted:
     // two people sharing one passphrase share the journal, and a journal
     // carrying `githubToken` would hand over a PAT with it.
-    const { payload: toSend, skipped } = await inlineImagesWithinBudget(forEgress(data))
+    const { payload: toSend, skipped } = await inlineImagesWithinBudget(forEgress(data), BLOB_SYNC_BUDGET)
     const blob = await encryptString(JSON.stringify(toSend), passphrase)
     await writeAt(code, JSON.stringify(blob))
     if (skipped) notePhotosSkipped(skipped)
