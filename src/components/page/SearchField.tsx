@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import { MagnifyingGlass, X } from '@/components/icons'
 import { Icon } from '@/components/Icon'
 
@@ -39,12 +40,15 @@ export function SearchField({ value, onChange, placeholder, label, className = '
   label: string
   className?: string
 }) {
+  const id = useId()
   return (
     <div
       className={`search-field flex items-center gap-2 rounded-control border border-ctl-ring bg-ink-2 px-2 transition-colors hover:bg-ink-3 focus-within:border-ring focus-within:bg-ink-2 focus-within:ring-1 focus-within:ring-ring ${className}`}
     >
+      <label htmlFor={id} className="field-label">{label}</label>
       <Icon as={MagnifyingGlass} size="sm" className="shrink-0 text-fg-2" />
       <input
+        id={id}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}

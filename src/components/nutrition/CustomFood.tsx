@@ -51,7 +51,9 @@ export function CustomFoodForm({ onAdd }: { onAdd: (food: Custom) => void }) {
 
   return (
     <DisclosureRow label="Add a food of your own">
+      <label htmlFor="custom-food-name" className="field-label">Food name</label>
       <Input
+        id="custom-food-name"
         value={d.name}
         onChange={(e) => setD((c) => ({ ...c, name: e.target.value }))}
         placeholder="Chicken shawarma"

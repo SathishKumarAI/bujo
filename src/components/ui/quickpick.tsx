@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useId, type ReactNode } from 'react'
 import { Minus, Plus } from '@/components/icons'
 import { Icon } from '@/components/Icon'
 import { cn } from '../../lib/cn'
@@ -543,6 +543,7 @@ export function DayPick({
   yesterday: string
 }) {
   const known = value === today || value === yesterday
+  const otherId = useId()
   return (
     <ChipPick
       label="Date"
@@ -553,7 +554,10 @@ export function DayPick({
         { value: yesterday, label: 'Yesterday' },
       ]}
       after={
+        <>
+        <label htmlFor={otherId} className="field-label basis-full">Another date</label>
         <input
+          id={otherId}
           type="date"
           value={value}
           aria-label="Another date"
@@ -565,6 +569,7 @@ export function DayPick({
               : 'border-brand bg-brand-wash text-brand-text',
           )}
         />
+        </>
       }
     />
   )

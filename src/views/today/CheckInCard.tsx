@@ -107,10 +107,10 @@ export function CheckInCard({ date }: { date: string }) {
 
           {showSleep ? (
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <span className="text-body font-semibold text-fg-1">
+              <label htmlFor="checkin-sleep" className="text-body font-semibold text-fg-1">
                 Hours slept
                 {metric?.sleep == null && <span className="block font-normal text-fg-2">Not set, usually {usualSleep}</span>}
-              </span>
+              </label>
               <Stepper
                 value={metric?.sleep ?? usualSleep}
                 onChange={(v) => setMetric(date, { sleep: v })}
@@ -118,6 +118,7 @@ export function CheckInCard({ date }: { date: string }) {
                 min={0}
                 max={24}
                 suffix="h"
+                id="checkin-sleep"
                 aria-label="Hours slept"
               />
             </div>
@@ -152,7 +153,9 @@ export function CheckInCard({ date }: { date: string }) {
                     onChange={toggleReason}
                     options={MOOD_REASONS.map((r) => ({ value: r, label: MOOD_REASON_LABEL[r] }))}
                   />
+                  <label htmlFor="checkin-reason-note" className="field-label mt-2">Something else</label>
                   <Input
+                    id="checkin-reason-note"
                     value={metric?.moodReasonNote ?? ''}
                     onChange={(e) => setMetric(date, { moodReasonNote: e.target.value || undefined })}
                     placeholder="Something else?"

@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import { Minus, Plus } from '@/components/icons'
 import { Icon } from '@/components/Icon'
 
@@ -26,6 +27,7 @@ export interface MeasureHalf {
 }
 
 export function MeasureCard({ halves, label }: { halves: MeasureHalf[]; label: string }) {
+  const uid = useId()
   return (
     <div className="scoreboard" role="group" aria-label={label} style={halves.length === 1 ? { gridTemplateColumns: '1fr' } : undefined}>
       {halves.map((h, i) => {
@@ -37,10 +39,11 @@ export function MeasureCard({ halves, label }: { halves: MeasureHalf[]; label: s
         return [
           i > 0 && <hr key={`rule-${h.key}`} />,
           <div key={h.key} className="flex flex-col items-center gap-1 px-2 py-3">
-            <span className="text-label font-semibold tracking-wider text-fg-2 uppercase">{h.label}</span>
+            <label htmlFor={`${uid}-${h.key}`} className="text-label font-semibold tracking-wider text-fg-2 uppercase">{h.label}</label>
             <div className="flex w-full items-center justify-between gap-1">
               <button type="button" className="round-btn" onClick={() => bump(-h.step)} aria-label={`Less ${h.label.toLowerCase()}`}><Icon as={Minus} size="md" /></button>
               <input
+                id={`${uid}-${h.key}`}
                 className="score-num score-input"
                 inputMode={h.decimals ? 'decimal' : 'numeric'}
                 value={h.value}

@@ -12,6 +12,7 @@ what it owns and what it does not.
 | One section per screen | `section-screen.css` |
 | Phone forms, inset groups, segmented controls, sheets | `phone.css` |
 | The phone exercise card | `phone-exercise.css` |
+| How Cadence draws a page: the day's ink, black rules, one solid button, the visible label over a text box (`.field-label`, not drawn in other themes) | `cadence-day-ink.css` |
 | Settings rows on every device | `phone-settings.css` |
 | The phone Help page | `phone-help.css` |
 | Rest clock and interval timer controls | `phone-timer.css` |

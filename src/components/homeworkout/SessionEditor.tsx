@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { Input, Textarea } from '../ui'
 import { Button } from '../ui/button'
 import { DayPick } from '../ui/quickpick'
@@ -33,6 +33,7 @@ export function SessionEditor({ workout, onSave, onCancel }: {
   onSave: (patch: Partial<Workout>) => void
   onCancel: () => void
 }) {
+  const uid = useId()
   const today = todayISO()
   const [date, setDate] = useState(workout.date)
   const [dur, setDur] = useState(workout.durationMin != null ? String(workout.durationMin) : '')
@@ -59,11 +60,12 @@ export function SessionEditor({ workout, onSave, onCancel }: {
           {lines.map((l, i) => (
             <div key={i} className="flex items-center gap-2">
               <span className="num w-4 shrink-0 text-label text-fg-3">{i + 1}</span>
-              <span className="min-w-0 flex-1 truncate text-body text-fg-1" title={l.name}>{l.name}</span>
+              <label htmlFor={`${uid}-${i}`} className="min-w-0 flex-1 truncate text-body text-fg-1" title={l.name}>{l.name}</label>
               {/* Same shape as the builder's row, and for the same measured
                   reason: `3×10 per side` does not fit an 80px box, so the value
                   being edited scrolled out of sight. */}
               <Input
+                id={`${uid}-${i}`}
                 value={l.reps}
                 onChange={(e) => setLines((cur) => cur.map((x, n) => (n === i ? { ...x, reps: e.target.value } : x)))}
                 aria-label={`${l.name} sets and reps`}

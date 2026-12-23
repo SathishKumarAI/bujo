@@ -190,7 +190,9 @@ export function RecoveryReview({ group, onGroup, q, onQ, cards, signature }: {
                 than the heading — which is what `words` in the registry is for.
                 `min-h-11` because COD-96 counts the controls under 44px on a
                 phone and this is not going to be the twenty-fifth. */}
+            <label htmlFor="recovery-filter" className="field-label">Filter these panels</label>
             <Input
+              id="recovery-filter"
               type="search"
               value={q}
               onChange={(e) => onQ(e.target.value)}

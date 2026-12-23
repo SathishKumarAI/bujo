@@ -70,14 +70,14 @@ export function PlateCalculator({ unit, sessionTarget }: {
           base `w-full` wins the width fight against a bare `w-24`, which is
           why these two stacked full-width before. */}
       <div className="mb-3 flex items-end gap-3">
-        <label className="block text-body text-fg-1">
+        <label htmlFor="plate-target" className="block text-body text-fg-1">
           Target ({unit})
           <span className="mt-1 flex items-center gap-1">
             <Button variant="secondary" size="icon-sm" onClick={() => bump(-step)} aria-label={`Target down ${step} ${unit}`} className="h-9 w-9 shrink-0">−</Button>
             {/* Inline widths, not utilities: `.zone-act :is(input)` (0-1-1)
                 out-specifies any single-class width, which is how two earlier
                 attempts (`w-24`, `max-w-20`) silently lost. */}
-            <Input type="number" value={target} onChange={(e) => retarget(e.target.value)} aria-label={`Target weight (${unit})`} className="text-center" style={{ width: 84 }} />
+            <Input id="plate-target" type="number" value={target} onChange={(e) => retarget(e.target.value)} aria-label={`Target weight (${unit})`} className="text-center" style={{ width: 84 }} />
             <Button variant="secondary" size="icon-sm" onClick={() => bump(step)} aria-label={`Target up ${step} ${unit}`} className="h-9 w-9 shrink-0">+</Button>
           </span>
         </label>

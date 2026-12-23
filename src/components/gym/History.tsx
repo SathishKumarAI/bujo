@@ -261,7 +261,8 @@ export function SetEditor({ workout, unit, onSave, onCancel }: {
         Date
         <Input type="date" value={date} max={todayISO()} onChange={(e) => setDate(e.target.value)} className="mt-1 max-w-[11rem]" />
       </label>
-      <Input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="How did it go?" aria-label="Session notes" />
+      <label htmlFor={`session-notes-${workout.id}`} className="field-label">Session notes</label>
+      <Input id={`session-notes-${workout.id}`} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="How did it go?" aria-label="Session notes" />
       <div className="flex flex-wrap gap-2">
         <Button variant="secondary" onClick={save} className="press-3d flex-1">Save changes</Button>
         <Button variant="ghost" onClick={onCancel}>Cancel</Button>

@@ -91,8 +91,10 @@ export function DayMorePhone({ entry, onPatch, sections }: {
       })}
 
       <Cells title="Anything else">
-        <div className="cell">
+        <div className="cell flex-wrap">
+          <label htmlFor="cycle-day-note" className="field-label basis-full">Note for this day</label>
           <CommitField
+            id="cycle-day-note"
             key={entry?.date ?? 'none'}
             rows={2}
             value={entry?.note ?? ''}

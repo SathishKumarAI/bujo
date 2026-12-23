@@ -251,9 +251,12 @@ export function HabitsSurface({ slot }: { slot: 'capture' | 'review' }) {
               {/* Named only by its options until COD-93 armed the a11y gate to
                   open folds. It sits inside a DisclosureRow, so axe had never
                   seen it — a screen reader announced "combo box" and nothing. */}
-              <select value={cat0} onChange={(e) => setCat0(e.target.value as HabitCategory)} aria-label="Category for the new habit" className="min-h-11 rounded-control border border-line-strong bg-ink-0 px-2 py-2 text-body text-fg-1">
+              <div>
+              <label htmlFor="new-habit-category" className="field-label">Category</label>
+              <select id="new-habit-category" value={cat0} onChange={(e) => setCat0(e.target.value as HabitCategory)} aria-label="Category for the new habit" className="min-h-11 rounded-control border border-line-strong bg-ink-0 px-2 py-2 text-body text-fg-1">
                 {CATEGORIES.map((c) => <option key={c} value={c}>{HABIT_CATEGORY_LABEL[c]}</option>)}
               </select>
+              </div>
               {/* BUILD or CUT DOWN, asked at the moment it is decidable.
 
                   A `<select>` and not a checkbox: "Habit to avoid" as a tick
@@ -265,7 +268,10 @@ export function HabitsSurface({ slot }: { slot: 'capture' | 'review' }) {
 
                   The editor keeps its checkbox; this is the creation-time
                   question, and `Habit.avoid` is still the one stored field. */}
+              <div>
+              <label htmlFor="new-habit-kind" className="field-label">Build or cut down</label>
               <select
+                id="new-habit-kind"
                 value={avoid0 ? 'cut' : 'build'}
                 onChange={(e) => setAvoid0(e.target.value === 'cut')}
                 aria-label="Is this a habit to build or to cut down on?"
@@ -274,6 +280,7 @@ export function HabitsSurface({ slot }: { slot: 'capture' | 'review' }) {
                 <option value="build">do more of</option>
                 <option value="cut">cut down on</option>
               </select>
+              </div>
               {/* Second style: the header holds the page's one primary. */}
               <Button size="lg" onClick={add} className="press-3d inline-flex items-center gap-2"><Icon as={Plus} size="sm" /> Add habit</Button>
             </div>
@@ -415,7 +422,10 @@ export function HabitsSurface({ slot }: { slot: 'capture' | 'review' }) {
              on a 390px row and the row has to say so itself. */
           <div className="flex flex-wrap items-center justify-end gap-2">
             {!radial && layout === 'classic' && (
+              <>
+              <label htmlFor="habit-open-day" className="field-label">Mark a day</label>
               <select
+                id="habit-open-day"
                 aria-label="Open a day to mark it"
                 value=""
                 onChange={(e) => { if (!e.target.value) return; setDay(e.target.value); navigate('today') }}
@@ -424,6 +434,7 @@ export function HabitsSurface({ slot }: { slot: 'capture' | 'review' }) {
                 <option value="">Open a day</option>
                 {days.filter((d) => d <= today).reverse().map((d) => <option key={d} value={d}>{prettyDay(d)}</option>)}
               </select>
+              </>
             )}
             {!radial && layout === 'classic' && <Segmented value={viewMode} onChange={setViewMode} options={[{ value: 'day', label: 'Day' }, { value: 'week', label: 'Week' }, { value: 'month', label: 'Month' }]} />}
             {!radial && (

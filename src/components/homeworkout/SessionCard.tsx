@@ -80,7 +80,7 @@ export function SessionCard({
                 {/* The index, because a session is an ORDER and the list was
                     four identical rows with nothing saying which came first. */}
                 <span className="num w-4 shrink-0 text-label text-fg-3">{n + 1}</span>
-                <span className="min-w-0 flex-1 truncate text-body text-fg-1" title={i.name}>{i.name}</span>
+                <label htmlFor={`hw-reps-${i.id}`} className="min-w-0 flex-1 truncate text-body text-fg-1" title={i.name}>{i.name}</label>
                 {/* The movement family, in the gap that was doing nothing.
                     Measured on the built bundle: the name column took **218px
                     of a 384px row** to hold a word like "Plank", so ~180px sat
@@ -108,7 +108,7 @@ export function SessionCard({
                     hides the START of the value — the part that says how many
                     sets. The family tag drops below `sm`, where 324px cannot
                     hold name, tag, field and delete at once. */}
-                <Input value={i.reps} onChange={(e) => onReps(i.id, e.target.value)} aria-label={`${i.name} sets and reps`} className="num w-40 shrink-0 py-1 text-left text-label" />
+                <Input id={`hw-reps-${i.id}`} value={i.reps} onChange={(e) => onReps(i.id, e.target.value)} aria-label={`${i.name} sets and reps`} className="num w-40 shrink-0 py-1 text-left text-label" />
                 <button type="button" onClick={() => onDrop(i.id)} aria-label={`Remove ${i.name}`} className="min-h-11 shrink-0 px-2 text-body font-semibold text-sec-text underline-offset-2 hover:underline">Remove</button>
               </div>
               )

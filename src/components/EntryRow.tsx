@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { glyphFor } from '../lib/bullets'
 import { cat, onRaised } from '../lib/colors'
 import { useJournal } from '../store'
@@ -43,6 +43,7 @@ export function EntryRow({ entry, open: openProp, onOpenChange }: {
     onOpenChange?.(v)
   }
   const [draft, setDraft] = useState(entry.text)
+  const editId = useId()
   // A rapid log is meant to be scannable: long entries clamp to two lines with
   // a way to open them. On characters, not rendered height, so it is stable.
   const [expanded, setExpanded] = useState(false)
@@ -116,7 +117,9 @@ export function EntryRow({ entry, open: openProp, onOpenChange }: {
 
       {open && (
         <div className="collapse-in mb-2 ml-12 flex flex-col gap-3">
+          <label htmlFor={editId} className="field-label">Edit this line</label>
           <Input
+            id={editId}
             autoFocus
             value={draft}
             aria-label="Edit this line"

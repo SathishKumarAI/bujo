@@ -38,12 +38,14 @@ export function LibraryBar({
     <div className="z-20 flex flex-wrap items-center gap-x-4 gap-y-2 bg-ink-0 py-2 sm:sticky sm:top-[var(--header-h)]">
       {/* A boxed 48px field (round two: fields are 12px-radius boxes with a
           3:1 border), the icon inside it. */}
+      <label htmlFor="mindset-search" className="field-label basis-full">Search principles</label>
       <div className="flex h-12 min-w-0 flex-1 items-center gap-2 rounded-control border border-line-strong px-3 sm:max-w-56">
         <Icon as={MagnifyingGlass} size="sm" className="shrink-0 text-fg-3" />
         {/* Placeholder is "Search", not "Search principles": the box was 128px
             below `sm` and the longer string clipped mid-word there. The
             accessible name is unaffected and still says what is searched. */}
         <input
+          id="mindset-search"
           value={query}
           onChange={(e) => onQuery(e.target.value)}
           placeholder="Search"
