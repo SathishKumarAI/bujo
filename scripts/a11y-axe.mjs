@@ -95,7 +95,7 @@ const BASE = process.env.BUJO_URL ?? 'http://localhost:4173'
 //
 // Since the round two Body regroup (2026-12-22) a tab may differ by viewport:
 // `{ desktop, phone }`. A desktop reaches a training page through the row of
-// training buttons (Cardio, Hypertrophy, ...) and Coaching through Pickleball,
+// training buttons (Cardio, Build muscle, ...) and Coaching through Pickleball,
 // so a side may also be a list of names clicked in order. The phone strip
 // still names every page.
 const VIEWS = [
@@ -110,7 +110,7 @@ const VIEWS = [
   ['Plan', 'Goals'],
   ['Body', { desktop: 'Cardio', phone: 'Fitness' }],
   ['Body', 'Strength'],
-  ['Body', { desktop: 'Hypertrophy', phone: 'Program' }],
+  ['Body', { desktop: 'Build muscle', phone: 'Program' }],
   ['Body', 'Pickleball'],
   ['Body', 'Pull-ups'],
   ['Body', 'Nutrition'],

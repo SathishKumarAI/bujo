@@ -28,7 +28,7 @@ export const BULLET_LEGEND: { glyph: string; label: string }[] = [
   { glyph: '·', label: 'Task' },
   { glyph: '/', label: 'Task started' },
   { glyph: '✕', label: 'Task complete' },
-  { glyph: '>', label: 'Task migrated (next month)' },
+  { glyph: '>', label: 'Moved to next month' },
   { glyph: '<', label: 'Task scheduled (future log)' },
   { glyph: '○', label: 'Event' },
   { glyph: '–', label: 'Note' },

@@ -72,15 +72,27 @@ describe('guide entries', () => {
 
   // The tutorials taught the same retired screens ("t buy milk" codes, glyph
   // clicking, "no separate checkbox", "Trackers → add habit"), so they are
-  // held to the same list. "Export JSON" is allowed: Settings' button says so.
+  // held to the same list. "Export JSON" too: the button says Save a copy now.
   it('names no control the screens no longer have (lib/guide.ts said "no checkbox" and an add bar)', () => {
-    const banned = /checkbox|dot grid|glyph|Trackers|bullet grammar|"[ten] |\bt buy\b|Export JSON today|\u2014|\u2013/
+    const banned = /checkbox|dot grid|glyph|Trackers|bullet grammar|"[ten] |\bt buy\b|Export JSON|\u2014|\u2013/
     const entries = Object.values(ENTRIES).flatMap((e) => [e!.why, ...e!.how, ...e!.helps]).join(' ')
     const tutorials = TUTORIALS.flatMap((t) => [t.title, t.blurb, ...t.steps.flatMap((s) => [s.title, ...s.body])]).join(' ')
     expect(banned.test('Click the · glyph. Type "t buy milk".'), 'the pattern still matches a known bad line').toBe(true)
     expect(entries).not.toMatch(banned)
     expect(tutorials).not.toMatch(banned)
     expect(TUTORIALS.flatMap((t) => t.steps).filter((s) => s.to === 'trackers')).toEqual([])
+  })
+
+  // Task 9 renamed these on screen. A person who remembers the old name
+  // still has to land on the page that has the control.
+  it('finds each control by the words it had before plain words', () => {
+    const old: [string, ViewId][] = [
+      ['Export JSON', 'settings'], ['Import JSON', 'settings'], ['Backup integrity', 'settings'],
+      ['checksum', 'settings'], ['Push to cloud', 'settings'], ['Pull from cloud', 'settings'],
+      ['Private and local-first', 'settings'], ['Task migrated', 'plan'], ['HALT check', 'recovery'],
+      ['Hypertrophy', 'program'], ['Tap to log a slip', 'recovery'],
+    ]
+    for (const [q, view] of old) expect(searchGuide(q).map((c) => c.view), q).toContain(view)
   })
 
   it('titles and nav labels come from the app, not from this file', () => {

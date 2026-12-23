@@ -9,7 +9,7 @@ const GROUPS: { title: string; items: { keys: string[]; desc: string }[] }[] = [
   {
     title: 'Anywhere',
     items: [
-      { keys: [MOD, 'K'], desc: 'Command palette — jump to a view or run a command' },
+      { keys: [MOD, 'K'], desc: 'Search: jump to a view or run a command' },
       { keys: [MOD, 'Z'], desc: 'Undo the last change' },
       { keys: [MOD, '⇧', 'Z'], desc: 'Redo' },
       { keys: ['n'], desc: 'Search or add: find or capture anything' },

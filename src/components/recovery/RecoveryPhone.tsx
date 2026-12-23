@@ -85,7 +85,7 @@ export function RecoveryPhone({ current, best, tally, onStep, resetForm, review 
         <div className="flex items-center justify-between px-1">
           <h2 className="text-heading font-semibold text-fg-1">Log an urge</h2>
           <button type="button" className="inline-flex min-h-11 items-center gap-2 text-label font-semibold" style={{ color: 'var(--color-brand-text)' }}
-            onClick={() => setMore(true)} aria-label={`Details${extras ? `, ${extras} picked` : ''}: what helped and HALT, for the next urge`}>
+            onClick={() => setMore(true)} aria-label={`Details${extras ? `, ${extras} picked` : ''}: what helped and how you felt, for the next urge`}>
             <Icon as={SlidersHorizontal} size="sm" />Details{extras ? `, ${extras}` : ''}
           </button>
         </div>
@@ -159,10 +159,10 @@ export function RecoveryPhone({ current, best, tally, onStep, resetForm, review 
         <Cells>
           <ControlCell label="What helped">
             <Seg label="What helped" allowNone value={d.technique ?? null} onChange={(v) => d.setTechnique(v ?? undefined)}
-              options={TECHNIQUES.map((t) => ({ value: t.id, label: t.label.replace(' 10 min', '').replace(' check', ''), name: t.label }))} />
+              options={TECHNIQUES.map((t) => ({ value: t.id, label: t.short ?? t.label, name: t.short && !t.label.startsWith(t.short) ? `${t.short}: ${t.label}` : t.label }))} />
           </ControlCell>
-          <ControlCell label="HALT" hint={d.halt.length ? `${d.halt.length} picked` : 'tap any that fit'}>
-            <div role="group" aria-label="HALT check" className="flex flex-wrap gap-2" style={{ ['--tone' as string]: 'var(--color-peach)' }}>
+          <ControlCell label="Hungry, angry, lonely or tired?" hint={d.halt.length ? `${d.halt.length} picked` : 'tap any that fit'}>
+            <div role="group" aria-label="Hungry, angry, lonely or tired?" className="flex flex-wrap gap-2" style={{ ['--tone' as string]: 'var(--color-peach)' }}>
               {HALT_STATES.map((h) => (
                 <button key={h.id} type="button" className="chip-toggle" aria-pressed={d.halt.includes(h.id)} onClick={() => toggleHalt(h.id)}>
                   <Icon as={Check} size="sm" />{h.label}

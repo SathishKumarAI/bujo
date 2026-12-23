@@ -76,7 +76,7 @@ describe('"For today": the guides for the planned workout', () => {
     const got = todaysGuides([...day1(pull), ...day1(hyper)])
     expect(got.map((x) => x.guide.id)).toEqual(['pullups', 'strength'])
     expect(got[0].why).toBe(`For today: Pull-ups, week 1 day 2, ${pull.weeks[0].days[1].focus}`)
-    expect(got[1].why).toMatch(/^For today: Hypertrophy, week 1 day 2/)
+    expect(got[1].why).toMatch(/^For today: Build muscle, week 1 day 2/)
   })
 
   it('drops a guide whose page is turned off', () => {

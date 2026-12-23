@@ -97,7 +97,7 @@ export const ENTRIES: Partial<Record<ViewId, GuideEntry>> = {
       'Your list stays short, so you can trust what is on it.',
       'Dropping a task you will not do is a decision, not a failure.',
     ],
-    keywords: ['migration', 'migrated', 'overdue', 'recurring', 'routine', 'ics', 'calendar import', 'weekly', 'moved to next month'],
+    keywords: ['migration', 'migrated', 'task migrated', 'overdue', 'recurring', 'routine', 'ics', 'calendar import', 'weekly', 'moved to next month'],
   },
   monthly: {
     why: 'One look at the month shows which weeks went well and which did not.',
@@ -244,7 +244,7 @@ export const ENTRIES: Partial<Record<ViewId, GuideEntry>> = {
       '"What works for you" shows which kind of help works most often.',
       'Everything on this page stays on this device.',
     ],
-    keywords: ['recovery', 'abstinence', 'nofap', 'urges', 'relapse', 'milestones', 'halt', 'slip'],
+    keywords: ['recovery', 'abstinence', 'nofap', 'urges', 'relapse', 'milestones', 'halt', 'halt check', 'slip', 'log a slip', 'tap to log a slip', 'i had some'],
   },
   cycle: {
     why: 'A waking temperature taken each day shows the shape of your cycle, if few days are missing.',
@@ -367,7 +367,7 @@ export const ENTRIES: Partial<Record<ViewId, GuideEntry>> = {
     how: [
       'Account: set your name, your units and what to track.',
       'Appearance: choose a theme and a text size.',
-      'Data: save a copy of your journal. The button there says Export JSON.',
+      'Data: press Save a copy. Restore from a copy brings a saved file back.',
       'Sync and privacy: send the journal to your other devices, or lock it with a passcode.',
     ],
     helps: [
@@ -377,7 +377,10 @@ export const ENTRIES: Partial<Record<ViewId, GuideEntry>> = {
     // The trailing eight came from the retired `account` entry. Kept rather
     // than dropped: they are what someone types when they cannot find sign-in,
     // and the page they used to resolve to no longer exists (COD-297).
-    keywords: ['export', 'import', 'backup', 'save a copy', 'restore', 'theme', 'dark mode', 'units', 'privacy', 'passcode', 'demo data', 'reminders', 'login', 'sign in', 'sign out', 'account', 'google', 'passphrase', 'devices', 'profile'],
+    keywords: ['export', 'import', 'backup', 'save a copy', 'restore', 'theme', 'dark mode', 'units', 'privacy', 'passcode', 'demo data', 'reminders', 'login', 'sign in', 'sign out', 'account', 'google', 'passphrase', 'devices', 'profile',
+      // The old words for controls renamed in plain words (Task 9), so a search
+      // by the name someone remembers still lands here.
+      'export json', 'import json', 'backup integrity', 'checksum', 'check that my copy works', 'push to cloud', 'pull from cloud', 'send to my other devices', 'get from my other devices', 'private and local-first', 'local-first', 'only on this device'],
   },
 }
 
@@ -582,7 +585,7 @@ export const TUTORIALS: Tutorial[] = [
       {
         title: 'Save a backup copy',
         body: [
-          'Settings, Data tab: press Export JSON. That saves a copy of your journal as a file.',
+          'Settings, Data tab: press Save a copy. That saves your journal as a file.',
           'Your journal exists only in this browser.',
           'Do it now, while it costs nothing, so the habit is in place before the journal is worth losing.',
         ],
@@ -681,7 +684,7 @@ export const TUTORIALS: Tutorial[] = [
       {
         title: 'Save a copy again, and keep the file',
         body: [
-          'Settings, Data tab: Export JSON, and Export Markdown if you want it readable in Obsidian or Logseq.',
+          'Settings, Data tab: Save a copy, and Export Markdown if you want it readable in Obsidian or Logseq.',
           'A monthly copy is the entire backup plan, and it is yours to run: no server is holding one.',
         ],
         to: 'settings',

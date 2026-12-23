@@ -48,6 +48,9 @@ export interface Program {
    * "Hypertrophy" that opens the pull-up page.
    */
   home: 'pullups' | 'program'
+  /** A name this program had before. Logged sessions start their notes with
+   *  the name at the time, so a lookup by name must also accept this one. */
+  formerName?: string
   source: string
   /** The block's standing guidance (cardio, rest days, rest between sets) —
    *  one point per line, in the order a week runs. A list, not a sentence:
@@ -109,8 +112,9 @@ const d = (day: number, focus: string, exercises: ProgramExercise[]): ProgramDay
 
 export const HYPERTROPHY_PROGRAM: Program = {
   id: 'hyper12',
-  name: '12-Week Hypertrophy Block',
-  short: 'Hypertrophy',
+  name: '12-Week Build Muscle Block',
+  formerName: '12-Week Hypertrophy Block',
+  short: 'Build muscle',
   home: 'program',
   source: '3 phases × 4 weeks · 6 days/week · push/pull/legs',
   // Sentences, not code (round two redesign: "8–10→120s" became "8 to 10

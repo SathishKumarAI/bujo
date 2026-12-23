@@ -118,7 +118,7 @@ export function ProgramPhone({ s, onCheck, rest, onStart, onResume }: {
   /* What this program logged on a day: its sets. The program's own sessions
      only (`notes` starts with its name, written by `log()` above), so a run on
      the same day is not read as a lift. */
-  const setsOn = (d: string) => data.workouts.filter((w) => w.date === d && w.notes?.startsWith(s.p.name)).reduce((a, w) => a + w.sets.length, 0)
+  const setsOn = (d: string) => data.workouts.filter((w) => w.date === d && (w.notes?.startsWith(s.p.name) || (!!s.p.formerName && w.notes?.startsWith(s.p.formerName)))).reduce((a, w) => a + w.sets.length, 0)
   return (
     <div className="flex flex-col gap-3 pb-4">
       <h1 className="sr-only">Program</h1>

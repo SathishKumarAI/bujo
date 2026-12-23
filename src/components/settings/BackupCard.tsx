@@ -30,7 +30,7 @@ export function BackupCard() {
     <Cells title="Backup" aside={s.lastBackup ? `last ${s.lastBackup}` : undefined}>
       {stale == null && <p className="cell text-label text-fg-1" role="note">Not backed up yet — browsers can clear local storage</p>}
       {stale != null && stale >= 7 && <p className="cell text-label text-fg-1" role="note">Not backed up in {stale} day{stale === 1 ? '' : 's'}</p>}
-      <Cell icon={Download} tone="green" title="Export JSON" subtitle="Leaves out your sync tokens" chevron={false} onPress={doExport} />
+      <Cell icon={Download} tone="green" title="Save a copy" subtitle="Leaves out your sync tokens" chevron={false} onPress={doExport} />
       {folder.supported && (folder.folderName ? (
         <>
           <Cell icon={FolderOpen} tone="green" title={`Save to ${folder.folderName} now`} subtitle="A copy is also saved here every week the app is open" chevron={false} onPress={() => void folder.saveNow()} />
@@ -40,7 +40,7 @@ export function BackupCard() {
         <Cell icon={FolderOpen} tone="green" title="Save a copy to a folder every week" subtitle="Choose a folder once. Each copy is read back and checked" chevron={false} onPress={() => void folder.choose()} />
       ))}
       <Cell icon={FileText} tone="blue" title="Export Markdown" chevron={false} onPress={doMarkdown} />
-      <Cell icon={Upload} tone="peach" title="Import JSON" subtitle="Replaces this journal with the file" chevron={false} onPress={() => fileRef.current?.click()} />
+      <Cell icon={Upload} tone="peach" title="Restore from a copy" subtitle="Replaces this journal with the file" chevron={false} onPress={() => fileRef.current?.click()} />
       <Cell icon={ShieldCheck} tone="teal" title="Export shareable copy" subtitle="No Recovery or Cycle · entry text blanked" chevron={false} onPress={doRedactedExport} />
 
       <InfoCell title="Spreadsheets (CSV)" subtitle="One file per section" icon={FileText} tone="green">
@@ -61,11 +61,11 @@ export function BackupCard() {
           {icsExports.map((x) => <Cell key={x.label} icon={CalendarBlank} tone="red" title={x.label} subtitle={x.detail} chevron={false} onPress={x.run} />)}
         </Cells>
       </InfoCell>
-      <InfoCell title="Backup integrity" subtitle="Checksum & verify a file" icon={ShieldCheck} tone="teal"
-        points={['A checksum proves a file was not truncated or corrupted', 'Verifying never changes your data']}>
+      <InfoCell title="Check that my copy works" subtitle="Test a saved file before you need it" icon={ShieldCheck} tone="teal"
+        points={['A check shows a file was not cut short or damaged', 'Checking never changes your data']}>
         <Cells>
-          <Cell icon={Download} tone="teal" title="Export checksummed backup" chevron={false} onPress={doChecksummed} />
-          <Cell icon={Upload} tone="peach" title="Verify a backup file" chevron={false} onPress={() => verifyRef.current?.click()} />
+          <Cell icon={Download} tone="teal" title="Save a copy you can check" chevron={false} onPress={doChecksummed} />
+          <Cell icon={Upload} tone="peach" title="Check a saved copy" chevron={false} onPress={() => verifyRef.current?.click()} />
         </Cells>
       </InfoCell>
 

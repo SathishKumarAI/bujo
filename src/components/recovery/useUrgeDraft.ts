@@ -16,10 +16,11 @@ import { notify } from '../../lib/notify'
  * Moved out of `UrgeSurfingCard` when the phone got its own drawing, so a
  * field added to an urge is added once (the SessionFields trap in CLAUDE.md).
  */
-export const TECHNIQUES: { id: 'surf' | 'delay' | 'halt' | 'reach-out'; label: string }[] = [
+/** `short` is the phone's segmented label; the accessible name starts with it (axe label-content-name-mismatch). */
+export const TECHNIQUES: { id: 'surf' | 'delay' | 'halt' | 'reach-out'; label: string; short?: string }[] = [
   { id: 'surf', label: 'Surf it' },
-  { id: 'delay', label: 'Delay 10 min' },
-  { id: 'halt', label: 'HALT check' },
+  { id: 'delay', label: 'Delay 10 min', short: 'Delay' },
+  { id: 'halt', label: 'Hungry, angry, lonely or tired?', short: 'Needs' },
   { id: 'reach-out', label: 'Reach out' },
 ]
 /** Intensity 1–5 on the app's severity ramp. Index is `intensity - 1`. */

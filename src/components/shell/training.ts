@@ -24,7 +24,7 @@ export interface TrainKind {
 }
 
 export const TRAIN: TrainKind[] = [
-  { id: 'hyper12', label: 'Hypertrophy', view: 'program', pick: 'hyper12' },
+  { id: 'hyper12', label: 'Build muscle', view: 'program', pick: 'hyper12' },
   { id: 'trainer', label: 'Trainer', view: 'program', pick: 'trainer' },
   { id: 'gym', label: 'Strength', view: 'gym' },
   { id: 'pullups', label: 'Pull-ups', view: 'pullups' },

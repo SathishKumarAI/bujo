@@ -141,7 +141,7 @@ export function MuscleVolumeBalance({ load, sets, unroled, setFocusEx }: {
           </div>
           {/* What the shaded zone IS, once, instead of a dot per state. */}
           <p className="mt-3 text-micro text-fg-2">
-            The shaded zone is {min}–{max} sets a week, the hypertrophy landmark. A set counts once for the muscle doing the work and half for a muscle assisting
+            The shaded zone is {min}–{max} sets a week, the range that builds muscle. A set counts once for the muscle doing the work and half for a muscle assisting
             {unroled > 0 ? ', and an exercise with no role data is counted all-primary' : ''}.
           </p>
         </div>
