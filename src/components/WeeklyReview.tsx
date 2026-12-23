@@ -104,7 +104,7 @@ export function WeeklyReview({ onClose }: { onClose?: () => void } = {}) {
                 const on = focus === name
                 return (
                   <button key={name} type="button" aria-pressed={on} onClick={() => setFocus(on ? null : name)}
-                    className={`min-h-16 rounded-[1rem] px-4 text-body font-bold ${on ? 'bg-sec-fill text-sec-on-fill' : 'bg-sec-soft text-sec-text'}`}>
+                    className={`min-h-16 rounded-[1rem] px-4 text-body font-bold ${on ? 'bg-sec-sel text-sec-on-sel' : 'bg-sec-soft text-sec-text'}`}>
                     {name}
                   </button>
                 )

@@ -32,7 +32,7 @@ export function StrengthPick({ id, value, onChange, label = 'How strong was it?'
             aria-checked={value === n}
             onClick={() => onChange(n)}
             className={`min-h-11 rounded-pill px-4 text-body transition-colors ${
-              value === n ? 'bg-sec-fill text-sec-on-fill' : 'bg-ink-2 text-fg-1 hover:bg-sec-soft'
+              value === n ? 'bg-sec-sel text-sec-on-sel' : 'bg-ink-2 text-fg-1 hover:bg-sec-soft'
             }`}
           >
             {INTENSITY_WORD[n - 1]}
@@ -110,7 +110,7 @@ export function MomentCard() {
               aria-checked={on}
               onClick={() => setOutcome(on ? null : t.id)}
               className={`flex min-h-11 flex-col items-start gap-1 rounded-card px-4 py-4 text-left transition-shadow hover:shadow-raise ${
-                on ? 'bg-sec-fill text-sec-on-fill' : 'bg-sec-soft text-sec-text'
+                on ? 'bg-sec-sel text-sec-on-sel' : 'bg-sec-soft text-sec-text'
               }`}
             >
               <span className="text-title font-semibold">{t.title}</span>

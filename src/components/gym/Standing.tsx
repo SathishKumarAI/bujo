@@ -53,7 +53,7 @@ export function WhereYouStand({ unit, setsThisWeek, stalled, records, split, sug
         {SPLITS.filter((s) => s.id !== 'other').map((s) => (
           <button key={s.id} type="button" aria-pressed={split === s.id} onClick={() => onSplit(s.id)}
             className={cn('flex min-h-14 flex-col items-center justify-center rounded-control px-2 text-body font-semibold transition-colors',
-              split === s.id ? 'bg-sec-fill text-sec-on-fill' : 'bg-sec-soft text-sec-text hover:brightness-95')}>
+              split === s.id ? 'bg-sec-sel text-sec-on-sel' : 'bg-sec-soft text-sec-text hover:brightness-95')}>
             {s.label}
             {s.id === suggested && <span className="text-label font-normal">Suggested</span>}
           </button>

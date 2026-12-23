@@ -109,7 +109,7 @@ export function LogSetCard({ data, rows, setRows, unit, recentExercises, onFinis
             Up next:
             {[...new Set(planned.map((r) => r.exercise.trim()))].slice(0, 6).map((ex) => (
               <button key={ex} type="button" onClick={() => pick(ex)} aria-pressed={draft.exercise === ex}
-                className={cn('inline-flex min-h-11 items-center rounded-pill px-3 text-body', draft.exercise === ex ? 'bg-sec-fill text-sec-on-fill' : 'bg-sec-soft text-sec-text')}>
+                className={cn('inline-flex min-h-11 items-center rounded-pill px-3 text-body', draft.exercise === ex ? 'bg-sec-sel text-sec-on-sel' : 'bg-sec-soft text-sec-text')}>
                 {ex}
               </button>
             ))}

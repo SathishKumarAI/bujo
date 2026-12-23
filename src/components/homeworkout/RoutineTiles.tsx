@@ -31,7 +31,7 @@ export function RoutineTiles({ value, onPick, onBrowse, count }: {
             <li key={r.id}>
               <button type="button" aria-pressed={on} onClick={() => onPick(r.id)}
                 className={`flex h-full min-h-24 w-full flex-col items-start justify-end gap-0.5 rounded-card p-4 text-left transition-colors ${
-                  on ? 'bg-sec-fill text-sec-on-fill' : 'bg-sec-soft text-sec-text hover:shadow-raise'
+                  on ? 'bg-sec-sel text-sec-on-sel' : 'bg-sec-soft text-sec-text hover:shadow-raise'
                 }`}>
                 <span className="text-heading font-bold">{name}</span>
                 <span className="text-label">{r.focus}</span>

@@ -240,7 +240,7 @@ export function WorkoutMode({ page, resume, keep, title, exercises, unit, settin
       <section aria-label="Workout" className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-ink-0">
         <h1 className="sr-only">Workout</h1>
         <div className="flex flex-1 flex-col gap-3 p-4">
-          <header className="rounded-card bg-sec-fill p-5 text-sec-on-fill">
+          <header className="rounded-card bg-sec-sel p-5 text-sec-on-sel">
             <p className="text-body font-semibold">Exercise {at + 1} of {plan.length}</p>
             <h2 className="text-title font-bold">{ex.name}</h2>
             <p className="text-body">{finishing ? summary : setLine}</p>

@@ -322,7 +322,7 @@ function ChallengeCalendar({ challenge: c, today, picked, onPick }: {
       </label>
       <ul data-challenge-days aria-hidden="true" className="grid grid-cols-[repeat(auto-fill,minmax(2.25rem,1fr))] gap-1.5">
         {days.map((x) => {
-          const look = x.complete ? 'bg-sec-fill text-sec-on-fill'
+          const look = x.complete ? 'bg-sec-sel text-sec-on-sel'
             : x.past ? 'border-2 border-danger-text text-danger-text'
             : 'bg-ink-2 text-fg-2'
           return (

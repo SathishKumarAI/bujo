@@ -63,7 +63,7 @@ export function WeekPlan({ started, current, done, open, onOpen, onToggle, onSta
                 onClick={() => onOpen(x.week)}
                 className={cn(
                   'flex min-h-16 flex-col items-center justify-center rounded-control px-1 text-body font-semibold transition-colors',
-                  isNow ? 'bg-sec-fill text-sec-on-fill' : isDone || n ? 'bg-sec-soft text-sec-text' : 'bg-ink-2 text-fg-1 hover:bg-sec-soft',
+                  isNow ? 'bg-sec-sel text-sec-on-sel' : isDone || n ? 'bg-sec-soft text-sec-text' : 'bg-ink-2 text-fg-1 hover:bg-sec-soft',
                   open === x.week && 'outline-2 outline-offset-2 outline-sec-text',
                 )}
               >
@@ -99,7 +99,7 @@ export function WeekPlan({ started, current, done, open, onOpen, onToggle, onSta
             className="inline-flex min-h-11 items-center gap-2 self-start rounded-control text-body font-medium text-fg-1"
           >
             <span aria-hidden className={cn('grid size-6 place-items-center rounded-[6px] border-2',
-              done.includes(w.week) ? 'border-sec-fill bg-sec-fill text-sec-on-fill' : 'border-input')}>
+              done.includes(w.week) ? 'border-sec-sel bg-sec-sel text-sec-on-sel' : 'border-input')}>
               {done.includes(w.week) && <Icon as={Check} size="sm" />}
             </span>
             Week {w.week} done
