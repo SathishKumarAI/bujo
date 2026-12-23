@@ -169,6 +169,9 @@ export function readDeepLink(search = typeof window === 'undefined' ? '' : windo
      *  Cycle day window). Not the cursor `day`, which Today and the top bar
      *  own; read once by the page on mount. */
     on: params.get('on') && ISO_DAY.test(params.get('on')!) ? params.get('on') : null,
+    /** Settings' Sync tab: `folder` opens Advanced sync on the folder
+     *  control (Today's storage offer). Read once by the tab on mount. */
+    open: params.get('open'),
   }
 }
 
@@ -177,7 +180,7 @@ export function readDeepLink(search = typeof window === 'undefined' ? '' : windo
  * changes, or `?guide=1` set for Pull-ups would reopen its guides the next
  * time any link led back there (`hrefFor` keeps every other param).
  */
-const PAGE_PARAMS = ['guide', 'topic', 'kind', 'on']
+const PAGE_PARAMS = ['guide', 'topic', 'kind', 'on', 'open']
 
 /**
  * Go to a view with page params (`guide`, `topic`, `kind`, `tab`). Pushes

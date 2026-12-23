@@ -52,7 +52,7 @@ describe('readDeepLink — retired destinations', () => {
     // The day cursor is the reason this matters: a link to a specific day on a
     // retired spelling must still land on that day.
     expect(readDeepLink('?view=home-workout&day=2026-06-10')).toEqual({
-      view: 'homeworkout', day: '2026-06-10', activity: null, surface: null, tab: null, guide: false, topic: null, kind: null, on: null,
+      view: 'homeworkout', day: '2026-06-10', activity: null, surface: null, tab: null, guide: false, topic: null, kind: null, on: null, open: null,
     })
   })
 

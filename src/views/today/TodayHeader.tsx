@@ -108,8 +108,9 @@ export function TodayHeader() {
     else if (next.action.does === 'folder') void folder.allow()
     else if (next.action.does === 'storage') {
       setOffer('done')
-      // Settings opens a tab only from the URL (`readDeepLink().tab`).
-      window.location.assign('?view=settings&tab=sync')
+      // Settings opens a tab only from the URL (`readDeepLink().tab`), and
+      // `open=folder` opens the fold that holds the folder control.
+      window.location.assign('?view=settings&tab=sync&open=folder')
     }
     else if (next.action.does === 'end-fast') endFast()
     else if (next.action.does === 'check-in') {
