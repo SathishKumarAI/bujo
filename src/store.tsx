@@ -47,6 +47,7 @@ import { generateRecurring } from './lib/recurrence'
 import { DEMO_VERSION, generateDemoData } from './lib/demo'
 import { notify } from './lib/notify'
 import { defaultUnitFor } from './lib/addictionUnits'
+import { mergeHabits as mergeHabitsIn } from './lib/habitMerge'
 
 // ── Reducer with undo/redo history ──────────────────────────────────────────
 
@@ -166,6 +167,10 @@ interface Store {
   setHabitValue: (date: string, habitId: string, value: number) => void
   setHabitNote: (date: string, habitId: string, text: string) => void
   toggleHabitSkip: (habitId: string, day: string) => void
+  /** Move every record of one habit onto another and archive the first, with Undo. */
+  mergeHabits: (fromId: string, intoId: string) => void
+  /** Never make this offer again (`settings.declinedOffers`). */
+  declineOffer: (key: string) => void
   // workouts
   addWorkout: (w: Omit<Workout, 'id'>) => void
   updateWorkout: (id: string, patch: Partial<Workout>) => void
@@ -610,6 +615,17 @@ export function JournalProvider({ children }: { children: ReactNode }) {
           else delete day[habitId]
           return { ...d, habitNotes: { ...(d.habitNotes ?? {}), [date]: day } }
         }),
+
+      mergeHabits: (fromId, intoId) => {
+        const from = data.habits.find((h) => h.id === fromId)
+        const into = data.habits.find((h) => h.id === intoId)
+        patchWithUndo(from && into ? `${from.name} merged into ${into.name}` : null, (d) => mergeHabitsIn(d, fromId, intoId).data)
+      },
+
+      declineOffer: (key) =>
+        patch((d) => (d.settings.declinedOffers?.includes(key) ? d : {
+          ...d, settings: { ...d.settings, declinedOffers: [...(d.settings.declinedOffers ?? []), key] },
+        })),
 
       toggleHabitSkip: (habitId, day) =>
         patch((d) => {

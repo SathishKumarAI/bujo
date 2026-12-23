@@ -39,6 +39,7 @@ import { GridCardsLayout } from '../GridCardsLayout'
 import { HabitDetail } from '../trackers/HabitDetail'
 import { HabitEditor } from '../trackers/HabitEditor'
 import { HabitRows } from '../trackers/HabitRows'
+import { HabitMergeOffer } from '../trackers/HabitMergeOffer'
 import { RoutineTimeline } from '../trackers/RoutineTimeline'
 import { CategoryRows } from '../trackers/CategoryRows'
 // Code-split: these two are the only recharts users on the eager path, and
@@ -328,6 +329,7 @@ export function HabitsSurface({ slot }: { slot: 'capture' | 'review' }) {
               (`views/today/TodayHeader`) and the count beside the title
               already say it (redesign brief, Today). */}
           {/* Six tiles on a phone, so the Habits tab is one screen at 390x844. */}
+          <HabitMergeOffer />
           <HabitRows habits={visibleHabits} data={data} today={day} onToggle={toggleHabit} onSetValue={setHabitValue} onSkip={toggleHabitSkip} first={phone ? 6 : undefined} />
           {/* On a phone a row that opens a sheet, not a fold in the card
               (owner, 2026-11-13: nothing that opens in place). COD-594. */}
