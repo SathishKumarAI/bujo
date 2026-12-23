@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { groupByAge, overdueRows } from './overdue'
+import { isOverdueTask } from '../../lib/bullets'
 import type { Entry } from '../../lib/types'
 
 const task = (id: string, text: string, date: string, extra: Partial<Entry> = {}): Entry =>
@@ -29,6 +30,12 @@ describe('overdueRows', () => {
       task('d', 'Note', '2026-12-01', { type: 'note' }),
     ], TODAY, 'date')
     expect(rows).toEqual([])
+  })
+
+  it('a started task past its day is still overdue, the same as an open one', () => {
+    const rows = overdueRows([task('a', 'Half-done report', '2026-12-10', { status: 'started' })], TODAY, 'date')
+    expect(rows.map((r) => r.ids)).toEqual([['a']])
+    expect(isOverdueTask(task('a', 'Half-done report', '2026-12-10', { status: 'started' }), TODAY)).toBe(true)
   })
 
   it('puts important rows first when asked, and keeps age order inside', () => {

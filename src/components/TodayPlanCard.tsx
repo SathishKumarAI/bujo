@@ -1,3 +1,4 @@
+import { isOpenStatus } from '../lib/bullets'
 import { Icon as AppIcon } from '@/components/Icon'
 import { ArrowLineUp, Barbell, CheckSquare, ListChecks, Timer, Flame } from '@/components/icons'
 import { useJournal } from '../store'
@@ -58,7 +59,7 @@ export function TodayPlanCard({ date: day = todayISO() }: { date?: string }) {
     if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' })
     else navigate('trackers')
   }
-  const tasksDue = data.entries.filter((e) => e.type === 'task' && e.status === 'open' && e.date && e.date <= day).length
+  const tasksDue = data.entries.filter((e) => e.type === 'task' && isOpenStatus(e.status) && e.date && e.date <= day).length
   const workedOut = data.workouts.some((w) => w.date === day) || (data.pickleball ?? []).some((p) => p.date === day)
   const focusMin = (data.devSessions ?? []).filter((s) => s.date === day).reduce((a, s) => a + s.durationMin, 0)
 

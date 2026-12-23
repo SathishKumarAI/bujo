@@ -1,3 +1,4 @@
+import { isOpenStatus } from '../../lib/bullets'
 import { useState } from 'react'
 import { ArrowRight, CalendarPlus, Check, Plus, ArrowsClockwise, Trash } from '@/components/icons'
 import { Icon } from '@/components/Icon'
@@ -41,7 +42,7 @@ export function PlanPhone({ today, onImport, importNote, onSort }: {
   const [rules, setRules] = useState(false)
   const onDay = (iso: string) => data.entries.filter((e) => e.date === iso)
   const items = onDay(sel)
-  const openOn = (iso: string) => onDay(iso).filter((e) => e.type === 'task' && e.status === 'open').length
+  const openOn = (iso: string) => onDay(iso).filter((e) => e.type === 'task' && isOpenStatus(e.status)).length
   const dayName = sel === today ? 'Today' : sel === addDays(today, 1) ? 'Tomorrow' : prettyDay(sel)
 
   function add() {

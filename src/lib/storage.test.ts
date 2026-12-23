@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { emptyJournal, exportJSON, exportMarkdown, importJSON, migrate, seedJournal } from './storage'
 import { SCHEMA_VERSION } from './types'
+import { entriesCsv } from './csv'
+import { tasksToICS } from './ics'
 
 describe('migrate', () => {
   it('turns private labels on for a new journal and leaves an older one as it was', () => {
@@ -175,6 +177,29 @@ describe('exportMarkdown', () => {
     const md = exportMarkdown(j)
     expect(md).toContain('## 2026-06-10')
     expect(md).toContain('- [x] do thing')
+  })
+})
+
+describe('a started task survives every way out and back in', () => {
+  const started = (): ReturnType<typeof emptyJournal> => {
+    const j = emptyJournal()
+    j.entries.push({
+      id: 's', date: '2026-06-10', type: 'task', text: 'write the report',
+      status: 'started', important: false, memory: false, tags: [], createdAt: '2026-06-10',
+    })
+    return j
+  }
+  it('save and migrate keep it started, and a journal with none is unchanged', () => {
+    expect(importJSON(exportJSON(started())).entries[0].status).toBe('started')
+    expect(migrate(JSON.parse(JSON.stringify(started()))).entries[0].status).toBe('started')
+    const old = emptyJournal()
+    old.entries.push({ ...started().entries[0], status: 'open' })
+    expect(importJSON(exportJSON(old)).entries[0].status).toBe('open')
+  })
+  it('CSV names it, Markdown draws it half-ticked, the calendar feed says so', () => {
+    expect(entriesCsv(started())).toContain('task,started,')
+    expect(exportMarkdown(started())).toContain('- [/] write the report')
+    expect(tasksToICS(started())).toContain('write the report (started)')
   })
 })
 

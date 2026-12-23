@@ -1,3 +1,4 @@
+import { isOpenStatus } from '../../lib/bullets'
 import { weekDaysOf } from '../../lib/date'
 import { DEFAULT_FAST_TARGET, elapsedHours, fmtDuration } from '../../lib/fasting'
 import { PROGRAMS } from '../../lib/programs'
@@ -88,7 +89,7 @@ export function nextUps(data: JournalData, day: string, now: Date): NextUp[] {
     })
   }
 
-  const old = data.entries.filter((e) => e.type === 'task' && e.status === 'open' && !e.collection && e.date && e.date < day).length
+  const old = data.entries.filter((e) => e.type === 'task' && isOpenStatus(e.status) && !e.collection && e.date && e.date < day).length
   if (old > OLD_TASK_LIMIT) {
     out.push({
       key: 'old-tasks',

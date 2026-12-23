@@ -1,3 +1,4 @@
+import { isOpenStatus } from '../../lib/bullets'
 import { useState } from 'react'
 import { useJournal } from '../../store'
 import { addDays, isFutureDay } from '../../lib/date'
@@ -31,9 +32,9 @@ export function LogCard({ date }: { date: string }) {
   const dayEntries = data.entries.filter((e) => e.date === date && !e.collection)
   const tasks = dayEntries.filter((e) => e.type === 'task')
   const others = dayEntries.filter((e) => e.type !== 'task')
-  const open = tasks.filter((e) => e.status === 'open').length
+  const open = tasks.filter((e) => isOpenStatus(e.status)).length
   const carryover = data.entries.filter(
-    (e) => e.date === addDays(date, -1) && e.type === 'task' && e.status === 'open' && !e.collection,
+    (e) => e.date === addDays(date, -1) && e.type === 'task' && isOpenStatus(e.status) && !e.collection,
   )
   const opened = tasks.find((e) => e.id === openId)
 
@@ -87,7 +88,7 @@ export function LogCard({ date }: { date: string }) {
   )
 }
 
-const STATUS_WORD: Partial<Record<Entry['status'], string>> = { migrated: 'Moved', dropped: 'Dropped', scheduled: 'Scheduled' }
+const STATUS_WORD: Partial<Record<Entry['status'], string>> = { started: 'Started', migrated: 'Moved', dropped: 'Dropped', scheduled: 'Scheduled' }
 
 /** One task: a real checkbox (done or open), and its text, which opens the task. */
 function TaskRow({ entry, onOpen }: { entry: Entry; onOpen: () => void }) {
@@ -140,7 +141,15 @@ function TaskSheet({ entry, date, onClose }: { entry: Entry; date: string; onClo
           Important
         </label>
         <div className="flex flex-wrap gap-2">
-          {entry.status !== 'open' && (
+          {/* Started is a step on the way, so it is undone in its own words;
+              Reopen is for a task that was closed (done, dropped, moved). */}
+          {entry.status === 'open' && (
+            <Button size="lg" onClick={() => updateEntry(entry.id, { status: 'started' })}>Mark started</Button>
+          )}
+          {entry.status === 'started' && (
+            <Button size="lg" onClick={() => updateEntry(entry.id, { status: 'open' })}>Not started</Button>
+          )}
+          {!isOpenStatus(entry.status) && (
             <Button size="lg" onClick={() => updateEntry(entry.id, { status: 'open' })}>Reopen</Button>
           )}
           <Button size="lg" onClick={() => { commit(); migrateEntry(entry.id, addDays(date, 1)); onClose() }}>Move to tomorrow</Button>

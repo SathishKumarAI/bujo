@@ -1,3 +1,4 @@
+import { isOpenStatus } from '../../lib/bullets'
 import { NotePencil } from '@/components/icons'
 import { type ReactNode } from 'react'
 import { DateNav } from '../../components/shell/topbar/DateNav'
@@ -195,7 +196,7 @@ export function DayLogCard({ date, sticky = false }: { date: string; sticky?: bo
   const { data, migrateEntry } = useJournal()
   const dayEntries = data.entries.filter((e) => e.date === date && !e.collection)
   const carryover = data.entries.filter(
-    (e) => e.date === addDays(date, -1) && e.type === 'task' && e.status === 'open' && !e.collection,
+    (e) => e.date === addDays(date, -1) && e.type === 'task' && isOpenStatus(e.status) && !e.collection,
   )
   const streak = currentStreak(data)
   const future = isFutureDay(date)

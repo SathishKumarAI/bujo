@@ -116,7 +116,7 @@ function migrateIn(d: JournalData, id: string, toDate: string): JournalData {
     ...orig,
     id: uid('e'),
     date: toDate,
-    status: 'open',
+    status: orig.status === 'started' ? 'started' : 'open', // begun work stays begun on its new day
     originId: orig.originId ?? orig.id,
     createdAt: todayISO(),
   }
@@ -506,13 +506,13 @@ export function JournalProvider({ children }: { children: ReactNode }) {
       cycleStatus: (id) => {
         const order = ['open', 'done', 'migrated', 'dropped'] as const
         const cur = data.entries.find((e) => e.id === id)
-        const after = cur?.type === 'task' ? order[(order.indexOf(cur.status as (typeof order)[number]) + 1) % order.length] : null
+        const after = cur?.type === 'task' ? order[(order.indexOf((cur.status === 'started' ? 'open' : cur.status) as (typeof order)[number]) + 1) % order.length] : null
         patchWithUndo(after && (after === 'open' ? 'Task reopened' : `Task ${after}`), (d) => ({
           ...d,
           entries: d.entries.map((e) => {
             if (e.id !== id || e.type !== 'task') return e
             const order = ['open', 'done', 'migrated', 'dropped'] as const
-            const next = order[(order.indexOf(e.status as (typeof order)[number]) + 1) % order.length]
+            const next = order[(order.indexOf((e.status === 'started' ? 'open' : e.status) as (typeof order)[number]) + 1) % order.length]
             return { ...e, status: next }
           }),
         }))

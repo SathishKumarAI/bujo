@@ -350,7 +350,7 @@ export function exportMarkdown(data: JournalData): string {
   const byDay = new Map<string, string[]>()
   for (const e of data.entries) {
     const g =
-      e.type === 'event' ? '○' : e.type === 'note' ? '-' : e.status === 'done' ? '[x]' : '[ ]'
+      e.type === 'event' ? '○' : e.type === 'note' ? '-' : e.status === 'done' ? '[x]' : e.status === 'started' ? '[/]' : '[ ]'
     const sig = `${e.important ? '! ' : ''}${e.memory ? '▲ ' : ''}`
     const key = e.date || 'Unsorted'
     if (!byDay.has(key)) byDay.set(key, [])
