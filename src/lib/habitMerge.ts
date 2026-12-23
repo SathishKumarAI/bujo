@@ -1,5 +1,6 @@
 import type { Habit, JournalData } from './types'
 import { habitTarget } from './stats'
+import { stampDays } from './habitLink'
 
 /**
  * TWO HABITS THAT ARE ONE · find them, offer a merge, and do it without loss.
@@ -16,10 +17,18 @@ import { habitTarget } from './stats'
  * (`settings.declinedOffers`).
  *
  * Every map keyed by a habit id is re-pointed: `habitLog`, `habitValues`,
- * `habitTimes`, `habitNotes`, `habitSkips`. Those are the only places a habit
- * id is stored. Goals read `Habit.weeklyGoal`, challenges keep their rules as
- * text, and the workout stamp finds its habit by name, so none of them holds
- * an id to re-point. A new map keyed by habit id goes in `mergeHabits` too.
+ * `habitTimes`, `habitNotes`, `habitSkips`, `stampsRemoved`. Goals read
+ * `Habit.weeklyGoal` and challenges keep their rules as text, so neither holds
+ * an id. A new map keyed by habit id goes in `mergeHabits` too.
+ *
+ * A LINK (`Habit.link`, Task 3) is derived, not stored, so it needs a rule:
+ * - the kept habit can carry it (a build `check` with no link of its own):
+ *   `link`, `linkFrom`, `linkOff` and the removed stamps move to it, and the
+ *   stamps keep counting from their source;
+ * - it cannot (it has its own link, or it holds a number): every day the old
+ *   link stamped becomes a hand tick on the kept habit, so those days stay
+ *   done. Its removed stamps stay on the archived habit, where they cannot
+ *   hide the kept habit's own stamps.
  */
 
 /** Names that mean the same habit although their stems differ. Small on purpose. */
@@ -110,11 +119,21 @@ export function mergeHabits(d: JournalData, fromId: string, intoId: string): Mer
   if (!from || !into || fromId === intoId) return { data: d, conflicts: 0 }
   const intoNumeric = numeric(into)
   const fromNumeric = numeric(from)
+  const moveLink = canTakeLink(from, into)
   let conflicts = 0
+
+  // A link that cannot move: its stamped days read as ticks of the old habit.
+  const sourceLog = { ...d.habitLog }
+  if (from.link && !moveLink) {
+    for (const day of stampDays(d, from)) {
+      const ids = sourceLog[day] ?? []
+      if (!ids.includes(fromId)) sourceLog[day] = [...ids, fromId]
+    }
+  }
 
   const habitLog: JournalData['habitLog'] = {}
   const habitValues: NonNullable<JournalData['habitValues']> = { ...(d.habitValues ?? {}) }
-  for (const [day, ids] of Object.entries(d.habitLog)) {
+  for (const [day, ids] of Object.entries(sourceLog)) {
     if (!ids.includes(fromId)) { habitLog[day] = ids; continue }
     const rest = ids.filter((id) => id !== fromId)
     if (!intoNumeric) {
@@ -166,9 +185,16 @@ export function mergeHabits(d: JournalData, fromId: string, intoId: string): Mer
     habitSkips = { ...rest, [intoId]: [...new Set([...(rest[intoId] ?? []), ...moved])].sort() }
   }
 
+  let stampsRemoved = d.stampsRemoved
+  if (moveLink && stampsRemoved?.[fromId]) {
+    const { [fromId]: moved, ...rest } = stampsRemoved
+    stampsRemoved = { ...rest, [intoId]: [...new Set([...(rest[intoId] ?? []), ...moved])].sort() }
+  }
+
   const startedOn = from.startedOn < into.startedOn ? from.startedOn : into.startedOn
+  const linked = moveLink ? { link: from.link, linkFrom: from.linkFrom, linkOff: from.linkOff } : {}
   const habits = d.habits.map((h) =>
-    h.id === intoId ? { ...h, startedOn } : h.id === fromId ? { ...h, archived: true } : h)
+    h.id === intoId ? { ...h, startedOn, ...linked } : h.id === fromId ? { ...h, archived: true } : h)
 
   return {
     data: {
@@ -179,9 +205,15 @@ export function mergeHabits(d: JournalData, fromId: string, intoId: string): Mer
       ...(habitTimes ? { habitTimes } : {}),
       ...(habitNotes ? { habitNotes } : {}),
       ...(habitSkips ? { habitSkips } : {}),
+      ...(stampsRemoved ? { stampsRemoved } : {}),
     },
     conflicts,
   }
+}
+
+/** Can the kept habit carry the old habit's link? Only a build `check` with no link. */
+function canTakeLink(from: Habit, into: Habit): boolean {
+  return !!from.link && !into.link && !into.avoid && (into.type ?? 'check') === 'check'
 }
 
 /** What a merge will do, as short points for the offer. */
@@ -193,6 +225,11 @@ export function describeMerge(d: JournalData, { from, into }: MergePair): string
   }
   if (conflicts > 0) {
     lines.push(`${conflicts} ${conflicts === 1 ? 'day has' : 'days have'} a number on both. The larger number stays.`)
+  }
+  if (from.link) {
+    lines.push(canTakeLink(from, into)
+      ? `${into.name} takes over the link, so the days it fills keep counting.`
+      : `Every day the link filled on ${from.name} becomes a tick on ${into.name}.`)
   }
   if (from.startedOn < into.startedOn) lines.push(`${into.name} starts on ${from.startedOn}, so the streak counts the older days.`)
   lines.push(`Notes and planned skips move too. ${from.name} goes to the archive, not the bin.`)

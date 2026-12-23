@@ -68,3 +68,17 @@ describe('every consistency figure is the same number', () => {
     cleanup()
   })
 })
+
+/** Task 3: a stamp counts as done through `habitDoneOn`; a removed stamp does not. */
+describe('consistency and linked stamps', () => {
+  it('counts a workout stamp as kept and a removed stamp as missed', () => {
+    const j = generateDemoData()
+    const day = today
+    j.habits = [{ id: 'ex-link', name: 'Moved', category: 'movement', color: 'teal', startedOn: day, link: 'exercise' }]
+    j.habitLog = {}
+    j.workouts = [{ id: 'w1', date: day, activity: 'run', durationMin: 30, sets: [], notes: '' }] as typeof j.workouts
+    expect(consistency(j, j.habits, day, 1)).toBe(100)
+    j.stampsRemoved = { 'ex-link': [day] }
+    expect(consistency(j, j.habits, day, 1)).toBe(0)
+  })
+})

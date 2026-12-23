@@ -100,3 +100,46 @@ describe('mergeHabits', () => {
     expect(j.habits.find((x) => x.id === 'w2l')?.archived).toBeUndefined()
   })
 })
+
+/**
+ * Task 3 links meet a merge. A workout stamps "Exercise"; a stamp the person
+ * removed stays removed. Both must survive the old habit being archived.
+ */
+describe('mergeHabits with a linked habit', () => {
+  const run = (date: string) => ({ id: `w-${date}`, date, activity: 'run', durationMin: 30, sets: [], notes: '' })
+  function linked(): JournalData {
+    const j = emptyJournal()
+    j.habits = [h('ex', 'Exercise', { category: 'movement', link: 'exercise' }), h('wk', 'Workout', { category: 'movement' })]
+    j.workouts = [run('2026-01-01'), run('2026-01-02'), run('2026-01-03')] as JournalData['workouts']
+    j.stampsRemoved = { ex: ['2026-01-02'] }
+    return j
+  }
+
+  it('a kept habit with no link takes the link and the removed stamps', () => {
+    const { data } = mergeHabits(linked(), 'ex', 'wk')
+    const wk = data.habits.find((x) => x.id === 'wk')!
+    expect(wk.link).toBe('exercise')
+    expect(data.stampsRemoved).toEqual({ wk: ['2026-01-02'] })
+    expect(habitDoneOn(data, wk, '2026-01-01')).toBe(true)
+    expect(habitDoneOn(data, wk, '2026-01-02')).toBe(false) // removed stays removed
+    expect(habitDoneOn(data, wk, '2026-01-03')).toBe(true)
+  })
+
+  it('a kept habit that has a number gets the stamped days as ticks, and a removed stamp is not one', () => {
+    const j = linked()
+    j.habits[1] = h('wk', 'Workout', { category: 'movement', type: 'count', target: 2 })
+    const { data } = mergeHabits(j, 'ex', 'wk')
+    const wk = data.habits.find((x) => x.id === 'wk')!
+    expect(wk.link).toBeUndefined()
+    expect(data.habitValues?.['2026-01-01']).toEqual({ wk: 2 })
+    expect(data.habitValues?.['2026-01-02']).toBeUndefined()
+    expect(data.habitValues?.['2026-01-03']).toEqual({ wk: 2 })
+    // The archived habit keeps its own removals; nothing is deleted.
+    expect(data.stampsRemoved).toEqual({ ex: ['2026-01-02'] })
+  })
+
+  it('says what happens to the link', () => {
+    const j = linked()
+    expect(describeMerge(j, { from: j.habits[0], into: j.habits[1] }).join(' ')).toContain('takes over the link')
+  })
+})
