@@ -219,10 +219,13 @@ export function canonicalizeDeepLink() {
   // `?view=insights&tab=mood` becomes `?view=insights-mood`, and the `tab`
   // goes: left behind, a later click on Overview would write
   // `?view=insights&tab=mood`, and a reload would open Mood instead.
-  const base = alias ?? raw
+  // A section id resolves here too, as `readDeepLink` does: without it the old
+  // `?view=day&tab=tasks` kept its `tab`, and a later click on the Day tab
+  // wrote `?view=today&tab=tasks`, so a reload opened Tasks again.
+  const base = alias ?? (raw ? (SECTION_ALIASES[raw] ?? raw) : null)
   const tabbed = tab && ((base === 'insights' && INSIGHTS_TABS.has(tab)) || (base === 'today' && TODAY_TABS.has(tab)))
-  if (!alias && !tabbed) return
-  params.set('view', tabbed ? `${base}-${tab}` : alias!)
+  if (base === raw && !tabbed) return
+  params.set('view', tabbed ? `${base}-${tab}` : base!)
   if (tabbed) params.delete('tab')
   window.history.replaceState(null, '', `${window.location.pathname}?${params}${window.location.hash}`)
 }
