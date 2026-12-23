@@ -10,7 +10,7 @@ import { useNav } from '../components/shell/nav'
 import { DisclosureRow } from '../components/page/DisclosureRow'
 import { useDevice } from '../components/shell/device'
 import { AboutMonth } from '../components/monthly/AboutMonth'
-import { cat, onRaised } from '../lib/colors'
+import { cat } from '../lib/colors'
 import { bulletTypeBreakdown, entriesPerDay, journalingStreak, monthlyEntryCounts, taskCompletion, weekdayActivity } from '../lib/bullets'
 import { habitDoneOn } from '../lib/stats'
 
@@ -97,9 +97,9 @@ function MonthlyPage() {
   const maxMonthly = Math.max(1, ...monthlyCounts.map((m) => m.count))
   const monthlyTotal = monthlyCounts.reduce((a, b) => a + b.count, 0)
   const TYPE_META = [
-    { key: 'task' as const, label: 'tasks', glyph: '·', color: 'green', n: mix.task },
-    { key: 'event' as const, label: 'events', glyph: '○', color: 'blue', n: mix.event },
-    { key: 'note' as const, label: 'notes', glyph: '–', color: 'sec', n: mix.note },
+    { key: 'task' as const, label: 'tasks', glyph: '·', n: mix.task },
+    { key: 'event' as const, label: 'events', glyph: '○', n: mix.event },
+    { key: 'note' as const, label: 'notes', glyph: '–', n: mix.note },
   ]
 
   const shownItems = dayEvents(shown)
@@ -188,18 +188,15 @@ function MonthlyPage() {
             <div>
               <div className="mb-2 flex items-baseline justify-between text-label text-fg-2">
                 <span>Entries per day</span>
-                <span>peak <b style={{ color: onRaised('sec') }}>{maxPerDay}</b></span>
+                <span>peak <b className="text-fg-1">{maxPerDay}</b></span>
               </div>
               <div className="flex h-16 items-end gap-px" role="img" aria-label={`Entries per day across ${prettyMonth(ym)}: peak ${maxPerDay}`}>
                 {perDay.map((p) => (
                   <div
                     key={p.date}
-                    className="flex-1 rounded-t-sm"
-                    title={`${p.date}: ${p.count} entr${p.count === 1 ? 'y' : 'ies'}`}
-                    style={{
-                      height: `${Math.max(p.count ? 8 : 2, (p.count / maxPerDay) * 100)}%`,
-                      background: p.date === today ? cat('sec') : p.count ? cat('blue') : cat('surface0'),
-                    }}
+                    className={`flex-1 rounded-t-sm ${p.date === today ? 'bg-sec-fill' : p.count ? 'bg-sec-mid' : 'bg-ink-2'}`}
+                    title={`${prettyDay(p.date)}: ${p.count} entr${p.count === 1 ? 'y' : 'ies'}`}
+                    style={{ height: `${Math.max(p.count ? 8 : 2, (p.count / maxPerDay) * 100)}%` }}
                   />
                 ))}
               </div>
@@ -211,8 +208,8 @@ function MonthlyPage() {
                 <div className="flex flex-wrap gap-3 text-body">
                   {TYPE_META.map((t) => (
                     <span key={t.key} className="inline-flex items-baseline gap-1">
-                      <span style={{ color: onRaised(t.color) }}>{t.glyph}</span>
-                      <b style={{ color: onRaised(t.color) }}>{t.n}</b>
+                      <span aria-hidden className="text-fg-2">{t.glyph}</span>
+                      <b className="text-fg-1">{t.n}</b>
                       <span className="text-fg-2">{t.label}</span>
                     </span>
                   ))}
@@ -221,10 +218,10 @@ function MonthlyPage() {
               <div>
                 <div className="mb-1 flex items-baseline justify-between text-label text-fg-2">
                   <span>Tasks done</span>
-                  <span><b style={{ color: onRaised('green') }}>{completion.done}/{completion.total}</b>{completion.total > 0 && ` · ${Math.round(completion.rate * 100)}%`}</span>
+                  <span><b className="text-fg-1">{completion.done} of {completion.total}</b>{completion.total > 0 && ` · ${Math.round(completion.rate * 100)}%`}</span>
                 </div>
                 <div className="h-2 overflow-hidden rounded-pill bg-ink-2">
-                  <div className="h-full rounded-pill" style={{ width: `${Math.round(completion.rate * 100)}%`, background: cat('green') }} />
+                  <div className="h-full rounded-pill bg-sec-fill" style={{ width: `${Math.round(completion.rate * 100)}%` }} />
                 </div>
               </div>
             </div>
@@ -235,19 +232,16 @@ function MonthlyPage() {
             <div>
               <div className="mb-2 flex items-baseline justify-between text-label text-fg-2">
                 <span>By weekday</span>
-                <span>busiest <b style={{ color: onRaised('sapphire') }}>{busiestWeekday.count > 0 ? busiestWeekday.label : '—'}</b></span>
+                <span>busiest <b className="text-fg-1">{busiestWeekday.count > 0 ? busiestWeekday.label : '—'}</b></span>
               </div>
               <div className="flex items-end gap-2" role="img" aria-label={`Entries by weekday this month; busiest is ${busiestWeekday.label}`}>
                 {weekdays.map((w) => (
                   <div key={w.weekday} className="flex flex-1 flex-col items-center gap-1">
                     <div className="flex h-12 w-full items-end">
                       <div
-                        className="w-full rounded-t-sm"
+                        className={`w-full rounded-t-sm ${w.count === busiestWeekday.count && w.count > 0 ? 'bg-sec-fill' : w.count ? 'bg-sec-mid' : 'bg-ink-2'}`}
                         title={`${w.label}: ${w.count} entr${w.count === 1 ? 'y' : 'ies'}`}
-                        style={{
-                          height: `${Math.max(w.count ? 8 : 2, (w.count / maxWeekday) * 100)}%`,
-                          background: w.count ? cat(w.weekday === 0 || w.weekday === 6 ? 'peach' : 'sapphire') : cat('surface0'),
-                        }}
+                        style={{ height: `${Math.max(w.count ? 8 : 2, (w.count / maxWeekday) * 100)}%` }}
                       />
                     </div>
                     <span className="text-micro text-fg-2">{w.label[0]}</span>
@@ -258,13 +252,13 @@ function MonthlyPage() {
             <div className="flex flex-col justify-center gap-2">
               <div>
                 <div className="text-label text-fg-2">Current streak</div>
-                <div className="text-heading font-medium" style={{ color: onRaised(streak.current > 0 ? 'green' : 'overlay0') }}>
+                <div className={`text-heading font-medium ${streak.current > 0 ? 'text-fg-1' : 'text-fg-2'}`}>
                   {streak.current} day{streak.current === 1 ? '' : 's'}
                 </div>
               </div>
               <div>
                 <div className="text-label text-fg-2">Longest streak</div>
-                <div className="text-heading font-medium" style={{ color: onRaised('sec') }}>
+                <div className="text-heading font-medium text-fg-1">
                   {streak.longest} day{streak.longest === 1 ? '' : 's'}
                 </div>
               </div>
@@ -279,19 +273,16 @@ function MonthlyPage() {
           help="Each bar is one month's total entries, ending with the month you're viewing. Use it to spot busy seasons and quiet stretches across the year.">
           <div className="mb-2 flex items-baseline justify-between text-label text-fg-2">
             <span>Last 12 months</span>
-            <span><b style={{ color: onRaised('sec') }}>{monthlyTotal}</b> entries</span>
+            <span><b className="text-fg-1">{monthlyTotal}</b> entries</span>
           </div>
           <div className="flex items-end gap-2" role="img" aria-label={`Entries per month over the last 12 months, ${monthlyTotal} total`}>
             {monthlyCounts.map((m) => (
               <div key={m.ym} className="flex flex-1 flex-col items-center gap-1">
                 <div className="flex h-20 w-full items-end">
                   <div
-                    className="w-full rounded-t-sm"
+                    className={`w-full rounded-t-sm ${m.ym === ym ? 'bg-sec-fill' : m.count ? 'bg-sec-mid' : 'bg-ink-2'}`}
                     title={`${m.label}: ${m.count} entr${m.count === 1 ? 'y' : 'ies'}`}
-                    style={{
-                      height: `${Math.max(m.count ? 6 : 2, (m.count / maxMonthly) * 100)}%`,
-                      background: m.ym === ym ? cat('sec') : m.count ? cat('blue') : cat('surface0'),
-                    }}
+                    style={{ height: `${Math.max(m.count ? 6 : 2, (m.count / maxMonthly) * 100)}%` }}
                   />
                 </div>
                 <span className="text-micro text-fg-2">{m.label[0]}</span>

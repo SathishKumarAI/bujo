@@ -2,7 +2,6 @@ import { Minus, TrendDown, TrendUp } from '@/components/icons'
 import { Icon as AppIcon } from '@/components/Icon'
 import { useState } from 'react'
 import { useJournal } from '../store'
-import { TrackerVisuals } from '../components/trackers/TrackerVisuals'
 import { Card } from '../components/ui'
 import { Button } from '../components/ui/button'
 import { onRaised } from '../lib/colors'
@@ -10,13 +9,15 @@ import { FlatCards } from '../components/ui/flatCards'
 import { insights, momentumIndicator, digestRangeLabel } from '../lib/correlations'
 import { loggedWeek } from '../lib/stats'
 import { DisclosureRow, PageLayout } from '../components/page'
-import { useNav } from '../components/shell/nav'
 import { PageHeaderSlot } from '../components/shell/PageHeaderSlot'
 import { todayISO } from '../lib/date'
 import { WeeklyReview } from '../components/WeeklyReview'
 import { takeReviewRequest } from '../components/insights/reviewRequest'
 import { useStatsCards } from '../components/insights/StatsPanels'
-import { CorrelationMatrixCard, HabitConsistencyCard, JournalVolumeCard, TaskTrendCard } from '../components/insights/NewCharts'
+import { CorrelationMatrixCard, JournalVolumeCard } from '../components/insights/NewCharts'
+import { habitsCards } from '../components/insights/habitsTab'
+import { recordsCards } from '../components/insights/recordsTab'
+import { useBodyTasksCards } from '../components/insights/useBodyTasksCards'
 import { LapseLagCard, MoodBandRiskCard, MoodReasonsCard, MoodSwingCard } from '../components/insights/MoodPatterns'
 import { DoNextCard, FindingsRow, ThisWeekCard } from '../components/insights/Overview'
 import { CARDS, DOMAIN_LABEL, GROUPS, forDevice, type CardMeta, type Domain } from '../lib/insightsFilter'
@@ -43,7 +44,7 @@ import { useDevice } from '../components/shell/device'
  * header, so it draws both inline.
  *
  * `lib/insightsFilter.ts` is still the registry: which cards a tab holds, and
- * which are charts a phone does not draw, and, for Mood and sleep and Habits,
+ * which are charts a phone does not draw, and, for Mood and sleep,
  * which disclosure row (`GROUPS`) a card sits under; only the first row opens
  * on arrival, and the a11y gate's `openFolds()` opens the rest.
  * `Insights.test.tsx` asserts the six
@@ -51,11 +52,11 @@ import { useDevice } from '../components/shell/device'
  */
 export function Insights({ tab = 'overview' }: { tab?: Domain }) {
   const { data } = useJournal()
-  const nav = useNav()
   const [reviewing, setReviewing] = useState(takeReviewRequest)
   const found = insights(data)
   const momentum = momentumIndicator(data)
   const stats = useStatsCards()
+  const bodyTasks = useBodyTasksCards()
   const phone = useDevice() === 'mobile'
 
   const week = loggedWeek(data, todayISO(), data.settings.weekStart ?? 0)
@@ -118,15 +119,18 @@ export function Insights({ tab = 'overview' }: { tab?: Domain }) {
     lapselag: <LapseLagCard />,
     moodrisk: <MoodBandRiskCard />,
     entryvolume: <JournalVolumeCard />,
-    consistency: <HabitConsistencyCard />,
-    taskstrend: <TaskTrendCard />,
-    habitgrids: <TrackerVisuals data={data} today={todayISO()} />,
+    ...bodyTasks,
+    /* Built only on their own tab: each walks a year of days. */
+    ...(tab === 'habits' ? habitsCards(data, todayISO()) : {}),
+    ...(tab === 'records' ? recordsCards(data, todayISO()) : {}),
   }
   // On a phone, only the key chart per tab (COD-483) — filtered here, once.
   const all = forDevice(built, phone)
   const ids = CARDS.filter((c) => c.domain === tab && all[c.id])
   const card = (id: string) => <div key={id} data-card={id}>{all[id]}</div>
   const groups = GROUPS[tab]
+  // The card beside a stack of the rest, as the mockups draw Overview and Records.
+  const lead = tab === 'overview' ? 'entryvolume' : tab === 'records' ? 'achievements' : null
   // Which group rows a person opened or shut; unset means the default (first open).
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({})
   const panels = (list: CardMeta[]) => (
@@ -159,16 +163,26 @@ export function Insights({ tab = 'overview' }: { tab?: Domain }) {
               <Card band hideInfo title={DOMAIN_LABEL[tab]}>
                 <p className="text-body text-fg-2">Nothing to read here yet. Log a few days and it fills in.</p>
               </Card>
-            ) : tab === 'overview' ? (
-              /* Overview, as the mockup draws it: the findings across the top,
-                 the weekly chart beside This week and Do next. */
+            ) : lead ? (
+              /* Overview and Records, as the mockups draw them: the wide
+                 card across the top, the lead card beside a stack of the
+                 rest (the weekly chart; Achievements). */
               <div className="grid gap-5">
                 {ids.filter((c) => c.wide).map((c) => card(c.id))}
                 <div className="grid items-start gap-5 @min-[52rem]/page:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-                  {all.entryvolume ? card('entryvolume') : null}
+                  {all[lead] ? card(lead) : null}
                   <div className="grid gap-5">
-                    {ids.filter((c) => !c.wide && c.id !== 'entryvolume').map((c) => card(c.id))}
+                    {ids.filter((c) => !c.wide && c.id !== lead).map((c) => card(c.id))}
                   </div>
+                </div>
+              </div>
+            ) : tab === 'habits' ? (
+              /* Habits: At a glance, then cards in pairs that fill the row; an
+                 odd last card takes the whole row, so no half is left empty. */
+              <div className="grid gap-5">
+                {ids.filter((c) => c.wide).map((c) => card(c.id))}
+                <div className="grid gap-5 @min-[52rem]/page:grid-cols-2 @min-[52rem]/page:[&>:last-child:nth-child(odd)]:col-span-2">
+                  {ids.filter((c) => !c.wide).map((c) => card(c.id))}
                 </div>
               </div>
             ) : groups ? (
@@ -191,15 +205,25 @@ export function Insights({ tab = 'overview' }: { tab?: Domain }) {
                   )
                 })}
               </div>
+            ) : tab === 'body' || tab === 'tasks' ? (
+              /* Training and Tasks (sub-screen review): registry order, a
+                 `wide` card on its own row, the cards between them sharing a
+                 row that auto-fit closes up, so a hidden card leaves no gap. */
+              <div className="grid gap-5">
+                {ids.reduce<CardMeta[][]>((rows, c) => {
+                  const last = rows[rows.length - 1]
+                  if (!c.wide && last && !last[0].wide) last.push(c)
+                  else rows.push([c])
+                  return rows
+                }, []).map((row) => row[0].wide ? card(row[0].id) : (
+                  <div key={row[0].id} className="grid items-start gap-5 grid-cols-[repeat(auto-fit,minmax(min(100%,22rem),1fr))]">
+                    {row.map((c) => card(c.id))}
+                  </div>
+                ))}
+              </div>
             ) : panels(ids)}
           </section>
           {stats.modal}
-          {tab === 'tasks' && (
-            <p className="mt-4 text-body text-fg-2">
-              Task migration and aging live in{' '}
-              <Button variant="ghost" onClick={() => nav('plan')} className="min-h-11 px-1 text-sec-text">Plan</Button>
-            </p>
-          )}
         </div>
       )}
     />

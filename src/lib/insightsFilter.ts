@@ -1,4 +1,5 @@
 import type { JournalData } from './types'
+import { addDays, fromISODay } from './date'
 
 /**
  * WHAT INSIGHTS SHOWS, AND WHAT IT HIDES.
@@ -66,9 +67,10 @@ export const DOMAIN_LABEL: Record<Domain, string> = {
  * releases and it did not — the only test in this file checked the registry
  * against itself, which cannot see the page. In that gap `TrackerVisuals`
  * shipped five habit grids with no id and no gate: unfilterable,
- * unsearchable, uncounted. It is `habitgrids` below now, and the test reads
- * `data-card` off the rendered DOM so a card dropped in a move fails rather
- * than vanishing. `views/Pullups.tsx` lost eleven workout formats to exactly
+ * unsearchable, uncounted. It was registered as `habitgrids`, and the test
+ * reads `data-card` off the rendered DOM so a card dropped in a move fails
+ * rather than vanishing (Habits' grids are its own cards since December 22).
+ * `views/Pullups.tsx` lost eleven workout formats to exactly
  * that, with every gate green.
  */
 export interface CardMeta {
@@ -97,14 +99,14 @@ export interface CardMeta {
 
 /**
  * The tabs long enough to need grouping (sub-screen review: Mood and sleep
- * was 15 panels in one page, Habits 11). Each name is one `DisclosureRow` on
+ * was 15 panels in one page). Habits had two rows until its eleven panels
+ * became seven cards (December 22), which need none. Each name is one `DisclosureRow` on
  * the tab, in this order, and only the first opens on arrival. A card on one
  * of these tabs names its group in `CARDS`; `insightsFilter.test.ts` fails a
  * card that names none, so a new card cannot fall out of every row.
  */
 export const GROUPS: Partial<Record<Domain, string[]>> = {
   mood: ['Mood', 'Sleep', 'What moves them'],
-  habits: ['Consistency', 'Streaks'],
 }
 
 export const CARDS: CardMeta[] = [
@@ -142,40 +144,46 @@ export const CARDS: CardMeta[] = [
   { id: 'focussleep', title: 'Focus vs sleep', domain: 'mood', group: 'Sleep' },
   { id: 'weekradar', title: 'This week at a glance', domain: 'mood', chart: true, group: 'Mood' },
 
-  { id: 'activity', title: 'Activity', domain: 'habits', chart: true, group: 'Consistency' },
-  { id: 'checkin', title: 'Check-in times', domain: 'habits', group: 'Consistency' },
-  { id: 'habitanalytics', title: 'Habit analytics', domain: 'habits', group: 'Consistency' },
-  { id: 'consistency', title: 'Habit consistency', domain: 'habits', group: 'Consistency' },
-  /* `TrackerVisuals` — the five grids that came over from Today. It had **no
-     id and no `show()` gate**, so it rendered whatever the chips said and was
-     invisible to this registry and to the test below. Registered rather than
-     deleted: its overlap with `activity` and `habitanalytics` is real and
-     wants a consolidation pass, and deleting a chart on the suspicion that
-     another covers it is how a feature goes quiet. */
-  { id: 'habitgrids', title: 'Habit grids', domain: 'habits', chart: true, group: 'Streaks' },
+  // Habits (sub-screen review, December 22): eleven panels as seven cards,
+  // no folds. `components/insights/habitsTab.tsx` says what folded where.
+  { id: 'habitglance', title: 'At a glance', domain: 'habits', wide: true },
+  { id: 'consistency', title: 'Each habit', domain: 'habits' },
+  { id: 'streaks', title: 'Streaks', domain: 'habits' },
+  { id: 'activity', title: 'Every day you showed up', domain: 'habits', chart: true },
+  { id: 'weekday', title: 'By weekday', domain: 'habits', chart: true },
+  { id: 'moodhabits', title: 'Habits you do, and mood', domain: 'habits' },
+  { id: 'moodlimits', title: 'Limits you keep, and mood', domain: 'habits' },
+  // Hidden until a check-in has a time (`habitTimes`).
+  { id: 'checkin', title: 'When you check in', domain: 'habits', chart: true },
 
-  { id: 'workoutmin', title: 'Workout minutes', domain: 'body', chart: true, phone: true },
-  { id: 'workoutsplit', title: 'Workout split', domain: 'body', chart: true },
+  // Training and Tasks (sub-screen review): At a glance first, then cards
+  // that fill the row, in this order (`components/insights/BodyTasks.tsx`).
+  { id: 'trainglance', title: 'At a glance', domain: 'body', wide: true },
+  { id: 'workoutmin', title: 'Workout minutes each week', domain: 'body', chart: true, phone: true },
+  { id: 'workoutsplit', title: 'What you do', domain: 'body', chart: true },
 
-  { id: 'tasks', title: 'Task breakdown', domain: 'tasks', chart: true },
-  { id: 'taskstrend', title: 'Task completion trend', domain: 'tasks', chart: true, phone: true },
+  { id: 'taskglance', title: 'At a glance', domain: 'tasks', wide: true },
+  { id: 'tasks', title: 'Where your tasks stand', domain: 'tasks', chart: true },
+  { id: 'taskstrend', title: 'Tasks closed each week', domain: 'tasks', chart: true, phone: true },
+  { id: 'sortold', title: 'Overdue tasks', domain: 'tasks', wide: true },
 
-  { id: 'pace', title: 'Pace', domain: 'records' },
-  { id: 'lifetime', title: 'Lifetime', domain: 'records' },
+  // Records (sub-screen review): bests across the top, then Achievements
+  // beside Time left, the year and the months (`components/insights/recordsTab.tsx`).
+  { id: 'bests', title: 'Personal records', domain: 'records', wide: true },
   { id: 'achievements', title: 'Achievements', domain: 'records' },
+  { id: 'pace', title: 'Time left', domain: 'records' },
+  { id: 'yearsofar', title: 'Your year so far', domain: 'records' },
+  { id: 'months', title: 'Browse by month', domain: 'records' },
 ]
 
 /** Entries written per ISO week, for the journal-volume bar chart. */
 export function entriesPerWeek(data: JournalData, weeks = 12, today: string): { week: string; entries: number }[] {
   const out: { week: string; entries: number }[] = []
-  const end = new Date(today + 'T00:00')
+  // Local days, not `toISOString()`: that is the UTC day, one early east of Greenwich.
+  const sunday = addDays(today, -fromISODay(today).getDay())
   for (let w = weeks - 1; w >= 0; w--) {
-    const start = new Date(end)
-    start.setDate(start.getDate() - end.getDay() - w * 7)
-    const stop = new Date(start)
-    stop.setDate(stop.getDate() + 7)
-    const a = start.toISOString().slice(0, 10)
-    const b = stop.toISOString().slice(0, 10)
+    const a = addDays(sunday, -w * 7)
+    const b = addDays(a, 7)
     out.push({
       week: a.slice(5),
       entries: data.entries.filter((e) => e.date && e.date >= a && e.date < b).length,

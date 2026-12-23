@@ -1,10 +1,9 @@
-import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { useJournal } from '../../store'
 import { Card, Empty } from '../ui'
-import { cat, onAccent, onRaised, over, rechartsTooltip } from '../../lib/colors'
-import { MATRIX_KEYS, MATRIX_LABEL, metricMatrix, habitConsistencyScore, type MatrixKey } from '../../lib/correlations'
+import { cat, onAccent, over, rechartsTooltip } from '../../lib/colors'
+import { MATRIX_KEYS, MATRIX_LABEL, metricMatrix, type MatrixKey } from '../../lib/correlations'
 import { entriesPerWeek } from '../../lib/insightsFilter'
-import { taskCompletionByWeek } from '../../lib/viz'
 import { MONTHS, todayISO } from '../../lib/date'
 import { CHART_FONT, MAX_BAR } from '../page/chartStyle'
 
@@ -13,7 +12,7 @@ import { CHART_FONT, MAX_BAR } from '../page/chartStyle'
  *
  * The page called *Insights* rendered **zero charts** — six headings, fifty
  * lines of text, and every plot in the app sitting on a sibling tab behind
- * folds that shipped closed. These four are the measures that had a number
+ * folds that shipped closed. These two are the measures that had a number
  * somewhere and no picture anywhere.
  *
  * Forms are picked from the data's job, not from variety:
@@ -22,8 +21,6 @@ import { CHART_FONT, MAX_BAR } from '../page/chartStyle'
  * |---|---|---|
  * | Correlation matrix | polarity across a grid of pairs | diverging heatmap |
  * | Journal volume | change over time, one series | bars |
- * | Habit consistency | magnitude, ranked, named | sorted horizontal bars |
- * | Task completion | change over time, one rate | line |
  *
  * Single series throughout, so none of them carries a legend — the title names
  * the series. The matrix is the one exception and carries a scale key, because
@@ -211,81 +208,6 @@ export function JournalVolumeCard() {
               {weeks.map((w) => <Cell key={w.week} style={{ fill: w === best ? 'var(--sec-text)' : 'var(--sec-mid)' }} />)}
             </Bar>
           </BarChart>
-        </ResponsiveContainer>
-      </div>
-    </Card>
-  )
-}
-
-/**
- * HABIT CONSISTENCY · ranked, because a ranking is the question.
- *
- * "How am I doing on my habits" is answered by *which* habit is slipping, not
- * by an average — so the bars are sorted descending and each one is named on
- * its own row. A vertical bar chart with eleven rotated habit names would be
- * the same data and unreadable.
- */
-export function HabitConsistencyCard() {
-  const { data } = useJournal()
-  const rows = data.habits
-    .filter((h) => !h.archived && !h.avoid)
-    .map((h) => ({ name: h.name, score: habitConsistencyScore(data, h.id) }))
-    .filter((r): r is { name: string; score: number } => r.score != null)
-    .sort((a, b) => b.score - a.score)
-
-  if (rows.length === 0) return null
-  return (
-    <Card band title="Habit consistency" subtitle="Last 30 scheduled days, recent days weigh more">
-      {/* `aria-label` on the list, NOT `role="img"`.
-          `role="img"` overrides the implicit `list` role, which orphans every
-          `<li>` inside it — axe fails that as a **serious** `listitem`
-          violation, and a screen reader loses "3 of 8" navigation as well as
-          the per-row text. It is the right role for a canvas or an SVG plot
-          (the other three cards in this file keep it, on their wrapper divs),
-          and the wrong one here: this chart is genuinely a list of named
-          values, so the list is the accessible representation rather than
-          something to paper over with a summary string. */}
-      <ul className="space-y-2" aria-label="Habit consistency over the last 30 scheduled days, most consistent first">
-        {rows.map((r) => {
-          // Status colours, reserved and used as status: this is a score
-          // against a threshold, not a series identity.
-          const tone = r.score >= 80 ? 'green' : r.score >= 50 ? 'peach' : 'red'
-          return (
-            <li key={r.name} className="flex items-center gap-3">
-              <span className="w-28 shrink-0 truncate text-label text-fg-1" title={r.name}>{r.name}</span>
-              <span className="h-2.5 min-w-0 flex-1 overflow-hidden rounded-pill bg-ink-2">
-                <span className="block h-full rounded-pill" style={{ width: `${r.score}%`, background: cat(tone) }} />
-              </span>
-              <span className="w-10 shrink-0 text-right tabular-nums text-label" style={{ color: onRaised(tone) }}>{r.score}%</span>
-            </li>
-          )
-        })}
-      </ul>
-    </Card>
-  )
-}
-
-/** TASK COMPLETION · the rate per week, not the raw counts. */
-export function TaskTrendCard() {
-  const { data } = useJournal()
-  const weeks = taskCompletionByWeek(data, 12, todayISO())
-  const real = weeks.filter((w) => w.pct != null)
-  if (real.length < 2) return null
-  const latest = real[real.length - 1]
-  return (
-    <Card enlargeable band title="Task completion trend" subtitle={`Share of that week's tasks closed · latest ${latest.pct}%`}>
-      <div className="h-48" role="img" aria-label={`Line chart of the percentage of tasks completed per week over the last 12 weeks, most recently ${latest.pct} percent`}>
-        <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={weeks} margin={{ top: 8, right: 8, bottom: 0, left: -24 }}>
-            <CartesianGrid stroke={cat('surface0')} vertical={false} />
-            <XAxis dataKey="week" stroke={cat('overlay0')} fontSize={CHART_FONT} />
-            <YAxis domain={[0, 100]} stroke={cat('overlay0')} fontSize={CHART_FONT} />
-            <Tooltip contentStyle={tip()} formatter={(v) => [`${v}%`, 'done'] as [string, string]} />
-            {/* `connectNulls` is deliberately OFF: a week with no tasks at all
-                is a gap in the record, and bridging it would draw a trend
-                through a week that never happened. */}
-            <Line type="monotone" dataKey="pct" stroke={cat('green')} strokeWidth={2} dot={{ r: 3 }} />
-          </LineChart>
         </ResponsiveContainer>
       </div>
     </Card>

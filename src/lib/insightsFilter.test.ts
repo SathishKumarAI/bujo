@@ -73,7 +73,9 @@ describe('forDevice (COD-483)', () => {
     // The key charts the phone keeps (owner, 2026-10-31): one per question.
     expect(CARDS.filter((c) => c.phone).map((c) => c.id)).toEqual(['entryvolume', 'moodcal', 'sleepdebt', 'workoutmin', 'taskstrend'])
     // Measured at 390px when this landed: 14 panels draw an SVG or a tinted grid.
-    expect(CARDS.filter((c) => c.chart)).toHaveLength(14)
+    // 15 since the Habits review: its two grids became one, and By weekday and
+    // When you check in are bar charts in their own cards.
+    expect(CARDS.filter((c) => c.chart)).toHaveLength(15)
   })
 
   it('leaves the desktop untouched', () => {
