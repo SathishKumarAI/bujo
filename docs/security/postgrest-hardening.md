@@ -121,7 +121,7 @@ your load balancer's cert), or terminate TLS at an upstream LB and point it at
 (docker-entrypoint-initdb.d, name order).
 
 ```bash
-cp .env.example .env            # then fill PGRST_JWT_SECRET + POSTGRES_PASSWORD
+cp .env.example .env            # then fill PGRST_JWT_SECRET, POSTGRES_PASSWORD, AUTHENTICATOR_PASSWORD
 mkdir -p docker/certs && \
   openssl req -x509 -newkey rsa:2048 -nodes -days 365 \
     -keyout docker/certs/api.key -out docker/certs/api.crt -subj "/CN=localhost"
@@ -137,6 +137,10 @@ it's idempotent:
 ```bash
 docker cp docker/02-security.sql bujo-db:/tmp/02-security.sql
 docker exec bujo-db psql -U bujo -d bujo -v ON_ERROR_STOP=1 -f /tmp/02-security.sql
+# DOCK-1: a volume made before 2026-12-23 still has the old literal password.
+# Set it again from .env with the same init script:
+docker compose up -d --force-recreate db   # picks up AUTHENTICATOR_PASSWORD
+docker exec bujo-db sh /docker-entrypoint-initdb.d/01b-authenticator.sh
 # then bring up the proxy + restart the API with the secret set in .env
 docker compose up -d api api-proxy
 ```
@@ -184,4 +188,4 @@ Authorization: Bearer <HS256 JWT with role=bujo_user, sub=<deviceId/userId>>
 - Single shared `PGRST_JWT_SECRET` (HS256). For stronger key separation use RS256
   with `PGRST_JWT_SECRET` pointing at a JWKS — out of scope here.
 - Tokens minted by hand have no `exp`; add expiry + rotation for production.
-- `PGRST_CORS_ORIGINS=*` is dev-only; pin to your app origin in prod (`.env`).
+- `PGRST_CORS_ORIGINS` defaults to `http://localhost:8080,http://127.0.0.1:8080`. Set it to your app origin in `.env` for any other host. Do not use `*`.

@@ -11,6 +11,11 @@ on:
   push:
   workflow_dispatch:
 
+# SUP-3: read-only token. Every job here only checks out, caches and runs
+# local commands; none pushes, comments or calls the GitHub API.
+permissions:
+  contents: read
+
 jobs:
   verify:
     runs-on: ubuntu-latest

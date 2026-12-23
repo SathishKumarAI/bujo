@@ -11,3 +11,16 @@ coverage
 .env
 .env.*
 .obsidian
+
+# DOCK-5: keys, agent worktrees (full repo copies) and the desktop shell
+# never enter the build stage, so they cannot land in a build cache.
+docker/certs
+.claude
+src-tauri
+archive
+**/.env
+**/.env.*
+*.key
+**/*.key
+*.pem
+**/*.pem

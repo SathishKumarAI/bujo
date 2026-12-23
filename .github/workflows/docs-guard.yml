@@ -6,6 +6,11 @@ on:
   pull_request:
     branches: [main]
 
+# SUP-3: read-only token. Every job here only checks out, caches and runs
+# local commands; none pushes, comments or calls the GitHub API.
+permissions:
+  contents: read
+
 jobs:
   docs-guard:
     runs-on: ubuntu-latest

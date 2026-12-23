@@ -50,3 +50,16 @@ docker/certs/
 # `git add -A docs`. Not project documentation — it has nothing to do with bujo.
 # Untracked rather than deleted: the file stays in the working tree.
 docs/life-schedule-v3-final.html
+
+# HYG-1: a copy of a credential file is still a live credential.
+# Backups, merge leftovers, exports and dated copies never get committed.
+*.bak
+*.orig
+*.export
+*.old
+*.key
+*.pem
+*.env
+*.env.*
+*-backup.*
+*.20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]*
