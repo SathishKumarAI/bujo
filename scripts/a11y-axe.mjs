@@ -673,6 +673,9 @@ async function go(w, name) {
   const target =
     (await onScreen(w, items.filter({ hasText: new RegExp(`^${name}$`) }))) ??
     (await onScreen(w, items.filter({ hasText: new RegExp(`^${name}[,·]`) }))) ??
+    // Under Cadence a header tab says what it is for after its name ("Goals
+    // What you are aiming for", `SectionTab.hint`, Day ink prompt item 6).
+    (await onScreen(w, items.filter({ has: w.page.locator('.banner-tab-hint') }).filter({ hasText: new RegExp(`^${name} `) }))) ??
     (await onScreen(w, byName('link'))) ??
     (await onScreen(w, byName('button')))
   if (!target) return false

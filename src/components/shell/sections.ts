@@ -67,6 +67,10 @@ export interface SectionTab {
   phoneOnly?: true
   /** The name on a phone, where the page is not the week it is on a desktop. */
   phoneLabel?: string
+  /** One line under the label saying what the tab is for ("Log what you
+   *  ate"). Drawn only by the Cadence theme on a desktop (Day ink prompt,
+   *  item 6); every other theme keeps the label alone. */
+  hint?: string
   /** A training page: on a desktop it is one "Train" tab plus the training
    *  row (`TrainRow`, `training.ts`), not a tab of its own. */
   train?: true
@@ -147,12 +151,12 @@ export const SECTIONS: Section[] = [
     jump: 'p',
     icon: CalendarBlank,
     tabs: [
-      { view: 'plan', label: 'Week', phoneLabel: 'Tasks' },
-      { view: 'monthly', label: 'Month', desktopOnly: true },
-      { view: 'goals', label: 'Goals' },
+      { view: 'plan', label: 'Week', phoneLabel: 'Tasks', hint: 'Plan your week' },
+      { view: 'monthly', label: 'Month', desktopOnly: true, hint: 'See the month' },
+      { view: 'goals', label: 'Goals', hint: 'What you are aiming for' },
       // From Body since 2026-12-22 (round two: "Challenges, Plan"): 75 Hard and
       // the 90-day blocks are plans you run day by day, not training.
-      { view: 'challenges', label: 'Challenges' },
+      { view: 'challenges', label: 'Challenges', hint: 'Day-by-day plans' },
     ],
   },
   {
@@ -161,7 +165,7 @@ export const SECTIONS: Section[] = [
     jump: 'b',
     icon: PersonSimpleRun,
     tabs: [
-      { view: 'fitness', label: 'Fitness', train: true },
+      { view: 'fitness', label: 'Fitness', train: true, hint: 'Log a workout' },
       // Moved out of Insights, by the same test that moved Challenges. Trackers
       // is where the gym habit, the protein target and the step count are
       // *logged* — it is the second half of the daily loop whose first half is
@@ -216,9 +220,9 @@ export const SECTIONS: Section[] = [
       // it a tab, like the three above it.
       { view: 'homeworkout', label: 'Home workout', train: true },
       { view: 'coaching', label: 'Coaching', viaPickleball: true },
-      { view: 'nutrition', label: 'Nutrition' },
-      { view: 'recovery', label: 'Recovery', gate: 'nofap' },
-      { view: 'cycle', label: 'Cycle', gate: 'cycle' },
+      { view: 'nutrition', label: 'Nutrition', hint: 'Log what you ate' },
+      { view: 'recovery', label: 'Recovery', gate: 'nofap', hint: 'Urges and streaks' },
+      { view: 'cycle', label: 'Cycle', gate: 'cycle', hint: 'Cycle and fertility' },
       // Round two 8.6: past entries and reading, gathered from the training
       // pages' tabs. Body members so the header is Body's color and a phone
       // reaches them from Body's strip; on a desktop the training row links
@@ -233,10 +237,10 @@ export const SECTIONS: Section[] = [
     jump: 'm',
     icon: Book,
     tabs: [
-      { view: 'mindset', label: 'Mindset' },
-      { view: 'reading', label: 'Reading' },
-      { view: 'collections', label: 'Collections' },
-      { view: 'focus', label: 'Focus' },
+      { view: 'mindset', label: 'Mindset', hint: 'A card for each day' },
+      { view: 'reading', label: 'Reading', hint: 'Books you are reading' },
+      { view: 'collections', label: 'Collections', hint: 'Lists you keep' },
+      { view: 'focus', label: 'Focus', hint: 'Time your work' },
     ],
   },
   {
@@ -255,12 +259,12 @@ export const SECTIONS: Section[] = [
          section in the top bar is two controls with one name, and the a11y
          gate clicks by name. "Task trends" on a phone, where Plan's Week is
          already called "Tasks" in the same All pages grid. */
-      { view: 'insights', label: 'Overview' },
-      { view: 'insights-mood', label: 'Mood and sleep' },
-      { view: 'insights-habits', label: 'Habits' },
-      { view: 'insights-body', label: 'Training' },
-      { view: 'insights-tasks', label: 'Tasks', phoneLabel: 'Task trends' },
-      { view: 'insights-records', label: 'Records' },
+      { view: 'insights', label: 'Overview', hint: 'How things are going' },
+      { view: 'insights-mood', label: 'Mood and sleep', hint: 'How you felt and slept' },
+      { view: 'insights-habits', label: 'Habits', hint: 'What you kept up' },
+      { view: 'insights-body', label: 'Training', hint: 'Time spent moving' },
+      { view: 'insights-tasks', label: 'Tasks', phoneLabel: 'Task trends', hint: 'What got done' },
+      { view: 'insights-records', label: 'Records', hint: 'Bests and milestones' },
     ],
   },
 ]

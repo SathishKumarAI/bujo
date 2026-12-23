@@ -193,6 +193,9 @@ export function SectionTabs({
             }
           >
             {t.label}
+            {/* Shown by the Cadence theme only (cadence-day-ink.css); a space
+                first, so the name reads "Nutrition Log what you ate". */}
+            {banner && t.hint && <span className="banner-tab-hint"> {t.hint}</span>}
           </a>
         )
       })}
