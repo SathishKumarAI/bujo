@@ -23,6 +23,18 @@ import type { CycleGroup } from './cycleCards'
 export const NO_PERIOD = 'no-period'
 
 /**
+ * Would adding `flag` to a day holding `flags` say "bleeding" and "no
+ * bleeding" at once? `no-period` never sits beside `period` or `spotting`:
+ * the editor offers them as one answer, and `periodStarts` ends a run on
+ * `no-period`, so a day with both would cut a period in two. The import
+ * (`ingest/plan.ts`, `health/aggregate.ts`) asks this before it adds a flag.
+ */
+export function bleedClash(flag: string, flags: readonly string[]): boolean {
+  const bleeds = (f: string) => f === 'period' || f === 'spotting'
+  return flag === NO_PERIOD ? flags.some(bleeds) : bleeds(flag) && flags.includes(NO_PERIOD)
+}
+
+/**
  * Unlogged days a period run may skip and still be ONE period. A forgotten
  * day 3 used to start a second "period" on day 4: the cycle day fell back to
  * 1 mid-bleed, and a 3-day "cycle" joined `analyseCycles`' lengths, which
@@ -80,6 +92,28 @@ export function avgCycleLength(entries: CyclePoint[], today = todayISO()): numbe
   const recent = gaps.slice(-6)
   if (recent.length === 0) return null
   return Math.round(recent.reduce((a, b) => a + b, 0) / recent.length)
+}
+
+/** Did the reader put anything on this day at all? (Your log, History.) */
+export function hasSomething(e: CyclePoint): boolean {
+  return e.flags.length > 0 || e.temp != null || e.note != null || e.drive != null
+    || e.flow != null || e.mucus != null || e.lh != null || e.intimacy != null
+    || e.mood != null || e.energy != null
+    || (e.moodTags?.length ?? 0) > 0 || (e.cravings?.length ?? 0) > 0 || (e.symptoms?.length ?? 0) > 0
+}
+
+/** Finished cycles below which the average is said, in words, to be early. */
+export const EARLY_CYCLES = 3
+
+/**
+ * The words that say an estimate is early: under `EARLY_CYCLES` finished
+ * cycles the "about M days" rests on one or two lengths, or on none (a typical
+ * 28). `null` from three on, when the average stands on its own.
+ */
+export function earlyEstimate(finished: number): string | null {
+  if (finished >= EARLY_CYCLES) return null
+  if (finished <= 0) return 'Early estimate: no finished cycle yet, so a typical 28 days'
+  return `Early estimate: based on ${finished} ${finished === 1 ? 'cycle' : 'cycles'}`
 }
 
 /** Estimated start of the next period: latest start + the personal average. */

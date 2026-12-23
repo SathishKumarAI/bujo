@@ -11,9 +11,10 @@ import { PageHeaderSlot } from '../components/shell/PageHeaderSlot'
 import { WhereYouAre } from '../components/cycle/WhereYouAre'
 import { useCursor } from '../components/shell/Page'
 import { useStickyState } from '../lib/useStickyState'
+import { readDeepLink } from '../lib/deepLink'
 import { useConfirm } from '../components/ConfirmDialog'
 import {
-  avgCycleLength, avgPeriodLength, calendarEstimates, coverline, NO_PERIOD, cycleDay, cycleHistory, daysUntilNextPeriod,
+  avgCycleLength, avgPeriodLength, calendarEstimates, coverline, NO_PERIOD, cycleDay, cycleHistory, daysUntilNextPeriod, earlyEstimate,
   driveByPhase, drivePeak, flagPatternByDay, nextPeriodEstimate, nextStep, periodStarts,
   phaseBands, phaseOf,
 } from '../lib/cycleInsights'
@@ -145,18 +146,26 @@ export function Cycle() {
    * page on a desktop, a collapsed strip on a phone. The record is in the
    * review, so the way to correct it belongs over the review.
    */
-  const [windowDay, setWindowDay] = useState<string | null>(null)
+  const [windowDay, setWindowDay] = useState<string | null>(() => {
+    // A History row (`?on=`) opens its day here; never a day still to come.
+    const on = readDeepLink().on
+    return on && on <= todayISO() ? on : null
+  })
   /**
    * Open a day for editing — the one gesture both halves of `Your log` make.
    *
    * Hoisted because the calendar and the list are two ways of asking the same
    * question and must answer it identically: a tap on `Fri, Oct 9` in the
    * grid and a tap on its row have to land in the same place, or the card is
-   * two features that look like one. It moves the month cursor as well as
-   * the selection, so closing the window leaves the page on the day you were
-   * just looking at rather than wherever it started.
+   * two features that look like one. (Superseded below: it no longer moves
+   * the month cursor or the selection.)
    */
-  const pickDay = (d: string) => { setMonth(d.slice(0, 7)); setSelected(d); setWindowDay(d) }
+  /* The window only (owner follow-up, 2026-12-22): the list and the "Pick a
+     day" calendar each keep their own place. Moving the month here paged the
+     calendar from the list, and paging the calendar moved the list's pressed
+     row, so one setting drove both. The list's pressed row is the day open in
+     the window; the calendar's month and selection are its own. */
+  const pickDay = (d: string) => setWindowDay(d)
   /* NEVER A DAY STILL TO COME. Paging to next month made `days[0]` the
      selection, and the desktop's Log card then wrote a period onto a future
      date, which `periodStarts` counts as a cycle start. */
@@ -307,6 +316,8 @@ export function Cycle() {
   // Completed cycles only, for both stats: the one in progress has no length
   // yet, and counting it would make "cycles logged" tick up mid-cycle.
   const finished = history.filter((c) => !c.current)
+  /** "Early estimate: based on 1 cycle", or null from three finished on. */
+  const early = day != null ? earlyEstimate(finished.length) : null
   const periodLen = avgPeriodLength(history)
   const shift = coverline(bbt)
   /** What the calendars draw as estimates — the same numbers the header says. */
@@ -502,11 +513,10 @@ export function Cycle() {
               unit={unit}
               cycleDayOf={cycleDayOf}
               today={today}
-              selected={sel}
+              selected={windowDay ?? ''}
               /* Opens the day OVER the list rather than sending the reader to
-                 the act column. The month still moves, so closing the window
-                 leaves the editor on the day you were just looking at rather
-                 than somewhere else. */
+                 the act column. It moves neither the calendar's month nor
+                 the editor's day: see `pickDay`. */
               onPick={pickDay}
             />
           </div>
@@ -566,8 +576,28 @@ export function Cycle() {
       }} />
   )
 
-  /* THE RECORD · the rail, the day window and the disclaimer. Shared by both
-     drawings; on a desktop it sits behind "Cycle details". */
+  /* THE DAY, OVER THE LIST. It hosts `DayEditor` and `DayMore` — the act
+     column's own controls — rather than re-declaring them, which is the
+     fault this week's Pickleball fix was about. Outside `review` so a
+     History row (`?on=`) opens it on a desktop with Cycle details shut. */
+  const dayWindow = (
+    <DayWindow
+      date={windowDay}
+      entry={windowDay ? log.find((x) => x.date === windowDay) : undefined}
+      unit={unit}
+      cycleDay={windowDay ? cycleDayOf(windowDay) : null}
+      fertilityFirst={goal === 'conceive'}
+      onClose={() => setWindowDay(null)}
+      onTemp={(temp) => windowDay && setCycle(windowDay, { temp })}
+      onToggleFlag={(fl) => windowDay && toggleFlag(windowDay, fl)}
+      onDrive={(drive) => windowDay && setCycle(windowDay, { drive })}
+      onPatch={(patch) => windowDay && setCycle(windowDay, patch)}
+      onClear={() => windowDay && clearDay(windowDay)}
+    />
+  )
+
+  /* THE RECORD · the rail and the disclaimer. Shared by both drawings; on a
+     desktop it sits behind "Cycle details". */
   const review = (
         <>
           {/* `@container/page` on the OUTER div and the grid on the inner one:
@@ -657,23 +687,6 @@ export function Cycle() {
           {/* Outside the rail, and deliberately: a medical disclaimer behind a
               row you have to select is a disclaimer most readers never meet. It
               was always visible under the guide shelf and it stays that way. */}
-          {/* THE DAY, OVER THE LIST. It hosts `DayEditor` and `DayMore` —
-              the act column's own controls — rather than re-declaring them,
-              which is the fault this week's Pickleball fix was about. */}
-          <DayWindow
-            date={windowDay}
-            entry={windowDay ? log.find((x) => x.date === windowDay) : undefined}
-            unit={unit}
-            cycleDay={windowDay ? cycleDayOf(windowDay) : null}
-            fertilityFirst={goal === 'conceive'}
-            onClose={() => setWindowDay(null)}
-            onTemp={(temp) => windowDay && setCycle(windowDay, { temp })}
-            onToggleFlag={(fl) => windowDay && toggleFlag(windowDay, fl)}
-            onDrive={(drive) => windowDay && setCycle(windowDay, { drive })}
-            onPatch={(patch) => windowDay && setCycle(windowDay, patch)}
-            onClear={() => windowDay && clearDay(windowDay)}
-          />
-
           <section aria-labelledby="cycle-caveat" className="mt-4 rounded-card bg-red/10 p-3 text-label text-fg-2">
             <h3 id="cycle-caveat" className="mb-1 flex items-center gap-1.5 font-medium text-fg-1">
               <Icon as={ShieldWarning} size="sm" className="shrink-0 text-red" />Before you rely on this
@@ -694,7 +707,7 @@ export function Cycle() {
     const spread = prediction.spread > 0 ? `, give or take ${prediction.spread}` : ''
     const status = day == null
       ? 'Log a period to start. Estimates come after two.'
-      : `Day ${day} of about ${length ?? 28}. ${phase ? `${phase.label}, an estimate. ` : ''}` + (
+      : `Day ${day} of about ${length ?? 28}. ${early ? `${early}. ` : ''}${phase ? `${phase.label}, an estimate. ` : ''}` + (
         untilNext == null ? 'The next period needs two logged periods to estimate.'
           : untilNext === 0 ? 'The next period is due about today.'
             : untilNext > 0 ? `About ${untilNext} days to the next period${spread}.`
@@ -710,7 +723,7 @@ export function Cycle() {
         stacked
         zone1={
           <div className="flex flex-col gap-5">
-            <WhereYouAre bands={bands} day={day} untilNext={untilNext}>
+            <WhereYouAre bands={bands} day={day} untilNext={untilNext} early={early}>
               {/* Only when it asks for something: otherwise the header and the
                   two rows above already say it. */}
               {(step.id === 'late' || step.id === 'due') && (
@@ -797,6 +810,7 @@ export function Cycle() {
             <MoreLink label="Cycle details" openLabel="Hide cycle details" open={details} onOpenChange={setDetails}>
               {review}
             </MoreLink>
+            {dayWindow}
             {!details && (
               <section aria-labelledby="cycle-caveat" className="mt-4 rounded-card bg-red/10 p-3 text-label text-fg-2">
                 <h3 id="cycle-caveat" className="mb-1 flex items-center gap-1.5 font-medium text-fg-1">
@@ -849,6 +863,7 @@ export function Cycle() {
             </span>
             {phase && <Pill color={phase.color} size="micro" className="px-2">{phase.label}, {analysis.current.confidence}</Pill>}
           </div>
+          {early && <p className="text-label text-fg-2">{early}</p>}
           {day != null && (
             <div className="mt-1.5 h-1.5 overflow-hidden rounded-pill bg-ink-2" role="progressbar" aria-label="Cycle day against your average" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(Math.min(100, (day / (length ?? 28)) * 100))}>
               <div className="h-full rounded-pill" style={{ width: `${Math.min(100, (day / (length ?? 28)) * 100)}%`, background: cat(phase?.color ?? 'mauve') }} />
@@ -945,7 +960,7 @@ export function Cycle() {
               page for the first time since it gained a column. */}
         </Card>
       )}
-      zone3={review}
+      zone3={<>{review}{dayWindow}</>}
     />
     </FlatCards.Provider>
   )

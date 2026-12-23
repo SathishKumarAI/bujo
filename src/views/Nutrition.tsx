@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { readDeepLink } from '../lib/deepLink'
 import { useJournal } from '../store'
 import { prettyDay, todayISO } from '../lib/date'
 import { uid } from '../lib/storage'
@@ -100,7 +101,11 @@ export function Nutrition() {
   const { data, setMetric, setSettings, undo } = useJournal()
   const confirm = useConfirm()
   const today = todayISO()
-  const [date, setDate] = useState(today)
+  /* `?on=` is a History row asking for its day; never a day still to come. */
+  const [date, setDate] = useState(() => {
+    const on = readDeepLink().on
+    return on && on <= today ? on : today
+  })
 
   /* One reader for the targets, and the page's own state for the rest. */
   const targets = targetsOf(data.settings)

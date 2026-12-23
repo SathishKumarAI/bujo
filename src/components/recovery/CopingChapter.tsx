@@ -86,7 +86,7 @@ export function CopingChapter() {
             anchor rule in the app, so an inline link outside it inherits its
             parent unless the call site says otherwise — the trap in CLAUDE.md
             whose one casualty was a source citation, which is exactly this. */}
-        <p className="mt-2 text-micro text-fg-2">
+        <p className="mt-2 text-label text-fg-2">
           Source:{' '}
           <a href={t.source.url} target="_blank" rel="noopener noreferrer" className="underline hover:text-fg-1">
             {t.source.label}
@@ -126,7 +126,7 @@ export function LapseTruthCard() {
           </li>
         ))}
       </ul>
-      <p className="mt-3 text-micro text-fg-2">
+      <p className="mt-3 text-label text-fg-2">
         Source:{' '}
         <a href={LAPSE_TRUTH.source.url} target="_blank" rel="noopener noreferrer" className="underline hover:text-fg-1">
           {flat ? plain(LAPSE_TRUTH.source.label) : LAPSE_TRUTH.source.label}

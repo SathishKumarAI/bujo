@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { GUIDES, guideFor, guidesFor, searchGuides } from './guides'
+import { GUIDES, guideFor, guidesFor, searchGuides, todaysGuides } from './guides'
+import { PROGRAMS, exerciseKey } from './programs'
 import { hrefFor, readDeepLink } from './deepLink'
 import { HW_PANELS, HW_PANEL_KEY } from '../components/homeworkout/panels'
 import { GYM_PANELS } from '../components/gym/panels'
@@ -58,5 +59,27 @@ describe('the addresses', () => {
     expect(hrefFor('gym')).not.toContain('guide=')
     window.history.replaceState(null, '', '/?view=history&kind=pickleball')
     expect(readDeepLink()).toMatchObject({ view: 'history', kind: 'pickleball' })
+  })
+})
+
+describe('"For today": the guides for the planned workout', () => {
+  /** Every exercise of week 1 day 1 of a program, ticked. */
+  const day1 = (p: (typeof PROGRAMS)[number]) => p.weeks[0].days[0].exercises.map((_, i) => exerciseKey(p.id, p.weeks[0].week, p.weeks[0].days[0].day, i))
+  const pull = PROGRAMS.find((p) => p.home === 'pullups')!
+  const hyper = PROGRAMS.find((p) => p.id === 'hyper12')!
+
+  it('offers nothing when no program is started', () => {
+    expect(todaysGuides([])).toEqual([])
+  })
+
+  it('leads a started Pull-ups program with the Pull-ups guide, a Program day with Strength', () => {
+    const got = todaysGuides([...day1(pull), ...day1(hyper)])
+    expect(got.map((x) => x.guide.id)).toEqual(['pullups', 'strength'])
+    expect(got[0].why).toBe(`For today: Pull-ups, week 1 day 2, ${pull.weeks[0].days[1].focus}`)
+    expect(got[1].why).toMatch(/^For today: Hypertrophy, week 1 day 2/)
+  })
+
+  it('drops a guide whose page is turned off', () => {
+    expect(todaysGuides(day1(pull), GUIDES.filter((g) => g.id !== 'pullups'))).toEqual([])
   })
 })

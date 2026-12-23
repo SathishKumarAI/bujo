@@ -14,6 +14,7 @@ import { CHIP_FIELDS, FIELD_SECTIONS, LH_GLYPH, MUCUS_GLYPH, SCALE_FIELDS, TAG_F
 import { CYCLE_DISCLAIMER } from '../lib/cycleGuide'
 import { CAT } from '../lib/colors'
 import { generateDemoData } from '../lib/demo'
+import { periodStarts } from '../lib/cycleInsights'
 
 /**
  * The registry and the page must hold the same cards — Insights' contract test
@@ -553,6 +554,66 @@ describe('Cycle · recording a day', () => {
     mount()
     const dayLabels = (logToday().textContent ?? '').match(/day \d+/g) ?? []
     expect(dayLabels.length, 'the cycle day is drawn more than once').toBe(1)
+  })
+})
+
+describe('Cycle · an early estimate says so in words', () => {
+  function mountWith(trim: boolean) {
+    const demo = generateDemoData()
+    if (trim) {
+      // Keep the last two period starts only: one finished cycle, one running.
+      const starts = periodStarts(demo.cycle)
+      demo.cycle = demo.cycle.filter((c) => c.date >= starts[starts.length - 2])
+    }
+    localStorage.setItem('bujo:data', JSON.stringify(demo))
+    render(
+      <NavProvider navigate={() => {}}><CursorProvider><ConfirmProvider><JournalProvider><Cycle /></JournalProvider></ConfirmProvider></CursorProvider></NavProvider>,
+    )
+    return screen.getByRole('heading', { name: 'Where you are' }).closest('section') as HTMLElement
+  }
+
+  it('names the one finished cycle beside "day N of about M"', () => {
+    const where = mountWith(true)
+    const now = within(where).getByText('Now').nextElementSibling as HTMLElement
+    expect(now.textContent).toMatch(/day \d+ of about \d+/)
+    expect(now.textContent).toContain('Early estimate: based on 1 cycle')
+  })
+
+  it('says nothing early once three cycles have finished', () => {
+    const where = mountWith(false)
+    expect(where.textContent).not.toContain('Early estimate')
+  })
+})
+
+describe('Cycle · a History row opens its day', () => {
+  it('opens the day window for ?on=, with Cycle details still shut', async () => {
+    const day = generateDemoData().cycle.filter((c) => c.flags.includes('period')).at(-1)!.date
+    window.history.replaceState(null, '', `/?view=cycle&on=${day}`)
+    onTestFinished(() => window.history.replaceState(null, '', '/'))
+    localStorage.setItem('bujo:data', JSON.stringify(generateDemoData()))
+    render(<NavProvider navigate={() => {}}><CursorProvider><ConfirmProvider><JournalProvider><Cycle /></JournalProvider></ConfirmProvider></CursorProvider></NavProvider>)
+    const dialog = await screen.findByRole('dialog')
+    expect(dialog.querySelector('input'), 'the real editor').not.toBeNull()
+    // `hidden`: the modal hides the page under it from the accessibility tree.
+    expect(screen.getByRole('button', { name: 'Cycle details', hidden: true })).toHaveAttribute('aria-expanded', 'false')
+  })
+})
+
+describe('Cycle · the log list and the calendar keep their own month', () => {
+  it('opening a day from the list does not page the "Pick a day" calendar', async () => {
+    const user = userEvent.setup()
+    const { container } = mount()
+    const pick = screen.getByRole('heading', { name: 'Pick a day' }).closest('section') as HTMLElement
+    const shown = () => pick.querySelector('p.num')?.textContent
+    await user.click(within(pick).getByRole('button', { name: 'Previous month' }))
+    const before = shown()
+    await user.click(railRow(GROUP_LABEL.log))
+    const rows = [...container.querySelectorAll<HTMLButtonElement>('[data-card="log"] button[aria-pressed]')]
+    // The newest row is this month, the calendar now shows last month.
+    await user.click(rows[0])
+    expect(await screen.findByRole('dialog')).toBeInTheDocument()
+    expect(rows[0]).toHaveAttribute('aria-pressed', 'true')
+    expect(shown(), 'the list paged the calendar').toBe(before)
   })
 })
 

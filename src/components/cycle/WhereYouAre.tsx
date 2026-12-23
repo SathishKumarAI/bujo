@@ -17,12 +17,14 @@ import type { PhaseBand } from '../../lib/cycleInsights'
  * Every date is an ESTIMATE and says so. Not contraception, not advice: the
  * disclaimer under the page stays visible.
  */
-export function WhereYouAre({ bands, day, untilNext, children }: {
+export function WhereYouAre({ bands, day, untilNext, early, children }: {
   bands: PhaseBand[]
   /** Today's cycle day, or null before a period is logged. */
   day: number | null
   /** Days to the next period, by the estimate; null when it cannot say. */
   untilNext: number | null
+  /** "Early estimate: based on 1 cycle" (`earlyEstimate`), drawn under "day N of about M". */
+  early?: string | null
   /** The next-step sentence, when it asks for something. */
   children?: ReactNode
 }) {
@@ -50,7 +52,10 @@ export function WhereYouAre({ bands, day, untilNext, children }: {
       <dl className="mt-4 grid grid-cols-1 gap-x-8 gap-y-2 sm:grid-cols-2">
         <div className="flex flex-wrap gap-x-2">
           <dt className="text-body text-fg-2">Now</dt>
-          <dd className="text-body font-semibold text-fg-1">{day == null ? 'Log a period to start' : now ? `${now.label}, day ${day} of about ${total}` : `Day ${day}, past the usual length`}</dd>
+          <dd className="text-body font-semibold text-fg-1">
+            {day == null ? 'Log a period to start' : now ? `${now.label}, day ${day} of about ${total}` : `Day ${day}, past the usual length`}
+            {early && <span className="block text-label font-normal text-fg-2">{early}</span>}
+          </dd>
         </div>
         <div className="flex flex-wrap gap-x-2">
           <dt className="text-body text-fg-2">Next</dt>

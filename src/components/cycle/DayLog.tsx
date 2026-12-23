@@ -1,6 +1,7 @@
 import { useCappedList } from '../../lib/useCappedList'
 import { ShowMore } from '../ShowMore'
 import { prettyDay } from '../../lib/date'
+import { hasSomething } from '../../lib/cycleInsights'
 import type { CyclePoint } from '../../lib/types'
 import { useContext } from 'react'
 import { FlatCards } from '../ui/flatCards'
@@ -40,8 +41,9 @@ import { FlatCards } from '../ui/flatCards'
  * rows of which 8 say anything; the month list is already the calendar view,
  * and this is the record.
  *
- * **The row is the way back in.** Pressing it selects that day in the editor
- * — and moves the month cursor to it — which is the only way to correct a
+ * **The row is the way back in.** Pressing it opens that day in a window
+ * (the page's `DayWindow`), and moves neither the calendar's month nor the
+ * editor's day, so the list and "Pick a day" page on their own. It is a way to correct a
  * field once the day has passed (`docs/USER-CONTROL.md`). Its accessible name
  * is its own text, not a tidier summary: see the comment on the button.
  */
@@ -122,13 +124,6 @@ export function DayLog({ entries, unit, cycleDayOf, today, selected, onPick }: {
   )
 }
 
-/** Did the reader put anything on this day at all? */
-function hasSomething(e: CyclePoint): boolean {
-  return e.flags.length > 0 || e.temp != null || e.note != null || e.drive != null
-    || e.flow != null || e.mucus != null || e.lh != null || e.intimacy != null
-    || e.mood != null || e.energy != null
-    || (e.moodTags?.length ?? 0) > 0 || (e.cravings?.length ?? 0) > 0 || (e.symptoms?.length ?? 0) > 0
-}
 
 /**
  * The day's fields as short phrases, in the order they are asked for in the

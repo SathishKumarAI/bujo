@@ -6,6 +6,8 @@ import { NavProvider } from '../components/shell/nav'
 import { GUIDES, guidesFor } from '../lib/guides'
 import { readDeepLink } from '../lib/deepLink'
 import { Guides } from './Guides'
+import { PROGRAMS, exerciseKey } from '../lib/programs'
+import { emptyJournal } from '../lib/storage'
 
 afterEach(() => { cleanup(); localStorage.clear(); window.history.replaceState(null, '', '/') })
 
@@ -37,6 +39,14 @@ describe('Guides', () => {
     setup()
     await userEvent.type(screen.getByRole('searchbox', { name: 'Search' }), 'dink')
     expect(tiles().map((t) => t.textContent)).toEqual([expect.stringMatching(/^Pickleball/)])
+  })
+
+  it('puts the guide for today’s planned workout first, saying which day', () => {
+    const pull = PROGRAMS.find((p) => p.home === 'pullups')!
+    const d = pull.weeks[0].days[0]
+    localStorage.setItem('bujo:data', JSON.stringify({ ...emptyJournal(), settings: { ...emptyJournal().settings, programDone: d.exercises.map((_, i) => exerciseKey(pull.id, 1, d.day, i)) } }))
+    setup()
+    expect(tiles()[0].textContent).toMatch(/^Pull-ups.*For today: Pull-ups, week 1 day 2/)
   })
 
   it('"Help with this page" leads with that page', () => {

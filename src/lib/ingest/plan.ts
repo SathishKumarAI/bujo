@@ -26,6 +26,7 @@ import type {
   BodyMetric, CyclePoint, DailyMetric, Entry, JournalData, PickleballSession, Workout,
 } from '../types'
 import { uid } from '../storage'
+import { bleedClash } from '../cycleInsights'
 import type { RejectedRecord } from './validate'
 import {
   srcKey,
@@ -212,10 +213,13 @@ export async function plan(
           next.cycle.push(row)
         }
         row.flags ??= []
-        // A union, so this kind is idempotent by construction.
+        // A union, so this kind is idempotent by construction. Except one
+        // bleeding answer per day: a `no-period` and a `period` (or
+        // `spotting`) never land together, and the answer already on the
+        // row wins, as a hand-typed temperature does (`bleedClash`).
         let changed = false
         for (const flag of c.flags ?? []) {
-          if (!row.flags.includes(flag)) { row.flags.push(flag); changed = true }
+          if (!row.flags.includes(flag) && !bleedClash(flag, row.flags)) { row.flags.push(flag); changed = true }
         }
         if (changed) counts.added++
         else if ((c.flags?.length ?? 0) > 0) counts.unchanged++

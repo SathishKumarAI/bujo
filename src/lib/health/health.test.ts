@@ -398,6 +398,33 @@ describe('aggregate · body and workouts', () => {
     const flags = on.records.filter((r): r is CycleRecord => r.kind === 'cycle').map((c) => c.flags)
     expect(flags).toEqual([['period'], ['spotting']])
   })
+
+  const flow = (day: string, value: string) =>
+    rec({ type: 'HKCategoryTypeIdentifierMenstrualFlow', value: `HKCategoryValueMenstrualFlow${value}`, startDate: `${day} 08:00:00 +0000`, endDate: `${day} 08:00:00 +0000` })
+
+  it('maps "None" to the no-period flag, and a flow the same day wins over it', async () => {
+    const xml = doc([flow('2026-09-06', 'None'), flow('2026-09-07', 'None'), flow('2026-09-07', 'Light')].join('\n'))
+    const on = await read(xml, { cycleEnabled: true })
+    const byDay = Object.fromEntries(on.records.filter((r): r is CycleRecord => r.kind === 'cycle').map((c) => [c.date, c.flags]))
+    expect(byDay).toEqual({ '2026-09-06': ['no-period'], '2026-09-07': ['period'] })
+  })
+
+  it('never puts no-period beside a period already on the day, either way round', async () => {
+    const journal = emptyJournal()
+    journal.cycle.push({ date: '2026-09-06', flags: ['period'] }, { date: '2026-09-07', flags: ['no-period'] })
+    const xml = doc([flow('2026-09-06', 'None'), flow('2026-09-07', 'Heavy'), flow('2026-09-08', 'None')].join('\n'))
+    const { records } = await read(xml, { cycleEnabled: true })
+    const { records: good, rejected } = validateRecords(records)
+    expect(rejected).toEqual([])
+    const p = await plan(good, journal, { source: 'apple-health' })
+    const flagsOn = (d: string) => p.next.cycle.find((c) => c.date === d)?.flags
+    // The answer already on the day wins; a day with none takes Health's.
+    expect(flagsOn('2026-09-06')).toEqual(['period'])
+    expect(flagsOn('2026-09-07')).toEqual(['no-period'])
+    expect(flagsOn('2026-09-08')).toEqual(['no-period'])
+    // The journal handed in is untouched: plan works on a copy.
+    expect(journal.cycle.find((c) => c.date === '2026-09-06')?.flags).toEqual(['period'])
+  })
 })
 
 // ── End to end, through the existing pipeline ─────────────────────────────

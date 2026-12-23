@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { useDevice } from '../components/shell/device'
 import { useState, type ReactNode } from 'react'
+import { useGuideArrival } from '../lib/useGuideArrival'
 import { useJournal } from '../store'
 import { useConfirm } from '../components/ConfirmDialog'
 import { todayISO } from '../lib/date'
@@ -83,7 +84,8 @@ export function NoFap() {
   const [q, setQ] = useState('')
   /* The desktop's breathing card, opened from the header, and the review's link. */
   const [breathe, setBreathe] = useState(false)
-  const [details, setDetails] = useState(false)
+  /* Open on arrival from a History row (`?guide=1`), at the group it remembered. */
+  const [details, setDetails] = useState(useGuideArrival('recovery-details'))
   /* Sticky, because the three folds this replaces each carried a `stickyKey`
      (`recovery.setup`, `recovery.analytics`, `recovery.reference`) — dropping
      the persistence would be a regression dressed as a redesign. One key now

@@ -53,6 +53,7 @@ import {
   convert, ruleFor, toKm, toMinutes, type HKRule,
 } from './hk'
 import type { HKSample } from './xml'
+import { bleedClash, NO_PERIOD } from '../cycleInsights'
 
 /** field → rule, for the resolve pass. One field, one rule, by construction. */
 const RULE_BY_FIELD: ReadonlyMap<string, HKRule> = new Map(MAPPING.map((r) => [r.field, r]))
@@ -435,6 +436,9 @@ export async function aggregate(
     tally('sleep')
   }
   for (const [day, set] of flags) {
+    // Two sources on one day, one saying "None" and one a flow: the flow wins,
+    // since a day cannot be both (`bleedClash`).
+    if (bleedClash(NO_PERIOD, [...set])) set.delete(NO_PERIOD)
     cycleOf(day).flags = [...set]
     tally('flags')
   }
