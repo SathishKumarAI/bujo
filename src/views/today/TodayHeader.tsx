@@ -17,6 +17,7 @@ import { nextUps, type NextUp } from './nextUp'
 import { useBackupNudge } from '../../components/useBackupNudge'
 import { useFolderBackup } from '../../components/useFolderBackup'
 import { useStickyState } from '../../lib/useStickyState'
+import { FinishDayButton } from './FinishDay'
 
 /**
  * TODAY'S PART OF THE COLORED HEADER (redesign brief, Today and 8.2).
@@ -161,6 +162,7 @@ export function TodayHeader() {
   const action = (
         <span className="flex flex-wrap items-center gap-3">
           {!phone && due > 0 && <HabitRing done={done} due={due} />}
+          <FinishDayButton date={day} />
           {next && (
             <>
               <Button variant="primary" size="lg" onClick={act} title={next.reason || undefined} aria-describedby={next.reason ? 'today-next-why' : undefined}>

@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from 'react'
+import { useRef, type ReactNode, type RefObject } from 'react'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from './dialog'
 
 /**
@@ -15,7 +15,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from './dialog'
  * session has, and everything you answer only sometimes lives here, one tap
  * away, instead of below the fold.
  */
-export function Sheet({ open, onOpenChange, title, icon, description, children }: {
+export function Sheet({ open, onOpenChange, title, icon, description, initialFocus, children }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   title: string
@@ -23,6 +23,8 @@ export function Sheet({ open, onOpenChange, title, icon, description, children }
   icon?: ReactNode
   /** A line, or several (one fact each, drawn one per line, said with commas). */
   description?: string | string[]
+  /** Focus this on open instead of the first control (Finish the day's heading). */
+  initialFocus?: RefObject<HTMLElement | null>
   children: ReactNode
 }) {
   // Focus goes back to whatever opened the sheet. Radix returns it to a
@@ -35,7 +37,10 @@ export function Sheet({ open, onOpenChange, title, icon, description, children }
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         showCloseButton={false}
-        onOpenAutoFocus={() => { opener.current = document.activeElement as HTMLElement | null }}
+        onOpenAutoFocus={(e) => {
+          opener.current = document.activeElement as HTMLElement | null
+          if (initialFocus?.current) { e.preventDefault(); initialFocus.current.focus() }
+        }}
         onCloseAutoFocus={(e) => { if (opener.current?.isConnected) { e.preventDefault(); opener.current.focus() } }}
         className="sheet-up ios-form top-auto bottom-0 left-0 flex max-h-[88dvh] max-w-none translate-x-0 translate-y-0 flex-col gap-0 rounded-none rounded-t-card border-x-0 border-b-0 p-0 sm:max-w-none"
       >

@@ -232,6 +232,10 @@ const COMPANIONS = [
   // training row links them), so reached by URL like the others here.
   ['History', 'history'],
   ['Guides', 'guides'],
+  // Finish the day (Task 6). Its button shows only from 6 pm, so a gate run at
+  // noon never sees it; `?finish=1` (the reminder's link) opens it at any
+  // hour. The dialog is modal, so `scanFinish` scans it alone, not the page.
+  ['Today · finish the day', 'today', 'finish=1'],
 ]
 
 /**
@@ -939,6 +943,43 @@ async function scan(w, label) {
  * `escapes` is how many Escapes shut everything: 2 when the row itself is
  * inside a sheet (the phone's title sheet, `SectionSheet`).
  */
+/**
+ * Finish the day opens on arrival (`?finish=1`) as a modal, so the page under
+ * it is not the subject: scan the first question and the stamps, each alone,
+ * and fail if the dialog never opened (a hook that matches nothing passes).
+ */
+async function scanFinish(w, label) {
+  const dialog = w.page.locator('[role="dialog"]')
+  await dialog.first().waitFor({ state: 'visible', timeout: 8000 }).catch(() => {})
+  if (!(await dialog.first().isVisible())) fail(`
+[${w.viewport} · ${w.theme} · ${label}] ?finish=1 opened no dialog.`)
+  for (const part of ['first question', 'the stamps']) {
+    if (part === 'the stamps') {
+      // Skip to the end: every question has one, and Skip writes nothing.
+      for (let i = 0; i < 40 && (await dialog.getByRole('button', { name: 'Skip' }).count()); i++) {
+        await dialog.getByRole('button', { name: 'Skip' }).first().click()
+      }
+    }
+    await settle(w)
+    const results = await new AxeBuilder({ page: w.page })
+      .include('[role="dialog"]')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+      .analyze()
+    const bad = results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
+    const meh = results.violations.filter((v) => v.impact === 'moderate' || v.impact === 'minor')
+    const where = `${w.viewport} · ${w.theme} · ${label} ▸ ${part}`
+    w.rows.push({ view: where, serious: bad.length, other: meh.length, folds: 0, sheet: true })
+    for (const v of bad) {
+      w.err(`
+[${where}] ${v.impact}: ${v.id} — ${v.help}`)
+      w.err(`  ${v.helpUrl}`)
+      for (const node of v.nodes.slice(0, 3)) w.err(`  ${node.html.slice(0, 120)}`)
+    }
+  }
+  await w.page.keyboard.press('Escape')
+  await dialog.first().waitFor({ state: 'hidden', timeout: 5000 }).catch(() => {})
+}
+
 async function scanSheets(w, label, max = Infinity, selector = '#main [aria-haspopup="dialog"]', escapes = 1) {
   const rows = w.page.locator(selector)
   const dialog = w.page.locator('[role="dialog"]')
@@ -1280,6 +1321,7 @@ async function runUnit(w, unit) {
 [${label}] asked for ${url} and landed on ?view=${landed.view}&tab=${landed.tab}.`,
         '  Something is redirecting it — see VIEW_ALIASES in lib/deepLink.ts.')
     }
+    if (query === 'finish=1') { await scanFinish(w, label); continue }
     await scan(w, label)
     if (view === 'settings') settingsSheets += await scanSheets(w, label)
     // A phone opens a History session in a sheet (`aria-haspopup="dialog"`

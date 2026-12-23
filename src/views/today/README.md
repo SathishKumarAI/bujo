@@ -9,7 +9,9 @@
 | The backup reminder row above the cards | `../../components/BackupNudge.tsx` |
 | Which one Next up suggestion shows, and its words | `nextUp.ts` (a due backup is added by `TodayHeader`, from `components/useBackupNudge.ts`) |
 | The day's tasks as checkbox rows, the task's inline edit form (one open at a time), Add task, Carry forward | `LogCard.tsx` |
-| Mood, stress, energy, sleep and what shaped the day | `CheckInCard.tsx` |
+| Mood, stress, energy, sleep and what shaped the day | `CheckInCard.tsx` (one scale: `ScaleRow`; the words of the scales and the usual sleep: `checkIn.ts`) |
+| Finish the day: the button, the dialog (a desktop) or sheet (a phone), each question's drawing | `FinishDay.tsx` |
+| Finish the day: which questions it asks, the 6 pm rule, the open event | `finishPlan.ts` (the `?finish=1` link: `../../lib/deepLink.ts`; the reminder's action: `../../components/ReminderBanner.tsx`) |
 | The day's one line (the memory text and photo) and its gratitude line | `OneLineCard.tsx` |
 | The classic layout's dateline (`DayMasthead`, `DayHeader`) and rapid-log card | `cards.tsx` |
 

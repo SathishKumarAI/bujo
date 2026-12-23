@@ -3,6 +3,20 @@ import { useJournal } from '../store'
 import { activeDays, reminderMessage } from '../lib/stats'
 import { todayISO } from '../lib/date'
 import { Button } from './ui/button'
+import { hrefFor } from '../lib/deepLink'
+import { openFinishDay } from '../views/today/finishPlan'
+
+/**
+ * The reminder's one action: Finish the day, for today. The address says it
+ * (`?finish=1`), and a `popstate` makes the app read it, as Back does
+ * (`onRouteChange`): the view goes to Today and the cursor to today. The
+ * event opens a Today already on screen (`views/today/FinishDay.tsx`).
+ */
+function openFinish() {
+  window.history.pushState(null, '', hrefFor('today', todayISO(), { finish: '1' }))
+  window.dispatchEvent(new PopStateEvent('popstate'))
+  openFinishDay()
+}
 
 /**
  * Daily nudge to journal. Shows an in-app banner (and fires a browser
@@ -38,7 +52,8 @@ export function ReminderBanner() {
       // Fire one OS notification per day.
       const flag = `bujo:notified:${today}`
       if (due && 'Notification' in window && Notification.permission === 'granted' && !localStorage.getItem(flag)) {
-        new Notification(title, { body })
+        const n = new Notification(title, { body })
+        n.onclick = () => { window.focus(); openFinish() }
         localStorage.setItem(flag, '1')
       }
     }
@@ -53,6 +68,7 @@ export function ReminderBanner() {
     <div className="flex items-center gap-3 border-b border-line bg-ink-1 px-4 py-2 text-body">
       <span className="text-sec-text">{urgent ? urgent.title.slice(0, 2) : '✦'}</span>
       <span className="flex-1 text-fg-1">{body}</span>
+      <Button variant="primary" size="sm" onClick={openFinish}>Finish the day</Button>
       {'Notification' in window && Notification.permission === 'default' && (
         <Button variant="ghost" size="sm" onClick={() => Notification.requestPermission()} className="text-label text-sec-text">
           Enable notifications
