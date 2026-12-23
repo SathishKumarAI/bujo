@@ -42,7 +42,6 @@ are next, one at a time.
   pickleball too. Both are agent decisions the owner has not seen.
 - Today's Trends month grid still draws each habit in its own color; it is
   the place you mark days, so it was left as is.
-- fg-2 and fg-3 are under 4.5 on the hover ground (`ink-3`) in dark themes.
 - `?view=day&tab=tasks` (old alias) does not open Tasks; onboarding's
   "Capture in Today" opens Day.
 - Today's tabs were measured on the demo journal only: a running fast, a
