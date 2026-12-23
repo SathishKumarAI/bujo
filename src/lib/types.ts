@@ -8,6 +8,7 @@ export type BulletType = 'task' | 'event' | 'note'
 /** Lifecycle of a task bullet (events/notes stay "open"). */
 export type EntryStatus =
   | 'open' // ·  task not yet done
+  | 'started' // /  task begun, not finished: still open for overdue and migration
   | 'done' // ✕  completed
   | 'migrated' // >  moved forward (to a future month/day)
   | 'scheduled' // <  moved into the Future Log

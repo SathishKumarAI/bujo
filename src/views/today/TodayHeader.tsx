@@ -1,3 +1,4 @@
+import { isOpenStatus } from '../../lib/bullets'
 import { CaretLeft, CaretRight } from '@/components/icons'
 import { Icon } from '@/components/Icon'
 import { useJournal } from '../../store'
@@ -44,7 +45,7 @@ export function TodayHeader() {
 
   const dateLabel = fromISODay(day).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })
   const dayEntries = data.entries.filter((e) => e.date === day && !e.collection && e.type === 'task')
-  const open = dayEntries.filter((e) => e.status === 'open').length
+  const open = dayEntries.filter((e) => isOpenStatus(e.status)).length
   const { due, done } = dayHabitSummary(data, day, { includeArchived: data.settings.trackerShowArchived })
   const toGo = due - done
   const standing = [

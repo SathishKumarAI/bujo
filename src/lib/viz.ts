@@ -159,6 +159,7 @@ export function taskBreakdown(data: JournalData): { name: string; value: number;
   return [
     { name: 'Done', value: by('done'), color: 'green' },
     { name: 'Open', value: by('open'), color: 'blue' },
+    { name: 'Started', value: by('started'), color: 'yellow' },
     { name: 'Migrated', value: by('migrated'), color: 'peach' },
     { name: 'Dropped', value: by('dropped'), color: 'overlay0' },
   ].filter((d) => d.value > 0)

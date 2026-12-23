@@ -59,6 +59,10 @@ describe('nextStatus', () => {
     expect(nextStatus('migrated')).toBe('dropped')
     expect(nextStatus('dropped')).toBe('open')
   })
+  it('a started task advances to done, as an open one does', () => {
+    expect(nextStatus('started')).toBe('done')
+    expect(glyphFor('task', 'started')).toBe('/')
+  })
 })
 
 describe('parseTags', () => {

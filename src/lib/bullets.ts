@@ -15,6 +15,8 @@ export function glyphFor(type: BulletType, status: EntryStatus): string {
       return '>'
     case 'scheduled':
       return '<'
+    case 'started':
+      return '/'
     case 'dropped':
       return '·'
     default:
@@ -24,6 +26,7 @@ export function glyphFor(type: BulletType, status: EntryStatus): string {
 
 export const BULLET_LEGEND: { glyph: string; label: string }[] = [
   { glyph: '·', label: 'Task' },
+  { glyph: '/', label: 'Task started' },
   { glyph: '✕', label: 'Task complete' },
   { glyph: '>', label: 'Task migrated (next month)' },
   { glyph: '<', label: 'Task scheduled (future log)' },
@@ -61,8 +64,17 @@ export const RAPID_LOG_HOW: string[] = [
 /** Cycle a task through its lifecycle on click: open → done → migrated → open. */
 export function nextStatus(status: EntryStatus): EntryStatus {
   const cycle: EntryStatus[] = ['open', 'done', 'migrated', 'dropped']
-  const i = cycle.indexOf(status)
+  const i = cycle.indexOf(status === 'started' ? 'open' : status)
   return cycle[(i + 1) % cycle.length]
+}
+
+/**
+ * A task still to do: open, or started and not finished. Every overdue,
+ * migration and "N open" count asks this, never `status === 'open'`, so a
+ * started task that slips past its day is still overdue.
+ */
+export function isOpenStatus(status: EntryStatus): boolean {
+  return status === 'open' || status === 'started'
 }
 
 /** Extract #tags from free text. */
@@ -297,7 +309,7 @@ export function overdueBucketOf(ageDays: number): OverdueBucket {
 
 /** True for the tasks the migration list is about: open, dated, and in the past. */
 export function isOverdueTask(e: Entry, today: string): boolean {
-  return e.type === 'task' && e.status === 'open' && !!e.date && e.date < today
+  return e.type === 'task' && isOpenStatus(e.status) && !!e.date && e.date < today
 }
 
 export function overdueBuckets(

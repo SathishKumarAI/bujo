@@ -143,7 +143,7 @@ export function tasksToICS(data: JournalData): string {
   for (const e of data.entries) {
     if (e.type !== 'task' || !e.date) continue
     if (e.status === 'done' || e.status === 'dropped') continue
-    const v = vevent(`bujo-task-${e.id}`, e.date, `☐ ${e.text}`)
+    const v = vevent(`bujo-task-${e.id}`, e.date, `☐ ${e.text}${e.status === 'started' ? ' (started)' : ''}`)
     if (v) events.push(v)
   }
   return calendar(events)

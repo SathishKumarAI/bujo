@@ -1,7 +1,7 @@
 import type { CyclePoint, Entry, Habit, JournalData, LoggedFood, MoodReason, WorkoutSet } from './types'
 import { challengeRuleKey } from './recordKeys'
 import { seedJournal, uid } from './storage'
-import { addDays, fromISODay, todayISO, ymOf } from './date'
+import { addDays, dayDiff, fromISODay, todayISO, ymOf } from './date'
 import { lapseDays } from './moodPatterns'
 import { CYCLE_DISCLAIMER_VERSION } from './cycleGuide'
 import { NO_PERIOD } from './cycleInsights'
@@ -142,8 +142,10 @@ const MEMORIES = ['Saw a shooting star', 'Camp chased a lizard', 'First snow on 
    domain a page renders, or the feature is invisible to every existing demo
    journal, which reads exactly like the feature being broken. */
 /* 24: the cycle seed logs an explicit "no period" day after each bleed, the
-   Cycle calendar's ○ state. */
-export const DEMO_VERSION = 24
+   Cycle calendar's ○ state.
+   25: each seeded cycle runs for its own length, so no date is written twice
+   and the history chart's cycle lengths are the ones the seed names (COD-703). */
+export const DEMO_VERSION = 25
 
 /** Notes on a pull-up session, for the third of rows that carry one. */
 const PULL_NOTES = [
@@ -1436,7 +1438,11 @@ export function generateDemoData(today = todayISO()): JournalData {
       start = addDays(start, -len)
     }
     starts.forEach((cycleStart, ci) => {
-      const len = ci < CYCLE_LENGTHS.length - 1 ? CYCLE_LENGTHS[ci + 1] : 28
+      // Each cycle runs to the day before the next one starts. Reading the
+      // length from CYCLE_LENGTHS by index ran each cycle for its NEIGHBOUR's
+      // length (the array is walked newest-first, `starts` oldest-first), so
+      // three dates were written twice and four were never written (COD-703).
+      const len = ci < starts.length - 1 ? dayDiff(cycleStart, starts[ci + 1]) : 28
       const ovulation = len - 14
       for (let d = 0; d < len; d++) {
         const date = addDays(cycleStart, d)
@@ -1444,10 +1450,14 @@ export function generateDemoData(today = todayISO()): JournalData {
         const day = d + 1
         const flags: string[] = []
         if (day <= PERIOD_DAYS) flags.push('period')
-        if (day === PERIOD_DAYS + 1 && rand() > 0.5) flags.push('spotting')
+        // Spotting on alternate cycles, by index rather than a draw: once each
+        // cycle ran its own length (COD-703) the draw landed spotting on all
+        // four, and the ○ state below vanished from the seed. Alternating keeps
+        // both states, and the newest cycle (odd index) shows the ○ one.
+        if (day === PERIOD_DAYS + 1 && ci % 2 === 0) flags.push('spotting')
         // The day after the bleed, when it was not spotting, is logged as an
         // explicit "no period": the calendar's ○ state, which no seeded day
-        // reached. Derived from the draw above; no new `rand()` call.
+        // reached. Derived from the cycle index; no new `rand()` call.
         if (day === PERIOD_DAYS + 1 && !flags.includes('spotting')) flags.push(NO_PERIOD)
         if (day >= ovulation - 1 && day <= ovulation + 1) flags.push('ovulation')
         if (day >= len - 4) flags.push('pms')

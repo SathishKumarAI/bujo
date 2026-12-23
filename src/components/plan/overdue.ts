@@ -1,5 +1,5 @@
 import { dayDiff } from '../../lib/date'
-import { migrationCounts, overdueBucketOf } from '../../lib/bullets'
+import { isOpenStatus, migrationCounts, overdueBucketOf } from '../../lib/bullets'
 import type { Entry } from '../../lib/types'
 
 /**
@@ -39,7 +39,7 @@ export function overdueRows(entries: Entry[], today: string, sortBy: 'date' | 'p
   const moved = new Map(migrationCounts(entries).map((m) => [m.current.id, m.count]))
   const rows = new Map<string, OverdueRow>()
   const open = entries
-    .filter((e) => e.type === 'task' && e.status === 'open' && e.date && e.date < today)
+    .filter((e) => e.type === 'task' && isOpenStatus(e.status) && e.date && e.date < today)
     .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))
   for (const e of open) {
     const key = e.text.trim().toLowerCase()

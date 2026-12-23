@@ -1,3 +1,4 @@
+import { isOpenStatus } from '../lib/bullets'
 import { useEffect, useRef, useState } from 'react'
 import { useJournal } from '../store'
 import { todayISO } from '../lib/date'
@@ -43,7 +44,7 @@ export function WeeklyReview({ onClose }: { onClose?: () => void } = {}) {
   const cal = loggedWeek(data, today, data.settings.weekStart ?? 0)
   const week = cal.filter((d) => !d.future).map((d) => dayCoverage(data, d.date))
   const days = new Set(week.map((d) => d.date))
-  const tasks = data.entries.filter((e) => e.type === 'task' && !e.collection && days.has(e.date) && (e.status === 'open' || e.status === 'done'))
+  const tasks = data.entries.filter((e) => e.type === 'task' && !e.collection && days.has(e.date) && (isOpenStatus(e.status) || e.status === 'done'))
   const finished = tasks.filter((e) => e.status === 'done').length
   const logged = cal.filter((d) => d.logged).length
   const kept = week.reduce((n, d) => n + d.habits.done, 0)

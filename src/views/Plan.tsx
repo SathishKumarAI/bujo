@@ -7,7 +7,7 @@ import { PageHeaderSlot } from '../components/shell/PageHeaderSlot'
 import { prettyDay, todayISO, weekDaysOf, WEEKDAYS } from '../lib/date'
 import { hrefFor } from '../lib/deepLink'
 import { parseICS } from '../lib/ics'
-import { isOverdueTask } from '../lib/bullets'
+import { isOpenStatus, isOverdueTask } from '../lib/bullets'
 import type { Entry } from '../lib/types'
 import { useDevice } from '../components/shell/device'
 import { PlanPhone } from '../components/plan/PlanPhone'
@@ -77,7 +77,7 @@ export function Plan() {
 
   const weekDays = weekDaysOf(today, data.settings.weekStart)
   const onDay = (iso: string) => data.entries.filter((e) => e.date === iso)
-  const isOpen = (e: Entry) => e.type === 'task' && e.status === 'open'
+  const isOpen = (e: Entry) => e.type === 'task' && isOpenStatus(e.status)
   const weekOpen = weekDays.reduce((n, d) => n + onDay(d).filter(isOpen).length, 0)
   const overdue = data.entries.filter((e) => isOverdueTask(e, today)).length
   const first = new Date(weekDays[0] + 'T00:00')

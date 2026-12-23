@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, render, screen, within as inside } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { JournalProvider } from '../../store'
 import { ConfirmProvider } from '../ConfirmDialog'
@@ -7,6 +7,7 @@ import { NavProvider } from '../shell/nav'
 import { DeviceProvider } from '../shell/device'
 import { Settings } from '../../views/Settings'
 import { generateDemoData } from '../../lib/demo'
+import { defaultSettings } from '../../lib/storage'
 import type { Settings as JournalSettings } from '../../lib/types'
 
 /**
@@ -60,6 +61,25 @@ describe('Settings on a phone', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Reset to 100%' }))
     expect(settings().zoom).toBe(1)
     expect(screen.queryByRole('button', { name: 'Reset to 100%' })).toBeNull()
+  })
+
+  it('Appearance: reset writes the new-journal defaults, not a retyped copy (COD-705)', async () => {
+    vi.stubGlobal('matchMedia', (q: string) => ({ matches: !q.includes('coarse'), media: q, addEventListener() {}, removeEventListener() {} }))
+    window.history.replaceState(null, '', '/?view=settings&tab=feel')
+    const demo = generateDemoData()
+    localStorage.setItem('bujo:data', JSON.stringify({ ...demo, settings: { ...demo.settings, theme: 'neon', paperMode: false, handwriting: true, fontScale: 1.25 } }))
+    render(
+      <DeviceProvider><NavProvider navigate={() => {}}><ConfirmProvider><JournalProvider>
+        <Settings />
+      </JournalProvider></ConfirmProvider></NavProvider></DeviceProvider>,
+    )
+    await userEvent.click(screen.getByRole('button', { name: /Reset appearance to defaults/ }))
+    await userEvent.click(inside(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Reset appearance' }))
+    const d = defaultSettings()
+    expect(settings().theme).toBe(d.theme)
+    expect(settings().paperMode).toBe(d.paperMode)
+    expect(settings().handwriting).toBe(d.handwriting)
+    expect(settings().fontScale ?? 1).toBe(1)
   })
 
   it('Account: units are segments at the row edge, and tapping the lit one keeps it', async () => {

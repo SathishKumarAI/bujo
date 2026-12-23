@@ -386,6 +386,15 @@ describe('e1rmProgression (#101 estimated-1RM trend)', () => {
       { date: '06-08', e1rm: 70 },
     ])
   })
+  it('a trend across New Year keeps December before January (COD-704)', () => {
+    const d = emptyJournal()
+    const row = (id: string, date: string, weight: number) =>
+      ({ id, date, activity: 'push' as const, sets: [], setRows: [{ exercise: 'Bench Press', weight, reps: 1, kind: 'working' as const }], notes: '' })
+    // Stored newest-first so the order is the sort's, not the input's.
+    d.workouts = [row('1', '2027-01-05', 72), row('2', '2026-12-20', 70)]
+    expect(e1rmProgression(d, 'Bench Press').map((p) => p.date)).toEqual(['12-20', '01-05'])
+    expect(exerciseProgression(d, 'Bench Press')).toEqual([{ date: '12-20', weight: 70 }, { date: '01-05', weight: 72 }])
+  })
   it('returns [] for a never-logged exercise or empty name', () => {
     expect(e1rmProgression(emptyJournal(), 'Deadlift')).toEqual([])
     expect(e1rmProgression(emptyJournal(), '')).toEqual([])

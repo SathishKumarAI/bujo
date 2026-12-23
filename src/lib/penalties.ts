@@ -2,6 +2,7 @@
 // tasks. 300 deterministic entries (30 techniques × 10 drills), tiered by how
 // brutal the drill is. All are bodyweight/discipline tasks (this is a health app).
 import type { JournalData } from './types'
+import { isOpenStatus } from './bullets'
 import { todayISO, addDays } from './date'
 import { habitStreak } from './stats'
 import { isScheduledOn } from './schedule'
@@ -98,7 +99,7 @@ export function missesFor(data: JournalData, today = todayISO()): MissReport {
   }
 
   // Open tasks dated on/before yesterday that are still not done.
-  const overdue = data.entries.filter((e) => e.type === 'task' && e.status === 'open' && e.date && e.date <= y)
+  const overdue = data.entries.filter((e) => e.type === 'task' && isOpenStatus(e.status) && e.date && e.date <= y)
   if (overdue.length) {
     const important = overdue.some((e) => e.important)
     items.push(`${overdue.length} task${overdue.length > 1 ? 's' : ''} left undone${important ? ' (one important!)' : ''}`)
