@@ -7,6 +7,7 @@ import { searchJournal } from './journalSearch'
 import { PHONE_SECTIONS, SECTIONS, gatesOf, sectionsShown, tabsOf, EXTRA_JUMPS } from '../components/shell/sections'
 import { VIEW_CHROME, type ViewId } from '../components/shell/viewChrome'
 import { nextUps } from '../views/today/nextUp'
+import { recommendations } from './recommend'
 import type { Settings } from './types'
 
 /**
@@ -99,6 +100,18 @@ describe('with only Habits and Mood on', () => {
     expect(ups.map((n) => n.key)).not.toContain('fast')
     expect(ups.map((n) => n.key)).not.toContain('old-tasks')
     for (const n of ups) if (n.action.to) expect(off(n.action.to), n.key).toBe(false)
+  })
+})
+
+describe('the suggestions (phone menu, Next up, the badge)', () => {
+  it('offer no page that is off', () => {
+    const d = seedJournal()
+    d.habits = [...d.habits, { id: 'code', name: 'Code', category: 'wellness', color: 'blue', startedOn: '2026-01-01', order: 9 }]
+    // Canary: with every pick on, the Focus suggestion is there.
+    expect(recommendations(d).map((r) => r.id)).toContain('focus')
+    d.settings = habitsMood(d.settings)
+    expect(recommendations(d).filter((r) => r.action && !isViewShown(r.action.view, d.settings))).toEqual([])
+    expect(recommendations(d).map((r) => r.id)).not.toContain('focus')
   })
 })
 

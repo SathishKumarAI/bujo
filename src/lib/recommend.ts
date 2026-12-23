@@ -4,6 +4,7 @@ import { dataSummary } from './csv'
 import type { ViewId } from '../components/shell/viewChrome'
 import { todayISO } from './date'
 import { habitStreak } from './stats'
+import { isViewShown } from './trackChoices'
 
 export interface Recommendation {
   id: string // stable, so a dismissal sticks
@@ -14,7 +15,8 @@ export interface Recommendation {
 /**
  * Contextual, non-intrusive suggestions ("smart defaults"). Pure + ordered by
  * usefulness; the UI shows the top couple and lets the user dismiss them.
- * Sensitive areas (cycle / nofap) are intentionally never recommended.
+ * Sensitive areas (cycle / nofap) are intentionally never recommended, and
+ * no suggestion opens a page switched off in Settings › What to track.
  */
 export function recommendations(data: JournalData, today = todayISO()): Recommendation[] {
   const recs: Recommendation[] = []
@@ -49,5 +51,5 @@ export function recommendations(data: JournalData, today = todayISO()): Recommen
     recs.push({ id: 'focus', text: 'Track your coding time, flow and stress in Focus.', action: { label: 'Focus', view: 'focus' } })
   }
 
-  return recs
+  return recs.filter((r) => !r.action || isViewShown(r.action.view, s))
 }

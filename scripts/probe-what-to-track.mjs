@@ -91,6 +91,12 @@ async function menus(page, phone) {
     out[`${tag} All pages`] = await sheet.locator('button, a').allInnerTexts()
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/all-pages-${tag}.png` })
     await page.keyboard.press('Escape')
+    await page.waitForTimeout(300)
+    // The menu's Suggestions open pages too.
+    await page.getByRole('button', { name: /^Menu/ }).first().click()
+    await page.getByRole('dialog').waitFor()
+    out[`${tag} Menu`] = await page.getByRole('dialog').locator('button, a').allInnerTexts()
+    await page.keyboard.press('Escape')
   }
   if (SHOTS && !DUMP) { await go(page, 'today'); await page.screenshot({ path: `${SHOTS}/menus-habits-mood-${tag}.png` }) }
 }
