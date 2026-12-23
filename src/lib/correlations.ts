@@ -1,6 +1,6 @@
 import type { JournalData, Habit } from './types'
 import { isScheduledOn } from './schedule'
-import { habitDoneOn, currentStreak, taskCompletion, habitStreak, dayCompletion } from './stats'
+import { habitDoneOn, habitRecordedOn, currentStreak, taskCompletion, habitStreak, dayCompletion } from './stats'
 import { addDays, prettyDay, todayISO, dayDiff, ymOf, prettyMonth, WEEKDAYS } from './date'
 
 /** Live (non-archived) habit lookup by id. */
@@ -170,6 +170,37 @@ export interface MoodImpact {
  * trust). Sorted by lift, strongest first. Pure + unit-tested.
  */
 export function moodImpactRanking(data: JournalData, minDays = 3): MoodImpact[] {
+  return liftRows(data, data.habits, (h, day) => habitDoneOn(data, h, day), minDays)
+}
+
+/** A habit you hold under a ceiling: an `avoid` habit (a logged day is a slip) or a `limit` habit. */
+export const isLimitHabit = (h: Habit): boolean => !!h.avoid || h.type === 'limit'
+
+/**
+ * Mood beside habits, split by what "doing it" means (Insights, Habits).
+ *
+ * `moodImpactRanking` pairs mood with `habitDoneOn`, which for an `avoid`
+ * habit is a SLIP. So "Habit mood impact, how much each habit lifts your
+ * mood" listed caffeine, sugar, alcohol and doomscrolling as lifting mood when
+ * the days it counted were the days they were had. Here a limit counts the
+ * days the person STAYED UNDER: no slip for an `avoid` habit, a recorded value
+ * at or under the cap for a `limit` habit. An unrecorded `limit` day is left
+ * out, not read as kept (the `habitDoneOn` rule).
+ */
+export function moodImpactSplit(data: JournalData, minDays = 3): { does: MoodImpact[]; limits: MoodImpact[] } {
+  const does = data.habits.filter((h) => !isLimitHabit(h))
+  const limits = data.habits.filter(isLimitHabit)
+  return {
+    does: liftRows(data, does, (h, day) => habitDoneOn(data, h, day), minDays),
+    limits: liftRows(data, limits, (h, day) => {
+      if (h.avoid) return !habitDoneOn(data, h, day)
+      return habitRecordedOn(data, h, day) ? habitDoneOn(data, h, day) : null
+    }, minDays),
+  }
+}
+
+/** Mood on the days `on` says yes against the days it says no; `null` leaves a day out. */
+function liftRows(data: JournalData, habits: Habit[], on: (h: Habit, day: string) => boolean | null, minDays: number): MoodImpact[] {
   // Mood lookup by ISO day (last write wins, mirroring how metrics are read).
   const moodByDay = new Map<string, number>()
   for (const m of data.metrics) {
@@ -178,14 +209,15 @@ export function moodImpactRanking(data: JournalData, minDays = 3): MoodImpact[] 
   if (moodByDay.size === 0) return []
 
   const out: MoodImpact[] = []
-  for (const h of data.habits) {
+  for (const h of habits) {
     if (h.archived) continue
     const done: number[] = []
     const skip: number[] = []
     for (const [day, mood] of moodByDay) {
       if (day < h.startedOn) continue // before tracking began
-      if (habitDoneOn(data, h, day)) done.push(mood)
-      else skip.push(mood)
+      const yes = on(h, day)
+      if (yes === true) done.push(mood)
+      else if (yes === false) skip.push(mood)
     }
     // Need enough paired days on both sides to compute a meaningful lift.
     if (done.length < minDays || skip.length < minDays) continue
