@@ -306,7 +306,8 @@ export function Nutrition() {
   }
 
   /* THE DESKTOP, round two (2026-12-22): the colored header says where the
-     day stands; "Your usual" as tiles and the search on the left, what is
+     day stands; "Add food" on the left (search first, then the day and
+     "Your usual" as tiles, Day ink prompt items 4 and 5), what is
      left today and what was logged on the right; the review behind one link.
      The act column and its hide strip went: the page is one screen of cards
      now, so there is nothing to put away. */
@@ -320,15 +321,11 @@ export function Nutrition() {
         <div className="@container/nut">
           <div className="grid grid-cols-[minmax(0,1fr)] gap-5 @min-[52rem]/nut:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
             <div className="flex min-w-0 flex-col gap-5">
-              <Card hideInfo title="Your usual" right={<span className="text-body text-fg-2">Calories per serving</span>}>
-                {/* The day the taps land on. Each day says its calories, so
-                    a missed day shows before you pick it. */}
-                <DayStrip value={date} onChange={setDate} today={today} label="Day to log"
-                  mark={(d) => { const c = data.metrics.find((x) => x.date === d)?.calories ?? 0; return c ? <>{c >= 1000 ? `${(c / 1000).toFixed(1)}k` : c}<span className="sr-only"> kcal</span></> : null }} />
-                <div className="mt-4"><UsualTiles foods={usual} onAdd={addFood} /></div>
-                <section className="@container/act mt-5 flex flex-col gap-3">
-                  {/* Search, your own foods and the two libraries. "Your
-                      usual" is the tiles above, so the picker leaves it out. */}
+              <Card hideInfo title="Add food" right={<span className="text-body text-fg-2">Calories per serving</span>}>
+                <section className="@container/act flex flex-col gap-3">
+                  {/* Search first, in the markup, so Tab reaches it first (Day
+                      ink prompt, item 5; it was moved up by the stylesheet).
+                      "Your usual" is the tiles below, so the picker leaves it out. */}
                   <FoodPicker mine={mine} onAdd={addFood} />
                   {/* Renders nothing until food lookup is switched on in Settings. */}
                   <FoodSearch onAdd={addFood} />
@@ -340,6 +337,15 @@ export function Nutrition() {
                     {totalsFold}
                   </DisclosureRow>
                 </section>
+                {/* The day the taps land on. Each day says its calories, so
+                    a missed day shows before you pick it. */}
+                <div className="mt-5">
+                  <DayStrip value={date} onChange={setDate} today={today} label="Day to log"
+                    mark={(d) => { const c = data.metrics.find((x) => x.date === d)?.calories ?? 0; return c ? <>{c >= 1000 ? `${(c / 1000).toFixed(1)}k` : c}<span className="sr-only"> kcal</span></> : null }} />
+                </div>
+                {/* Day ink prompt, item 4: the section is named for what you came to do. */}
+                <h3 className="mt-5 text-body font-semibold text-fg-1">Your usual</h3>
+                <div className="mt-2"><UsualTiles foods={usual} onAdd={addFood} /></div>
               </Card>
               {/* The day read back, with edit, servings and remove. */}
               <Card hideInfo title="What you ate">
