@@ -16,6 +16,8 @@ import { CaptureReceipt } from '../CaptureReceipt'
 import { ShortcutHelp } from '../ShortcutHelp'
 import { useHotkeys, useLeaderKey } from '../../lib/useHotkeys'
 import { useCursor } from './cursor'
+import { inkDay, msToMidnight } from '../../lib/dayInk'
+import { todayISO } from '../../lib/date'
 import { useDevice } from './device'
 import { useHeaderHeight } from './useHeaderHeight'
 import { EXTRA_JUMPS, SECTIONS, landingOf, sectionOf, type SectionGates } from './sections'
@@ -88,6 +90,17 @@ export function AppShell({
   useEffect(() => {
     document.documentElement.dataset.section = section
   }, [section])
+
+  // `<html data-day>` picks the Cadence theme's ink (`lib/dayInk.ts`): the day
+  // being viewed on Today, the real day everywhere else, moved at midnight.
+  const [today, setToday] = useState(todayISO)
+  useEffect(() => {
+    const t = setTimeout(() => setToday(todayISO()), msToMidnight())
+    return () => clearTimeout(t)
+  }, [today])
+  useEffect(() => {
+    document.documentElement.dataset.day = inkDay(view === 'today' ? day : today)
+  }, [view, day, today])
 
   // Single-key shortcuts. ⌘K (palette) and ⌘Z (undo) are chords, so they stay
   // where they are — these are the bare keys, which need the typing/dialog
