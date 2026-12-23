@@ -15,6 +15,9 @@ services:
         VITE_SUPABASE_ANON_KEY: ${VITE_SUPABASE_ANON_KEY:-}
     image: bujo:latest
     container_name: bujo-web
+    environment:
+      # WEB-1: the API origin the app syncs to, added to the CSP connect-src.
+      BUJO_API_ORIGIN: ${BUJO_API_ORIGIN:-https://localhost:8443}
     ports:
       - "127.0.0.1:8080:8080"
     # DOCK-2: no root, no capabilities, nothing writable but nginx's temp dir

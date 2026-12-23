@@ -35,6 +35,7 @@ import { describe, expect, it } from 'vitest'
  * fetches", and that is exactly what this catches.
  */
 import vercel from '../../vercel.json'
+import nginxHeaders from '../../docker/security-headers.conf.template?raw'
 
 type Header = { key: string; value: string }
 type Rule = { source: string; headers: Header[] }
@@ -138,5 +139,37 @@ describe('the deployed CSP permits what the code actually does', () => {
     for (const [host, why] of Object.entries(NOT_FETCHED)) {
       expect(why.length, `${host} is exempted without a reason`).toBeGreaterThan(20)
     }
+  })
+})
+
+/** Directive name -> sources, for one policy string. */
+function parsePolicy(policy: string): Record<string, string[]> {
+  const out: Record<string, string[]> = {}
+  for (const d of policy.split(';').map((s) => s.trim()).filter(Boolean)) {
+    const [name, ...sources] = d.split(/\s+/)
+    out[name] = sources
+  }
+  return out
+}
+
+describe('the self-host CSP is the vercel.json CSP (WEB-1)', () => {
+  // The self-host build had drifted: no Google in frame-src (sign-in failed)
+  // and `connect-src 'self' https:` (any host). The only allowed difference
+  // is the self-host API origin, filled in by nginx envsubst at start-up.
+  const API = '${BUJO_API_ORIGIN}'
+  const rules = (vercel as { headers?: Rule[] }).headers ?? []
+  const deployed = parsePolicy(rules.flatMap((r) => r.headers)
+    .find((h) => h.key.toLowerCase() === 'content-security-policy')!.value)
+  const line = nginxHeaders.match(/add_header\s+Content-Security-Policy\s+"([^"]+)"/)
+  const selfHost = parsePolicy(line?.[1] ?? '')
+
+  it('finds a CSP in the nginx template at all', () => {
+    expect(line, 'docker/security-headers.conf.template no longer sets a Content-Security-Policy').toBeTruthy()
+    expect(Object.keys(selfHost).length).toBeGreaterThan(5)
+  })
+
+  it('has the same directives with the same sources, except the API origin', () => {
+    const expected = { ...deployed, 'connect-src': [...deployed['connect-src'], API] }
+    expect(selfHost, 'edit vercel.json and docker/security-headers.conf.template together').toEqual(expected)
   })
 })
