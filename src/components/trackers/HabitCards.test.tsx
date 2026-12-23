@@ -48,16 +48,28 @@ describe('HabitCards, today as tiles', () => {
 
   // The failure: a check that meant "you slipped", and a clean day that read
   // as nothing done. An avoid habit is worded as the win.
-  it('names an avoid habit as the win, kept with a check when no slip is logged', async () => {
+  it('names an avoid habit as the win, and keeps its stamp until the day is over', async () => {
     const today = todayISO()
     const sugar: Habit = { id: 'h3', name: 'Sugar', category: 'food', color: 'red', startedOn: '2020-01-01', avoid: true }
     const onToggle = vi.fn()
     const { container } = render(<HabitCards habits={[sugar]} data={{ ...emptyJournal(), habits: [sugar] }} today={today} onToggle={onToggle} onSetValue={() => {}} />)
-    const tile = screen.getByRole('button', { name: /^No sugar Kept today, tap to log a slip, today$/ })
-    expect(tile.getAttribute('data-on')).toBe('true')
+    const tile = screen.getByRole('button', { name: /^No sugar Kept so far, tap to log a slip, today$/ })
+    // Not done yet: the counter leaves it out today, so the tile must too (Day ink, item 1).
+    expect(tile.getAttribute('data-on')).toBeNull()
     await userEvent.click(tile)
     expect(onToggle).toHaveBeenCalledWith(today, 'h3')
     expect(container.textContent).not.toContain('Tap if you slipped')
+  })
+
+  it('stamps a kept avoid habit on a past day, and not a slipped one', () => {
+    const yesterday = addDays(todayISO(), -1)
+    const sugar: Habit = { id: 'h3', name: 'Sugar', category: 'food', color: 'red', startedOn: '2020-01-01', avoid: true }
+    const coffee: Habit = { id: 'h5', name: 'Coffee', category: 'stimulant', color: 'red', startedOn: '2020-01-01', avoid: true }
+    const data = { ...emptyJournal(), habits: [sugar, coffee], habitLog: { [yesterday]: ['h5'] } }
+    render(<HabitCards habits={[sugar, coffee]} data={data} today={yesterday} onToggle={() => {}} onSetValue={() => {}} />)
+    const kept = screen.getByRole('button', { name: /^No sugar Kept,/ })
+    expect(kept.getAttribute('data-on')).toBe('true')
+    expect(screen.getByRole('button', { name: /^No coffee Slipped/ }).getAttribute('data-on')).toBeNull()
   })
 
   it('never calls a future day kept', () => {
@@ -75,7 +87,7 @@ describe('HabitCards, today as tiles', () => {
     const caffeine: Habit = { id: 'h4', name: 'Caffeine', category: 'stimulant', color: 'peach', startedOn: '2020-01-01', avoid: true, weeklyGoal: 3 }
     const data = { ...emptyJournal(), habits: [caffeine], habitLog: { [today]: ['h4'] } }
     render(<HabitCards habits={[caffeine]} data={data} today={today} onToggle={() => {}} onSetValue={() => {}} />)
-    expect(screen.getByRole('button', { name: /^Caffeine/ }).textContent).toContain('1 of 3 at most this week')
+    expect(screen.getByRole('button', { name: /^Caffeine/ }).textContent).toContain('1 of 3 this week')
   })
 })
 

@@ -32,11 +32,11 @@ category radar as a ranked list where a limit counts days kept under.
 Then the Day ink prompt (`docs/CADENCE-PROMPT.md`, 2026-12-23): the Cadence
 theme is white with one ink per weekday (`styles/cadence-day-ink.css`,
 `lib/dayInk.ts`, `<html data-day>`: the viewed day on Today, the clock
-elsewhere). Its eight code items are next, one at a time.
+elsewhere). Item 1 done: a limit earns its stamp once its day is over and
+kept, and the counter counts it then (stamps equal the count). Items 2 to 8
+are next, one at a time.
 
 **Open:**
-- Day ink item 1: a limit habit stamps while the counter says it is not
-  done (Wednesday demo: 5 stamps, "4 of 8 done").
 - Insights Habits: the old all-logging activity heatmap is gone (the new
   grid counts habits only, per the brief). Training minutes now count
   pickleball too. Both are agent decisions the owner has not seen.
