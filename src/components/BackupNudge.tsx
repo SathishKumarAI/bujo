@@ -1,14 +1,14 @@
 import { Download } from '@/components/icons'
 import { useState } from 'react'
 import { useJournal } from '../store'
-import { todayISO } from '../lib/date'
+import { dayDiff, todayISO } from '../lib/date'
 import { dataSummary } from '../lib/csv'
 import { backupDue, snoozeUntil } from '../lib/backupNudge'
 import { autoSyncEnabled } from '../lib/syncSecret'
 import { useAuthUser } from '../lib/authUser'
 import { notify } from '../lib/notify'
 import { downloadBackup } from './settings/download'
-import { Card } from './ui'
+import { Icon } from './Icon'
 import { Button } from './ui/button'
 
 /**
@@ -18,6 +18,11 @@ import { Button } from './ui/button'
  *
  * The snooze is per device (`bujo.ui.` prefix), not journal data: it says
  * when THIS browser last asked, and the saved format does not change.
+ *
+ * ONE ROW at every width, 52px with 44px buttons (owner, 2026-12-22: Today
+ * must not scroll): the icon, one sentence, Save a copy and Later. It was a
+ * 211px card on a desktop and 278px on a phone. On a phone the sentence is
+ * the short half only; the buttons never wrap under it.
  */
 const SNOOZE_KEY = 'bujo.ui.backup.snooze'
 
@@ -50,16 +55,22 @@ export function BackupNudge() {
     setSnoozedUntil(until)
   }
 
+  const last = data.settings.lastBackup
+  const age = last ? dayDiff(last.slice(0, 10), today) : 0
+  const said = last ? `Last copy ${age} days ago` : 'No copy yet'
+
   return (
-    <Card icon={Download} band title="Save a copy of your journal" hideInfo className="mt-4 sm:mt-5">
-      <ul className="list-disc space-y-1 pl-5 text-body text-fg-1">
-        <li>{records.toLocaleString()} records live only in this browser.</li>
-        <li>Clearing site data or losing this device loses them.</li>
-      </ul>
-      <div className="mt-3 flex flex-wrap items-center gap-2">
-        <Button size="lg" onClick={save}>Download backup</Button>
-        <Button size="lg" variant="ghost" onClick={later}>Remind me next week</Button>
-      </div>
-    </Card>
+    <section aria-label="Backup" className="flex items-center gap-3 rounded-card bg-card py-1 pr-1 pl-4 shadow-raise">
+      <Icon as={Download} size="md" className="shrink-0 text-sec-text" />
+      <p className="min-w-0 flex-1 text-body text-fg-1">
+        {said}
+        {/* The count on a wide screen; a phone's row has room for the first
+            words only, so there it is for a screen reader. */}
+        <span className="max-sm:sr-only">, {records.toLocaleString()} records live only in this browser</span>
+        <span className="sr-only">. Clearing site data or losing this device loses them.</span>
+      </p>
+      <Button size="md" onClick={save} className="shrink-0 px-4">Save a copy</Button>
+      <Button size="md" variant="ghost" onClick={later} className="shrink-0 px-3" aria-label="Later, remind me next week" title="Remind me next week">Later</Button>
+    </section>
   )
 }
