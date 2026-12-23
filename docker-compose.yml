@@ -2,6 +2,10 @@
 #   web     → http://localhost:8080   (the bujo app, non-root nginx on 8080)
 #   adminer → http://localhost:8081   (browse the Postgres database)
 #   db      → localhost:5432          (Postgres, schema auto-loaded on first boot)
+# DOCK-4: every port binds 127.0.0.1, so nothing is on the LAN by default.
+# To publish on purpose, change "127.0.0.1:8080:8080" to "0.0.0.0:8080:8080"
+# (or put a reverse proxy in front). Docker also opens the host firewall for it.
+# Required in .env: POSTGRES_PASSWORD, AUTHENTICATOR_PASSWORD, PGRST_JWT_SECRET.
 services:
   web:
     build:
@@ -12,7 +16,7 @@ services:
     image: bujo:latest
     container_name: bujo-web
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     # DOCK-2: no root, no capabilities, nothing writable but nginx's temp dir
     # (the unprivileged image keeps its pid and temp files under /tmp).
     read_only: true
@@ -29,7 +33,7 @@ services:
     environment:
       POSTGRES_DB: bujo
       POSTGRES_USER: bujo
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-bujo}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env (the Postgres superuser password)}
       # DOCK-1: the PostgREST login password. 01b-authenticator.sh sets it on
       # first boot; the api service connects with the same value.
       AUTHENTICATOR_PASSWORD: ${AUTHENTICATOR_PASSWORD:?set AUTHENTICATOR_PASSWORD in .env (the PostgREST login password)}
@@ -73,7 +77,8 @@ services:
       PGRST_DB_PRE_REQUEST: ""
       # Don't echo internal errors / row counts to clients.
       PGRST_DB_AGGREGATES_ENABLED: "false"
-      PGRST_SERVER_CORS_ALLOWED_ORIGINS: ${PGRST_CORS_ORIGINS:-*}
+      # The app origins that may call the API, comma separated. Never "*".
+      PGRST_SERVER_CORS_ALLOWED_ORIGINS: ${PGRST_CORS_ORIGINS:-http://localhost:8080,http://127.0.0.1:8080}
     # Not published to the host: clients reach the API through the TLS proxy
     # (api-proxy) on :8443. Expose 3000 directly only for local debugging.
     expose:
@@ -94,8 +99,8 @@ services:
       # ./docker/certs (see docs/security/postgrest-hardening.md → TLS).
       - ./docker/certs:/etc/nginx/certs:ro
     ports:
-      - "8443:443"
-      - "8480:80"   # redirects to https; drop in prod if you front with a LB
+      - "127.0.0.1:8443:443"
+      - "127.0.0.1:8480:80"   # redirects to https; drop in prod if you front with a LB
     depends_on:
       - api
     restart: unless-stopped

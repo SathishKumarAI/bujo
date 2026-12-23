@@ -188,4 +188,4 @@ Authorization: Bearer <HS256 JWT with role=bujo_user, sub=<deviceId/userId>>
 - Single shared `PGRST_JWT_SECRET` (HS256). For stronger key separation use RS256
   with `PGRST_JWT_SECRET` pointing at a JWKS — out of scope here.
 - Tokens minted by hand have no `exp`; add expiry + rotation for production.
-- `PGRST_CORS_ORIGINS=*` is dev-only; pin to your app origin in prod (`.env`).
+- `PGRST_CORS_ORIGINS` defaults to `http://localhost:8080,http://127.0.0.1:8080`. Set it to your app origin in `.env` for any other host. Do not use `*`.
