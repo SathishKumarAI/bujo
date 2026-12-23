@@ -1,7 +1,7 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { hrefFor } from '../../lib/deepLink'
 import { useStickyState } from '../../lib/useStickyState'
-import { PROGRAM_PICKS, PROGRAM_PICK_KEY, TRAIN, isTrainView, rememberTrain, type TrainKind } from './training'
+import { PROGRAM_PICKS, PROGRAM_PICK_KEY, TRAIN, isTrainView, rememberTrain, topTrain, trainUses, type TrainKind } from './training'
 import type { ViewId } from './viewChrome'
 
 /**
@@ -14,9 +14,12 @@ import type { ViewId } from './viewChrome'
  * adds a Coaching link: the brief keeps coaching "one link away" from
  * Pickleball rather than a peer tab.
  *
+ * The three kinds used most on this device (`topTrain`), plus the current
+ * one, then "All workouts", which shows the rest in place.
+ *
  * Real links in a `nav`, so Ctrl-click opens a tab and the a11y gate finds
- * each by its exact name. The current one is filled with the section color;
- * the rest are card pills.
+ * each by its exact name (pressing "All workouts" first when it must). The
+ * current one is filled with the section color; the rest are card pills.
  */
 export function TrainRow({ view, onNavigate }: { view: ViewId; onNavigate: (id: ViewId) => void }) {
   const [pick, setPick] = useStickyState<(typeof PROGRAM_PICKS)[number]>(PROGRAM_PICK_KEY, 'hyper12', PROGRAM_PICKS)
@@ -27,9 +30,17 @@ export function TrainRow({ view, onNavigate }: { view: ViewId; onNavigate: (id: 
     if (current) rememberTrain(current.id)
   }, [current])
 
+  // The three used most, the one you are on, then "All workouts" (Day ink
+  // prompt, item 8). Counted once per page load, so the row does not reorder
+  // under the pointer.
+  const [top] = useState(() => new Set(topTrain(trainUses()).map((t) => t.id)))
+  const [all, setAll] = useState(false)
+
   if (!isTrainView(view) && view !== 'coaching' && view !== 'history' && view !== 'guides') return null
+  const kinds = all ? TRAIN : TRAIN.filter((t) => top.has(t.id) || t.id === current?.id)
+  const hidden = TRAIN.length - kinds.length
   const items: (TrainKind | { id: 'coaching'; label: string; view: ViewId })[] =
-    view === 'pickleball' || view === 'coaching' ? [...TRAIN, { id: 'coaching', label: 'Coaching', view: 'coaching' }] : TRAIN
+    view === 'pickleball' || view === 'coaching' ? [...kinds, { id: 'coaching', label: 'Coaching', view: 'coaching' }] : kinds
 
   return (
     <nav aria-label="Training" className="shell-fluid mx-auto mt-4 flex w-full flex-wrap gap-2">
@@ -55,6 +66,12 @@ export function TrainRow({ view, onNavigate }: { view: ViewId; onNavigate: (id: 
           </a>
         )
       })}
+      {(hidden > 0 || all) && (
+        <button type="button" aria-expanded={all} onClick={() => setAll((a) => !a)}
+          className="inline-flex min-h-11 items-center px-2 font-semibold whitespace-nowrap text-sec-text underline underline-offset-2">
+          {all ? 'Fewer workouts' : 'All workouts'}
+        </button>
+      )}
       {/* Round two 8.6: every sport's past sessions and every guide, one
           page each (`views/History.tsx`, `views/Guides.tsx`). Text links at
           the far end: they leave training rather than pick a kind of it. */}

@@ -54,5 +54,29 @@ export function lastTrainView(): ViewId {
 export function rememberTrain(id: string) {
   try {
     localStorage.setItem(LAST_KEY, id)
+    const uses = trainUses()
+    uses[id] = (uses[id] ?? 0) + 1
+    localStorage.setItem(USES_KEY, JSON.stringify(uses))
   } catch { /* private mode: Body opens on Cardio */ }
+}
+
+/** How often each training page was chosen, on this device (a UI hint, not journal data). */
+const USES_KEY = 'bujo.ui.train.uses'
+
+export function trainUses(): Record<string, number> {
+  try {
+    const v = JSON.parse(localStorage.getItem(USES_KEY) ?? '{}')
+    return v && typeof v === 'object' ? v : {}
+  } catch {
+    return {}
+  }
+}
+
+/**
+ * The three kinds used most, most first; a tie keeps `TRAIN`'s order, so a
+ * new journal sees the first three (Day ink prompt, item 8: "Show the three
+ * the person uses most, then All workouts").
+ */
+export function topTrain(uses: Record<string, number>, n = 3): TrainKind[] {
+  return TRAIN.map((t, i) => ({ t, i })).sort((a, b) => (uses[b.t.id] ?? 0) - (uses[a.t.id] ?? 0) || a.i - b.i).slice(0, n).map((x) => x.t)
 }
