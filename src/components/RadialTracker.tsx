@@ -90,7 +90,7 @@ export function RadialTracker({
               key={d}
               x={x}
               y={y}
-              fontSize={9}
+              fontSize={13}
               textAnchor="middle"
               dominantBaseline="middle"
               fill={isToday ? cat('sec') : cat('overlay0')}
@@ -106,7 +106,7 @@ export function RadialTracker({
         <text x={cx} y={cy - 4} fontSize={13} textAnchor="middle" fill={cat('subtext0')} className="font-display">
           {fromISODay(days[0]).toLocaleString('en', { month: 'short' })}
         </text>
-        <text x={cx} y={cy + 12} fontSize={9} textAnchor="middle" fill={cat('overlay0')}>
+        <text x={cx} y={cy + 12} fontSize={13} textAnchor="middle" fill={cat('overlay0')}>
           {N} days
         </text>
       </svg>
