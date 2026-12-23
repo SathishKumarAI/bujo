@@ -39,6 +39,11 @@ on:
       - 'docs/**'
   workflow_dispatch:
 
+# SUP-3: read-only token. Every job here only checks out, caches and runs
+# local commands; none pushes, comments or calls the GitHub API.
+permissions:
+  contents: read
+
 jobs:
   # Accessibility gate (BUJO-94 tail). Runs against a production preview and
   # fails on serious/critical axe violations only — the moderate ones are mostly
