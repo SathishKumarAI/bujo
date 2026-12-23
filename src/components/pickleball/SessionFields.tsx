@@ -230,7 +230,7 @@ export function SessionFields({ f, set, recentPartners, allPartners, recentVenue
                   placeholder="Pick or type"
                   aria-label="Partner"
                   list="pb-partners"
-                  className="w-36 min-w-0 max-w-full py-1"
+                  className="w-56 min-w-0 max-w-full py-1"
                 />
                 <datalist id="pb-partners">
                   {allPartners.map((n) => <option key={n} value={n} />)}
@@ -254,7 +254,7 @@ export function SessionFields({ f, set, recentPartners, allPartners, recentVenue
                 placeholder="Pick or type"
                 aria-label="Location"
                 list="pb-venues"
-                className="w-36 min-w-0 max-w-full py-1"
+                className="w-56 min-w-0 max-w-full py-1"
               />
               <datalist id="pb-venues">
                 {allVenues.map((n) => <option key={n} value={n} />)}
