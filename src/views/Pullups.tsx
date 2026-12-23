@@ -1,5 +1,7 @@
 import { useStickyState } from '../lib/useStickyState'
 import { useGuideArrival } from '../lib/useGuideArrival'
+import { openView } from '../lib/deepLink'
+import { useNav } from '../components/shell/nav'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowCounterClockwise, Barbell, ListBullets } from '@/components/icons'
 import { Icon } from '@/components/Icon'
@@ -73,6 +75,7 @@ import { useCappedList, type CappedList } from '../lib/useCappedList'
  */
 export function Pullups() {
   const { data, addWorkout, removeWorkout } = useJournal()
+  const nav = useNav()
   const today = todayISO()
 
   const sessions = useMemo(
@@ -236,7 +239,9 @@ export function Pullups() {
 
   /* DESKTOP, round two redesign: the program day is the page (`ExerciseList`,
      the same list as Program), the free-session log opens from the header,
-     and the manual is "Guides", opened in place under the page. */
+     and "Open guides" goes to the Guides page with Pull-ups leading; the
+     manual still opens in place under the page from a chapter there, from
+     "History and calendar", or on any `?guide=1` arrival. */
   const status = `${prog.p.name.split(' — ')[0]}, week ${prog.week} of ${prog.p.weeks.length}. ${prog.cur.focus}, day ${prog.day}. Your training set is ${ability.trainingSet} ${ability.trainingSet === 1 ? 'rep' : 'reps'}.`
   function openGuides(id?: string) {
     if (id) setChapter(id)
@@ -299,10 +304,14 @@ export function Pullups() {
             )}
             <Card hideInfo title="Guides">
               <p className="text-body text-fg-2">Formats, your training set, form, progressions, principles and equipment.</p>
-              <button type="button" aria-expanded={guides} aria-controls="pullup-guides" onClick={() => (guides ? setGuides(false) : openGuides())}
-                className="mt-2 min-h-11 text-body font-semibold text-sec-text underline-offset-2 hover:underline">
-                {guides ? 'Close guides' : 'Open guides'}
-              </button>
+              {/* Guides, with Pull-ups leading and its chapters listed; a
+                  chapter opens back here, in place (`?guide=1`). Opening all
+                  fourteen formats in place grew the page to 2,473 px. */}
+              {guides
+                ? <button type="button" onClick={() => setGuides(false)}
+                    className="mt-2 min-h-11 text-body font-semibold text-sec-text underline-offset-2 hover:underline">Close guides</button>
+                : <button type="button" onClick={() => openView(nav, 'guides', { topic: 'pullups' })}
+                    className="mt-2 min-h-11 text-body font-semibold text-sec-text underline-offset-2 hover:underline">Open guides</button>}
             </Card>
           </div>
         }

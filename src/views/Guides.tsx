@@ -23,7 +23,8 @@ import { guideFor, guidesFor, rememberChapter, searchGuides, todaysGuides, type 
  * page: its help in points (`VIEW_CHROME.help` and `lib/guide.ts`, never
  * restated here) and its guide first on the shelf. After it come the guides
  * for today's planned workout (a Program day, a Pull-ups day), each tile
- * saying which day in words (`todaysGuides`).
+ * saying which day in words (`todaysGuides`). A leading guide with
+ * `chapters` (Pull-ups) lists them beside the shelf, each opened directly.
  */
 export function Guides() {
   const { data } = useJournal()
@@ -82,7 +83,23 @@ export function Guides() {
             )}
           </TrainCard>
         }
-        aside={help && (
+        aside={help && (<>
+          {lead?.chapters && (
+            /* Every chapter one click from here, so the page's "Open guides"
+               (Pull-ups) is two steps from any of them. */
+            <TrainCard title={`${lead.title} chapters`}>
+              <ul className="flex flex-col">
+                {lead.chapters.map((c) => (
+                  <li key={c.value}>
+                    <button type="button" onClick={() => open({ ...lead, sticky: lead.sticky && { key: lead.sticky.key, value: c.value } })}
+                      className="inline-flex min-h-11 items-center text-body font-semibold text-sec-text hover:underline">
+                      {c.label}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </TrainCard>
+          )}
           <TrainCard title={`Help with ${help.navLabel}`}>
             <ul className="space-y-2 text-body text-fg-2">
               {[...asPoints(help.what), ...help.how].map((p) => (
@@ -94,7 +111,7 @@ export function Guides() {
               Back to {help.navLabel}
             </button>
           </TrainCard>
-        )}
+        </>)}
       />
     </>
   )
