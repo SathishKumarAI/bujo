@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { CaretRight } from '@/components/icons'
+import { CaretRight, ClockCounterClockwise } from '@/components/icons'
 import { Icon } from '@/components/Icon'
 import { useJournal } from '../../store'
 import { Card } from '../ui'
@@ -40,7 +40,7 @@ export function OverdueCard({ today, cardId, onSortOne }: { today: string; cardI
 
   if (rows.length === 0) {
     return (
-      <Card title="Old tasks" hideInfo>
+      <Card icon={ClockCounterClockwise} title="Old tasks" hideInfo>
         <div id={cardId} tabIndex={-1} className="outline-none">
           <p className="text-body text-fg-2">Nothing overdue. Tasks you leave open on a past day appear here.</p>
         </div>

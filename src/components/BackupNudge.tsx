@@ -1,3 +1,4 @@
+import { Download } from '@/components/icons'
 import { useState } from 'react'
 import { useJournal } from '../store'
 import { todayISO } from '../lib/date'
@@ -50,7 +51,7 @@ export function BackupNudge() {
   }
 
   return (
-    <Card band title="Save a copy of your journal" hideInfo className="mt-4 sm:mt-5">
+    <Card icon={Download} band title="Save a copy of your journal" hideInfo className="mt-4 sm:mt-5">
       <ul className="list-disc space-y-1 pl-5 text-body text-fg-1">
         <li>{records.toLocaleString()} records live only in this browser.</li>
         <li>Clearing site data or losing this device loses them.</li>

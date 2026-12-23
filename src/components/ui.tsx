@@ -138,6 +138,7 @@ export function Card({
   help,
   hideInfo: hideInfoProp = false,
   band = false,
+  icon,
 }: {
   title?: ReactNode
   subtitle?: ReactNode
@@ -163,6 +164,9 @@ export function Card({
   hideInfo?: boolean
   /** Render as a Modernist band — flat, ruled, flush-left. See `CARD.band`. */
   band?: boolean
+  /** An icon in a 36px soft square in the section color, before the title
+   *  (sub-screen review, "Icons": every card title gets one). Opt-in. */
+  icon?: IconGlyph
 }) {
   // Under `FlatCards` (a phone page's cards) nothing opens in place: the body
   // is always drawn, and the subtitle is a line rather than an ⓘ popover.
@@ -290,6 +294,11 @@ export function Card({
                   attention; bands are sections of one page, and a page with six
                   22px headings has no hierarchy left for the statement at the
                   top of it. */}
+              {title && icon && (
+                <span aria-hidden className="mr-1.5 grid size-9 shrink-0 place-items-center rounded-control bg-sec-soft text-sec-text">
+                  <AppIcon as={icon} size="lg" />
+                </span>
+              )}
               {title && <h2 className={cn('min-w-0 text-heading leading-tight font-medium text-balance text-fg-1', !band && 'sm:text-title')}>{title}</h2>}
               {title && info && (
                 <Popover>

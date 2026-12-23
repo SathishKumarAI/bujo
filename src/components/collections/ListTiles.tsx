@@ -1,3 +1,4 @@
+import { ListBullets } from '@/components/icons'
 import { useEffect, useRef, useState } from 'react'
 import { Card } from '../ui'
 import { Button } from '../ui/button'
@@ -54,7 +55,7 @@ export function ListTiles({
   const plural = (n: number, one: string, many: string) => (n === 0 ? 'Empty' : `${n} ${n === 1 ? one : many}`)
 
   return (
-    <Card title="Your lists" hideInfo>
+    <Card icon={ListBullets} title="Your lists" hideInfo>
       {creating && (
         <form
           className="mb-4 flex flex-wrap items-end gap-3"

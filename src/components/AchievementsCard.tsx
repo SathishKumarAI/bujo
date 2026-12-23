@@ -1,9 +1,18 @@
-import { Lock } from '@/components/icons'
+import { Barbell, BookOpen, CalendarCheck, Camera, CheckCircle, Flame, Hourglass, type Icon as IconGlyph, Lock, Medal, NotePencil, Shield, Smiley, Timer, Trophy } from '@/components/icons'
 import { Icon } from '@/components/Icon'
 import { useJournal } from '../store'
 import { Card } from './ui'
 import { cat } from '../lib/colors'
 import { ACHIEVEMENTS, earnedAchievements } from '../lib/achievements'
+
+// One icon per achievement, in place of the emoji each used to carry (sub-screen
+// review: no emoji in the interface). Keyed by id; a new achievement needs a row.
+const ICON: Record<string, IconGlyph> = {
+  'first-entry': NotePencil, 'entries-100': BookOpen, 'streak-7': Flame, 'streak-30': CalendarCheck,
+  'habits-5': CheckCircle, 'mood-30': Smiley, 'first-workout': Barbell, 'workouts-50': Trophy,
+  'home-10': Timer, 'first-pr': Medal, 'first-fast': Hourglass, 'fast-16': Timer,
+  'photos-2': Camera, 'clean-7': Shield,
+}
 
 /**
  * Achievement badges (HarambeFit-inspired). Earned badges light up in their
@@ -20,7 +29,7 @@ export function AchievementsCard({ className }: { className?: string } = {}) {
   const { data } = useJournal()
   const earned = new Set(earnedAchievements(data).map((a) => a.id))
   return (
-    <Card band className={className} title="Achievements" subtitle={`${earned.size} of ${ACHIEVEMENTS.length} unlocked`}>
+    <Card icon={Trophy} band className={className} title="Achievements" subtitle={`${earned.size} of ${ACHIEVEMENTS.length} unlocked`}>
       {/* Two columns, never three. At three the tile is ~120px inside this
           card's column, and `truncate` turned every badge into "First w…",
           "Centur…", "Unbro…" — a wall of ellipses that names none of them.
@@ -51,7 +60,7 @@ export function AchievementsCard({ className }: { className?: string } = {}) {
                 className="grid h-8 w-8 shrink-0 place-items-center rounded-control text-heading"
                 style={{ background: got ? cat(a.color) + '22' : cat('surface0') }}
               >
-                {got ? a.emoji : <Icon as={Lock} size="sm" className="text-fg-2" />}
+                {got ? <Icon as={ICON[a.id] ?? Trophy} size="md" /> : <Icon as={Lock} size="sm" className="text-fg-2" />}
               </span>
               <div className="min-w-0">
                 <p className="text-body leading-snug font-medium" style={{ color: got ? cat('text') : cat('subtext0') }}>{a.label}</p>

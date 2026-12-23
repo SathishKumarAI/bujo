@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { CaretLeft, CaretRight, ShieldWarning } from '@/components/icons'
+import { CalendarBlank, CaretLeft, CaretRight, ShieldWarning } from '@/components/icons'
 import { Icon } from '@/components/Icon'
 import { useJournal } from '../store'
 import { addDays, dayDiff, monthDays, prettyDay, prettyMonth, todayISO, ymOf } from '../lib/date'
@@ -448,7 +448,7 @@ export function Cycle() {
     ),
 
     length: (
-      <Card band enlargeable title="Cycle length" subtitle={`Your last ${finished.length} finished ${finished.length === 1 ? "cycle" : "cycles"}, against the 21–35 day normal range`} hideInfo>
+      <Card icon={CalendarBlank} band enlargeable title="Cycle length" subtitle={`Your last ${finished.length} finished ${finished.length === 1 ? "cycle" : "cycles"}, against the 21–35 day normal range`} hideInfo>
         <CycleHistoryChart history={history} average={length} />
       </Card>
     ),

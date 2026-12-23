@@ -1,4 +1,4 @@
-import { Note, Prohibit } from '@/components/icons'
+import { CheckCircle, Note, Prohibit } from '@/components/icons'
 import { Icon } from '@/components/Icon'
 import { useState } from 'react'
 import { useJournal } from '../store'
@@ -140,7 +140,7 @@ export function TodayHabits({
   //    carries its own bottom rule instead, and the grid's last row drops it.
   if (variant === 'checklist') {
     return (
-      <Card band title="Close out your habits" hideInfo>
+      <Card icon={CheckCircle} band title="Close out your habits" hideInfo>
         <ul className="grid grid-cols-[minmax(0,1fr)] sm:grid-cols-2 sm:gap-x-6">
           {habits.map((h) => {
             const on = log.includes(h.id)

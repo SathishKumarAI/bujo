@@ -1,3 +1,4 @@
+import { Barbell } from '@/components/icons'
 import { Card } from '../ui'
 import { HOME_ROUTINES } from '../../lib/homeProgramming'
 
@@ -21,7 +22,7 @@ export function RoutineTiles({ value, onPick, onBrowse, count }: {
   count: number
 }) {
   return (
-    <Card hideInfo title="Choose a routine" right={<span className="text-body text-fg-2">You can edit every exercise</span>}>
+    <Card icon={Barbell} hideInfo title="Choose a routine" right={<span className="text-body text-fg-2">You can edit every exercise</span>}>
       <ul className="grid grid-cols-[repeat(auto-fit,minmax(8.5rem,1fr))] gap-3">
         {HOME_ROUTINES.map((r) => {
           const on = r.id === value

@@ -1,3 +1,4 @@
+import { CalendarBlank } from '@/components/icons'
 import { useRef, useState } from 'react'
 import { useJournal } from '../store'
 import { Card } from '../components/ui'
@@ -129,7 +130,7 @@ export function Plan() {
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
         <OverdueCard today={today} />
         <div className="grid gap-5">
-          <Card title="Coming up" hideInfo>
+          <Card icon={CalendarBlank} title="Coming up" hideInfo>
             {ahead.length === 0 ? (
               <p className="text-body text-fg-2">Nothing dated ahead. Add a task to a day above.</p>
             ) : (

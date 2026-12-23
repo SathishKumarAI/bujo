@@ -1,5 +1,5 @@
 import { usePlain } from '../ui/flatCards'
-import { Barbell, BookOpen, Cake, FileText, Flame, Image, Smiley } from '@/components/icons'
+import { Barbell, BookOpen, Cake, FileText, Flame, Image, Smiley, Trophy } from '@/components/icons'
 import type { Icon as IconGlyph } from '@/components/icons'
 import { Icon as AppIcon } from '@/components/Icon'
 import { useJournal } from '../../store'
@@ -86,7 +86,7 @@ export function LifetimeCards() {
       </MasonryGrid>
 
       {records.length > 0 && (
-        <Card band title="Personal records" subtitle="Your bests so far">
+        <Card icon={Trophy} band title="Personal records" subtitle="Your bests so far">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {records.map((r) => (
               <div key={r.label} className="rounded-card bg-ink-2 p-3">

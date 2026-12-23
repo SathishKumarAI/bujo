@@ -1,3 +1,4 @@
+import { BookOpen } from '@/components/icons'
 import { useState } from 'react'
 import { Card } from '../ui'
 import { Button } from '../ui/button'
@@ -17,7 +18,7 @@ import type { Book } from '../../lib/types'
  */
 export function NowReading({ book, onUpdatePage }: { book: Book | undefined; onUpdatePage: (id: string, page: number) => void }) {
   return (
-    <Card title="Now reading" hideInfo>
+    <Card icon={BookOpen} title="Now reading" hideInfo>
       {book ? (
         // Keyed on the book and its stored page, so the draft resets when
         // either changes elsewhere.

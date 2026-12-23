@@ -303,7 +303,7 @@ export function reminderMessage(
   }
   if (risk) {
     return {
-      title: `🔥 ${risk.streak}-day ${risk.name} streak at risk`,
+      title: `${risk.streak}-day ${risk.name} streak at risk`,
       body: `Log ${risk.name} today to keep your ${risk.streak}-day streak alive.`,
     }
   }
@@ -316,7 +316,7 @@ export function reminderMessage(
     const done = (data.challengeLog?.[c.id]?.[today] ?? []).length
     if (done >= c.rules.length) continue
     return {
-      title: `💪 ${c.name}: Day ${day}`,
+      title: `${c.name}: Day ${day}`,
       body: `${c.rules.length - done} of ${c.rules.length} rules left today — don't break the chain.`,
     }
   }

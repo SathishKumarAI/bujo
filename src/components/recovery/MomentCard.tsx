@@ -1,3 +1,4 @@
+import { PencilSimple } from '@/components/icons'
 import { useState } from 'react'
 import { Card, Input } from '../ui'
 import { Button } from '../ui/button'
@@ -62,7 +63,7 @@ export function MomentCard() {
   ]
 
   return (
-    <Card hideInfo title="Log a moment" right={<span className="text-body text-fg-2">Now</span>}>
+    <Card icon={PencilSimple} hideInfo title="Log a moment" right={<span className="text-body text-fg-2">Now</span>}>
       <div role="radiogroup" aria-label="How did it go?" className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {tiles.map((t) => {
           const on = outcome === t.id

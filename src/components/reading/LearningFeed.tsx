@@ -1,3 +1,4 @@
+import { Lightbulb } from '@/components/icons'
 import { useState } from 'react'
 import { Card } from '../ui'
 import { allLearnings } from '../../lib/reading'
@@ -17,7 +18,7 @@ export function LearningFeed({ books }: { books: Book[] }) {
   if (total === 0) return null
 
   return (
-    <Card title="Learnings" right={<span className="text-label text-fg-2">{total} across your books</span>} hideInfo>
+    <Card icon={Lightbulb} title="Learnings" right={<span className="text-label text-fg-2">{total} across your books</span>} hideInfo>
       <label className="block text-label text-fg-2">
         Search learnings
         <input

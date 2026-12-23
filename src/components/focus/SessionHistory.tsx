@@ -1,3 +1,5 @@
+import { Check } from '@/components/icons'
+import { Icon } from '@/components/Icon'
 import { useContext, useState } from 'react'
 import { FlatCards } from '../ui/flatCards'
 import { Sheet } from '../ui/sheet'
@@ -129,7 +131,7 @@ function SessionRow({ s, onSave, onDelete }: { s: DevSession; onSave: (patch: Pa
       </label>
       <div className="flex gap-3">
         <Button variant="secondary" size="lg" onClick={save} className="flex-1">
-          Save changes
+          <Icon as={Check} size="md" /> Save changes
         </Button>
         <Button variant="ghost" size="lg" onClick={() => setEditing(false)} className="flex-1">
           Cancel

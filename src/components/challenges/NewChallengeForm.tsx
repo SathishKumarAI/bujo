@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { CaretDown } from '@/components/icons'
+import { CaretDown, PlayCircle } from '@/components/icons'
 import { Icon } from '@/components/Icon'
 import { Input, Segmented } from '../ui'
 import { Button } from '../ui/button'
@@ -78,7 +78,7 @@ export function NewChallengeForm({ onCreate }: { onCreate: (c: Omit<Challenge, '
         <span>Strict · missing a day resets to day 1 (the 75 Hard rule)</span>
         <Switch checked={strict} onCheckedChange={setStrict} />
       </label>
-      <Button variant="primary" size="lg" onClick={submit} className="w-full">Start challenge</Button>
+      <Button variant="primary" size="lg" onClick={submit} className="w-full"><Icon as={PlayCircle} size="md" /> Start challenge</Button>
     </div>
   )
 }

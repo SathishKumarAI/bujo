@@ -1,3 +1,4 @@
+import { Smiley } from '@/components/icons'
 import { useEffect, useState } from 'react'
 import { useJournal } from '../../store'
 import { Card, Input } from '../../components/ui'
@@ -67,7 +68,7 @@ export function CheckInCard({ date }: { date: string }) {
 
   return (
     <div id="today-checkin">
-      <Card title="How are you?" hideInfo>
+      <Card icon={Smiley} title="How are you?" hideInfo>
         <div className="flex flex-col gap-5">
           {SCALES.map(({ key, label, low, high }) => {
             const v = valueOf(key)

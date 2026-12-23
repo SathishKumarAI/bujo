@@ -1,3 +1,5 @@
+import { Lightbulb, PencilSimple } from '@/components/icons'
+import { Icon } from '@/components/Icon'
 import { useJournal } from '../store'
 import { Card } from '../components/ui'
 import { SectionRail } from '../components/page'
@@ -262,7 +264,7 @@ export function Focus() {
         status={`${formatMinutes(weekMin)} this week. A finished block logs itself.`}
         action={
           <Button variant="secondary" size="lg" aria-expanded={logging} onClick={() => setLogging((v) => !v)}>
-            Log a past session
+            <Icon as={PencilSimple} size="md" /> Log a past session
           </Button>
         }
       />
@@ -291,7 +293,7 @@ export function Focus() {
           </Card>
 
           <div className="flex min-w-0 flex-col gap-5">
-            <Card title="What works for you" right={<span className="text-label text-fg-2">{sessions.length} {sessions.length === 1 ? 'session' : 'sessions'}</span>} hideInfo>
+            <Card icon={Lightbulb} title="What works for you" right={<span className="text-label text-fg-2">{sessions.length} {sessions.length === 1 ? 'session' : 'sessions'}</span>} hideInfo>
               {/* The three strongest findings, each with its numbers; the
                   whole list is "What the log says" in the section below. */}
               <FindingsList findings={findings.filter((f) => /\d/.test(f.text)).slice(0, 3)} />

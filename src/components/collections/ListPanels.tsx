@@ -1,3 +1,4 @@
+import { CalendarBlank, Image } from '@/components/icons'
 import { useState, type ReactNode } from 'react'
 import { Card } from '../ui'
 import { Button } from '../ui/button'
@@ -131,7 +132,7 @@ export function TagPanel({ tag, entries, onClose }: { tag: string; entries: Entr
 /** "Coming up": tasks and events dated after today, by date. Was "Future log". */
 export function ComingUp({ future, onAddPerson }: { future: Entry[]; onAddPerson: () => void }) {
   return (
-    <Card title="Coming up" hideInfo>
+    <Card icon={CalendarBlank} title="Coming up" hideInfo>
       {future.length === 0 ? (
         <p className="text-body text-fg-2">Tasks and events dated after today show here.</p>
       ) : (
@@ -155,7 +156,7 @@ export function ComingUp({ future, onAddPerson }: { future: Entry[]; onAddPerson
 export function Memories({ memories }: { memories: Entry[] }) {
   if (memories.length === 0) return null
   return (
-    <Card title="Memories" hideInfo>
+    <Card icon={Image} title="Memories" hideInfo>
       {entryList(memories)}
     </Card>
   )

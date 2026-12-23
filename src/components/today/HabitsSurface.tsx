@@ -15,7 +15,7 @@
  * rendered markup — `views/Pullups.tsx` retyped a data module inline and lost
  * eleven workout formats with every gate green.
  */
-import { Clock, FadersHorizontal, GridFour, PersonSimpleRun, Plus, RadioButton, SquaresFour } from '@/components/icons'
+import { CheckCircle, Clock, FadersHorizontal, GridFour, PersonSimpleRun, Plus, RadioButton, SquaresFour } from '@/components/icons'
 import { Icon } from '@/components/Icon'
 import { Suspense, lazy, useState } from 'react'
 import { useJournal } from '../../store'
@@ -250,6 +250,7 @@ export function HabitsSurface({ slot }: { slot: 'capture' | 'review' }) {
         // taps (COD-500) with no box of its own, so the layout is untouched.
         <div id="today-habits" className="contents">
         <Card
+          icon={CheckCircle}
           hideInfo
           title="Habits"
           right={dueToday ? <span className="text-body tabular-nums text-fg-2">{todayDone} of {dueToday} done</span> : undefined}

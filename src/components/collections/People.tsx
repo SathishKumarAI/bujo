@@ -1,4 +1,4 @@
-import { ArrowSquareOut } from '@/components/icons'
+import { ArrowSquareOut, Cake } from '@/components/icons'
 import { Icon } from '@/components/Icon'
 import { useState } from 'react'
 import { useJournal } from '../../store'
@@ -205,7 +205,7 @@ export function People() {
                     <div className="min-w-0 flex-1 text-body">
                       <p className="truncate text-fg-1">
                         {f.name}
-                        {d != null && <span className="ml-2 text-fg-2">🎂 {d === 0 ? 'today' : `${d}d`}</span>}
+                        {d != null && <span className="ml-2 inline-flex items-center gap-1 text-fg-2"><Icon as={Cake} size="sm" /> {d === 0 ? 'today' : `${d}d`}</span>}
                       </p>
                       {f.notes && <p className="text-pretty text-fg-2">{f.notes}</p>}
                       {f.bio && <p className="truncate text-fg-2">{f.bio}</p>}
