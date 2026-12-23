@@ -145,7 +145,7 @@ export function DayEditor({ date, entry, unit, cycleDay, onTemp, onToggleFlag, o
           a run of them is what tells the calendar the period ended. */}
       {phone ? (
         <div className="mt-3 flex items-center gap-3">
-          <span className="w-16 shrink-0 text-body font-medium text-fg-1">Bleeding</span>
+          <span className="w-20 shrink-0 text-body font-medium text-fg-1">Bleeding</span>
           <Seg label="Bleeding today" className="seg-on-card min-w-0 flex-1" value={bleed}
             onChange={(b) => answer(b ?? (bleed as Bleed))} allowNone
             options={BLEED.map((b) => ({ value: b, label: BLEED_LABEL[b] }))} />
@@ -157,7 +157,7 @@ export function DayEditor({ date, entry, unit, cycleDay, onTemp, onToggleFlag, o
       )}
       {bleed === 'period' && (phone ? (
         <div className="mt-3 flex items-center gap-3">
-          <span className="w-16 shrink-0 text-body font-medium text-fg-1">Flow</span>
+          <span className="w-20 shrink-0 text-body font-medium text-fg-1">Flow</span>
           <Seg label="Flow" className="seg-on-card min-w-0 flex-1" value={entry?.flow ?? null} allowNone
             onChange={(v) => onPatch({ flow: v ?? undefined })}
             options={FLOW.options.map((o) => ({ value: o.value as Flow, label: o.label }))} />
@@ -213,7 +213,7 @@ export function DayEditor({ date, entry, unit, cycleDay, onTemp, onToggleFlag, o
            lines under the track. Outlined, as the flags above are — the card
            is `ink-2`, the same colour as a bare track. */
         <div className="mt-3 flex items-center gap-3">
-          <span className="w-16 shrink-0 text-body font-medium text-fg-1">Drive</span>
+          <span className="w-20 shrink-0 text-body font-medium text-fg-1">Drive</span>
           <Seg label="Drive, 1 none to 5 high" className="seg-on-card min-w-0 flex-1"
             value={entry?.drive ?? null} onChange={(n) => onDrive(n ?? undefined)}
             options={DRIVE_SCALE.map((n) => ({ value: n, label: String(n), name: `${n} ${DRIVE_WORDS[n - 1]}` }))} allowNone />

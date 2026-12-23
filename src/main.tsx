@@ -1,6 +1,10 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
+// Day ink last, so it wins over the Cadence theme it restyles (docs/CADENCE-PROMPT.md).
+import './styles/cadence-day-ink.css'
+import { inkDay } from './lib/dayInk.ts'
+import { todayISO } from './lib/date.ts'
 import App from './App.tsx'
 import { JournalProvider } from './store.tsx'
 import { ErrorBoundary } from './components/ErrorBoundary.tsx'
@@ -9,6 +13,9 @@ import { canonicalizeDeepLink } from './lib/deepLink.ts'
 import { shouldReloadForUpdate, RELOAD_FLAG } from './lib/swUpdate.ts'
 import { initAuth } from './lib/supabase.ts'
 import { captureReturn } from './lib/import/healthReturn.ts'
+
+// Before the first paint, so the page never shows the wrong day's ink. AppShell keeps it current.
+document.documentElement.dataset.day = inkDay(todayISO())
 
 // First of all: a health provider's OAuth return (`?health=oura&code=…`)
 // leaves the address bar before the deep-link rewrite, Supabase's
