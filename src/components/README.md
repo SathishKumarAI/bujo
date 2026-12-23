@@ -44,8 +44,9 @@ their own README.
 | The calm weekly review, three steps | `WeeklyReview.tsx` |
 | Habit layouts: activity rows, tile cards, the radial month | `ActivityLayout.tsx`, `GridCardsLayout.tsx`, `RadialTracker.tsx` |
 | The GitHub-style grid and its legend | `Heatmap.tsx` |
-| Check-in times by hour | `CheckinTimesCard.tsx` |
-| Achievement badges | `AchievementsCard.tsx` |
+| Check-in times by hour | `insights/HabitsCards.tsx` |
+| Achievement badges: next to earn, then earned | `AchievementsCard.tsx` (goals in `../lib/achievements.ts`) |
+| Insights Habits and Records: which cards, what each says | `insights/habitsTab.tsx`, `insights/recordsTab.tsx` (cards with state in `HabitsCards.tsx`, `RecordsCards.tsx`; tiles in `GlanceTiles.tsx`) |
 | Streak milestone celebration | `MilestoneToast.tsx` |
 | Every tag with its count, rename and merge | `TagManager.tsx` |
 | **Training** | |

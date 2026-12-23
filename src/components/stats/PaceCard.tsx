@@ -1,81 +1,58 @@
-import { useContext } from 'react'
-import { FlatCards } from '../ui/flatCards'
+import { Clock } from '@/components/icons'
 import { useJournal } from '../../store'
 import { Card } from '../ui'
-import { cat } from '../../lib/colors'
-import { prettyMonth } from '../../lib/date'
+import { MONTHS } from '../../lib/date'
 import { pace, type Span } from '../../lib/pace'
 
 /**
  * Time left · how much of the month and the year is still yours, and whether
  * the days you have spent were logged.
  *
- * The rest of Stats reads the journal backwards — what you did. This one reads
- * it forwards: the only figure on the page you can still change is the number
- * of days that have not happened yet. It renders **open**, beside the other
- * lifetime cards, because a fold would hide the one thing here that expires.
+ * The rest of Insights reads the journal backwards: what you did. This one
+ * reads it forwards: the only figure on the page you can still change is the
+ * number of days that have not happened yet.
+ *
+ * Sub-screen review (Records): one bar colour for both rows and one plain
+ * sentence under each. "10 of 365 days left" beside "90 of the 356 days so far
+ * logged" read as a mistake, so the two facts are said apart: "10 days left",
+ * then "Logged on 90 of 356 days so far."
  *
  * All arithmetic lives in `lib/pace.ts`; this file only decides what it looks
  * like.
  */
 export function PaceCard() {
-  const flat = useContext(FlatCards)
   const { data } = useJournal()
   const p = pace(data)
 
   return (
-    <Card band title="Time left" subtitle="What is still on the board, and the pace you are keeping">
-      <div className="space-y-4">
-        <SpanRow label={prettyMonth(p.month.ym)} span={p.month} fill="teal" />
-        <SpanRow label={String(p.year.year)} span={p.year} fill="sec" />
+    <Card icon={Clock} band hideInfo title="Time left">
+      <div className="space-y-5">
+        <SpanRow label={MONTHS[Number(p.month.ym.slice(5)) - 1]} span={p.month} />
+        <SpanRow label={String(p.year.year)} span={p.year} />
       </div>
-      <p className="mt-4 border-t border-line pt-3 text-label text-fg-2">
-        Week <span className="tabular-nums text-fg-1">{p.week.index}</span> of {p.week.total}{flat ? ', ' : ' · '}
-        <span className="tabular-nums text-fg-1">{p.week.left}</span> week{p.week.left === 1 ? '' : 's'} left this year.
-      </p>
     </Card>
   )
 }
 
-/**
- * One period as a stacked proportion bar: logged · spent-but-empty · still left.
- *
- * Three segments rather than a plain progress bar, because "60% of the month is
- * gone" and "you logged 7 of those days" are different facts and the gap
- * between them is the whole point. The segments are proportions of the period,
- * not a timeline — logged days are not contiguous — so the caption carries the
- * numbers and the bar only carries the shape.
- */
-function SpanRow({ label, span, fill }: { label: string; span: Span; fill: string }) {
-  const flat = useContext(FlatCards)
-  const pct = (n: number) => `${(n / span.total) * 100}%`
-  const spent = span.past + 1 // today is under way
-  const missed = Math.max(0, Math.min(spent, span.total) - span.logged)
+/** One period: the share of it already gone as one bar, and the logging in words. */
+function SpanRow({ label, span }: { label: string; span: Span }) {
+  const spent = Math.min(span.past + 1, span.total) // today is under way
+  const logged = span.logged >= spent
+    ? `Logged on all ${spent} ${spent === 1 ? 'day' : 'days'} so far.`
+    : `Logged on ${span.logged} of ${spent} ${spent === 1 ? 'day' : 'days'} so far.`
 
   return (
     <div>
-      <div className="flex items-baseline justify-between gap-2">
-        <span className="text-body text-fg-1">{label}</span>
-        <span className="text-body tabular-nums text-fg-1">
-          <strong>{span.left}</strong> <span className="text-fg-2">of {span.total} days left</span>
-        </span>
+      <div className="flex items-baseline justify-between gap-2 text-body">
+        <span className="font-medium text-fg-1">{label}</span>
+        <span className="text-fg-2"><strong className="num text-fg-1">{span.left}</strong> {span.left === 1 ? 'day left' : 'days left'}</span>
       </div>
-
-      <div
-        className="mt-2 flex h-2 w-full overflow-hidden rounded-pill bg-ink-2"
-        role="img"
-        aria-label={`${label}: ${span.left} of ${span.total} days left, ${span.logged} of the ${spent} days so far logged`}
-      >
-        <div className="h-full" style={{ width: pct(span.logged), background: cat(fill) }} />
-        <div className="h-full" style={{ width: pct(missed), background: cat('surface2') }} />
+      <div className="mt-2 h-2 w-full overflow-hidden rounded-pill bg-ink-2" aria-hidden="true">
+        <div className="h-full rounded-pill bg-sec-fill" style={{ width: `${(spent / span.total) * 100}%` }} />
       </div>
-
       <p className="mt-2 text-label text-fg-2">
-        <span className="tabular-nums">{span.logged}</span> of the{' '}
-        <span className="tabular-nums">{spent}</span> day{spent === 1 ? '' : 's'} so far logged
-        {span.projected != null && (
-          <>{flat ? ', on pace for ' : ' · on pace for '}<span className="tabular-nums text-fg-1">{span.projected}</span> of {span.total}</>
-        )}
+        {logged}
+        {span.projected != null && span.logged < spent && <> On pace for <span className="num">{span.projected}</span> of {span.total}.</>}
       </p>
     </div>
   )

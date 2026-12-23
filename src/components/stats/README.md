@@ -7,12 +7,12 @@ ceiling, and each of these is one self-contained subject.
 | Change | File |
 |---|---|
 | Weekday mood chart, weekday/weekend split, mood stability | `MoodAnalytics.tsx` |
-| Habit mood impact, consistency score, month-over-month | `HabitAnalytics.tsx` |
-| Year in review, month index, personal records | `LifetimeCards.tsx` |
-| Days left in the month/year, week of year, pace | `PaceCard.tsx` (maths in `../../lib/pace.ts`) |
+| Days left in the month and the year, logged so far, pace | `PaceCard.tsx` (maths in `../../lib/pace.ts`) |
+| Habit mood, consistency, streaks (were `HabitAnalytics.tsx`) | `../insights/habitsTab.tsx` |
+| Year so far, month index, personal records (were `LifetimeCards.tsx`) | `../insights/recordsTab.tsx` |
 | Which fold each sits in | `../../views/Stats.tsx` |
 
-The first three arrived from Insights under BUJO-281 — see
+These arrived from Insights under BUJO-281; see
 `docs/redesign/17-insights-ia.md` for why. Rules that keep them honest:
 
 - **`PaceCard` is the exception to "returns null when empty"** — it is a
@@ -21,9 +21,9 @@ The first three arrived from Insights under BUJO-281 — see
 - **Each reads `useJournal()` itself** and returns `null` when it has no data,
   so the fold hosting it degrades to whatever else is in there rather than
   rendering an empty frame.
-- **They do not add folds.** `MoodAnalytics` and `HabitAnalytics` render inside
-  Stats' existing sections; `LifetimeCards` and `PaceCard` render open. Stats had six folds
-  before this move and has six after — that was the point of the move.
-- The deep-dives in `HabitAnalytics` are anchored to the top of the streak
-  leaderboard, and print that habit's name in every subtitle. Without the name
-  they read as an app-wide figure, which they are not.
+- **They do not add folds.** `MoodAnalytics` renders inside an existing
+  section and `PaceCard` renders open.
+- The habit deep-dives that were anchored to the top of the streak board
+  (`HabitAnalytics`) went in the Habits review (2026-12-22): on a journal
+  whose top habit was Coffee they scored a habit you limit. Habits now has one
+  consistency score for all habits together (`lib/insightsHabits.ts`).

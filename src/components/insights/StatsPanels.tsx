@@ -10,20 +10,13 @@ import {
 import { useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useJournal } from '../../store'
-import { SPAN_2 } from '../shell/CardGrid'
 import { Card, Empty } from '../ui'
 import { Seg } from '../ui/seg'
 import { Button } from '../ui/button'
-import { Heatmap } from '../Heatmap'
-import { AchievementsCard } from '../AchievementsCard'
-import { CheckinTimesCard } from '../CheckinTimesCard'
 import { MoodAnalytics } from '../stats/MoodAnalytics'
-import { HabitAnalytics } from '../stats/HabitAnalytics'
-import { LifetimeCards } from '../stats/LifetimeCards'
-import { PaceCard } from '../stats/PaceCard'
 import { cat, onAccent, onRaised, rechartsTooltip } from '../../lib/colors'
 import {
-  buildHeatmap, moodByDay, sleepMoodScatter, taskBreakdown,
+  moodByDay, sleepMoodScatter, taskBreakdown,
   weeklyRadar, weeklyWorkoutMinutes,
 } from '../../lib/viz'
 import { monthDays, prettyMonth, todayISO, ymOf, fromISODay, WEEKDAYS, MONTHS } from '../../lib/date'
@@ -77,12 +70,10 @@ export function useStatsCards(): StatsCards {
   // "Mood calendar buttons, Merge, Plan, Month"), linked from the card.
   const ym = ymOf(todayISO())
   const nav = useNav()
-  const [heatWeeks, setHeatWeeks] = useState(26)
   // Merged mood view: one card toggles between the month calendar and the
   // year-in-pixels grid (same daily-mood tint, two zoom levels).
   const [moodView, setMoodView] = useState<'calendar' | 'pixels'>('calendar')
 
-  const heat = buildHeatmap(data, heatWeeks)
   const radar = weeklyRadar(data)
   const scatter = sleepMoodScatter(data)
   const workout = weeklyWorkoutMinutes(data)
@@ -219,11 +210,6 @@ export function useStatsCards(): StatsCards {
 
 
   const cards: StatsCards['cards'] = {
-    activity: (<Card band className={heatWeeks === 52 ? SPAN_2 : undefined} title="Activity" subtitle="Every day you showed up" enlargeable right={<Seg label="Activity range" value={heatWeeks} onChange={(v) => { if (v != null) setHeatWeeks(v) }} options={[{ value: 13, label: '3 months' }, { value: 26, label: '6 months' }, { value: 52, label: '1 year' }]} />}>
-  <Heatmap cols={heat} />
-</Card>),
-    pace: <PaceCard />,
-    lifetime: <LifetimeCards />,
     weekradar: (<Card band title="This week at a glance" subtitle="7-day averages, 0–10" enlargeable>
   <div className="h-64" role="img" aria-label="Radar chart of this week's 7-day averages across mood, stress, sleep and habits, each on a 0 to 10 scale">
     <ResponsiveContainer width="100%" height="100%">
@@ -396,9 +382,6 @@ export function useStatsCards(): StatsCards {
     </div>
   )}
 </Card>),
-    checkin: <CheckinTimesCard />,
-    habitanalytics: <HabitAnalytics />,
-    achievements: <AchievementsCard className={SPAN_2} />,
   }
 
   /* Click-to-enlarge modal · portalled to <body> so it centres on the
