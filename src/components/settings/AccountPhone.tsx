@@ -1,5 +1,8 @@
 import { useJournal } from '../../store'
-import { Cells, ToggleCell } from '../ui/cells'
+import { Cell, Cells, ToggleCell } from '../ui/cells'
+import { dailyReminderToICS } from '../../lib/ics'
+import { todayISO } from '../../lib/date'
+import { download } from './download'
 import { Seg } from '../ui/seg'
 import type { Gender } from '../../lib/types'
 
@@ -43,13 +46,21 @@ export function AboutYouCells({ setGender }: { setGender: (g: Gender) => void })
           onChange={(v) => setSettings({ discreetRecovery: v })}
         />
       )}
-      <ToggleCell title="Daily journal reminder" on={s.reminderEnabled} onChange={(v) => setSettings({ reminderEnabled: v })} />
-      {s.reminderEnabled && (
-        <label className="cell">
-          <span className="flex-1 text-body text-fg-1">Remind me at</span>
-          <input type="time" className="cell-select" value={s.reminderTime} onChange={(e) => setSettings({ reminderTime: e.target.value })} />
-        </label>
-      )}
+      {/* The banner checks the clock from inside the page (`ReminderBanner`),
+          so it says so; the calendar row is the reminder that arrives with
+          Cadence closed. The time feeds both, so it shows with the switch off. */}
+      <ToggleCell title="Daily journal reminder" subtitle="Works while Cadence is open" on={s.reminderEnabled} onChange={(v) => setSettings({ reminderEnabled: v })} />
+      <label className="cell">
+        <span className="flex-1 text-body text-fg-1">Remind me at</span>
+        <input type="time" className="cell-select" value={s.reminderTime} onChange={(e) => setSettings({ reminderTime: e.target.value })} />
+      </label>
+      <Cell
+        title="Add a daily reminder to my calendar"
+        subtitle={`Every day at ${s.reminderTime || '21:00'}, also when Cadence is closed`}
+        chevron={false}
+        // `finish=1` is not on main yet; link Today until that deep link lands.
+        onPress={() => download('cadence-daily-reminder.ics', dailyReminderToICS(s.reminderTime, todayISO(), new URL('./?view=today', location.href).href), 'text/calendar')}
+      />
     </Cells>
   )
 }

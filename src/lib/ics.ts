@@ -60,7 +60,32 @@ function toIcsDate(iso: string): string | null {
   return m ? `${m[1]}${m[2]}${m[3]}` : null
 }
 
-/** Wrap a built list of VEVENT bodies in a VCALENDAR envelope. */
+/**
+ * Fold one content line at 75 octets (RFC 5545 §3.1): a continuation starts
+ * with CRLF and one space. Counts UTF-8 bytes and never splits a code point.
+ */
+export function foldLine(line: string): string {
+  const enc = new TextEncoder()
+  const out: string[] = []
+  let cur = ''
+  let bytes = 0
+  for (const ch of line) {
+    const n = enc.encode(ch).length
+    // The first line holds 75 octets; a continuation's leading space is one of its 75.
+    if (bytes + n > (out.length === 0 ? 75 : 74)) {
+      out.push(cur)
+      cur = ''
+      bytes = 0
+    }
+    cur += ch
+    bytes += n
+  }
+  out.push(cur)
+  return out.join('\r\n ')
+}
+
+/** Wrap a built list of VEVENT bodies in a VCALENDAR envelope. Every line is
+ *  folded and ends with CRLF, the last one too (RFC 5545 §3.1). */
 function calendar(events: string[]): string {
   return [
     'BEGIN:VCALENDAR',
@@ -69,7 +94,7 @@ function calendar(events: string[]): string {
     'CALSCALE:GREGORIAN',
     ...events,
     'END:VCALENDAR',
-  ].join('\r\n')
+  ].join('\r\n').split('\r\n').map(foldLine).join('\r\n') + '\r\n'
 }
 
 function vevent(uid: string, date: string, summary: string): string | null {
@@ -209,4 +234,47 @@ export function journalToICS(data: JournalData, year = new Date().getFullYear())
     if (v) events.push(v)
   }
   return calendar(events)
+}
+
+/** "2026-12-23T08:05:09.123Z" → "20261223T080509Z" (UTC DATE-TIME, for DTSTAMP). */
+function utcStamp(d: Date): string {
+  return d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')
+}
+
+/**
+ * The daily "Finish the day" reminder as one recurring VEVENT with an alarm
+ * (Task 8). The in-app `ReminderBanner` runs only while Cadence is open; a
+ * calendar app fires this alarm with Cadence closed.
+ *
+ * Times are FLOATING local time (no TZID, no Z): "21:00" means 21:00 wherever
+ * the person is. A TZID needs a matching VTIMEZONE block, and a daily nudge
+ * should follow a traveller rather than stay on a home zone.
+ * The UID is fixed, so importing the file again updates the one event in most
+ * calendar apps instead of adding a second.
+ *
+ * `start` is the first day ("YYYY-MM-DD"), `url` the link the event opens.
+ */
+export function dailyReminderToICS(time: string, start: string, url: string, now = new Date()): string {
+  const dt = toIcsDateTime(start, /^\d{2}:\d{2}$/.test(time) ? time : '21:00')
+  if (!dt) throw new Error(`dailyReminderToICS: bad start day "${start}"`)
+  const title = 'Finish the day in Cadence'
+  return calendar([
+    [
+      'BEGIN:VEVENT',
+      'UID:cadence-finish-the-day@cadence.app',
+      `DTSTAMP:${utcStamp(now)}`,
+      `DTSTART:${dt}`,
+      'DURATION:PT10M',
+      'RRULE:FREQ=DAILY',
+      `SUMMARY:${escText(title)}`,
+      `DESCRIPTION:${escText(`Open Cadence and finish the day: ${url}`)}`,
+      `URL:${url}`,
+      'BEGIN:VALARM',
+      'ACTION:DISPLAY',
+      'TRIGGER;RELATED=START:PT0M',
+      `DESCRIPTION:${escText(title)}`,
+      'END:VALARM',
+      'END:VEVENT',
+    ].join('\r\n'),
+  ])
 }
