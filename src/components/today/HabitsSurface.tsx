@@ -30,7 +30,7 @@ import { TrendsGlance } from '../trackers/TrendsGlance'
 import { SmartInput } from '../SmartInput'
 import { cat, HABIT_COLORS, onAccent, onRaised } from '../../lib/colors'
 import { habitStreak } from '../../lib/stats'
-import { trackerSummary } from '../../lib/habitStats'
+import { CONSISTENCY_LINE, trackerSummary } from '../../lib/habitStats'
 import { rollingAverage } from '../../lib/correlations'
 import { RadialTracker } from '../RadialTracker'
 import { HABIT_CATEGORIES as CATEGORIES, HABIT_CATEGORY_LABEL, type HabitCategory, type HabitType } from '../../lib/types'
@@ -522,7 +522,7 @@ export function HabitsSurface({ slot }: { slot: 'capture' | 'review' }) {
                   {days.map((d) => (
                     <th key={d} className={`p-1 text-center font-normal ${d === today ? 'text-sec-text' : 'text-fg-2'}`}>{Number(d.slice(8))}</th>
                   ))}
-                  <th className="p-1 pr-2 text-fg-2">%</th>
+                  <th className="p-1 pr-2 text-fg-2">%<span className="sr-only"> consistency</span></th>
                 </tr>
               </thead>
               <tbody>
@@ -544,6 +544,7 @@ export function HabitsSurface({ slot }: { slot: 'capture' | 'review' }) {
                 ))}
               </tbody>
             </table>
+            <p className="mt-2 text-label text-fg-2">%: {CONSISTENCY_LINE}.</p>
           </div>
         )}
 

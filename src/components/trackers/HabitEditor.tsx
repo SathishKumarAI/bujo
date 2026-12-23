@@ -9,7 +9,8 @@ import { Stepper } from '../fields/Stepper'
 import { TIME_SLOTS } from '../../lib/timeofday'
 import { slotGlyph } from '../glyphs'
 import { cat, HABIT_COLORS, onAccent, onRaised } from '../../lib/colors'
-import { cleanStreak, habitConsistency, habitDoneOn, habitStreak, habitTarget } from '../../lib/stats'
+import { cleanStreak, habitDoneOn, habitStreak, habitTarget } from '../../lib/stats'
+import { consistency } from '../../lib/habitStats'
 import { longestStreakEver } from '../../lib/streak'
 import { bestWeekday, monthlyHabitCompletion, perfectWeeks, valueSparkline, weeklyHeatRow } from '../../lib/habitStats'
 import { dayIntensity, intensityOpacity } from '../../lib/habitIntensity'
@@ -76,7 +77,7 @@ export function HabitEditor({ habit, onClose }: { habit: Habit; onClose: () => v
           <div className="grid grid-cols-3 gap-2">
             <StatTile label={habit.avoid ? 'days clean' : 'day streak'} value={streak} />
             <StatTile label="best ever" value={bestEver} />
-            <StatTile label="30-day" value={`${habitConsistency(data, habit.id, habit.startedOn, 30)}%`} />
+            <StatTile label="Consistency" value={`${consistency(data, [habit]) ?? 0}%`} />
           </div>
           <p className="text-label text-fg-2">
             Strongest on <span className="text-fg-1">{bestDow}</span>{worstDow && <> · weakest on <span className="text-fg-1">{worstDow}</span></>}. <Momentum data={data} habit={habit} today={today} />

@@ -5,7 +5,7 @@ import { CheckinTimes, Glance, MoodRows, ShowedUp } from './HabitsCards'
 import { onRaised } from '../../lib/colors'
 import { MONTHS, WEEKDAY_NAMES, WEEKDAYS } from '../../lib/date'
 import { monthlyCompletion, weekdayConsistency } from '../../lib/stats'
-import { completionRate30 } from '../../lib/habitStats'
+import { consistency, CONSISTENCY_LINE } from '../../lib/habitStats'
 import { isLimitHabit, moodImpactSplit, streakLeaderboard } from '../../lib/correlations'
 import { habitWord } from '../../lib/insightsHabits'
 import { completionByHour, totalCheckins } from '../../lib/checkin'
@@ -45,8 +45,7 @@ export function habitsCards(data: JournalData, today: string): Record<string, Re
   const hours = completionByHour(data)
 
   const each = does
-    .map((h) => ({ h, r: completionRate30(data, h, today) }))
-    .filter((x) => x.r.scheduled > 0)
+    .flatMap((h) => { const pct = consistency(data, [h], today); return pct == null ? [] : [{ h, r: { pct } }] })
     .sort((a, b) => b.r.pct - a.r.pct)
   const streaks = streakLeaderboard(data, today).slice(0, 8)
   const checks = active.some((h) => (h.type ?? 'check') === 'check')
@@ -54,7 +53,7 @@ export function habitsCards(data: JournalData, today: string): Record<string, Re
   return {
     habitglance: <Glance data={data} today={today} best={best} wd={wd} />,
     consistency: each.length === 0 ? null : (
-      <Card icon={Target} band hideInfo className="h-full" title="Each habit" subtitle="Share of scheduled days done, last 30 days">
+      <Card icon={Target} band hideInfo className="h-full" title="Each habit" subtitle={CONSISTENCY_LINE}>
         <ul className="space-y-3">
           {each.map(({ h, r }) => {
             const word = habitWord(r.pct)

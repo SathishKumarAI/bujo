@@ -3,7 +3,7 @@ import { Card } from '../ui'
 import { GlanceTiles, type GlanceTile } from '../insights/GlanceTiles'
 import { habitWord } from '../../lib/insightsHabits'
 import { MONTHS } from '../../lib/date'
-import type { TrackerSummary } from '../../lib/habitStats'
+import { CONSISTENCY_LINE, type TrackerSummary } from '../../lib/habitStats'
 
 /**
  * TODAY › TRENDS, "At a glance" (sub-screen review, rule 1): the answer before
@@ -21,10 +21,12 @@ export function TrendsGlance({ sum, chartData, ym }: {
   const tiles: GlanceTile[] = []
   if (sum.buildHabits > 0) {
     tiles.push({ key: 'today', icon: CheckCircle, value: `${sum.todayPct}%`, label: 'Habits done today' })
+  }
+  if (sum.avgConsistency != null) {
     const word = habitWord(sum.avgConsistency)
     tiles.push({
       key: 'consistency', icon: Target, value: `${sum.avgConsistency}%`, label: 'Consistency',
-      detail: `${word}, last 30 days`, care: word === 'Low',
+      detail: `${word}. ${CONSISTENCY_LINE}`, care: word === 'Low',
     })
   }
   if (sum.topStreak > 0 && sum.topStreakHabit) {

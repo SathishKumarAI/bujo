@@ -68,8 +68,59 @@ export function habitCellFill(data: JournalData, habit: Habit, day: string): Cel
 }
 
 /**
+ * THE ONE CONSISTENCY FIGURE · every "consistency" on screen reads this.
+ *
+ * Task 10 found 46%, "60 of 100" and 81% on three pages for one journal:
+ * Trends averaged per-habit scores over build habits, Insights averaged
+ * per-day ratios over check habits only, and the month grid counted every
+ * calendar day since the start, scheduled or not, with an avoid habit's slip
+ * counted as done. Now one definition, said in `CONSISTENCY_LINE`:
+ *
+ * - every (habit, scheduled day) pair in the last `window` days, today
+ *   included, is one chance; a skipped day (`habitSkippedOn`, Task 7) is not
+ *   due, so it is no chance at all;
+ * - a chance is kept when `habitKeptOn` says so: done for a habit you build,
+ *   no slip for one you avoid, recorded and under the cap for a limit;
+ * - recent days count more: today weighs `window`, the oldest day 1;
+ * - pass one habit for a habit's figure, a category for a category's, all
+ *   active habits for the journal's.
+ *
+ * `null` when nothing was scheduled, never 0: "no chance yet" is not "kept
+ * none" (the `count ? sum / count : 0` trap in CLAUDE.md).
+ */
+export function consistency(
+  data: JournalData,
+  habits: Habit[],
+  today = todayISO(),
+  window = 30,
+): number | null {
+  let kept = 0
+  let total = 0
+  for (const h of habits) {
+    for (let i = 0; i < window; i++) {
+      const day = addDays(today, -i)
+      if (!isScheduledOn(h, day) || habitSkippedOn(data, h, day)) continue
+      const weight = window - i
+      total += weight
+      if (habitKeptOn(data, h, day)) kept += weight
+    }
+  }
+  return total ? Math.round((kept / total) * 100) : null
+}
+
+/** The one line shown beside every consistency figure. */
+export const CONSISTENCY_LINE = 'Share of scheduled habit days done in the last 30 days, recent days count more'
+
+/** A scheduled day went the way you wanted: done, or for an avoid habit, no slip. */
+export function habitKeptOn(data: JournalData, h: Habit, day: string): boolean {
+  const done = habitDoneOn(data, h, day)
+  return h.avoid && (h.type ?? 'check') !== 'limit' ? !done : done
+}
+
+/**
  * Recency-weighted consistency score 0–100 over the last `window` scheduled days
- * (BUJO #395). Unlike the flat completion rate, recent scheduled days count more
+ * (BUJO #395). Since Task 10 it is `consistency` for one habit, 0 when nothing
+ * was scheduled; the text below is the reasoning that definition kept. Unlike the flat completion rate, recent scheduled days count more
  * than old ones via a linear weight ramp (today's scheduled day weighs `window`,
  * the oldest weighs 1), so a habit you've nailed *lately* scores higher than one
  * you only did well a month ago — it captures momentum, not just an average.
@@ -85,16 +136,7 @@ export function consistencyScore(
   today = todayISO(),
   window = 30,
 ): number {
-  let weightedDone = 0
-  let weightedTotal = 0
-  for (let i = 0; i < window; i++) {
-    const day = addDays(today, -i)
-    if (!isScheduledOn(habit, day) || habitSkippedOn(data, habit, day)) continue
-    const weight = window - i // today = window, oldest in window = 1
-    weightedTotal += weight
-    if (habitDoneOn(data, habit, day)) weightedDone += weight
-  }
-  return weightedTotal ? Math.round((weightedDone / weightedTotal) * 100) : 0
+  return consistency(data, [habit], today, window) ?? 0
 }
 
 export interface WeekdayBreakdown {
@@ -126,7 +168,7 @@ export function bestWeekday(
   const total = Array(7).fill(0) as number[]
   for (let i = 0; i < window; i++) {
     const day = addDays(today, -i)
-    if (!isScheduledOn(habit, day)) continue
+    if (!isScheduledOn(habit, day) || habitSkippedOn(data, habit, day)) continue // a skip is not due
     const dow = fromISODay(day).getDay()
     total[dow] += 1
     if (habitDoneOn(data, habit, day)) done[dow] += 1
@@ -396,8 +438,8 @@ export interface TrackerSummary {
   buildHabits: number
   /** Non-archived avoid (quit) habits being tracked. */
   avoidHabits: number
-  /** Mean 30-day recency-weighted consistency across build habits (0–100). */
-  avgConsistency: number
+  /** `consistency` over every active habit, 0–100; null when nothing was scheduled. */
+  avgConsistency: number | null
   /** Longest current streak among build check habits and which habit holds it. */
   topStreak: number
   topStreakHabit: string | null
@@ -425,8 +467,7 @@ export function trackerSummary(
   const build = active.filter((h) => !h.avoid)
   const avoid = active.filter((h) => h.avoid)
 
-  const scores = build.map((h) => consistencyScore(data, h, today))
-  const avgConsistency = scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : 0
+  const avgConsistency = consistency(data, active, today)
 
   let topStreak = 0
   let topStreakHabit: string | null = null

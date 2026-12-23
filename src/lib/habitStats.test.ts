@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { bestWeekday, completionRate30, consistencyScore, habitCellFill, perfectDayStats, perfectWeeks, weeklyHeatRow, monthlyHabitCompletion, valueSparkline, habitGrade, trackerSummary } from './habitStats'
+import { bestWeekday, completionRate30, consistency, consistencyScore, habitCellFill, perfectDayStats, perfectWeeks, weeklyHeatRow, monthlyHabitCompletion, valueSparkline, habitGrade, trackerSummary } from './habitStats'
 import { isScheduledOn } from './schedule'
 import { emptyJournal } from './storage'
 import type { Habit, JournalData } from './types'
@@ -423,16 +423,18 @@ describe('trackerSummary', () => {
   // tiny inline streak stub so the test doesn't import stats.ts: returns 0.
   const streakOf = () => 0
 
-  it('counts build vs avoid habits and averages consistency', () => {
+  it('counts build vs avoid habits, and consistency is the one all-habits figure', () => {
     const a = habit({ id: 'a', startedOn: '2000-01-01' })
     const b = habit({ id: 'b', startedOn: '2000-01-01' })
     const quit = habit({ id: 'q', avoid: true, startedOn: '2000-01-01' })
-    // a done every day (100), b never done (0) → avg 50.
+    // a done every day, b never, the quit habit never slipped: 2 of 3 kept.
+    // (Before Task 10 this averaged build habits only and read 50.)
     const data = withHabits([a, b, quit], Object.fromEntries(isoDays(TODAY, 30).map((d) => [d, ['a']])))
     const out = trackerSummary(data, streakOf, TODAY)
     expect(out.buildHabits).toBe(2)
     expect(out.avoidHabits).toBe(1)
-    expect(out.avgConsistency).toBe(50)
+    expect(out.avgConsistency).toBe(67)
+    expect(out.avgConsistency).toBe(consistency(data, data.habits, TODAY))
   })
 
   it('reports today completion share of scheduled build habits', () => {
@@ -455,6 +457,6 @@ describe('trackerSummary', () => {
 
   it('returns sane zeros for an empty grid', () => {
     const out = trackerSummary(emptyJournal(), streakOf, TODAY)
-    expect(out).toEqual({ buildHabits: 0, avoidHabits: 0, avgConsistency: 0, topStreak: 0, topStreakHabit: null, todayPct: 0 })
+    expect(out).toEqual({ buildHabits: 0, avoidHabits: 0, avgConsistency: null, topStreak: 0, topStreakHabit: null, todayPct: 0 })
   })
 })

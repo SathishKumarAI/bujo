@@ -1,7 +1,7 @@
 import { SquaresFour } from '@/components/icons'
 import { Card } from '../ui'
 import { onRaised } from '../../lib/colors'
-import { completionRate30 } from '../../lib/habitStats'
+import { consistency, CONSISTENCY_LINE } from '../../lib/habitStats'
 import { habitWord } from '../../lib/insightsHabits'
 import { HABIT_CATEGORY_LABEL as NAMES, type Habit, type HabitCategory, type JournalData } from '../../lib/types'
 
@@ -22,18 +22,14 @@ export function CategoryConsistencyCard({
   today: string
 }) {
   const rows = categories.flatMap((category) => {
-    const pcts = habits
-      .filter((h) => h.category === category)
-      .map((h) => ({ h, r: completionRate30(data, h, today) }))
-      .filter((x) => x.r.scheduled > 0)
-      // `habitDoneOn` is a slip for an avoid habit and already a kept day for a `limit`.
-      .map(({ h, r }) => (h.avoid && h.type !== 'limit' ? 100 - r.pct : r.pct))
-    return pcts.length ? [{ category, pct: Math.round(pcts.reduce((a, b) => a + b, 0) / pcts.length) }] : []
+    // `consistency` already counts an avoid habit's clean day and a limit's day under the cap as kept.
+    const pct = consistency(data, habits.filter((h) => h.category === category), today)
+    return pct == null ? [] : [{ category, pct }]
   }).sort((a, b) => b.pct - a.pct)
   if (rows.length === 0) return null
 
   return (
-    <Card icon={SquaresFour} band hideInfo title="By category" subtitle="Last 30 days, a limit counts the days you stayed under">
+    <Card icon={SquaresFour} band hideInfo title="By category" subtitle={CONSISTENCY_LINE}>
       <ul className="space-y-3">
         {rows.map(({ category, pct }) => {
           const word = habitWord(pct)
