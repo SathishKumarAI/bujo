@@ -478,11 +478,15 @@ export function guideByGroup(cards: GuideCard[] = GUIDE) {
  * returning nothing. Multi-word queries match on ALL words across ANY field —
  * "log workout" has to find Fitness even though no single field holds the
  * phrase.
+ *
+ * `shown` is `isViewShown` for the journal: a page switched off in Settings ›
+ * What to track is not found, and an empty query lists only the pages on.
  */
-export function searchGuide(query: string): GuideCard[] {
+export function searchGuide(query: string, shown: (view: ViewId) => boolean = () => true): GuideCard[] {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean)
-  if (words.length === 0) return GUIDE
-  return GUIDE.filter((c) => {
+  const on = GUIDE.filter((c) => shown(c.view))
+  if (words.length === 0) return on
+  return on.filter((c) => {
     const hay = [
       c.title, c.navLabel, c.subtitle ?? '', c.what, c.why, c.how.join(' '), c.helps.join(' '), c.groupLabel,
       (ENTRIES[c.view]?.keywords ?? []).join(' '),

@@ -15,6 +15,8 @@ import { describeCapture, useCaptureCommit } from './useCaptureCommit'
 import { downloadBackup } from './settings/download'
 import { Button } from './ui/button'
 import { OPEN_QUICK_ADD, OPEN_RELAY } from '../lib/panelEvents'
+import { isViewShown } from '../lib/trackChoices'
+import type { ViewId } from './shell/viewChrome'
 
 export interface Command {
   id: string
@@ -26,12 +28,12 @@ export interface Command {
 }
 
 
-const TRY = [
-  ['ran 5k in 28 minutes', 'Cardio'],
-  ['mood 7', 'Check-in'],
-  ['had poha', 'Nutrition'],
-  ['call mom Friday', 'Task'],
-] as const
+const TRY: readonly (readonly [string, string, ViewId])[] = [
+  ['ran 5k in 28 minutes', 'Cardio', 'fitness'],
+  ['mood 7', 'Check-in', 'today-checkin'],
+  ['had poha', 'Nutrition', 'nutrition'],
+  ['call mom Friday', 'Task', 'today-tasks'],
+]
 
 /**
  * SEARCH OR ADD: one box for finding, saving and jumping (⌘K, Ctrl+K, `n`).
@@ -127,8 +129,14 @@ export function CommandPalette({
   if (!open) return null
 
   const text = q.trim()
-  const parsed: CaptureResult | null = text ? parseCapture(text, ctx) : null
-  const hits = searchJournal(data, text)
+  // Settings › What to track: a page that is off is not found, not offered
+  // as a place to save, and not suggested (`isViewShown`).
+  const shown = (v: ViewId) => isViewShown(v, data.settings)
+  const canTask = shown('today-tasks')
+  const read = text ? parseCapture(text, ctx) : null
+  // A mood or sleep line is the Check-in's, though it lands on Tracking.
+  const parsed: CaptureResult | null = read && shown(read.kind === 'metric' ? 'today-checkin' : landingForCapture(read).view) ? read : null
+  const hits = searchJournal(data, text).filter((h) => shown(h.view))
   const lower = text.toLowerCase()
   const matching = commands.filter((c) => !text || [c.label, ...(c.keywords ?? [])].some((w) => w.toLowerCase().includes(lower)))
   // "theme: mocha" runs the command and "push" finds; a sentence saves.
@@ -147,12 +155,12 @@ export function CommandPalette({
 
   const rows: Command[] = []
   if (lead) {
-    rows.push({ id: 'task', label: 'Add as a task', hint: when, run: asTask })
+    if (canTask) rows.push({ id: 'task', label: 'Add as a task', hint: when, run: asTask })
     if (text.length >= MIN_QUERY) rows.push({ id: 'search', label: 'Search entries', hint: `“${text}”`, run: () => { setSearching(true); setActive(0) } })
   } else if (text) {
     for (const h of hits) rows.push({ id: h.id, label: h.label, hint: h.hint, run: () => { if (h.day) setDay(h.day); onNavigate(h.view) } })
     if (searching && hits.length === 0) rows.push({ id: 'none', label: `Nothing found for “${text}”`, run: () => {} })
-    rows.push({ id: 'task', label: `Add “${text}” as a task`, hint: when, run: asTask })
+    if (canTask) rows.push({ id: 'task', label: `Add “${text}” as a task`, hint: when, run: asTask })
   }
   // Commands first when they are what was typed, so Enter runs the command.
   if (!lead && matching.length && text) rows.unshift(...matching)
@@ -203,7 +211,7 @@ export function CommandPalette({
           <div className="px-4 pt-3">
             <p className="text-label text-fg-2">Try</p>
             <ul>
-              {TRY.map(([s, where]) => (
+              {TRY.filter(([, , v]) => shown(v)).map(([s, where]) => (
                 <li key={s}>
                   <button type="button" onClick={() => { setQ(s); setActive(-1) }} className="flex min-h-11 w-full items-center justify-between border-b border-line text-left text-body text-fg-1">
                     <span className="font-medium">{s}</span>
