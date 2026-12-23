@@ -1,33 +1,34 @@
 import { DateNav } from './topbar/DateNav'
-import { setHeaderSlot, useHeaderTitle } from './barSlot'
+import { setHeaderActionSlot, setHeaderSlot, useHeaderTitle } from './barSlot'
 import { SectionTabs } from './SectionTabs'
 import { TrainRow } from './TrainRow'
 import type { SectionGates } from './sections'
 import { VIEW_CHROME, type ViewId } from './viewChrome'
 
 /**
- * THE COLORED PAGE HEADER, desktop only (round two redesign, step 3,
- * 2026-12-22).
+ * THE COLORED PAGE HEADER, desktop only (round two redesign, step 3; one row
+ * since the sub-screen review's "Smaller top bars", 2026-12-22).
  *
- * Owns: the page's one visible `h1`, its subtitle, the section's tabs and the
- * date cursor, on the section's deep color (`.page-banner` in
- * `styles/sections.css`). Does NOT own the navigation between sections
+ * Owns: the page's one visible `h1`, its status line, the section's tabs, the
+ * date cursor and the one action, on the section's deep color (`.page-banner`
+ * in `styles/sections.css`). Does NOT own the navigation between sections
  * (`SectionBar`) or anything below `md`, where `PhoneTopBar` still owns the
  * title, tab strip and date. The boundary is CSS `md`, as the old rail's was,
  * not `useDevice()`: a touch tablet at 768 to 1023px is "mobile" there, and
  * `PhoneTopBar` is `md:hidden`, so a device gate left it with no navigation.
  *
- * The brief: "Every page starts with a colored header: where you are, where
- * things stand, the next action, and the tabs." The title and tabs are here
- * now; "where things stand" and "the next action" are per page, and come with
- * each page's own step.
+ * One row of about 84px: the 24px title with the status line under it on the
+ * left; the tabs, the date cursor and the action on the right. The right
+ * group wraps under the title only when the two do not fit side by side
+ * (`flex-wrap`, and the left group's 16rem basis). It was about 200px tall
+ * with the tabs on a row of their own.
  *
  * Not sticky. It scrolls away with the page; the top bar above it stays.
  * Not `.app-header` either: `--header-h` is the sticky chrome a sticky child
  * must clear, and this is no longer chrome that stays.
  *
  * On a Body training page the row of training buttons (`TrainRow`) sits
- * under it; the header's one "Train" tab stands for all of them.
+ * under it, unchanged; the header's one "Train" tab stands for all of them.
  *
  * Today keeps its own day stepper (`DayMasthead`), so the cursor is not drawn
  * here for it, as before.
@@ -45,16 +46,16 @@ export function PageHeader({ view, gates, onNavigate }: {
     // `shell-fluid`, the cap most pages use (`styles/layout.css`), so the
     // header's edges line up with the cards under it.
     <div className="hidden px-6 pt-6 md:block">
-      <div className="page-banner shell-fluid mx-auto flex w-full flex-col gap-4 rounded-[1.5rem] p-6 lg:p-8">
-        <div className="flex flex-wrap items-start gap-4">
-          <div className="min-w-0 flex-1">
-            <h1 className="text-display leading-tight font-bold tracking-tight">{title}</h1>
-            {/* No static subtitle (2026-12-22): "where things stand" is the
-                page's own status line, `PageHeaderSlot`, just below. The
-                subtitle text stays in `viewChrome` for search and help. */}
-            {/* The page's status line and next action (`PageHeaderSlot`). */}
-            <div ref={setHeaderSlot} className="mt-3 empty:hidden" />
-          </div>
+      <div className="page-banner shell-fluid mx-auto flex w-full flex-wrap items-center gap-x-6 gap-y-3 rounded-[1.25rem] px-6 py-3.5">
+        <div className="min-w-0 flex-[1_1_16rem]">
+          <h1 className="text-[1.5rem] leading-tight font-bold tracking-tight">{title}</h1>
+          {/* No static subtitle: "where things stand" is the page's own
+              status line (`PageHeaderSlot`). The subtitle text stays in
+              `viewChrome` for search and help. */}
+          <div ref={setHeaderSlot} className="mt-1 empty:hidden" />
+        </div>
+        <div className="flex max-w-full flex-wrap items-center justify-end gap-3 empty:hidden">
+          <SectionTabs view={view} gates={gates} onNavigate={onNavigate} banner />
           {dateNav && (
             // The cursor's own controls draw in page colors, so they sit on a
             // card-colored pill rather than on the deep ground.
@@ -62,8 +63,9 @@ export function PageHeader({ view, gates, onNavigate }: {
               <DateNav view={view} mode={dateNav} />
             </div>
           )}
+          {/* The page's one action (`PageHeaderSlot`), drawn white. */}
+          <div ref={setHeaderActionSlot} className="banner-action flex shrink-0 flex-wrap items-center gap-3 empty:hidden" />
         </div>
-        <SectionTabs view={view} gates={gates} onNavigate={onNavigate} banner />
       </div>
       <TrainRow view={view} onNavigate={onNavigate} />
     </div>

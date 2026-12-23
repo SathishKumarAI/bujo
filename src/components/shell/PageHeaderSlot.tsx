@@ -1,12 +1,13 @@
 import { useLayoutEffect, useSyncExternalStore, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { setHeaderTitle, useHeaderSlot } from './barSlot'
+import { setHeaderTitle, useHeaderActionSlot, useHeaderSlot } from './barSlot'
 
 /**
  * A page's own part of the colored header (round two redesign): where things
  * stand, and the one next action, drawn under the title on a desktop.
  *
- * Owns only the placement. On a desktop it portals into `PageHeader`'s slot;
+ * Owns only the placement. On a desktop it portals into `PageHeader`'s two
+ * slots, the status under the title and the action at the right of the row;
  * where there is no slot (a phone, where `PageHeader` is hidden, and component
  * tests) it draws inline, where the page put it, so nothing is lost.
  *
@@ -32,6 +33,7 @@ const wide = () => !!window.matchMedia?.(WIDE).matches
 
 export function PageHeaderSlot({ status, action, title }: { status?: ReactNode; action?: ReactNode; title?: string }) {
   const slot = useHeaderSlot()
+  const actionSlot = useHeaderActionSlot()
   const isWide = useSyncExternalStore(subscribe, wide, () => false)
   // Layout effect: the h1 changes before paint, so "Today" never flashes.
   useLayoutEffect(() => {
@@ -39,8 +41,18 @@ export function PageHeaderSlot({ status, action, title }: { status?: ReactNode; 
     setHeaderTitle(title)
     return () => setHeaderTitle(null)
   }, [title])
-  const inline = !(slot && isWide)
+  const inline = !(slot && actionSlot && isWide)
   if (!status && !action && !(title && inline)) return null
+  // In the header since 2026-12-22: the status under the title on the left,
+  // the action at the right of the same row (sub-screen review, "Page header").
+  if (!inline) {
+    return (
+      <>
+        {status && createPortal(<p className="text-body">{status}</p>, slot!)}
+        {action && createPortal(action, actionSlot!)}
+      </>
+    )
+  }
   const body = (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
       {title && inline && <p className="basis-full text-heading font-semibold">{title}</p>}
@@ -51,5 +63,5 @@ export function PageHeaderSlot({ status, action, title }: { status?: ReactNode; 
       {action && <div className="banner-action shrink-0">{action}</div>}
     </div>
   )
-  return inline ? <div className="mb-4 text-fg-1">{body}</div> : createPortal(body, slot)
+  return <div className="mb-4 text-fg-1">{body}</div>
 }
