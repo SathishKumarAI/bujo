@@ -599,6 +599,12 @@ async function go(w, name) {
    */
   await items.first().waitFor({ state: 'attached', timeout: 15000 }).catch(() => {})
   // VISIBLE matches: the desktop rail is in the DOM at 0x0 on a phone.
+  // Body's training row shows the three kinds used most (Day ink prompt,
+  // item 8); the rest are one "All workouts" press away.
+  if ((await items.filter({ hasText: name }).filter({ visible: true }).count()) === 0) {
+    const more = w.page.getByRole('button', { name: 'All workouts', exact: true })
+    if (await more.filter({ visible: true }).count()) { await more.first().click(); await w.page.waitForTimeout(200) }
+  }
   if ((await items.filter({ hasText: name }).filter({ visible: true }).count()) === 0) {
     const all = w.page.getByRole('button', { name: /, all pages$/ })
     if (await all.count()) {
