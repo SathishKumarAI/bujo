@@ -20,6 +20,15 @@ What is already good:
 
 ## API-1 · Medium · `/api/sync` takes unauthenticated 8 MB writes with no rate limit
 
+**Status: Fixed in `4da63908`** (2026-12-23). Writes pass three counters in
+the existing Blob store (`api/_limit.ts`): 400 per journal and 600 per IP in
+10 minutes, 20 new journals per IP a day, 429 with `Retry-After` over a
+limit. Payloads over 1 MB get 413. Measured: the demo journal is 229 443
+characters on the wire, so the margin is 4.4 times. A daily journal reaches
+1 MB in about 18 months (1 321 bytes of JSON a day, see `MAX_PAYLOAD` in
+`api/sync.ts`), so raise the cap before then. Not done: the 40-hex code rule
+and the `EncryptedBlob` shape check.
+
 **Evidence**
 
 - `api/sync.ts:142`: the only write check is `payload.length > 8_000_000`.
@@ -54,6 +63,12 @@ What is already good:
 
 ## API-2 · Medium · Garmin owner passphrase has no attempt limit
 
+**Status: Fixed in `d0de656b`** (2026-12-23). Wrong passphrases are counted
+per IP in the Blob store: 10 free, then a wait that doubles from 1 minute to
+1 day, 429 with `Retry-After`. A right passphrase clears the count. Not done:
+the 20-character minimum for `GARMIN_OWNER_PASSPHRASE`, because it would
+503 the owner if the value in Vercel is shorter.
+
 **Evidence**
 
 - `api/health-token.ts:164-167`: `mint()` compares the passphrase with
@@ -79,6 +94,11 @@ What is already good:
   returns 503. With a 6th wrong guess in the window, it returns 429.
 
 ## API-3 · Medium · `/api/feedback` files issues with raw Markdown and a per-instance limit
+
+**Status: Fixed in `47539fb1`** (2026-12-23). Every `@` gets a zero-width
+space after it; all typed text sits in a fence it cannot close; `meta.url`
+and `meta.ua` are capped at 300; the limit is 10 an hour per IP in the Blob
+store. Tests: `api/_feedback.test.ts`.
 
 **Evidence**
 
@@ -111,6 +131,10 @@ What is already good:
 
 ## AUTH-2 · Low · Supabase update policy does not pin `id`
 
+**Status: Fixed in `a08467bd`** (2026-12-23), as a file. The new migration
+`supabase/migrations/2026-12-23-update-policy-pins-id.sql` must still be run
+in the Supabase SQL Editor. `schema.sql` has the same line for a fresh project.
+
 **Evidence**
 
 - `supabase/schema.sql:126`: `for update using (owner = auth.uid()) with check (owner = auth.uid())`.
@@ -134,6 +158,9 @@ What is already good:
   `new row violates row-level security policy`.
 
 ## AUTH-4 · Low · `/api/sync` still reads the code from the query string
+
+**Status: Fixed in `4da63908`** (2026-12-23). The `req.query.code` arm is
+gone. Every client caller sends the header (GET) or the body (POST).
 
 **Evidence**
 
