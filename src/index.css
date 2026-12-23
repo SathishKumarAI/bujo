@@ -244,9 +244,11 @@ body {
   line-height: var(--text-body--line-height);
 }
 
-/* The scale allows two weights, 400 and 500. `<b>`, `<strong>` and `<th>` still
-   arrive at 700 from the user-agent stylesheet, which a grep for Tailwind
-   classes never sees — they were the last nine elements above the ceiling. */
+/* `<b>`, `<strong>` and `<th>` arrive at 700 from the user-agent stylesheet,
+   which a grep for Tailwind classes never sees; this keeps them at 500.
+   NOT a two-weight scale any more: since the round two brief (titles and
+   numbers at 700) four weights render. Measured 2026-12-22 on nine cadence
+   pages at 1440, of 525 text nodes: 400 ×256, 500 ×132, 600 ×100, 700 ×37. */
 b,
 strong,
 th {
@@ -1308,6 +1310,16 @@ body.handwriting textarea {
   --text-body--line-height: 1.55;
   --text-heading: 1.1875rem;
   --text-heading--line-height: 1.35;
+  /* The brief's scale above body, a near-1.25 step at each rung:
+     13 / 15 / 19 / 24 / 30 / 36. Was 40 / 32 / 22 for answer / display /
+     title, so the header's 24px title sat between two steps. The tracking
+     for each step is in `styles/tokens.css`. */
+  --text-answer: 2.25rem;
+  --text-answer--line-height: 1.1;
+  --text-display: 1.875rem;
+  --text-display--line-height: 1.15;
+  --text-title: 1.5rem;
+  --text-title--line-height: 1.25;
   --text-caption: 0.8125rem;
   --text-caption--line-height: 1.45;
   --text-micro: 0.8125rem;
