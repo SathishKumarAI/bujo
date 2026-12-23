@@ -4,7 +4,10 @@
 // Anonymous in-app feedback → GitHub issue. The client POSTs a short message;
 // this function files it on the repo using a server-side token the browser
 // never sees. Public endpoint, so it is deliberately defensive: tight input
-// caps, a honeypot field, and a best-effort per-IP rate limit.
+// caps, a honeypot field, a per-IP limit kept in the Blob store, and no user
+// text that can render as Markdown or ping a GitHub user (API-3).
+
+import { clientIp, take, tooMany } from './_limit.js'
 
 export const config = { runtime: 'nodejs' }
 
@@ -28,25 +31,21 @@ interface Res {
 const CATEGORIES = ['bug', 'idea', 'praise', 'other'] as const
 const REPO = process.env.GITHUB_REPO || 'SathishKumarAI/bujo'
 
-// Best-effort throttle. Fluid Compute reuses instances so this catches bursts
-// from one IP, but it is NOT durable across cold starts / regions — it is a
-// speed bump, not a guarantee. Durable limits would need Redis/Edge Config.
-const hits = new Map<string, number[]>()
-const WINDOW_MS = 60_000
-const MAX_PER_WINDOW = 5
-function rateLimited(ip: string): boolean {
-  const now = Date.now()
-  const recent = (hits.get(ip) || []).filter((t) => now - t < WINDOW_MS)
-  recent.push(now)
-  hits.set(ip, recent)
-  if (hits.size > 5000) hits.clear() // crude memory cap
-  return recent.length > MAX_PER_WINDOW
-}
+/**
+ * Ten issues an hour per IP, durable across instances (`api/_limit.ts`).
+ * A person sends one note, maybe three in a bad session; ten an hour is
+ * above that and still stops a script filing hundreds on the owner's token.
+ */
+export const FEEDBACK_LIMIT = { max: 10, windowMs: 60 * 60_000 }
 
-const clientIp = (req: Req): string => {
-  const xff = req.headers['x-forwarded-for']
-  const raw = Array.isArray(xff) ? xff[0] : xff
-  return (raw || '').split(',')[0].trim() || 'unknown'
+/** A zero-width space after every `@`, so no text can notify a GitHub user. */
+const unmention = (s: string) => s.replace(/@/g, '@​')
+/** Strings only, capped, mentions broken. */
+const clean = (v: unknown, max: number) => (typeof v === 'string' ? unmention(v.trim().slice(0, max)) : '')
+/** A fence longer than any run of backticks inside, so the text cannot close it. */
+const fenced = (s: string) => {
+  const fence = '`'.repeat(Math.max(3, ...(s.match(/`+/g) ?? []).map((r) => r.length + 1)))
+  return `${fence}text\n${s}\n${fence}`
 }
 
 export default async function handler(req: Req, res: Res) {
@@ -63,24 +62,32 @@ export default async function handler(req: Req, res: Res) {
   if (message.length < 3 || message.length > 5000) { res.status(400).json({ error: 'message must be 3–5000 chars' }); return }
 
   const category = CATEGORIES.includes(b.category as (typeof CATEGORIES)[number]) ? b.category! : 'other'
-  const contact = typeof b.contact === 'string' ? b.contact.trim().slice(0, 200) : ''
+  const contact = clean(b.contact, 200)
 
-  if (rateLimited(clientIp(req))) { res.status(429).json({ error: 'too many — try again in a minute' }); return }
+  const wait = await take('feedback-ip', clientIp(req.headers), FEEDBACK_LIMIT.max, FEEDBACK_LIMIT.windowMs)
+  if (wait) { tooMany(res, wait, 'Too many notes from this network. Try again in an hour.'); return }
 
-  const meta = b.meta || {}
-  const firstLine = message.split('\n')[0].slice(0, 70)
-  const title = `[feedback:${category}] ${firstLine}`
-  const body = [
-    message,
+  const meta = b.meta && typeof b.meta === 'object' ? b.meta : {}
+  const url = clean(meta.url, 300)
+  const ua = clean(meta.ua, 300)
+  const version = typeof meta.version === 'number' && Number.isFinite(meta.version) ? meta.version : null
+  const title = `[feedback:${category}] ${unmention(message.split('\n')[0].slice(0, 70))}`
+  // Everything the caller typed goes inside the fence. Only the allow-listed
+  // category and a number sit outside it.
+  const typed = [
+    unmention(message),
     '',
-    '---',
+    `contact: ${contact || '(none)'}`,
+    ...(url ? [`url: ${url}`] : []),
+    ...(ua ? [`ua: ${ua}`] : []),
+  ].join('\n')
+  const body = [
+    fenced(typed),
+    '',
     `- category: ${category}`,
-    contact ? `- contact: ${contact}` : '- contact: (none)',
-    meta.url ? `- url: ${meta.url}` : '',
-    meta.version != null ? `- data version: ${meta.version}` : '',
-    meta.ua ? `- ua: ${meta.ua}` : '',
+    ...(version != null ? [`- data version: ${version}`] : []),
     '- via: in-app feedback',
-  ].filter(Boolean).join('\n')
+  ].join('\n')
 
   try {
     const r = await fetch(`https://api.github.com/repos/${REPO}/issues`, {
