@@ -1,9 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { act, cleanup, render, screen } from '@testing-library/react'
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useEffect, useState } from 'react'
 import { JournalProvider, useJournal } from './store'
-import { STORAGE_KEY, readRev } from './lib/storage'
+import { STORAGE_KEY, STORAGE_ENC_KEY, readRev, readEncryptedRaw } from './lib/storage'
+import { decryptString } from './lib/crypto'
 import { merge3 } from './lib/merge3'
 import { emptyJournal } from './lib/storage'
 
@@ -26,6 +27,9 @@ function Tab({ name }: { name: string }) {
 const realSet = Storage.prototype.setItem
 let mute = false
 beforeEach(() => {
+  tabs.A.current = null
+  tabs.B.current = null
+  mute = false
   localStorage.clear()
   vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, k: string, v: string) {
     realSet.call(this, k, v)
@@ -143,6 +147,73 @@ describe('two tabs never erase each other', () => {
     expect(texts(A())).toEqual(['from A', 'from B'])
     expect(texts(B())).toEqual(['from A', 'from B'])
     expect(stored().entries).toHaveLength(2)
+  })
+})
+
+describe('after a whole-journal replace in one tab', () => {
+  it('the other tab does not bring back what the replace removed', async () => {
+    await openTwoTabs()
+    act(() => A().addEntry(D, 't keep me'))
+    act(() => A().addEntry(D, 't remove me'))
+    await settle()
+    expect(B().data.entries).toHaveLength(2)
+    // What a cloud pull or a restore does: swap the whole journal.
+    act(() => A().replaceAll({ ...A().data, entries: A().data.entries.filter((e) => e.text === 'keep me') }))
+    await settle()
+    act(() => B().toggleHabit(D, habitId(B(), 'Vitamins'))) // B's next save merges first
+    await settle()
+    for (const s of [A(), B()]) expect(s.data.entries.map((e) => e.text)).toEqual(['keep me'])
+    expect(stored().entries).toHaveLength(1)
+    expect(stored().habitLog[D]).toHaveLength(1)
+  })
+})
+
+describe('with a passcode (bujo:enc)', () => {
+  const unsealed = async () => JSON.parse(await decryptString(readEncryptedRaw()!, 'pw'))
+  const unlockB = async () => {
+    const user = userEvent.setup()
+    render(<JournalProvider><Tab name="B" /></JournalProvider>)
+    await user.type(screen.getByLabelText('Passcode'), 'pw')
+    await user.click(screen.getByRole('button', { name: 'Unlock' }))
+    await waitFor(() => expect(tabs.B.current).not.toBeNull())
+  }
+  const sealWithA = async () => {
+    render(<JournalProvider><Tab name="A" /></JournalProvider>)
+    await settle()
+    act(() => A().setPasscode('pw'))
+    await waitFor(() => expect(localStorage.getItem(STORAGE_ENC_KEY)).not.toBeNull())
+    expect(localStorage.getItem(STORAGE_KEY)).toBeNull()
+  }
+
+  it('habits marked in two tabs both survive', async () => {
+    await sealWithA()
+    await unlockB()
+    const veg = habitId(A(), 'Vegetables')
+    const vit = habitId(A(), 'Vitamins')
+    act(() => A().toggleHabit(D, veg))
+    await waitFor(async () => expect((await unsealed()).habitLog[D]).toEqual([veg]))
+    act(() => B().toggleHabit(D, vit))
+    await waitFor(async () => expect([...(await unsealed()).habitLog[D]].sort()).toEqual([veg, vit].sort()))
+    await waitFor(() => expect([...A().data.habitLog[D]].sort()).toEqual([veg, vit].sort()))
+    expect([...B().data.habitLog[D]].sort()).toEqual([veg, vit].sort())
+    expect(localStorage.getItem(STORAGE_KEY)).toBeNull() // never a plaintext copy
+  })
+
+  it('a locked tab never writes over memory or storage', async () => {
+    await sealWithA()
+    render(<JournalProvider><Tab name="B" /></JournalProvider>) // starts locked
+    await settle()
+    expect(tabs.B.current).toBeNull()
+    const veg = habitId(A(), 'Vegetables')
+    act(() => A().toggleHabit(D, veg))
+    await waitFor(async () => expect((await unsealed()).habitLog[D]).toEqual([veg]))
+    const [blob, rev] = [localStorage.getItem(STORAGE_ENC_KEY), readRev()]
+    window.dispatchEvent(new StorageEvent('storage', { key: STORAGE_ENC_KEY }))
+    await settle()
+    expect(localStorage.getItem(STORAGE_ENC_KEY)).toBe(blob)
+    expect(readRev()).toBe(rev)
+    expect(localStorage.getItem(STORAGE_KEY)).toBeNull()
+    expect([...A().data.habitLog[D]]).toEqual([veg])
   })
 })
 

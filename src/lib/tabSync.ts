@@ -10,7 +10,7 @@
  */
 import { useCallback, useEffect, useRef, useState, type MutableRefObject } from 'react'
 import type { JournalData } from './types'
-import { STORAGE_KEY, STORAGE_ENC_KEY, save, migrate, readEncryptedRaw, writeEncrypted, readRev, bumpRev } from './storage'
+import { STORAGE_KEY, STORAGE_ENC_KEY, save, migrate, readEncryptedRaw, writeEncrypted, hasEncrypted, readRev, bumpRev } from './storage'
 import { encryptString, decryptString } from './crypto'
 import { merge3, type MergeConflict } from './merge3'
 import { notify } from './notify'
@@ -26,6 +26,18 @@ async function readStored(passcode: string | null): Promise<JournalData | null> 
   }
 }
 
+const noun = (cs: MergeConflict[]) => (cs.some((c) => c.path.startsWith('.entries')) ? 'task or note' : 'item')
+function conflictTitle(cs: MergeConflict[]): string {
+  if (cs.some((c) => c.kind === 'copy')) return `Two tabs changed the same ${noun(cs)}`
+  if (cs.some((c) => c.kind === 'revived')) return `One tab deleted a ${noun(cs)} that another tab changed`
+  return 'Two tabs changed the same setting'
+}
+function conflictHelp(cs: MergeConflict[]): string {
+  if (cs.some((c) => c.kind === 'copy')) return 'Both are kept. Delete the one you do not want.'
+  if (cs.some((c) => c.kind === 'revived')) return 'It was kept, with the change. Delete it again if you still want it gone.'
+  return 'This tab’s value was kept.'
+}
+
 export function useTabSync(
   data: JournalData,
   unlocked: boolean,
@@ -36,6 +48,7 @@ export function useTabSync(
   const seenRev = useRef(readRev())
   const lastJson = useRef('')
   const pending = useRef<MergeConflict[]>([])
+  const warnedSealed = useRef(false)
   const [tick, setTick] = useState(0)
 
   const pull = useCallback(async () => {
@@ -53,22 +66,35 @@ export function useTabSync(
     setTick((n) => n + 1) // run the save effect even when the merge changed nothing here
   }, [passcodeRef, mergeIn])
 
+  // The one write path: the effect below and `setPasscode` both come through
+  // here, so base and the revision are updated no matter who wrote.
+  const persist = useCallback((d: JournalData, force = false) => {
+    const json = JSON.stringify(d)
+    if (!force && json === lastJson.current) return
+    const done = () => { lastJson.current = json; base.current = d; seenRev.current = bumpRev() }
+    const pc = passcodeRef.current
+    if (pc) {
+      encryptString(json, pc).then(writeEncrypted).then(done).catch((e) => console.error('bujo: encrypt failed', e))
+    } else if (hasEncrypted()) {
+      // Another tab turned on a passcode. A plaintext write here would sit
+      // beside the sealed copy and be ignored at the next start: silent loss.
+      if (!warnedSealed.current) {
+        warnedSealed.current = true
+        notify.error('Another tab turned on a passcode', 'Reload this tab and enter it. Changes made here are not saved until you do.')
+      }
+    } else if (save(d)) done()
+  }, [passcodeRef])
+
   useEffect(() => {
     if (!unlocked) return
     base.current ??= data
     if (pending.current.length) {
-      notify.info('Two tabs changed the same thing', 'Both versions are kept. Check the item and delete the one you do not want.')
+      notify.info(conflictTitle(pending.current), conflictHelp(pending.current))
       pending.current = []
     }
     if (readRev() > seenRev.current) { void pull(); return }
-    const json = JSON.stringify(data)
-    if (json === lastJson.current) return
-    const done = () => { lastJson.current = json; base.current = data; seenRev.current = bumpRev() }
-    const pc = passcodeRef.current
-    if (pc) {
-      encryptString(json, pc).then(writeEncrypted).then(done).catch((e) => console.error('bujo: encrypt failed', e))
-    } else if (save(data)) done()
-  }, [data, unlocked, tick, pull, passcodeRef])
+    persist(data)
+  }, [data, unlocked, tick, pull, persist])
 
   useEffect(() => {
     if (!unlocked) return
@@ -76,4 +102,5 @@ export function useTabSync(
     window.addEventListener('storage', on)
     return () => window.removeEventListener('storage', on)
   }, [unlocked, pull])
+  return persist
 }

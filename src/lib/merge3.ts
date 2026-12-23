@@ -27,6 +27,13 @@ export interface MergeConflict {
   path: string
   mine: unknown
   theirs: unknown
+  /**
+   * What the person sees. `copy`: the other tab's version is a second item
+   * (`<id>~theirs`). `revived`: one tab removed it, the other edited it, so it
+   * stays. `overwritten`: no second item is possible (a setting, a day's
+   * value), this tab's value stands and the other value is gone.
+   */
+  kind: 'copy' | 'revived' | 'overwritten'
 }
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
@@ -57,16 +64,16 @@ function mergeItems(b: unknown[], m: unknown[], t: unknown[], key: string, path:
       const sub: MergeConflict[] = []
       out.push(m3(bi, mi, ti, at, sub))
       if (sub.length) {
-        cs.push(...sub)
+        cs.push(...sub.map((c) => (key === 'id' ? { ...c, kind: 'copy' as const } : c)))
         // Keep both: the other tab's version stays beside this one.
         if (key === 'id') extra.push({ ...(ti as Dict), id: `${id}~theirs` })
       }
     } else if (mi) {
       if (bi === undefined) out.push(mi) // added here
-      else if (!same(bi, mi)) { out.push(mi); cs.push({ path: at, mine: mi, theirs: undefined }) } // edited here, removed there
+      else if (!same(bi, mi)) { out.push(mi); cs.push({ path: at, mine: mi, theirs: undefined, kind: 'revived' }) } // edited here, removed there
     } else if (ti) {
       if (bi === undefined) out.push(ti) // added there
-      else if (!same(bi, ti)) { out.push(ti); cs.push({ path: at, mine: undefined, theirs: ti }) } // removed here, edited there
+      else if (!same(bi, ti)) { out.push(ti); cs.push({ path: at, mine: undefined, theirs: ti, kind: 'revived' }) } // removed here, edited there
     }
   }
   return [...out, ...extra]
@@ -94,7 +101,7 @@ function m3(b: unknown, m: unknown, t: unknown, path: string, cs: MergeConflict[
   // One value changed both ways. Never drop a value in favour of "nothing".
   if (m === undefined) return t
   if (t === undefined) return m
-  cs.push({ path, mine: m, theirs: t })
+  cs.push({ path, mine: m, theirs: t, kind: 'overwritten' })
   return m
 }
 
