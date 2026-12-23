@@ -16,7 +16,8 @@
   | Token | For | Light themes | Dark themes |
   |---|---|---|---|
   | `sec-deep` | page header ground, white text on it | deep | deep |
-  | `sec-fill` / `sec-on-fill` | the one filled main button | deep / white | light tint / deep |
+  | `sec-fill` / `sec-on-fill` | the one filled main button, a bar | deep / white | light tint / deep |
+  | `sec-sel` / `sec-on-sel` | a selected tile, chip or row | deep / white | deep / white |
   | `sec-soft` | second buttons, tiles, selected rows | soft | deep mixed into the card |
   | `sec-text` | links and text on the card or on `sec-soft` | deep | light tint |
   | `sec-mid` | chart bars | mid | mid |
@@ -51,6 +52,13 @@
   --sec-text: var(--sec-tint);
   --sec-fill: var(--sec-tint);
   --sec-on-fill: var(--sec-deep);
+  /* A selected tile, chip or row: the deep color with white text in every
+     theme. Material 3 and Apple split the roles the same way in dark mode: the
+     main button is a light tone, a selected container a deep one. Using the
+     button's light tint for selections turned eight done habits and every
+     picked chip into near-white slabs, the loudest thing on a dark page. */
+  --sec-sel: var(--sec-deep);
+  --sec-on-sel: #ffffff;
 }
 
 :root[data-section='plan'] { --sec-deep: var(--plan-deep); --sec-soft-light: var(--plan-soft); --sec-mid: var(--plan-mid); }
@@ -72,6 +80,8 @@
   --color-sec-text: var(--sec-text);
   --color-sec-fill: var(--sec-fill);
   --color-sec-on-fill: var(--sec-on-fill);
+  --color-sec-sel: var(--sec-sel);
+  --color-sec-on-sel: var(--sec-on-sel);
 }
 
 /* ── The colored page header (`shell/PageHeader.tsx`) ───────────────────────

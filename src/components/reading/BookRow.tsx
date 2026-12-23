@@ -147,7 +147,7 @@ export function BookDetails({ book }: { book: Book }) {
                 onClick={() => store.updateBook(book.id, { rating: n })}
                 aria-pressed={book.rating === n}
                 className={`min-h-11 min-w-11 rounded-pill border px-3 text-body ${
-                  book.rating === n ? 'border-transparent bg-sec-fill text-sec-on-fill' : 'border-line-strong text-fg-1 hover:bg-ink-2'
+                  book.rating === n ? 'border-transparent bg-sec-sel text-sec-on-sel' : 'border-line-strong text-fg-1 hover:bg-ink-2'
                 }`}
               >
                 {n} of 5

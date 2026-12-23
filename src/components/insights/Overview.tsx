@@ -83,7 +83,7 @@ export function ThisWeekCard() {
             {week.map(({ date, logged: on, future }) => (
               <td key={date} className="p-0 text-center">
                 <span
-                  className={`mx-auto block h-7 w-full max-w-9 rounded-control border ${on ? 'border-sec-deep bg-sec-deep' : 'border-line-strong'}`}
+                  className={`mx-auto block h-7 w-full max-w-9 rounded-control border ${on ? 'border-sec-text bg-sec-text' : 'border-line-strong'}`}
                   aria-hidden="true"
                 />
                 <span aria-hidden="true" className="mt-1 block text-label text-fg-2">{WEEKDAYS[fromISODay(date).getDay()].slice(0, 1)}</span>

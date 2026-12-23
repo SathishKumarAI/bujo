@@ -50,7 +50,7 @@ export function ListTiles({
   const toggle = (o: OpenList) => onOpen(is(o) ? null : o)
   const tile = (on: boolean) =>
     `flex min-h-28 flex-col justify-between gap-3 rounded-control p-4 text-left transition-colors ${
-      on ? 'bg-sec-fill text-sec-on-fill' : 'bg-sec-soft text-sec-text hover:shadow-raise'
+      on ? 'bg-sec-sel text-sec-on-sel' : 'bg-sec-soft text-sec-text hover:shadow-raise'
     }`
   const plural = (n: number, one: string, many: string) => (n === 0 ? 'Empty' : `${n} ${n === 1 ? one : many}`)
 
@@ -120,7 +120,7 @@ export function ListTiles({
                   aria-expanded={on}
                   onClick={() => toggle({ kind: 'tag', tag: t.tag })}
                   className={`min-h-11 rounded-pill border px-4 text-body ${
-                    on ? 'border-transparent bg-sec-fill text-sec-on-fill' : 'border-line-strong text-fg-1 hover:bg-ink-2'
+                    on ? 'border-transparent bg-sec-sel text-sec-on-sel' : 'border-line-strong text-fg-1 hover:bg-ink-2'
                   }`}
                 >
                   #{t.tag}, {t.count}
