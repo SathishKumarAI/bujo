@@ -14,19 +14,31 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals(); saveConnection('oura', null)
 const mount = () => render(<ConfirmProvider><JournalProvider><HealthConnectCard /></JournalProvider></ConfirmProvider>)
 
 describe('Connected devices', () => {
-  it('with no keys in Vercel, the row says Not set up and its sheet names the env vars', async () => {
-    answer({ configured: false, clientId: null })
-    mount()
-    const row = await screen.findByRole('button', { name: /Oura.*Not set up/ })
-    expect(row.getAttribute('aria-haspopup')).toBe('dialog') // `opensSheet`, so the a11y gate scans it
-    fireEvent.click(row)
-    expect(await screen.findByText(/OURA_CLIENT_ID and OURA_CLIENT_SECRET/)).toBeTruthy()
+  // Task 10: a provider that cannot work is not drawn, not even disabled.
+  it('with no keys in Vercel, nothing is drawn: no row, no group title', async () => {
+    const fetch = vi.fn(async () => new Response(JSON.stringify({ configured: false, clientId: null }), { headers: { 'content-type': 'application/json' } }))
+    vi.stubGlobal('fetch', fetch)
+    const { container } = mount()
+    await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(HEALTH_PROVIDERS.length))
+    await new Promise((r) => setTimeout(r, 0))
+    expect(container.textContent).toBe('')
+    expect(screen.queryByText(/Oura|Garmin|Google Health|Connected devices/)).toBeNull()
   })
 
-  it('a dev server with no function (HTML back) reads as Not set up, not as an error', async () => {
+  it('a dev server with no function (HTML back) draws nothing, not an error', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response('<!doctype html>', { headers: { 'content-type': 'text/html' } })))
+    const { container } = mount()
+    await new Promise((r) => setTimeout(r, 0))
+    expect(container.textContent).toBe('')
+  })
+
+  it('only the configured provider is drawn', async () => {
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => new Response(JSON.stringify(
+      url.includes('provider=oura') ? { configured: true, clientId: 'cid' } : { configured: false, clientId: null },
+    ), { headers: { 'content-type': 'application/json' } })))
     mount()
-    expect(await screen.findAllByRole('button', { name: /Not set up/ })).toHaveLength(HEALTH_PROVIDERS.length) // Oura, Garmin, Google Health
+    expect(await screen.findByRole('button', { name: /Connect Oura/ })).toBeTruthy()
+    expect(screen.queryByText(/Garmin|Google Health/)).toBeNull()
   })
 
   it('with keys, it offers Connect', async () => {
@@ -57,13 +69,6 @@ describe('Connected devices', () => {
 })
 
 describe('Connected devices, Garmin (a key the owner holds)', () => {
-  it('not set up names the key and the passphrase env vars, and never asks for an authorize page', async () => {
-    answer({ configured: false, clientId: null })
-    mount()
-    fireEvent.click(await screen.findByRole('button', { name: /Garmin.*Not set up/ }))
-    expect(await screen.findByText(/GARMIN_PERSONAL_API_KEY, and a long passphrase of your own as GARMIN_OWNER_PASSPHRASE/)).toBeTruthy()
-  })
-
   it('configured with no client id still offers Connect, and only once a passphrase is typed', async () => {
     answer({ configured: true, clientId: null })
     mount()

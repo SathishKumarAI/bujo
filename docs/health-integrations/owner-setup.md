@@ -40,7 +40,7 @@ slash difference):
 | 1.3 | Scopes: `daily` and `workout`, exactly what the app asks for (`src/lib/import/providers.ts`). Add others only when a mapped field needs them | |
 | 1.4 | Copy client id and secret into Vercel as `OURA_CLIENT_ID`, `OURA_CLIENT_SECRET` (these exact names; `api/health-token.ts` reads them). Redeploy | |
 | 1.4a | Redirect URIs to register: `<app>/?health=oura` and, for a Preview deploy, that deploy's origin plus `/?health=oura`. Local dev cannot test it: `vite` serves no `api/` function | |
-| 1.4b | Check: Settings › Data › Connected devices shows "Connect Oura", not "Not set up" | |
+| 1.4b | Check: Settings › Data › Connected devices shows "Connect Oura". Before the keys are in Vercel the row (and, with no provider set up, the whole group) is not shown | |
 | 1.5 | Webhooks (transport c only): register `<app>/api/health-hook?provider=oura` and a verification token as `OURA_WEBHOOK_TOKEN` | |
 | 1.6 | Keep an active Oura membership: Gen3 and later rings without one cannot read data through the API | |
 
@@ -106,8 +106,8 @@ secret.
    and `GOOGLE_HEALTH_CLIENT_SECRET` (Production and Preview). These names do
    not clash with Drive sync, which takes its client id in the app, not from
    Vercel (`docs/GOOGLE_DRIVE.md`). Redeploy.
-8. Check: Settings, Data, Connected devices shows "Connect Google Health",
-   not "Not set up". Tap it, accept on Google's page (it warns that the app
+8. Check: Settings, Data, Connected devices shows "Connect Google Health".
+   Before the keys are in Vercel the row is not shown. Tap it, accept on Google's page (it warns that the app
    is unverified; that is Testing mode), and the app fetches 30 days.
 9. Every 7 days the refresh token dies while the app is in Testing. The row
    then says "Connect again (Google asks every 7 days while the app is in

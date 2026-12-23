@@ -41,15 +41,13 @@ export interface HealthProvider {
   fills: readonly string[]
   /** Fields the provider has and the journal does not. Shown, never stored. */
   noHome: readonly string[]
-  /** Vercel env var names. Docs and the row's "not set up" sheet quote these. */
+  /** Vercel env var names. `docs/health-integrations/owner-setup.md` quotes these. */
   env: readonly [clientIdOrKey: string, secretOrPassphrase: string]
   toRecords: (payload: unknown) => ParseResult
   /** Extra authorize-URL params the provider needs (Google: offline access). */
   authParams?: Readonly<Record<string, string>>
   /** What the row says when the token is refused and the person must connect again. */
   reconnectHint?: string
-  /** The owner's steps in the "not set up" sheet, when the generic ones do not fit. */
-  setup?: readonly string[]
   /** Where a person removes this app's access by hand when the app cannot (DATA-5). */
   revokeHere: string
 }
@@ -124,11 +122,6 @@ export const HEALTH_PROVIDERS: readonly HealthProvider[] = [
     // reconnect after the 7-day Testing expiry gets a new one.
     authParams: { access_type: 'offline', prompt: 'consent' },
     reconnectHint: 'Connect again (Google asks every 7 days while the app is in testing)',
-    setup: [
-      'Only the app owner can do this: it needs a Google Cloud project',
-      'Enable the Google Health API, make a Web application OAuth client, and add yourself as a test user (a personal Google account)',
-      'Steps in full: docs/health-integrations/owner-setup.md, "How to switch on Google Health"',
-    ],
   },
 ]
 
