@@ -48,7 +48,7 @@ function mount() {
       </CursorProvider>
     </NavProvider>,
   )
-  const link = screen.getByRole('button', { name: 'Patterns and reference' })
+  const link = screen.getByRole('button', { name: /^Patterns and reference/ })
   expect(link).toHaveAttribute('aria-expanded', 'false')
   fireEvent.click(link)
   return out
@@ -56,9 +56,9 @@ function mount() {
 
 afterEach(() => localStorage.clear())
 
-/** The rail names itself "Progress — 7 panels"; match on the label half. */
+/** A row is its label; under a filter it also says how many panels match. */
 const railRow = (label: string) =>
-  screen.getByRole('button', { name: (name) => name.startsWith(`${label} `) })
+  within(screen.getByRole('navigation', { name: 'Recovery groups' })).getByRole('button', { name: (name) => name === label || name.startsWith(`${label} `) })
 
 /**
  * Panels the demo seed structurally cannot produce, with the reason.

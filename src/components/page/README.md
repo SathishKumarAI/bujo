@@ -10,8 +10,7 @@
 | Pick a subject instead of scrolling past five | `SectionRail.tsx` |
 | The training pages' frame: `TrainGrid`, `TrainCard`, `RevealLink` | `TrainCard.tsx` |
 | A "more" link that opens fields in place (its state) | `useReveal.ts` |
-| A "more" link that opens fields in place (the link) | `MoreLink.tsx` |
-| The one disclosure a page is allowed | `DisclosureRow.tsx` |
+| The one disclosure row: opens more of a page in place (56px white row, Show or Hide, quiet count) | `DisclosureRow.tsx` |
 | The session log form and which fields an activity asks for | `ActivityForm.tsx` |
 | The form's draft and its conversion to and from a `Workout` | `draft.ts` |
 | A number with large minus and plus buttons | `PlusMinus.tsx` |
@@ -24,7 +23,7 @@
 | A comparison of more than about five things, one bar per row | `BarList.tsx` |
 | N weeks of training days, one cell per day | `CalendarHeatmap.tsx` |
 | A week or a month laid out as a week or a month | `CalendarSpan.tsx` |
-| One card at a time, swipe to the next | `CardDeck.tsx` |
+| A tab's panels as a two-column grid of cards (no carousel) | `CardDeck.tsx` |
 | A rail page's panel card, its grid, term list and rating pill | `Panel.tsx` |
 | The one line under a zone-3 visual with no data yet | `EmptyFrame.tsx` |
 | Recharts grid, axis and tick style, `compactNum` | `chartStyle.ts` |

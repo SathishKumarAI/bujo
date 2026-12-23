@@ -6,7 +6,7 @@ import { addDays, dayDiff, monthDays, prettyDay, prettyMonth, todayISO, ymOf } f
 import { Card, Pill } from '../components/ui'
 import { Abbr } from '../components/Abbr'
 import { ActStrip, CardDeck, NextStepBlock, PageLayout, SectionRail, SPAN_PANEL, StatGrid, SummaryStrip, useActColumn } from '../components/page'
-import { MoreLink } from '../components/page/MoreLink'
+import { DisclosureRow } from '../components/page/DisclosureRow'
 import { PageHeaderSlot } from '../components/shell/PageHeaderSlot'
 import { WhereYouAre } from '../components/cycle/WhereYouAre'
 import { useCursor } from '../components/shell/Page'
@@ -807,9 +807,9 @@ export function Cycle() {
         }
         zone3={
           <div id="cycle-details" className="mt-2 scroll-mt-24">
-            <MoreLink label="Cycle details" openLabel="Hide cycle details" open={details} onOpenChange={setDetails}>
+            <DisclosureRow label="Cycle details" open={details} onOpenChange={setDetails}>
               {review}
-            </MoreLink>
+            </DisclosureRow>
             {dayWindow}
             {!details && (
               <section aria-labelledby="cycle-caveat" className="mt-4 rounded-card bg-red/10 p-3 text-label text-fg-2">

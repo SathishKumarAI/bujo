@@ -9,7 +9,7 @@ import { streakStats, urgesByType, moneySaved } from '../lib/streak'
 import { streakVsBest, comebackStatus, urgeHourHistogram, peakUrgeHour, relapseWeekdayPattern, peakRelapseWeekday, urgeConversion, paceToRecord, urgeFrequencyTrend, streaksSaved, intensityStats, cleanRollup, timeReclaimed, recordApproach, urgeQuietStretch, urgesLabelled, urgeLabelCoverage } from '../lib/urge'
 import { lapseCountOn, hasLapseQuantity, lapseByWeekday, peakLapseWeekday, lapseTrend, lapseProfile } from '../lib/lapse'
 import { PageLayout } from '../components/page'
-import { MoreLink } from '../components/page/MoreLink'
+import { DisclosureRow } from '../components/page/DisclosureRow'
 import { PageHeaderSlot } from '../components/shell/PageHeaderSlot'
 import { Button } from '../components/ui/button'
 import { Card } from '../components/ui'
@@ -305,16 +305,16 @@ export function NoFap() {
               {/* One urge form, "Log a moment" (owner, 2026-12-22: "drop the urge
                   mode"; sub-screen review, Recovery items 1 and 2). The two
                   other jobs are a row each. */}
-              <MoreLink label="Count what happened" openLabel="Hide the count">
+              <DisclosureRow label="Count what happened">
                 <Card hideInfo>
                   <DayTallyCard rows={tallyRows} onStep={logLapseDay} onClear={clearToday} bare />
                 </Card>
-              </MoreLink>
-              <MoreLink label="Restart my streak" openLabel="Hide the restart">
+              </DisclosureRow>
+              <DisclosureRow label="Restart my streak">
                 <Card hideInfo>
                   <LogResetCard best={stats.best} totalClean={stats.totalClean} bare />
                 </Card>
-              </MoreLink>
+              </DisclosureRow>
             </div>
             <div className="flex min-w-0 flex-col gap-5">
               {/* The ring: days clean against the next milestone, with the best
@@ -338,9 +338,9 @@ export function NoFap() {
       }
       zone3={
         <div id="recovery-details" className="mt-2 scroll-mt-24">
-          <MoreLink label="Patterns and reference" openLabel="Hide patterns and reference" open={details} onOpenChange={setDetails}>
+          <DisclosureRow label="Patterns and reference" count={`${Object.values(all).filter(Boolean).length} panels`} open={details} onOpenChange={setDetails}>
             <RecoveryReview group={group} onGroup={setGroup} q={q} onQ={setQ} cards={all} />
-          </MoreLink>
+          </DisclosureRow>
         </div>
       }
     />
