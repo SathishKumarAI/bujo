@@ -20,10 +20,14 @@
  */
 import type { ImportSource } from '../ingest/envelope'
 import { ouraToRecords, type ParseResult } from './oura'
+import { garminToRecords } from './garmin'
 
 export interface HealthProvider {
-  id: Extract<ImportSource, 'oura'>
+  id: Extract<ImportSource, 'oura' | 'garmin'>
   label: string
+  /** `key`: no authorize page. The server holds a key the owner made and mints
+   *  a token only for someone who knows the owner's passphrase (env[1]). */
+  auth?: 'key'
   /** The page the browser is sent to for consent. */
   authorizeUrl: string
   scopes: readonly string[]
@@ -37,7 +41,7 @@ export interface HealthProvider {
   /** Fields the provider has and the journal does not. Shown, never stored. */
   noHome: readonly string[]
   /** Vercel env var names. Docs and the row's "not set up" sheet quote these. */
-  env: readonly [clientId: string, clientSecret: string]
+  env: readonly [clientIdOrKey: string, secretOrPassphrase: string]
   toRecords: (payload: unknown) => ParseResult
 }
 
@@ -56,6 +60,23 @@ export const HEALTH_PROVIDERS: readonly HealthProvider[] = [
     noHome: ['HRV', 'Readiness score', 'Sleep score', 'Temperature deviation', 'SpO2', 'Heart-rate samples'],
     env: ['OURA_CLIENT_ID', 'OURA_CLIENT_SECRET'],
     toRecords: ouraToRecords,
+  },
+  {
+    id: 'garmin',
+    label: 'Garmin',
+    auth: 'key',
+    authorizeUrl: '',
+    scopes: [],
+    // shortcut: only the token call is documented; the data host and paths are
+    // the Health API's pull paths, unverified on the Personal API. Fix here and
+    // in `api/health-token.ts` together once a real key answers.
+    tokenHost: 'personal.connectapi.garmin.com',
+    apiHost: 'personal.connectapi.garmin.com',
+    paths: ['/wellness-api/rest/dailies', '/wellness-api/rest/sleeps', '/wellness-api/rest/activities'],
+    fills: ['Sleep hours', 'Resting heart rate', 'Steps', 'Active calories', 'Workouts'],
+    noHome: ['HRV', 'Body battery', 'Stress level', 'Sleep score', 'SpO2', 'Respiration', 'Heart-rate samples', "Women's health"],
+    env: ['GARMIN_PERSONAL_API_KEY', 'GARMIN_OWNER_PASSPHRASE'],
+    toRecords: garminToRecords,
   },
 ]
 

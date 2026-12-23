@@ -146,3 +146,74 @@ describe('api/health-token', () => {
     expect(calls).toHaveLength(0)
   })
 })
+
+describe('api/health-token, a key provider (Garmin)', () => {
+  const KEY = 'garmin-personal-key-xyz'
+  const PASS = 'owner passphrase, long and random'
+  beforeEach(() => {
+    process.env.GARMIN_PERSONAL_API_KEY = KEY
+    process.env.GARMIN_OWNER_PASSPHRASE = PASS
+  })
+  afterEach(() => {
+    delete process.env.GARMIN_PERSONAL_API_KEY
+    delete process.env.GARMIN_OWNER_PASSPHRASE
+  })
+
+  it('the config reply never carries the key, which is not a public client id', async () => {
+    const out = await run({ method: 'GET', query: { provider: 'garmin' } })
+    expect(out.body).toEqual({ configured: true, clientId: null })
+    expect(JSON.stringify(out.body)).not.toContain(KEY)
+  })
+
+  it('a stranger without the owner passphrase gets no token and Garmin is never called', async () => {
+    for (const passphrase of [undefined, '', 'guess', PASS + 'x']) {
+      const out = await run({ method: 'POST', body: { action: 'exchange', provider: 'garmin', passphrase } })
+      expect(out.code, String(passphrase)).toBe(401)
+    }
+    expect(calls).toHaveLength(0)
+  })
+
+  it('the owner passphrase mints a token from the key, server side, and the key is not in the reply', async () => {
+    reply = { status: 200, body: { access_token: 'gm-at-1', expires_in: 86400 } }
+    const out = await run({ method: 'POST', body: { action: 'exchange', provider: 'garmin', passphrase: PASS } })
+    expect(out.body).toEqual({ accessToken: 'gm-at-1', expiresIn: 86400 })
+    expect(calls[0].url).toBe('https://personal.connectapi.garmin.com/personalapitoken-service/personal-api/personal-api-key/token')
+    expect(calls[0].init?.method).toBe('POST')
+    expect((calls[0].init?.headers as Record<string, string>).Authorization).toBe(`ApiKey ${KEY}`)
+    expect(JSON.stringify(out.body)).not.toContain(KEY)
+  })
+
+  it('refresh re-mints with the passphrase, since Garmin has no refresh token', async () => {
+    reply = { status: 200, body: { accessToken: 'gm-at-2' } }
+    const out = await run({ method: 'POST', body: { action: 'refresh', provider: 'garmin', refreshToken: PASS } })
+    expect(out.body).toEqual({ accessToken: 'gm-at-2', expiresIn: 86400 })
+    expect((await run({ method: 'POST', body: { action: 'refresh', provider: 'garmin', refreshToken: 'nope' } })).code).toBe(401)
+  })
+
+  it('a key provider without both env vars says not configured and calls nobody', async () => {
+    delete process.env.GARMIN_OWNER_PASSPHRASE
+    expect((await run({ method: 'GET', query: { provider: 'garmin' } })).body).toEqual({ configured: false, clientId: null })
+    expect((await run({ method: 'POST', body: { action: 'exchange', provider: 'garmin', passphrase: PASS } })).code).toBe(503)
+    expect(calls).toHaveLength(0)
+  })
+
+  it('a Garmin GET sends the day window as epoch seconds and nothing else', async () => {
+    reply = { status: 200, body: [] }
+    const out = await run({
+      method: 'GET',
+      query: { provider: 'garmin', path: '/wellness-api/rest/dailies', start_date: '2026-12-19', end_date: '2026-12-20' },
+      headers: { authorization: TOKEN },
+    })
+    expect(out.code).toBe(200)
+    const u = new URL(calls[0].url)
+    expect(u.host).toBe('personal.connectapi.garmin.com')
+    expect(Object.fromEntries(u.searchParams)).toEqual({ uploadStartTimeInSeconds: '1797638400', uploadEndTimeInSeconds: '1797724800' })
+  })
+
+  it('a Garmin path outside the allow-list is refused', async () => {
+    for (const path of ['/wellness-api/rest/hrv', '/personalapitoken-service/personal-api/personal-api-key/token', '/v2/usercollection/sleep']) {
+      expect((await run({ method: 'GET', query: { provider: 'garmin', path }, headers: { authorization: TOKEN } })).code, path).toBe(403)
+    }
+    expect(calls).toHaveLength(0)
+  })
+})
