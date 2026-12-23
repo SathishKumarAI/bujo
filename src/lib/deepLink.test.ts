@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { todayISO } from './date'
-import { canonicalizeDeepLink, readDeepLink, writeDeepLink } from './deepLink'
+import { canonicalizeDeepLink, hrefFor, readDeepLink, writeDeepLink } from './deepLink'
 
 describe('readDeepLink — retired destinations', () => {
   /**
@@ -197,5 +197,44 @@ describe('canonicalizeDeepLink', () => {
     at('?view=home-workout')
     canonicalizeDeepLink()
     expect(window.history.length).toBe(before)
+  })
+})
+
+/**
+ * COD-714. A base URL with a trailing slash opens the app at "//?view=today".
+ * Written as is, "//?view=…" is a protocol-relative URL to another host, and
+ * `pushState` throws. Set through the full origin, which is same-origin.
+ */
+describe('a path of repeated slashes', () => {
+  const atPath = (path: string) => window.history.replaceState(null, '', `${window.location.origin}${path}`)
+  const sameOrigin = (href: string) => new URL(href, window.location.href).origin === window.location.origin
+
+  for (const path of ['//', '///']) {
+    it(`"${path}" gives a same-origin URL, and nothing throws`, () => {
+      atPath(`${path}?view=plan`)
+      expect(window.location.pathname).toBe(path)
+      const href = hrefFor('today')
+      expect(href.startsWith('/?')).toBe(true)
+      expect(sameOrigin(href)).toBe(true)
+      expect(() => writeDeepLink('insights', todayISO())).not.toThrow()
+      expect(window.location.pathname).toBe('/')
+      expect(window.location.search).toBe('?view=insights')
+    })
+
+    it(`canonicalizeDeepLink turns "${path}" into "/" and keeps the query`, () => {
+      atPath(`${path}?view=today#x`)
+      expect(() => canonicalizeDeepLink()).not.toThrow()
+      expect(window.location.pathname).toBe('/')
+      expect(window.location.search).toBe('?view=today')
+      expect(window.location.hash).toBe('#x')
+    })
+  }
+
+  it('leaves a normal path as it is', () => {
+    atPath('/app/?view=today')
+    canonicalizeDeepLink()
+    expect(window.location.pathname).toBe('/app/')
+    expect(hrefFor('plan')).toBe('/app/?view=plan')
+    window.history.replaceState(null, '', '/')
   })
 })

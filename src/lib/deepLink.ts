@@ -212,6 +212,8 @@ export function openView(navigate: (view: ViewId) => void, view: ViewId, extra: 
  */
 export function canonicalizeDeepLink() {
   if (typeof window === 'undefined') return
+  // "//" first: a base URL with a trailing slash opens the app at "//?view=…".
+  if (window.location.pathname !== appPath()) window.history.replaceState(null, '', appPath() + window.location.search + window.location.hash)
   const params = new URLSearchParams(window.location.search)
   const raw = params.get('view')
   const alias = raw ? VIEW_ALIASES[raw] : undefined
@@ -227,7 +229,17 @@ export function canonicalizeDeepLink() {
   if (base === raw && !tabbed) return
   params.set('view', tabbed ? `${base}-${tab}` : base!)
   if (tabbed) params.delete('tab')
-  window.history.replaceState(null, '', `${window.location.pathname}?${params}${window.location.hash}`)
+  window.history.replaceState(null, '', `${appPath()}?${params}${window.location.hash}`)
+}
+
+/**
+ * The address bar's path with leading slashes collapsed to one. A path of
+ * "//" makes "//?view=today", which the browser reads as a link to another
+ * host, so `pushState` throws (COD-714). Every URL this app writes starts
+ * from here, never from `location.pathname`.
+ */
+export function appPath(): string {
+  return window.location.pathname.replace(/^\/+/, '/')
 }
 
 /**
@@ -246,7 +258,7 @@ export function hrefFor(view: string, day?: string, extra?: Record<string, strin
     if (v == null) params.delete(k)
     else params.set(k, v)
   }
-  return `${window.location.pathname}?${params}${window.location.hash}`
+  return `${appPath()}?${params}${window.location.hash}`
 }
 
 /**
@@ -260,7 +272,7 @@ export function hrefFor(view: string, day?: string, extra?: Record<string, strin
 export function writeDeepLink(view: string, day: string, extra?: Record<string, string | null>) {
   if (typeof window === 'undefined') return
   const next = hrefFor(view, day, extra)
-  const current = window.location.pathname + window.location.search + window.location.hash
+  const current = appPath() + window.location.search + window.location.hash
   if (next === current) return
   window.history.pushState(null, '', next)
 }

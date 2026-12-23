@@ -65,6 +65,7 @@ import { inlineImagesWithinBudget, notePhotosSkipped, externalizeImages } from '
 import { forEgress } from './cyclePrivacy'
 import { markSignInStarted, clearSignInPending } from './authReturn'
 import { urlCarriesAuth } from './swUpdate'
+import { appPath } from './deepLink'
 import type { JournalData } from './types'
 
 const URL = import.meta.env.VITE_SUPABASE_URL as string | undefined
@@ -239,7 +240,7 @@ export async function signInGoogle(): Promise<void> {
     provider: 'google',
     // Back to the page they left, not to `/`. `detectSessionInUrl` above
     // consumes the fragment on arrival.
-    options: { redirectTo: window.location.origin + window.location.pathname + window.location.search },
+    options: { redirectTo: window.location.origin + appPath() + window.location.search },
   })
   if (error) { clearSignInPending(); throw error }
 }
@@ -288,7 +289,7 @@ export function consumeAuthError(): { message: string; detail: string } | null {
   for (const k of ['error', 'error_code', 'error_description']) { hash.delete(k); query.delete(k) }
   const q = query.toString()
   const h = hash.toString()
-  window.history.replaceState(null, '', window.location.pathname + (q ? `?${q}` : '') + (h ? `#${h}` : ''))
+  window.history.replaceState(null, '', appPath() + (q ? `?${q}` : '') + (h ? `#${h}` : ''))
 
   // A failed *exchange* means Supabase reached Google and Google refused the
   // trade — which is the provider credentials on the server, not anything about
