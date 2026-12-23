@@ -22,6 +22,11 @@ describe('bumpLapseDay', () => {
     expect(s.startedOn).toBe('2026-06-21')
   })
 
+  it('logs the whole step on the first tap of a day, not one unit of it', () => {
+    const s = bumpLapseDay(streak('2026-06-01', 0), '2026-06-21', 15, id)
+    expect(s.relapses[0].count).toBe(15)
+  })
+
   it('banks the streak length as a new best on the first tap of the day', () => {
     const s = bumpLapseDay(streak('2026-06-01', 3), '2026-06-21', 1, id)
     expect(s.best).toBe(20)
