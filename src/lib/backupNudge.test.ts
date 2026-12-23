@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { backupDue, snoozeUntil } from './backupNudge'
+import { backupDue, backupStale, snoozeUntil } from './backupNudge'
+import { dataSummary } from './csv'
+import { emptyJournal } from './storage'
 
-const base = { today: '2026-12-22', snoozedUntil: '', syncOn: false, records: 40 }
+// 40 records over 10 days: a small journal that has been used for a while.
+const base = { today: '2026-12-22', snoozedUntil: '', syncOn: false, records: 40, activeDays: 10 }
 
 describe('backupDue', () => {
   it('asks a local journal that was never backed up', () => {
@@ -11,6 +14,29 @@ describe('backupDue', () => {
   it('asks after 30 days, not at 29', () => {
     expect(backupDue({ ...base, lastBackup: '2026-11-22' })).toBe(true)
     expect(backupDue({ ...base, lastBackup: '2026-11-23' })).toBe(false)
+  })
+
+  it('shows no request on day one: a new journal has nothing to lose yet', () => {
+    const { totalRecords, activeDays } = dataSummary(emptyJournal())
+    expect(backupDue({ ...base, records: totalRecords, activeDays })).toBe(false)
+    // Even a busy first day (60 records) waits for seven days with entries.
+    expect(backupDue({ ...base, records: 60, activeDays: 1 })).toBe(false)
+  })
+
+  it('waits for seven days with entries: 6 is quiet, 7 asks', () => {
+    expect(backupDue({ ...base, activeDays: 6 })).toBe(false)
+    expect(backupDue({ ...base, activeDays: 7 })).toBe(true)
+  })
+
+  it('asks after 14 days once there are 50 records: 49 records wait for 30', () => {
+    expect(backupDue({ ...base, records: 50, lastBackup: '2026-12-08' })).toBe(true)
+    expect(backupDue({ ...base, records: 50, lastBackup: '2026-12-09' })).toBe(false)
+    expect(backupDue({ ...base, records: 49, lastBackup: '2026-12-08' })).toBe(false)
+  })
+
+  it('backupStale is the one rule Today and the suggestions share', () => {
+    expect(backupStale({ today: '2026-12-22', records: 50, activeDays: 7 })).toBe(true)
+    expect(backupStale({ today: '2026-12-22', records: 50, activeDays: 6 })).toBe(false)
   })
 
   it('stays quiet when sync is on: the journal already has a second copy', () => {

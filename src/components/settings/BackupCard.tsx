@@ -1,9 +1,10 @@
-import { CalendarBlank, Download, FileText, ShieldCheck, Upload } from '@/components/icons'
+import { CalendarBlank, Download, FileText, FolderOpen, ShieldCheck, Upload } from '@/components/icons'
 import { todayISO } from '../../lib/date'
 import { daysSinceBackup } from '../../lib/csv'
 import { Cell, Cells } from '../ui/cells'
 import { InfoCell } from '../ui/infoCell'
 import { useBackup } from './useBackup'
+import { useFolderBackup } from '../useFolderBackup'
 
 /**
  * SETTINGS › DATA › BACKUP — getting the journal off this device, and back in,
@@ -22,6 +23,7 @@ export function BackupCard() {
     onVerifyBackup, onMetricsCsv, onImport, doExport, doRedactedExport, doChecksummed, doMarkdown,
     csvExports, collectionExports, icsExports,
   } = useBackup()
+  const folder = useFolderBackup()
   const stale = daysSinceBackup(s.lastBackup, todayISO())
 
   return (
@@ -29,6 +31,14 @@ export function BackupCard() {
       {stale == null && <p className="cell text-label text-fg-1" role="note">Not backed up yet — browsers can clear local storage</p>}
       {stale != null && stale >= 7 && <p className="cell text-label text-fg-1" role="note">Not backed up in {stale} day{stale === 1 ? '' : 's'}</p>}
       <Cell icon={Download} tone="green" title="Export JSON" subtitle="Leaves out your sync tokens" chevron={false} onPress={doExport} />
+      {folder.supported && (folder.folderName ? (
+        <>
+          <Cell icon={FolderOpen} tone="green" title={`Save to ${folder.folderName} now`} subtitle="A copy is also saved here every week the app is open" chevron={false} onPress={() => void folder.saveNow()} />
+          <Cell icon={FolderOpen} tone="peach" title="Stop saving to a folder" subtitle="Files already in the folder stay there" chevron={false} onPress={() => void folder.stop()} />
+        </>
+      ) : (
+        <Cell icon={FolderOpen} tone="green" title="Save a copy to a folder every week" subtitle="Choose a folder once. Each copy is read back and checked" chevron={false} onPress={() => void folder.choose()} />
+      ))}
       <Cell icon={FileText} tone="blue" title="Export Markdown" chevron={false} onPress={doMarkdown} />
       <Cell icon={Upload} tone="peach" title="Import JSON" subtitle="Replaces this journal with the file" chevron={false} onPress={() => fileRef.current?.click()} />
       <Cell icon={ShieldCheck} tone="teal" title="Export shareable copy" subtitle="No Recovery or Cycle · entry text blanked" chevron={false} onPress={doRedactedExport} />

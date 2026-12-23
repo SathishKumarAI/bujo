@@ -1,7 +1,8 @@
 import type { JournalData } from './types'
-import { BACKUP_STALE_DAYS } from './backupNudge'
+import { backupStale } from './backupNudge'
+import { dataSummary } from './csv'
 import type { ViewId } from '../components/shell/viewChrome'
-import { dayDiff, todayISO } from './date'
+import { todayISO } from './date'
 import { habitStreak } from './stats'
 
 export interface Recommendation {
@@ -20,9 +21,10 @@ export function recommendations(data: JournalData, today = todayISO()): Recommen
   const s = data.settings
 
   // Backup nudge — only once there's something to lose and it's stale.
-  if (data.entries.length >= 5) {
-    // Same threshold as Today's backup card, so the two never disagree.
-    const stale = !s.lastBackup || dayDiff(s.lastBackup, today) >= BACKUP_STALE_DAYS
+  {
+    // Same rule as Today's backup card (`backupStale`), so the two never disagree.
+    const { totalRecords, activeDays } = dataSummary(data)
+    const stale = backupStale({ today, lastBackup: s.lastBackup, records: totalRecords, activeDays })
     if (stale) recs.push({ id: 'backup', text: 'It’s been a while since your last backup — export a copy.', action: { label: 'Settings', view: 'settings' } })
   }
 

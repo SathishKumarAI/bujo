@@ -15,6 +15,7 @@ import { requestReview } from '../../components/insights/reviewRequest'
 import { useDevice } from '../../components/shell/device'
 import { nextUps, type NextUp } from './nextUp'
 import { useBackupNudge } from '../../components/useBackupNudge'
+import { useFolderBackup } from '../../components/useFolderBackup'
 
 /**
  * TODAY'S PART OF THE COLORED HEADER (redesign brief, Today and 8.2).
@@ -72,11 +73,22 @@ export function TodayHeader() {
       action: { label: 'Save a copy', does: 'backup' },
     })
   }
+  // The browser dropped its access to the weekly backup folder: one tap asks again.
+  const folder = useFolderBackup()
+  if (isToday && folder.needsAllow) {
+    ups.unshift({
+      key: 'folder',
+      title: 'Allow saving to your folder',
+      reason: `Your weekly copy goes to ${folder.folderName ?? 'your folder'}. The browser needs one tap to allow it again.`,
+      action: { label: 'Allow saving to your folder', does: 'folder' },
+    })
+  }
   const next = ups.find((n) => n.key !== 'rec-backup' && !dismissed.includes(n.key))
 
   const act = () => {
     if (!next) return
     if (next.action.does === 'backup') void backup.save()
+    else if (next.action.does === 'folder') void folder.allow()
     else if (next.action.does === 'end-fast') endFast()
     else if (next.action.does === 'check-in') {
       const card = document.getElementById('today-checkin')

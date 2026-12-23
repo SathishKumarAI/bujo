@@ -1,4 +1,4 @@
-import { describe, expect, it, beforeEach } from 'vitest'
+import { describe, expect, it, beforeEach, vi } from 'vitest'
 import { eraseDevice, wipeableKeys, wipeSummary } from './wipe'
 
 /**
@@ -111,6 +111,25 @@ describe('erasing this device', () => {
     // just promised.
     expect(msg).toMatch(/Close any other tab/)
     expect(msg).not.toMatch(/every photo/)
+  })
+
+  it('deletes the saved backup folder handle too', async () => {
+    const asked: string[] = []
+    vi.stubGlobal('indexedDB', {
+      deleteDatabase: (name: string) => {
+        asked.push(name)
+        const req: { onsuccess?: () => void } = {}
+        setTimeout(() => req.onsuccess?.(), 0)
+        return req
+      },
+    })
+    try {
+      const r = await eraseDevice()
+      expect(asked).toContain('bujo-backup-folder')
+      expect(r.databases).toContain('bujo-backup-folder')
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
 
   it('is safe to run twice', async () => {

@@ -1,8 +1,7 @@
 import type { JournalData } from '../../lib/types'
 import { todayISO } from '../../lib/date'
-import { exportJSON } from '../../lib/storage'
-import { stripSyncSecrets } from '../../lib/csv'
-import { inlineImages } from '../../lib/imageStore'
+import { backupText, verifyCopy } from '../../lib/backupVerify'
+import { notify } from '../../lib/notify'
 
 /**
  * Hand the browser a generated file. Every export button on the Data tab.
@@ -28,5 +27,15 @@ export function download(filename: string, text: string, mime = 'application/jso
  * (COD-570). Sync secrets are stripped so the file is safe to move.
  */
 export async function downloadBackup(data: JournalData) {
-  download(`cadence-backup-${todayISO()}.json`, exportJSON(stripSyncSecrets(await inlineImages(data))))
+  const text = await backupText(data)
+  // A download cannot be read back, so the check is on the exact string handed
+  // over. A failed check throws BEFORE the file is offered, so the callers'
+  // `lastBackup` stays where it was.
+  const check = verifyCopy(text, data)
+  if (!check.ok) {
+    notify.error('Backup not saved', check.message)
+    throw new Error(check.message)
+  }
+  download(`cadence-backup-${todayISO()}.json`, text)
+  notify.success('Copy saved and checked', 'The file was checked before it was handed to your browser.')
 }

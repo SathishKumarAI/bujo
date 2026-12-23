@@ -53,8 +53,9 @@ describe('nextUps, the order the brief sets', () => {
   })
 
   // The desktop corner menu's badge is gone; its suggestions must still reach a person.
+  // Eight entries on eight different days: one day alone is a new journal and asks for no backup.
   it('ends with the journal suggestions the corner badge used to carry', () => {
-    const data = { ...emptyJournal(), entries: Array.from({ length: 8 }, (_, i) => task(i, day)) }
+    const data = { ...emptyJournal(), entries: Array.from({ length: 8 }, (_, i) => task(i, `2026-12-0${i + 1}`)) }
     const ups = nextUps(data, day, new Date('2026-12-22T09:00:00'))
     expect(ups.map((n) => n.key)).toEqual(['rec-backup', 'rec-reminder'])
     expect(ups[0].action).toEqual({ label: 'Open Settings', to: 'settings' })
