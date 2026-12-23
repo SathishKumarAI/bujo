@@ -1,0 +1,25 @@
+{
+  "_source": "Shaped from the Garmin Health API summary shapes (dailies, sleeps, activities; https://developer.garmin.com/gc-developer-program/health-api/, read 2026-12-23), which the Personal API is reported to share. UNVERIFIED against a real Personal API reply. Invented values, no personal data. Each collection is wrapped as { data } by connect.ts.",
+  "sleeps": {
+    "data": [
+      { "summaryId": "sl-1", "calendarDate": "2026-12-19", "startTimeInSeconds": 1797616800, "startTimeOffsetInSeconds": 19800, "durationInSeconds": 27000, "deepSleepDurationInSeconds": 6000, "lightSleepDurationInSeconds": 14400, "remSleepInSeconds": 4800, "awakeDurationInSeconds": 1800, "validation": "ENHANCED_FINAL", "overallSleepScore": { "value": 82, "qualifierKey": "GOOD" }, "timeOffsetSleepSpo2": { "0": 96, "3600": 95 } },
+      { "summaryId": "sl-1-tentative", "calendarDate": "2026-12-19", "startTimeInSeconds": 1797616800, "startTimeOffsetInSeconds": 19800, "durationInSeconds": 20000, "deepSleepDurationInSeconds": 4000, "lightSleepDurationInSeconds": 12000, "remSleepInSeconds": 3000, "awakeDurationInSeconds": 1000, "validation": "AUTO_TENTATIVE" },
+      { "summaryId": "sl-2", "calendarDate": "2026-12-20", "startTimeInSeconds": 1797704400, "startTimeOffsetInSeconds": 19800, "durationInSeconds": 25560, "awakeDurationInSeconds": 1800, "validation": "AUTO_FINAL" }
+    ]
+  },
+  "dailies": {
+    "data": [
+      { "summaryId": "dy-18", "calendarDate": "2026-12-18", "durationInSeconds": 86400, "steps": 8214, "activeKilocalories": 412, "bmrKilocalories": 1700, "restingHeartRateInBeatsPerMinute": 58, "minHeartRateInBeatsPerMinute": 49, "averageStressLevel": 32 },
+      { "summaryId": "dy-19", "calendarDate": "2026-12-19", "durationInSeconds": 86400, "steps": 10450, "activeKilocalories": 538, "bmrKilocalories": 1720, "restingHeartRateInBeatsPerMinute": 56, "minHeartRateInBeatsPerMinute": 48, "averageHeartRateInBeatsPerMinute": 70, "bodyBatteryChargedValue": 60, "bodyBatteryDrainedValue": 55, "timeOffsetHeartRateSamples": { "0": 60, "15": 61 } },
+      { "summaryId": "dy-19-partial", "calendarDate": "2026-12-19", "durationInSeconds": 43200, "steps": 5000, "activeKilocalories": 200, "restingHeartRateInBeatsPerMinute": 55 },
+      { "summaryId": "dy-20", "calendarDate": "2026-12-20", "durationInSeconds": 86400, "steps": 3120, "activeKilocalories": 140, "restingHeartRateInBeatsPerMinute": 57 }
+    ]
+  },
+  "activities": {
+    "data": [
+      { "summaryId": "a-walk-1", "activityId": 1001, "activityType": "WALKING", "startTimeInSeconds": 1797645600, "startTimeOffsetInSeconds": 19800, "durationInSeconds": 2700, "distanceInMeters": 4210.4, "activeKilocalories": 190.2, "averageHeartRateInBeatsPerMinute": 98 },
+      { "summaryId": "a-run-1", "activityId": 1002, "activityType": "RUNNING", "startTimeInSeconds": 1797827400, "startTimeOffsetInSeconds": -18000, "durationInSeconds": 1920, "distanceInMeters": 5003, "activeKilocalories": 330 },
+      { "summaryId": "a-surf-1", "activityId": 1003, "activityType": "SURFING", "startTimeInSeconds": 1797737400, "startTimeOffsetInSeconds": 19800, "durationInSeconds": 3600, "activeKilocalories": 300 }
+    ]
+  }
+}

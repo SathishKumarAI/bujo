@@ -1,0 +1,75 @@
+{
+  "_source": "Shaped from the Google Health API v4 reference (https://developers.google.com/health/reference/rest/v4/users.dataTypes.dataPoints, https://developers.google.com/health/data-types/sleep, https://developers.google.com/health/aggregate-data, read 2026-12-23), after the proxy's unwrap: each data type's dataPoints or rollupDataPoints as { data }. A wearer in UTC+09:00. Invented values, no personal data.",
+  "sleep": {
+    "data": [
+      { "name": "users/me/dataTypes/sleep/dataPoints/s-1", "sleep": {
+        "interval": { "startTime": "2026-12-18T14:00:00Z", "startUtcOffset": "32400s", "endTime": "2026-12-18T22:00:00Z", "endUtcOffset": "32400s",
+          "civilStartTime": { "date": { "year": 2026, "month": 12, "day": 18 }, "time": { "hours": 23 } },
+          "civilEndTime": { "date": { "year": 2026, "month": 12, "day": 19 }, "time": { "hours": 7 } } },
+        "type": "STAGES",
+        "metadata": { "mainSleep": true, "nap": false, "processed": true },
+        "summary": { "minutesInSleepPeriod": "480", "minutesAsleep": "455", "minutesAwake": "25", "minutesToFallAsleep": "15", "minutesAfterWakeUp": "10" } } },
+      { "name": "users/me/dataTypes/sleep/dataPoints/s-2", "sleep": {
+        "interval": { "startTime": "2026-12-19T05:00:00Z", "startUtcOffset": "32400s", "endTime": "2026-12-19T05:40:00Z", "endUtcOffset": "32400s" },
+        "type": "CLASSIC",
+        "metadata": { "mainSleep": false, "nap": true },
+        "summary": { "minutesInSleepPeriod": "40", "minutesAsleep": "35" } } },
+      { "name": "users/me/dataTypes/sleep/dataPoints/s-3", "sleep": {
+        "interval": { "startTime": "2026-12-19T15:00:00Z", "startUtcOffset": "32400s", "endTime": "2026-12-19T22:00:00Z", "endUtcOffset": "32400s" },
+        "type": "STAGES",
+        "summary": { "minutesInSleepPeriod": "420", "minutesAsleep": "396" } } }
+    ]
+  },
+  "daily-resting-heart-rate": {
+    "data": [
+      { "name": "users/me/dataTypes/daily-resting-heart-rate/dataPoints/r-20", "dailyRestingHeartRate": { "date": { "year": 2026, "month": 12, "day": 20 }, "beatsPerMinute": "57", "dailyRestingHeartRateMetadata": { "calculationMethod": "WITH_SLEEP" } } },
+      { "name": "users/me/dataTypes/daily-resting-heart-rate/dataPoints/r-19", "dailyRestingHeartRate": { "date": { "year": 2026, "month": 12, "day": 19 }, "beatsPerMinute": "56" } }
+    ]
+  },
+  "steps": {
+    "data": [
+      { "civilStartTime": { "date": { "year": 2026, "month": 12, "day": 20 }, "time": {} }, "civilEndTime": { "date": { "year": 2026, "month": 12, "day": 21 }, "time": {} }, "steps": { "countSum": "3120" } },
+      { "civilStartTime": { "date": { "year": 2026, "month": 12, "day": 19 }, "time": {} }, "civilEndTime": { "date": { "year": 2026, "month": 12, "day": 20 }, "time": {} }, "steps": { "countSum": "10450" } },
+      { "civilStartTime": { "date": { "year": 2026, "month": 12, "day": 18 }, "time": {} }, "civilEndTime": { "date": { "year": 2026, "month": 12, "day": 19 }, "time": {} }, "steps": { "countSum": "8214" } }
+    ]
+  },
+  "active-energy-burned": {
+    "data": [
+      { "civilStartTime": { "date": { "year": 2026, "month": 12, "day": 20 }, "time": {} }, "activeEnergyBurned": { "kcalSum": 140.2 } },
+      { "civilStartTime": { "date": { "year": 2026, "month": 12, "day": 19 }, "time": {} }, "activeEnergyBurned": { "kcalSum": 538 } },
+      { "civilStartTime": { "date": { "year": 2026, "month": 12, "day": 18 }, "time": {} }, "activeEnergyBurned": { "kcalSum": 412.4 } }
+    ]
+  },
+  "weight": {
+    "data": [
+      { "name": "users/me/dataTypes/weight/dataPoints/w-2", "weight": { "sampleTime": { "physicalTime": "2026-12-19T12:00:00Z", "utcOffset": "32400s", "civilTime": { "date": { "year": 2026, "month": 12, "day": 19 }, "time": { "hours": 21 } } }, "weightGrams": 73100 } },
+      { "name": "users/me/dataTypes/weight/dataPoints/w-1", "weight": { "sampleTime": { "physicalTime": "2026-12-18T22:10:00Z", "utcOffset": "32400s", "civilTime": { "date": { "year": 2026, "month": 12, "day": 19 }, "time": { "hours": 7, "minutes": 10 } } }, "weightGrams": 72500 } }
+    ]
+  },
+  "body-fat": {
+    "data": [
+      { "name": "users/me/dataTypes/body-fat/dataPoints/f-1", "bodyFat": { "sampleTime": { "physicalTime": "2026-12-18T22:10:00Z", "utcOffset": "32400s" }, "percentage": 18.4 } }
+    ]
+  },
+  "exercise": {
+    "data": [
+      { "name": "users/me/dataTypes/exercise/dataPoints/9001", "exercise": {
+        "interval": { "startTime": "2026-12-20T09:00:00Z", "startUtcOffset": "32400s", "endTime": "2026-12-20T09:32:00Z", "endUtcOffset": "32400s" },
+        "exerciseType": "RUNNING", "displayName": "Run",
+        "metricsSummary": { "distanceMillimeters": "5003000", "steps": "4800" } } },
+      { "name": "users/me/dataTypes/exercise/dataPoints/9000", "exercise": {
+        "interval": { "startTime": "2026-12-18T23:30:00Z", "startUtcOffset": "32400s", "endTime": "2026-12-19T00:20:00Z", "endUtcOffset": "32400s",
+          "civilStartTime": { "date": { "year": 2026, "month": 12, "day": 19 }, "time": { "hours": 8, "minutes": 30 } } },
+        "exerciseType": "WALKING", "displayName": "Morning walk", "activeDuration": "2700s",
+        "metricsSummary": { "caloriesKcal": 190.2, "distanceMillimeters": "4210000", "steps": "5600" } } },
+      { "name": "users/me/dataTypes/exercise/dataPoints/9002", "exercise": {
+        "interval": { "startTime": "2026-12-20T03:00:00Z", "startUtcOffset": "32400s", "endTime": "2026-12-20T04:00:00Z", "endUtcOffset": "32400s" },
+        "exerciseType": "SURFING", "displayName": "Surf", "metricsSummary": {} } }
+    ]
+  },
+  "menstrual-period": {
+    "data": [
+      { "name": "users/me/dataTypes/menstrual-period/dataPoints/m-1", "menstrualPeriod": { "date": { "year": 2026, "month": 12, "day": 19 } } }
+    ]
+  }
+}

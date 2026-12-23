@@ -1,11 +1,11 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { ArrowsClockwise, Heartbeat, Info, Link, X } from '@/components/icons'
-import { Cell, Cells } from '../ui/cells'
+import { Cell, Cells, FieldCell } from '../ui/cells'
 import { InfoCell } from '../ui/infoCell'
 import { useConfirm } from '../ConfirmDialog'
 import { syncedAgo } from '../../lib/account'
 import {
-  authorizeUrl, disconnect, getConfig, loadConnection, subscribeConnections, type ProviderConfig,
+  authorizeUrl, connectWithPassphrase, disconnect, getConfig, loadConnection, subscribeConnections, type ProviderConfig,
 } from '../../lib/import/connect'
 import { HEALTH_PROVIDERS, type HealthProvider } from '../../lib/import/providers'
 import { useFetchNow } from './useHealthConnect'
@@ -31,13 +31,29 @@ export function HealthConnectCard() {
 }
 
 /** What the owner does, said in words, from `docs/health-integrations/owner-setup.md` §1. */
-const setupSteps = (p: HealthProvider) => [
-  `Only the app owner can do this: it needs a developer account at ${p.label}`,
-  `Create an API application in the ${p.label} developer portal`,
-  `Register this redirect address: ${location.origin}/?health=${p.id}`,
-  `Ask only for the scopes the app reads: ${p.scopes.join(', ')}`,
-  `Put the keys in Vercel as ${p.env[0]} and ${p.env[1]}, then redeploy`,
-  'Steps in full: docs/health-integrations/owner-setup.md, section 1',
+const setupSteps = (p: HealthProvider) => {
+  const [first, ...rest] = p.setup ?? [
+    `Only the app owner can do this: it needs a developer account at ${p.label}`,
+    `Create an API application in the ${p.label} developer portal`,
+    'Steps in full: docs/health-integrations/owner-setup.md, section 1',
+  ]
+  const last = rest.pop()!
+  return [
+    first, ...rest,
+    `Register this redirect address: ${location.origin}/?health=${p.id}`,
+    `Ask only for the scopes the app reads: ${p.scopes.join(', ')}`,
+    `Put the keys in Vercel as ${p.env[0]} and ${p.env[1]}, then redeploy`,
+    last,
+  ]
+}
+
+/** A key provider (Garmin), from `owner-setup.md` §4. */
+const keySetupSteps = (p: HealthProvider) => [
+  `Only the app owner can do this: it needs your own ${p.label} Connect account`,
+  `In ${p.label} Connect on the web, Settings, create a Personal API key (longest expiry)`,
+  `Put it in Vercel as ${p.env[0]}, and a long passphrase of your own as ${p.env[1]}, then redeploy`,
+  'The passphrase is what you type here to connect; the key never leaves the server',
+  'Steps in full: docs/health-integrations/owner-setup.md, section 4',
 ]
 
 const whatItFills = (p: HealthProvider) => [
@@ -52,6 +68,8 @@ function ProviderRows({ p }: { p: HealthProvider }) {
   const conn = useSyncExternalStore(subscribeConnections, () => loadConnection(p.id), () => null)
   const [cfg, setCfg] = useState<ProviderConfig | null>(null)
   const [busy, setBusy] = useState(false)
+  const [passphrase, setPassphrase] = useState('')
+  const [error, setError] = useState<string | null>(null)
   const confirm = useConfirm()
   const fetchNow = useFetchNow()
 
@@ -62,6 +80,12 @@ function ProviderRows({ p }: { p: HealthProvider }) {
   }, [p.id])
 
   const connect = async () => {
+    if (p.auth === 'key') {
+      setError(null)
+      try { await connectWithPassphrase(p, passphrase); setPassphrase(''); void fetchNow(p) }
+      catch (e) { setError(e instanceof Error ? e.message : String(e)) }
+      return
+    }
     if (!cfg?.clientId) return
     window.location.assign(await authorizeUrl(p, cfg.clientId))
   }
@@ -77,7 +101,9 @@ function ProviderRows({ p }: { p: HealthProvider }) {
         <Cell icon={X} tone="red" title="Disconnect" label={p.label} chevron={false} onPress={async () => {
           const ok = await confirm({
             title: `Disconnect ${p.label}?`,
-            description: `This removes the ${p.label} sign-in from this device and asks ${p.label} to revoke it. Days already imported stay in your journal.`,
+            description: p.auth === 'key'
+              ? `This removes the ${p.label} sign-in from this device. The key stays in Vercel until you delete it in ${p.label} Connect. Days already imported stay in your journal.`
+              : `This removes the ${p.label} sign-in from this device and asks ${p.label} to revoke it. Days already imported stay in your journal.`,
             confirmLabel: 'Disconnect',
             destructive: true,
           })
@@ -91,14 +117,17 @@ function ProviderRows({ p }: { p: HealthProvider }) {
 
   if (!cfg.configured) {
     return (
-      <InfoCell icon={Info} title={p.label} subtitle="Not set up · the app owner adds the keys first" points={setupSteps(p)} />
+      <InfoCell icon={Info} title={p.label} subtitle="Not set up · the app owner adds the keys first" points={p.auth === 'key' ? keySetupSteps(p) : setupSteps(p)} />
     )
   }
 
+  const keyed = p.auth === 'key'
   return (
     <>
+      {keyed && <FieldCell label="Passphrase" type="password" value={passphrase} onChange={setPassphrase} placeholder={`set as ${p.env[1]}`} />}
       <Cell icon={Link} tone="green" title={conn?.reconnect ? `Connect ${p.label} again` : `Connect ${p.label}`}
-        subtitle={conn?.status ?? `Opens ${p.label} to ask for your permission`} onPress={connect} />
+        subtitle={error ?? conn?.status ?? (keyed ? 'Uses the key the owner put in Vercel' : `Opens ${p.label} to ask for your permission`)}
+        onPress={keyed && !passphrase ? undefined : connect} />
       <InfoCell title={`What ${p.label} fills`} points={whatItFills(p)} />
     </>
   )
