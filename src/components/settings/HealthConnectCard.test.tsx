@@ -4,11 +4,12 @@ import { JournalProvider } from '../../store'
 import { ConfirmProvider } from '../ConfirmDialog'
 import { HealthConnectCard } from './HealthConnectCard'
 import { loadConnection, saveConnection } from '../../lib/import/connect'
+import { HEALTH_PROVIDERS } from '../../lib/import/providers'
 
 const answer = (body: unknown, status = 200) => vi.stubGlobal('fetch', vi.fn(async () =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })))
 
-afterEach(() => { cleanup(); vi.unstubAllGlobals(); saveConnection('oura', null); localStorage.clear() })
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); saveConnection('oura', null); saveConnection('google-health', null); localStorage.clear() })
 
 const mount = () => render(<ConfirmProvider><JournalProvider><HealthConnectCard /></JournalProvider></ConfirmProvider>)
 
@@ -25,13 +26,21 @@ describe('Connected devices', () => {
   it('a dev server with no function (HTML back) reads as Not set up, not as an error', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response('<!doctype html>', { headers: { 'content-type': 'text/html' } })))
     mount()
-    expect(await screen.findByRole('button', { name: /Not set up/ })).toBeTruthy()
+    expect(await screen.findAllByRole('button', { name: /Not set up/ })).toHaveLength(HEALTH_PROVIDERS.length)
   })
 
   it('with keys, it offers Connect', async () => {
     answer({ configured: true, clientId: 'cid' })
     mount()
     expect(await screen.findByRole('button', { name: /Connect Oura/ })).toBeTruthy()
+  })
+
+  it('a Google sign-in that expired says why Google asks again every week', async () => {
+    answer({ configured: true, clientId: 'cid' })
+    saveConnection('google-health', { accessToken: 'x', expiresAt: 0, reconnect: true, status: 'Connect again (Google asks every 7 days while the app is in testing)' })
+    mount()
+    const row = await screen.findByRole('button', { name: /Connect Google Health again/ })
+    expect(row.textContent).toMatch(/Google asks every 7 days while the app is in testing/)
   })
 
   it('Disconnect asks first, names what stays, and only then forgets the token', async () => {

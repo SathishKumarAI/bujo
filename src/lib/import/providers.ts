@@ -9,7 +9,7 @@
  * names because a Vercel function cannot import from `src/`; the copy is
  * asserted equal in `api/_health-token.test.ts`).
  *
- * Adding a provider (Garmin, Google Health, Health Auto Export) is: a parser
+ * Adding a provider (Garmin, Health Auto Export) is: a parser
  * `<id>.ts`, an entry here, the same entry in `api/health-token.ts` PROVIDERS,
  * its id in `ImportSource` (`lib/ingest/envelope.ts`), and its env vars in
  * `docs/health-integrations/owner-setup.md`.
@@ -20,9 +20,10 @@
  */
 import type { ImportSource } from '../ingest/envelope'
 import { ouraToRecords, type ParseResult } from './oura'
+import { googleHealthToRecords } from './google-health'
 
 export interface HealthProvider {
-  id: Extract<ImportSource, 'oura'>
+  id: Extract<ImportSource, 'oura' | 'google-health'>
   label: string
   /** The page the browser is sent to for consent. */
   authorizeUrl: string
@@ -39,6 +40,12 @@ export interface HealthProvider {
   /** Vercel env var names. Docs and the row's "not set up" sheet quote these. */
   env: readonly [clientId: string, clientSecret: string]
   toRecords: (payload: unknown) => ParseResult
+  /** Extra authorize-URL params the provider needs (Google: offline access). */
+  authParams?: Readonly<Record<string, string>>
+  /** What the row says when the token is refused and the person must connect again. */
+  reconnectHint?: string
+  /** The owner's steps in the "not set up" sheet, when the generic ones do not fit. */
+  setup?: readonly string[]
 }
 
 export const HEALTH_PROVIDERS: readonly HealthProvider[] = [
@@ -56,6 +63,46 @@ export const HEALTH_PROVIDERS: readonly HealthProvider[] = [
     noHome: ['HRV', 'Readiness score', 'Sleep score', 'Temperature deviation', 'SpO2', 'Heart-rate samples'],
     env: ['OURA_CLIENT_ID', 'OURA_CLIENT_SECRET'],
     toRecords: ouraToRecords,
+  },
+  {
+    id: 'google-health',
+    label: 'Google Health',
+    authorizeUrl: 'https://accounts.google.com/o/oauth2/v2/auth',
+    // All three are Restricted scopes (https://developers.google.com/health/scopes):
+    // fine for the owner as a test user, a security review before anyone else.
+    // Read only, and only the three families mapped. No reproductive_health:
+    // menstrual data is write only in the API and never read here.
+    scopes: [
+      'https://www.googleapis.com/auth/googlehealth.sleep.readonly',
+      'https://www.googleapis.com/auth/googlehealth.activity_and_fitness.readonly',
+      'https://www.googleapis.com/auth/googlehealth.health_metrics_and_measurements.readonly',
+    ],
+    tokenHost: 'oauth2.googleapis.com',
+    apiHost: 'health.googleapis.com',
+    // Lists for sessions and daily values, daily roll-ups for minute data:
+    // the server builds each filter or roll-up body from the two days.
+    paths: [
+      '/v4/users/me/dataTypes/sleep/dataPoints',
+      '/v4/users/me/dataTypes/daily-resting-heart-rate/dataPoints',
+      '/v4/users/me/dataTypes/exercise/dataPoints',
+      '/v4/users/me/dataTypes/weight/dataPoints',
+      '/v4/users/me/dataTypes/body-fat/dataPoints',
+      '/v4/users/me/dataTypes/steps/dataPoints:dailyRollUp',
+      '/v4/users/me/dataTypes/active-energy-burned/dataPoints:dailyRollUp',
+    ],
+    fills: ['Sleep hours', 'Resting heart rate (daily)', 'Steps', 'Active calories', 'Workouts', 'Weight', 'Body fat'],
+    noHome: ['HRV', 'Sleep stages', 'SpO2', 'Respiratory rate', 'VO2 max', 'Heart-rate samples', 'Sleep temperature'],
+    env: ['GOOGLE_HEALTH_CLIENT_ID', 'GOOGLE_HEALTH_CLIENT_SECRET'],
+    toRecords: googleHealthToRecords,
+    // A refresh token only with offline access; consent every time so a
+    // reconnect after the 7-day Testing expiry gets a new one.
+    authParams: { access_type: 'offline', prompt: 'consent' },
+    reconnectHint: 'Connect again (Google asks every 7 days while the app is in testing)',
+    setup: [
+      'Only the app owner can do this: it needs a Google Cloud project',
+      'Enable the Google Health API, make a Web application OAuth client, and add yourself as a test user (a personal Google account)',
+      'Steps in full: docs/health-integrations/owner-setup.md, "How to switch on Google Health"',
+    ],
   },
 ]
 

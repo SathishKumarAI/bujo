@@ -8,12 +8,13 @@ lands as one `replaceAll`. Nothing here writes to the store.
 |---|---|
 | A provider's name, scopes, authorize URL, API paths, env var names, the fields it fills | `providers.ts` (and the server copy in `api/health-token.ts` PROVIDERS) |
 | Which Oura field fills which journal field; units; the activity map | `oura.ts` |
+| Which Google Health field fills which journal field; the exercise type map | `google-health.ts` |
 | PKCE, finishing the OAuth return, token storage and refresh, the GETs through the proxy | `connect.ts` |
 | Catching `?health=<id>&code=…` at boot, before anything else reads the URL | `healthReturn.ts` (called from `main.tsx`) |
 | Parse, validate, plan; fetch on open; the row's status line | `sync.ts` |
 | Token exchange, refresh, revoke, and the allow-listed GET proxy | `../../../api/health-token.ts` |
 | The Settings rows; the one write | `components/settings/HealthConnectCard.tsx`; `useHealthConnect.ts` |
-| Tests | `oura.test.ts` (mapping, dedupe, never overwrite), `connect.test.ts` (OAuth, fetch on open), `api/_health-token.test.ts` (proxy, secrets) |
+| Tests | `oura.test.ts`, `google-health.test.ts` (mapping, dedupe, never overwrite), `connect.test.ts` (OAuth, fetch on open), `api/_health-token.test.ts` (proxy, secrets) |
 
 ```
 Connect row -> authorize page (PKCE S256, state in sessionStorage)

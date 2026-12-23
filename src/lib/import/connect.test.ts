@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import fixture from './fixtures/oura-week.json'
+import googleFixture from './fixtures/google-health-week.json'
 import {
-  authorizeUrl, challengeOf, fetchWindow, finishReturn, isDue,
+  authorizeUrl, challengeOf, docName, fetchWindow, finishReturn, isDue,
   loadConnection, saveConnection, FETCH_EVERY_MIN,
 } from './connect'
 import { syncProvider } from './sync'
@@ -165,5 +166,49 @@ describe('fetch on open', () => {
     expect(JSON.parse(String(calls[0].init?.body))).toMatchObject({ action: 'refresh', refreshToken: 'rt-old' })
     expect((calls[1].init?.headers as Record<string, string>).Authorization).toBe('Bearer new')
     expect(loadConnection('oura')).toMatchObject({ accessToken: 'new', refreshToken: 'rt-new' })
+  })
+})
+
+describe('google health over the same flow', () => {
+  const google = providerById('google-health')!
+  const gFixture = (url: string) => {
+    const path = new URL(url, 'https://bujo.test').searchParams.get('path') ?? ''
+    return { status: 200, body: (googleFixture as Record<string, unknown>)[docName(path)] ?? { data: [] } }
+  }
+  beforeEach(() => saveConnection('google-health', null))
+
+  it('asks for offline access with consent, or Google sends no refresh token', async () => {
+    const url = new URL(await authorizeUrl(google, 'cid', location.origin))
+    expect(url.origin + url.pathname).toBe('https://accounts.google.com/o/oauth2/v2/auth')
+    expect(url.searchParams.get('access_type')).toBe('offline')
+    expect(url.searchParams.get('prompt')).toBe('consent')
+    expect(url.searchParams.get('redirect_uri')).toBe(`${location.origin}/?health=google-health`)
+    expect(url.searchParams.get('scope')!.split(' ')).toHaveLength(3)
+  })
+
+  it('a hyphenated provider id survives the return capture', () => {
+    captureReturn({ search: '?health=google-health&code=abc&state=s', pathname: '/', hash: '' }, { replaceState: () => {}, state: null })
+    expect(sessionStorage.getItem('bujo:health:return')).toContain('"id":"google-health"')
+  })
+
+  it('two data types behind one "dataPoints" segment do not overwrite each other', async () => {
+    expect(new Set(google.paths.map(docName)).size).toBe(google.paths.length)
+    saveConnection('google-health', { accessToken: 'at-1', expiresAt: Date.now() + 1e7 })
+    stubFetch(gFixture)
+    let journal: JournalData = emptyJournal()
+    await syncProvider('google-health', () => journal, (r) => { journal = r.plan.next }, '2026-12-23')
+    expect(calls).toHaveLength(google.paths.length)
+    expect(journal.workouts).toHaveLength(2)
+    expect(journal.metrics.find((m) => m.date === '2026-12-19')).toMatchObject({ sleep: 7.6, steps: 10450, restingHR: 56 })
+  })
+
+  it('a refused refresh says to connect again, and why Google asks weekly', async () => {
+    saveConnection('google-health', { accessToken: 'old', refreshToken: 'rt-dead', expiresAt: Date.now() - 1 })
+    stubFetch(() => ({ status: 401, body: { error: 'token call refused' } }))
+    await syncProvider('google-health', () => emptyJournal(), () => {}, '2026-12-23')
+    expect(loadConnection('google-health')).toMatchObject({
+      reconnect: true,
+      status: 'Connect again (Google asks every 7 days while the app is in testing)',
+    })
   })
 })

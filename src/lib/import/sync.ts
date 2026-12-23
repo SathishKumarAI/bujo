@@ -69,7 +69,7 @@ export function syncProvider(
       })
       return result
     } catch (e) {
-      if (e instanceof Reconnect) patchConnection(id, { reconnect: true, status: `${p.label} sign-in expired: connect again` })
+      if (e instanceof Reconnect) patchConnection(id, { reconnect: true, status: p.reconnectHint ?? `${p.label} sign-in expired: connect again` })
       else patchConnection(id, { lastTryAt: Date.now(), status: `Could not reach ${p.label}; will try again later` })
       return null
     } finally {
