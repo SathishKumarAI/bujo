@@ -87,8 +87,16 @@ export const CARD = {
   // phone overrode it to 16 in `styles/phone.css`; measured on Today at 1440
   // the extra 8-12px per band was the single biggest reason the page read as
   // a journal spread rather than a tool, and 16 keeps the rule visible.
+  //
+  // SINCE THE SUB-SCREEN REVIEW (2026-12-22) A BAND IS THE PANEL CARD. The
+  // bands were what opened sections were made of (Strength's analytics,
+  // Recovery and Insights panels), and on the gray page a hairline rule under
+  // each one read as the old design under the new one. The review's one panel
+  // card: white, 20px corners, 24px padding, no rules. Inside another card a
+  // band draws no box of its own (`styles/layout.css`, "no card in a card"),
+  // so a page that nests them keeps one box.
   band:
-    'card-band group/card min-w-0 -mx-3 rounded-card border-b border-line px-3 py-4 transition-colors duration-200 hover:border-line-strong hover:bg-ink-1',
+    'card-band group/card min-w-0 rounded-card bg-card p-5 sm:p-6',
   /** Enlarge-modal backdrop + panel (with entrance motion). */
   modalBackdrop: 'modal-backdrop-in fixed inset-0 z-50 grid place-items-center bg-crust/70 p-4 backdrop-blur-sm',
   modalPanel: 'modal-panel-in relative max-h-[92vh] w-full max-w-6xl overflow-auto rounded-card border border-line bg-popover p-6 shadow-float',
@@ -299,7 +307,7 @@ export function Card({
                   <AppIcon as={icon} size="lg" />
                 </span>
               )}
-              {title && <h2 className={cn('min-w-0 text-heading leading-tight font-medium text-balance text-fg-1', !band && 'sm:text-title')}>{title}</h2>}
+              {title && <h2 className={cn('min-w-0 text-heading leading-tight text-balance text-fg-1', band ? 'font-bold' : 'font-medium sm:text-title')}>{title}</h2>}
               {title && info && (
                 <Popover>
                   <PopoverTrigger asChild>
