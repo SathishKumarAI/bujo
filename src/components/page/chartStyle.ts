@@ -37,7 +37,7 @@ import { cat } from '../../lib/colors'
  */
 
 /** Chart label size, px: round two's floor, "Chart labels, 13 px. Nothing is
- *  smaller than 13 px." Insights uses it; `chartAxis` below is still 11. */
+ *  smaller than 13 px." Every axis, reference label and legend uses it. */
 export const CHART_FONT = 13
 
 /** `<CartesianGrid {...chartGrid()} />` */
@@ -51,9 +51,9 @@ export const chartAxis = () => ({
   stroke: cat('surface1'),
   tickLine: false as const,
   axisLine: false as const,
-  tick: { fill: cat('subtext0'), fontSize: 11 },
+  tick: { fill: cat('subtext0'), fontSize: CHART_FONT },
   /*
-    Twenty dated points on a 600px axis is twenty labels at 11px with nothing
+    Twenty dated points on a 600px axis is twenty labels at 13px with nothing
     between them — measured on the effort trend, where `10-05 … 10-14` ran
     together into one grey band. Recharts drops labels to honour this gap, so a
     dense series thins itself and a sparse one is unaffected.

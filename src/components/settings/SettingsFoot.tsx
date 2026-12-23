@@ -7,9 +7,9 @@ import { notify } from '../../lib/notify'
  * The foot of Settings: Share app and Send feedback (round two redesign,
  * "Share app, Send feedback, Move, Settings, foot of the page").
  *
- * Owns only these two buttons. The account menu (`shell/AccountMenu.tsx`)
- * still carries the same two items until it is removed; both copy the same
- * link and open the same `FeedbackButton` dialog.
+ * Owns only these two buttons. They are the only home of both: the corner
+ * menus (`shell/AccountMenu.tsx`, `shell/PhoneMenu.tsx`) dropped their copies
+ * once these shipped.
  */
 export function SettingsFoot() {
   const [feedback, setFeedback] = useState(false)

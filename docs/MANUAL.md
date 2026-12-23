@@ -196,7 +196,7 @@ becomes a pickleball session. It tells you what it wrote and offers an Undo.
 | Date arrows | In the header, on date screens | Move through days or months |
 | **Search or add** | Top bar, or the phone's top bar | Find, capture or jump from anywhere. `⌘K`, `Ctrl-K` or `n`. It shows what it will save before it saves |
 | **?** | Top bar | What this page is for, plus suggestions from your own data — and the full guide |
-| **⋯** | Top bar | Theme, zoom, undo/redo, paper and handwriting toggles |
+| **Account menu** | Top bar, or the phone's ☰ | Account, Settings, help, undo and redo. Share app and Send feedback are at the foot of Settings; text size is Settings, Appearance |
 | **⛶** | On any chart | Enlarge it |
 
 Every view has an address: `?view=today`, `?view=stats`, `?view=help`. Days too

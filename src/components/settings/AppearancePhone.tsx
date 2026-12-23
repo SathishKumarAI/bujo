@@ -3,6 +3,7 @@ import { Icon } from '@/components/Icon'
 import { useJournal } from '../../store'
 import { Cells, ControlCell, ToggleCell } from '../ui/cells'
 import { Seg } from '../ui/seg'
+import { Button } from '../ui/button'
 import { cat } from '../../lib/colors'
 import { ACCENTS, THEMES, TODAY_CARDS } from '../../lib/themes'
 import { SegRow } from './AccountPhone'
@@ -68,6 +69,14 @@ export function AppearancePhone({ onReset }: { onReset: () => void }) {
           options={[{ value: 'focused', label: 'Focused' }, { value: 'classic', label: 'Classic' }]} />
         <SegRow label="Text size" value={s.fontScale ?? 1} onChange={(v) => setSettings({ fontScale: v })}
           options={[{ value: 0.9, label: 'S' }, { value: 1, label: 'M' }, { value: 1.1, label: 'L' }, { value: 1.25, label: 'XL' }]} />
+        {/* Zoom left the corner menu for Text size (round two). A journal that
+            was zoomed there keeps its `zoom` and still renders with it, so
+            the way back to 100% lives here, and only while it is needed. */}
+        {(s.zoom ?? 1) !== 1 && (
+          <ControlCell label="Page zoom" hint={`${Math.round((s.zoom ?? 1) * 100)}%, from the old corner menu`}>
+            <Button variant="secondary" onClick={() => setSettings({ zoom: 1 })}>Reset to 100%</Button>
+          </ControlCell>
+        )}
       </Cells>
 
       <Cells title="Journal feel">

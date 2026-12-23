@@ -106,7 +106,7 @@ Signifiers stack: `* t book the campsite #travel`.
 
 ## Power tools (continued)
 
-- **Command palette** (`⌘K`), **zoom** + **hover-zoom**,
+- **Command palette** (`⌘K`), **text size** (Settings, Appearance; the corner menu's zoom moved there), **hover-zoom**,
   **demo data** + `?demo=1` / `?view=` deep links.
 - **Pipeline nav**: retired; five sections in a top bar since v2.0.0.
 - **Global units**: kg/lb, km/mi, °F/°C, week start (Sun/Mon) — Settings.

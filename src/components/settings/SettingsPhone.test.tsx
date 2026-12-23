@@ -44,6 +44,24 @@ describe('Settings on a phone', () => {
     expect(settings().handwriting).toBe(true)
   })
 
+  it('Appearance: a zoom left by the old corner menu can be reset here, and only then is the row drawn', async () => {
+    vi.stubGlobal('matchMedia', (q: string) => ({ matches: !q.includes('coarse'), media: q, addEventListener() {}, removeEventListener() {} }))
+    window.history.replaceState(null, '', '/?view=settings&tab=feel')
+    const demo = generateDemoData()
+    localStorage.setItem('bujo:data', JSON.stringify({ ...demo, settings: { ...demo.settings, zoom: 1.3 } }))
+    render(
+      <DeviceProvider><NavProvider navigate={() => {}}><ConfirmProvider><JournalProvider>
+        <Settings />
+      </JournalProvider></ConfirmProvider></NavProvider></DeviceProvider>,
+    )
+    // The two corner-menu items that moved here are at the foot of the tab.
+    expect(screen.getByRole('button', { name: 'Share app' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Send feedback' })).toBeTruthy()
+    await userEvent.click(screen.getByRole('button', { name: 'Reset to 100%' }))
+    expect(settings().zoom).toBe(1)
+    expect(screen.queryByRole('button', { name: 'Reset to 100%' })).toBeNull()
+  })
+
   it('Account: units are segments at the row edge, and tapping the lit one keeps it', async () => {
     mount('account')
     expect(settings().weekStart).toBe(0)

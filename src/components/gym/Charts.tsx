@@ -5,7 +5,7 @@ import {
 import { Icon } from '@/components/Icon'
 import { ChartBar, Gauge, Person } from '@/components/icons'
 import { Card } from '../ui'
-import { chartAxis, chartGrid, compactNum, MAX_BAR } from '../page/chartStyle'
+import { CHART_FONT, chartAxis, chartGrid, compactNum, MAX_BAR } from '../page/chartStyle'
 import { cat, onRaised, rechartsTooltip } from '../../lib/colors'
 
 /**
@@ -81,7 +81,7 @@ export function VolumeTrendCard({ series, unit, focusEx, progression, e1rm }: {
                    sits outside the plot area and the chart's 4px right margin
                    clipped it to nothing — the dashed line was drawn with no
                    word against it. */
-                label={{ value: 'avg', position: 'insideTopRight', fill: cat('subtext0'), fontSize: 10 }}
+                label={{ value: 'avg', position: 'insideTopRight', fill: cat('subtext0'), fontSize: CHART_FONT }}
               />
             )}
             <Bar maxBarSize={MAX_BAR} dataKey="volume" radius={[3, 3, 0, 0]} isAnimationActive={false}>
@@ -190,7 +190,7 @@ export function EffortTrendCard({ series }: { series: { date: string; rpe: numbe
               y={8}
               stroke={cat('peach')}
               strokeDasharray="4 4"
-              label={{ value: 'hard', position: 'right', fill: cat('subtext0'), fontSize: 10 }}
+              label={{ value: 'hard', position: 'right', fill: cat('subtext0'), fontSize: CHART_FONT }}
             />
             <Area type="monotone" dataKey="rpe" stroke={cat('red')} strokeWidth={2} fill="url(#gym-rpe)" dot={false} isAnimationActive={false} />
           </AreaChart>

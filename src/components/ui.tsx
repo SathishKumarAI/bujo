@@ -98,9 +98,11 @@ export const CARD = {
    * The ⓘ / ⛶ / chevron in a card header. All three were bare icons — 14, 15
    * and 18px — so their hit targets were the glyphs themselves, under the
    * WCAG 2.5.8 24px floor. The icon size is unchanged; the box around it does
-   * the work, and `-m-1` keeps the header height exactly where it was.
+   * the work. Since round two the box is the brief's 44px floor: `-my-2.5`
+   * gives back 20px so the header is no taller than the 24px box made it,
+   * and `-mx-1` lets two neighbours at `gap-2` meet edge to edge, not overlap.
    */
-  headerButton: 'grid size-6 shrink-0 -m-1 place-items-center rounded-control text-fg-2 hover:bg-ink-2 hover:text-fg-1',
+  headerButton: 'grid size-11 shrink-0 -mx-1 -my-2.5 place-items-center rounded-control text-fg-2 hover:bg-ink-2 hover:text-fg-1',
 } as const
 
 /**
@@ -522,7 +524,7 @@ export function ChartCard({
  * everywhere else in this codebase.
  */
 export function Input({ className, ...props }: React.InputHTMLAttributes<HTMLInputElement>) {
-  return <input {...props} className={cn('w-full rounded-control border border-ctl-ring bg-ink-2 px-3 py-2 text-body text-fg-1 transition-colors placeholder:text-fg-2 hover:bg-ink-3 focus-visible:border-ring focus-visible:bg-ink-2 focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none', className)} />
+  return <input {...props} className={cn('min-h-11 w-full rounded-control border border-ctl-ring bg-ink-2 px-3 py-2 text-body text-fg-1 transition-colors placeholder:text-fg-2 hover:bg-ink-3 focus-visible:border-ring focus-visible:bg-ink-2 focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none', className)} />
 }
 
 export function Textarea({ className, ...props }: React.TextareaHTMLAttributes<HTMLTextAreaElement>) {

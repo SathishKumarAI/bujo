@@ -7,7 +7,7 @@ import { cat, onRaised, rechartsTooltip } from '../../lib/colors'
 import { todayISO } from '../../lib/date'
 import { pickleTotals, winRateSeries, weeklyGames, formatStats, cumulativeGames, gamesByDay, monthlyGames } from '../../lib/pickleball'
 import { Facet } from './Facet'
-import { MAX_BAR } from '../page/chartStyle'
+import { CHART_FONT, MAX_BAR } from '../page/chartStyle'
 
 const tip = rechartsTooltip
 
@@ -69,8 +69,8 @@ export function TrendCharts({ activeFacet, group }: { activeFacet: string | null
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={trend} margin={{ top: 8, right: 8, bottom: 0, left: -20 }}>
                 <CartesianGrid stroke={cat('surface0')} strokeDasharray="3 3" />
-                <XAxis dataKey="date" stroke={cat('overlay0')} fontSize={11} />
-                <YAxis domain={[0, 100]} stroke={cat('overlay0')} fontSize={11} />
+                <XAxis dataKey="date" stroke={cat('overlay0')} fontSize={CHART_FONT} />
+                <YAxis domain={[0, 100]} stroke={cat('overlay0')} fontSize={CHART_FONT} />
                 <Tooltip contentStyle={tip()} />
                 <Line type="monotone" dataKey="winPct" stroke={cat('green')} dot={{ r: 2 }} strokeWidth={2} />
               </LineChart>
@@ -104,8 +104,8 @@ export function TrendCharts({ activeFacet, group }: { activeFacet: string | null
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={weeks.map((g, i) => ({ wk: `w${i + 1}`, games: g }))} margin={{ top: 8, right: 8, bottom: 0, left: -20 }}>
               <CartesianGrid stroke={cat('surface0')} vertical={false} />
-              <XAxis dataKey="wk" stroke={cat('overlay0')} fontSize={11} />
-              <YAxis stroke={cat('overlay0')} fontSize={11} />
+              <XAxis dataKey="wk" stroke={cat('overlay0')} fontSize={CHART_FONT} />
+              <YAxis stroke={cat('overlay0')} fontSize={CHART_FONT} />
               <Tooltip contentStyle={tip()} cursor={{ fill: cat('surface0') }} />
               <Bar maxBarSize={MAX_BAR} dataKey="games" fill={cat('teal')} radius={[3, 3, 0, 0]} />
             </BarChart>
@@ -120,8 +120,8 @@ export function TrendCharts({ activeFacet, group }: { activeFacet: string | null
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={months.map((m) => ({ m: m.label.slice(0, 3), games: m.games, winPct: m.winPct }))} margin={{ top: 8, right: 8, bottom: 0, left: -20 }}>
                 <CartesianGrid stroke={cat('surface0')} vertical={false} />
-                <XAxis dataKey="m" stroke={cat('overlay0')} fontSize={11} />
-                <YAxis stroke={cat('overlay0')} fontSize={11} />
+                <XAxis dataKey="m" stroke={cat('overlay0')} fontSize={CHART_FONT} />
+                <YAxis stroke={cat('overlay0')} fontSize={CHART_FONT} />
                 <Tooltip contentStyle={tip()} cursor={{ fill: cat('surface0') }} formatter={(v, n) => [n === 'winPct' ? `${v}%` : `${v}`, n === 'winPct' ? 'Win %' : 'Games'] as [string, string]} />
                 <Bar maxBarSize={MAX_BAR} dataKey="games" fill={cat('mauve')} radius={[3, 3, 0, 0]} />
               </BarChart>
@@ -156,8 +156,8 @@ export function TrendCharts({ activeFacet, group }: { activeFacet: string | null
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={cum} margin={{ top: 8, right: 8, bottom: 0, left: -20 }}>
                 <CartesianGrid stroke={cat('surface0')} strokeDasharray="3 3" />
-                <XAxis dataKey="date" stroke={cat('overlay0')} fontSize={11} />
-                <YAxis stroke={cat('overlay0')} fontSize={11} />
+                <XAxis dataKey="date" stroke={cat('overlay0')} fontSize={CHART_FONT} />
+                <YAxis stroke={cat('overlay0')} fontSize={CHART_FONT} />
                 <Tooltip contentStyle={tip()} />
                 <Line type="monotone" dataKey="games" stroke={cat('blue')} dot={false} strokeWidth={2} />
               </LineChart>

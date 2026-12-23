@@ -1283,8 +1283,12 @@ body.handwriting textarea {
      card title 19, and the caption step lifted to the 13px floor. */
   --radius-card: 1.25rem;
   --radius-control: 0.75rem;
-  /* The brief's 48px button; `md` and `sm` stay, so dense rows keep fitting. */
+  /* The brief's 48px button. `md` is the brief's 44px floor (it was 36):
+     measured on Today, Plan, Strength, Nutrition and Settings at 1440, 1024
+     and 390, no new clipping and no sideways scroll. `sm` (28px) stays for
+     the dense rows it was made for. */
   --h-control-lg: 3rem;
+  --h-control: 2.75rem;
   --text-body: 0.9375rem;
   --text-body--line-height: 1.55;
   --text-heading: 1.1875rem;
