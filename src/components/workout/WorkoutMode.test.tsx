@@ -37,7 +37,7 @@ const journal = () => JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}')
 const click = (name: string | RegExp) => userEvent.click(screen.getByRole('button', { name }))
 const withoutId = (w: Record<string, unknown>) => { const c = { ...w }; delete c.id; return c }
 
-afterEach(() => { cleanup(); localStorage.clear(); vi.unstubAllGlobals(); toasts.length = 0 })
+afterEach(() => { cleanup(); localStorage.clear(); vi.unstubAllGlobals(); vi.useRealTimers(); toasts.length = 0 })
 
 // The lazy-loaded buttons can take more than Testing Library's 1s to appear
 // on a busy machine, so its find* calls wait up to 5s here.
@@ -123,6 +123,10 @@ describe('Program in workout mode', { timeout: 20_000 }, () => {
   })
 
   it('a rep count of 9 rests two minutes, and 5 rests three', async () => {
+    // Stop the clock: the countdown reads Date.now, and a real tick between
+    // Set done and the read showed 1:59 on CI (COD-710). Only Date is fake,
+    // so userEvent's own timers still run.
+    vi.useFakeTimers({ toFake: ['Date'] })
     desktop()
     wrap(<Program />)
     await click('Start workout')

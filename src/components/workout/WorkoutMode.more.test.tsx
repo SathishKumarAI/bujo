@@ -40,7 +40,7 @@ async function doEverySet() {
   return n
 }
 
-afterEach(() => { cleanup(); localStorage.clear(); vi.unstubAllGlobals() })
+afterEach(() => { cleanup(); localStorage.clear(); vi.unstubAllGlobals(); vi.useRealTimers() })
 
 // The lazy-loaded buttons can take more than Testing Library's 1s to appear
 // on a busy machine, so its find* calls wait up to 5s here.
@@ -118,6 +118,10 @@ describe('Home workout in workout mode', { timeout: 20_000 }, () => {
 
 describe('Resume workout', { timeout: 20_000 }, () => {
   it('comes back after the app closes, today only, with its set and its rest; Leave clears it', async () => {
+    // Stop the clock: the rest shows end minus Date.now, and a real tick
+    // before the read showed one second less on CI (COD-710). Only Date is
+    // fake, so userEvent's own timers still run.
+    vi.useFakeTimers({ toFake: ['Date'] })
     desktop()
     wrap(<Program />)
     expect(screen.queryByRole('button', { name: 'Resume workout' })).toBeNull()
@@ -155,6 +159,10 @@ describe('Resume workout', { timeout: 20_000 }, () => {
 
 describe('Add 30 seconds', { timeout: 20_000 }, () => {
   it('remembers the longer rest for that exercise, as Strength’s +30s does', async () => {
+    // Stop the clock: the rest shows end minus Date.now, and a real tick
+    // before the read showed one second less on CI (COD-710). Only Date is
+    // fake, so userEvent's own timers still run.
+    vi.useFakeTimers({ toFake: ['Date'] })
     desktop()
     wrap(<Program />)
     await click('Start workout')
