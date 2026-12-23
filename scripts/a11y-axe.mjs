@@ -100,6 +100,10 @@ const BASE = process.env.BUJO_URL ?? 'http://localhost:4173'
 // still names every page.
 const VIEWS = [
   ['Today', null],
+  // Today's tabs (2026-12-22). `null` on a side skips it: Trends is desktop-only.
+  ['Today', { desktop: 'Tasks', phone: 'Log' }],
+  ['Today', 'Notes'],
+  ['Today', { desktop: 'Trends', phone: null }],
   ['Plan', null],
   ['Plan', 'Goals'],
   ['Body', { desktop: 'Cardio', phone: 'Fitness' }],
@@ -1000,7 +1004,7 @@ async function scanReceipt(w, t) {
    * A gate whose result depends on what time you run it is worse than no
    * gate: it teaches you to re-run until it is green.
    */
-  await w.page.goto(`${BASE}?demo=1&view=today&surface=day`, { waitUntil: 'networkidle', timeout: NAV_TIMEOUT })
+  await w.page.goto(`${BASE}?demo=1&view=today-tasks&surface=day`, { waitUntil: 'networkidle', timeout: NAV_TIMEOUT })
   await setTheme(w, t)
   // Through Search or add since the cadence handoff's change 3 (#607): the
   // rail's Quick add button is gone and this is the one door to capture. A
@@ -1179,6 +1183,8 @@ async function runUnit(w, unit) {
     // four pages are still scanned at desktop width on every run.
     if (w.viewport === 'phone' && section === 'Mind') continue
     const side = tab && typeof tab === 'object' && !Array.isArray(tab) ? tab[w.viewport === 'phone' ? 'phone' : 'desktop'] : tab
+    // A per-viewport tab with no name on this side is not on this viewport.
+    if (side === null && tab && typeof tab === 'object') continue
     const clicks = side == null ? [] : [side].flat()
     const label = clicks.length ? `${section} · ${clicks.at(-1)}` : section
     // Named BEFORE the navigation, not after. `w.at` is what a crash dump

@@ -51,6 +51,8 @@ const VIEWS = [
   'coaching', 'help', 'settings',
   // Insights' category tabs (round two); `stats` above lands on Overview.
   'insights-mood', 'insights-habits', 'insights-body', 'insights-tasks', 'insights-records',
+  // Today's tabs (2026-12-22); `today` above is the Day tab.
+  'today-tasks', 'today-notes', 'today-trends',
   // Round two 8.6: the one training history and the one guide shelf.
   'history', 'guides',
   // `account` is retired — its content is Settings' first tab now (COD-297), and
