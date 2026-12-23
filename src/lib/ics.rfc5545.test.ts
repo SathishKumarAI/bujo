@@ -124,6 +124,8 @@ function fullJournal() {
   ]
   d.birthdays = [{ id: 'b1', name: 'Amy; Lee', month: 3, day: 5 }]
   d.habits.push({ id: 'h1', name: 'Read, 20 pages', emoji: '📚', startedOn: '2026-06-01' } as never)
+  // Linked to exercise (#677): the workout below stamps it, through `stampDays`.
+  d.habits.push({ id: 'h2', name: 'Move, any way', emoji: '', startedOn: '2026-06-01', link: 'exercise' } as never)
   d.habitLog = { '2026-06-10': ['h1'] }
   d.workouts.push({ id: 'w1', date: '2026-06-10', activity: 'run', durationMin: 30 } as never)
   return d
@@ -173,5 +175,12 @@ describe('the validator rejects what it should (canaries)', () => {
   ]
   it.each(cases)('flags %s', (_name, bad, rule) => {
     expect(validate(bad).join('\n')).toMatch(rule)
+  })
+})
+
+describe('the linked-habit path is in the checked file (COD-713)', () => {
+  it('completionsToICS writes the day a workout stamped a linked habit', () => {
+    // Without this, the strict check above could pass with the #677 path never taken.
+    expect(completionsToICS(fullJournal(), NOW)).toContain('UID:bujo-done-h2-2026-06-10\r\n')
   })
 })

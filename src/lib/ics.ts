@@ -207,7 +207,7 @@ export function completionsToICS(data: JournalData, now: Date): string {
   for (const h of data.habits) {
     for (const date of stampDays(data, h)) {
       if ((data.habitLog[date] ?? []).includes(h.id)) continue
-      const v = vevent(`bujo-done-${h.id}-${date}`, date, `✓ ${h.emoji ? `${h.emoji} ` : ''}${h.name}`)
+      const v = vevent(`bujo-done-${h.id}-${date}`, date, `✓ ${h.emoji ? `${h.emoji} ` : ''}${h.name}`, now)
       if (v) events.push(v)
     }
   }
