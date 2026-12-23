@@ -27,7 +27,9 @@ export function captureReturn(
   } catch { /* storage blocked: the code is dropped, and Connect can be tried again */ }
   for (const k of RETURN_PARAMS) q.delete(k)
   const rest = q.toString()
-  hist.replaceState(hist.state, '', `${loc.pathname}${rest ? `?${rest}` : ''}${loc.hash}`)
+  // Leading slashes collapsed, as `appPath()` in `deepLink.ts` (not imported:
+  // this file imports nothing). "//?x" is another host and throws. COD-714.
+  hist.replaceState(hist.state, '', `${loc.pathname.replace(/^\/+/, '/')}${rest ? `?${rest}` : ''}${loc.hash}`)
 }
 
 /** True when a return is waiting or any provider is connected. Reads keys only. */
