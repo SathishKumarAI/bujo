@@ -11,7 +11,7 @@ import { addDays, todayISO } from '../lib/date'
 import { Pickleball } from './Pickleball'
 import { Fitness } from './Fitness'
 import { Gym } from './Gym'
-import { setPendingSession } from '../lib/pendingSession'
+import { loadRoutine, seedRoutine } from '../test/gymRoutine'
 
 /**
  * THE LOG WRITES TO THE DAY THE STRIP SHOWS — on every session page, both
@@ -104,12 +104,13 @@ describe('Fitness logs on the strip’s day', () => {
 })
 
 describe('Strength logs on the strip’s day', () => {
-  // One exercise handed in, so the logger paints with a row to fill.
-  beforeEach(() => setPendingSession(['Deadlift']))
+  // One lift, loaded from a saved routine, so the logger has a row to fill.
+  beforeEach(() => seedRoutine(['Deadlift']))
 
   it('phone: no date pill, and the session lands on the picked day', async () => {
     phone()
     wrap(<Gym />)
+    await loadRoutine('phone')
     expect(screen.queryByLabelText(/^Date/)).toBeNull()
     await pickYesterday()
     await userEvent.type(screen.getByLabelText(/Deadlift set 1 weight/), '100')
@@ -122,11 +123,12 @@ describe('Strength logs on the strip’s day', () => {
   it('desktop: no Today/Yesterday chips, and the session lands on the picked day', async () => {
     desktop()
     wrap(<Gym />)
+    await loadRoutine('desktop')
     await openAct(/All sets, warm-ups and the day/)
     expect(screen.queryByRole('button', { name: 'Yesterday' })).toBeNull()
     expect(screen.queryByLabelText('Another date')).toBeNull()
     await pickYesterday()
-    // The handed-in lift is already chosen in "Log a set".
+    // The loaded lift is already chosen in "Log a set".
     await userEvent.click(screen.getByRole('button', { name: 'Increase Pounds' }))
     await userEvent.click(screen.getByRole('button', { name: 'Increase Reps' }))
     await userEvent.click(screen.getByRole('button', { name: 'Save set' }))

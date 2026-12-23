@@ -26,7 +26,7 @@ import { rowsOf, storedSets } from './strengthHelpers'
  * rest timer or the routines — all the view's, passed in, so the phone and the
  * desktop log a session through the same function.
  */
-export function GymPhone({ data, split, setSplit, suggested, rows, setRows, day, onFinish, unit, recentExercises, onRest, onLoadRoutine, setsThisWeek, lastSession, rest, onStart }: {
+export function GymPhone({ data, split, setSplit, suggested, rows, setRows, day, onFinish, unit, recentExercises, onRest, onLoadRoutine, setsThisWeek, lastSession, rest, onStart, onResume }: {
   data: JournalData
   split: Split
   setSplit: (s: Split) => void
@@ -46,6 +46,8 @@ export function GymPhone({ data, split, setSplit, suggested, rows, setRows, day,
   rest: React.ReactNode
   /** Opens workout mode, or undefined when there is nothing to start. */
   onStart?: () => void
+  /** A workout kept from before the app closed (`workout/resume.ts`). */
+  onResume?: () => void
 }) {
   const today = todayISO()
   const [adding, setAdding] = useState(false)
@@ -98,6 +100,7 @@ export function GymPhone({ data, split, setSplit, suggested, rows, setRows, day,
         </div>
 
         {/* Workout mode (8.4); secondary, Finish stays the page's filled button. */}
+        {onResume && <Button variant="secondary" size="lg" className="w-full" onClick={onResume}>Resume workout</Button>}
         {onStart && <Button variant="secondary" size="lg" className="w-full" onClick={onStart}>Start workout</Button>}
         {filled.length === 0 ? (
           <Cells>

@@ -18,6 +18,14 @@ import { useCappedList } from '../lib/useCappedList'
 import { useStickyState } from '../lib/useStickyState'
 import { useDevice } from '../components/shell/device'
 import { DayStrip } from '../components/ui/dayStrip'
+import { WorkoutMode } from '../components/workout/WorkoutMode'
+import { readWorkout, type SavedWorkout } from '../components/workout/resume'
+import { parseRepSpec } from '../lib/homeExercises'
+import { setsIn } from '../lib/homeSets'
+import { plain } from '../lib/plain'
+
+/** What Home workout keeps beside a workout in progress: the session is local state. */
+type HomeKept = { items: SessionItem[]; routine: string | null; dur: string; notes: string; date: string }
 
 /**
  * HOME WORKOUT · an 83-movement training library, and the place a home session
@@ -138,6 +146,54 @@ export function HomeWorkout() {
       }} />
   )
 
+  /* WORKOUT MODE (8.4), both devices. A set is one tap: the page stores the
+     plan's line and `homeSetRows`, never per-set numbers, so the mode asks
+     for none. Finish logs through `logSession` with the exercises that got a
+     set (all of them when none did), the phone's Log rule. Leave keeps the
+     session on the page. */
+  const [working, setWorking] = useState(false)
+  const saved = readWorkout('homeworkout', today)
+  const [resume, setResume] = useState<SavedWorkout | null>(null)
+  function startWorkout(again: SavedWorkout | null) {
+    if (again) {
+      const k = again.extra as HomeKept
+      setItems(k.items); setRoutine(k.routine); setDur(k.dur); setNotes(k.notes); setDate(k.date)
+    }
+    setResume(again)
+    setWorking(true)
+  }
+  if (working && items.length) {
+    const name = HOME_ROUTINES.find((r) => r.id === routine)?.name
+    return (
+      <WorkoutMode
+        page="homeworkout"
+        resume={resume}
+        keep={{ items, routine, dur, notes, date } satisfies HomeKept}
+        title={name ? plain(name) : 'Today’s session'}
+        exercises={items.map((i) => ({ name: i.name, sets: setsIn(i.reps), done: 0, aim: plain(i.reps), weight: '', reps: String(parseRepSpec(i.reps).reps ?? ''), input: 'none' }))}
+        unit={data.settings.weightUnit}
+        settings={data.settings}
+        effort={false}
+        onSet={() => undefined}
+        onUndo={() => {}}
+        onFinish={(_rpe, log) => {
+          const done = items.filter((_, i) => log.some((l) => l.i === i))
+          if (logSession(done.length ? done : items) !== false) setWorking(false)
+        }}
+        onExit={(log) => {
+          setWorking(false)
+          if (log.length) notify.info('Your session is still here', 'Log it when you are done.')
+        }}
+      />
+    )
+  }
+  const workoutButtons = (variant?: 'secondary') => (
+    <>
+      {saved && <Button variant={variant} size="lg" onClick={() => startWorkout(saved)}>Resume workout</Button>}
+      {items.length > 0 && <Button variant={variant} size="lg" onClick={() => startWorkout(null)}>Start workout</Button>}
+    </>
+  )
+
   const review = (
     <Review sessions={sessions} history={history} heat={heat} totalExercises={totalExercises}
       onAdd={add} onRemove={removeWorkout} onEdit={updateWorkout} />
@@ -164,6 +220,7 @@ export function HomeWorkout() {
         ) : (
           <>
             {strip}
+            {(saved || items.length > 0) && <div className="flex flex-col gap-2 [&_button]:w-full">{workoutButtons('secondary')}</div>}
             <SessionPhone
               items={items}
               onReps={(id, reps) => setItems((cur) => cur.map((i) => (i.id === id ? { ...i, reps } : i)))}
@@ -193,7 +250,12 @@ export function HomeWorkout() {
     <>
       <PageHeaderSlot
         status={`${weekDays} ${weekDays === 1 ? 'day' : 'days'} this week. The guideline is 2.`}
-        action={items.length === 0 && <Button onClick={() => loadRoutine('fullbody')}>Start full body</Button>}
+        action={
+          <div className="flex flex-wrap gap-2">
+            {workoutButtons()}
+            {items.length === 0 && <Button onClick={() => loadRoutine('fullbody')}>Start full body</Button>}
+          </div>
+        }
       />
       <PageLayout
         tier={1180}

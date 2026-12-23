@@ -7,11 +7,15 @@ import { RevealLink, TrainCard, TrainGrid } from '../page/TrainCard'
 import { PageHeaderSlot } from '../shell/PageHeaderSlot'
 import { useDevice } from '../shell/device'
 import { VideoLink } from '../VideoLink'
+import { RestClock } from '../RestClock'
+import { useJournal } from '../../store'
 import { notify } from '../../lib/notify'
 import { cn } from '../../lib/cn'
+import { todayISO } from '../../lib/date'
 import type { Settings } from '../../lib/types'
 import { WorkoutRest } from './WorkoutRest'
-import { countsOf, liftedOf, nextOpen, restAfter, type LoggedSet, type WorkoutExercise } from './plan'
+import { countsOf, liftedOf, nextOpen, restAfter, restWords, type LoggedSet, type WorkoutExercise } from './plan'
+import { clearWorkout, restEnd, writeWorkout, type SavedWorkout, type WorkoutPage } from './resume'
 
 /**
  * WORKOUT MODE (redesign prompt 8.4; mockups 3-workout-mode, 4-rest-timer,
@@ -29,8 +33,20 @@ import { countsOf, liftedOf, nextOpen, restAfter, type LoggedSet, type WorkoutEx
  * Finish workout in the colored header. Phone: full screen, the list one tap
  * away in a sheet, Set done full width at the bottom and always in reach.
  * The screen is kept awake while the mode is open (where the browser allows).
+ *
+ * Every change is kept under `bujo.ui.workout` (`resume.ts`), so a page can
+ * offer "Resume workout" after the app closes; Finish and Leave clear it.
+ * Add 30 seconds remembers the longer rest for the exercise in
+ * `settings.restByExercise`, the one write the mode makes itself, exactly as
+ * Strength's `RestTimer` +30s does.
  */
-export function WorkoutMode({ title, exercises, unit, settings, requireWeight, onSet, onUndo, onFinish, onExit }: {
+export function WorkoutMode({ page, resume, keep, title, exercises, unit, settings, requireWeight, noRest, effort = true, onSet, onUndo, onFinish, onExit }: {
+  /** Which page's workout this is, for Resume. */
+  page: WorkoutPage
+  /** A saved visit to carry on with (`readWorkout`). */
+  resume?: SavedWorkout | null
+  /** The page's own state saved beside the visit (`SavedWorkout.extra`). */
+  keep?: unknown
   /** "Push, day 1". */
   title: string
   exercises: WorkoutExercise[]
@@ -38,6 +54,11 @@ export function WorkoutMode({ title, exercises, unit, settings, requireWeight, o
   settings: Pick<Settings, 'restByExercise' | 'restAfter11'>
   /** Strength cannot store a set without a weight; the program can. */
   requireWeight?: boolean
+  /** The plan gives no rest: this sentence says so, and a manual timer
+   *  replaces the automatic rest (Pull-ups' Starting From Zero). */
+  noRest?: string
+  /** "How hard did it feel?" on the end screen; off where the page stores no effort. */
+  effort?: boolean
   /** `count`: sets of exercise `i` done, this one included. */
   onSet: (i: number, set: { weight: string; reps: string }, count: number) => unknown
   onUndo: (i: number, token: unknown) => void
@@ -45,26 +66,37 @@ export function WorkoutMode({ title, exercises, unit, settings, requireWeight, o
   onExit: (log: LoggedSet[]) => void
 }) {
   const phone = useDevice() === 'mobile'
+  const { setSettings } = useJournal()
   // What was done before the mode opened; this visit's sets add to it.
-  const [start] = useState(() => exercises.map((e) => e.done))
+  const [start] = useState(() => resume?.start ?? exercises.map((e) => e.done))
   const plan = exercises.map((e, i) => ({ ...e, done: start[i] ?? 0 }))
-  const [log, setLog] = useState<(LoggedSet & { id: number })[]>([])
+  const [log, setLog] = useState<(LoggedSet & { id: number })[]>(() => resume?.log ?? [])
   const counts = countsOf(plan, log)
-  const [at, setAt] = useState(() => Math.max(0, nextOpen(plan, plan.map((e) => e.done))))
-  const [edits, setEdits] = useState<Record<number, { weight?: string; reps?: string }>>({})
-  const [rest, setRest] = useState<{ key: number; seconds: number; why: string; next: string } | null>(null)
+  const [at, setAt] = useState(() => resume?.at ?? Math.max(0, nextOpen(plan, plan.map((e) => e.done))))
+  const [edits, setEdits] = useState<Record<number, { weight?: string; reps?: string }>>(() => resume?.edits ?? {})
+  const [rest, setRest] = useState<SavedWorkout['rest']>(() => resume?.rest ?? null)
+  // Only a rest carried over from before a reload keeps its stored deadline;
+  // a fresh one counts from when it mounts, so it starts on a whole number.
+  const [carried] = useState(() => resume?.rest?.key)
   const [finishing, setFinishing] = useState(false)
   const [rpe, setRpe] = useState('')
   const [listOpen, setListOpen] = useState(false)
   const [err, setErr] = useState('')
+  /** The manual rest clock's remount key, where the plan gives no rest. */
+  const [clock, setClock] = useState<number | null>(null)
   useWakeLock()
 
   // Undo runs from a toast up to ten seconds later; it must call the page's
   // CURRENT handler (Program's tick reads the stored list of that render).
   const latest = useRef({ onUndo, log })
   /** Each logged set's id; also the rest's remount key. */
-  const seq = useRef(0)
+  const seq = useRef(resume?.log.reduce((m, l) => Math.max(m, l.id), 0) ?? 0)
   useEffect(() => { latest.current = { onUndo, log } })
+  // Kept after every change, so a closed app can resume (`resume.ts`).
+  const names = exercises.map((e) => e.name).join('\n')
+  useEffect(() => {
+    writeWorkout({ page, day: todayISO(), names: names.split('\n'), start, log, at, edits, rest, extra: keep })
+  }, [page, names, start, log, at, edits, rest, keep])
 
   const ex = plan[at]
   const lastHere = log.findLast((l) => l.i === at)
@@ -75,6 +107,8 @@ export function WorkoutMode({ title, exercises, unit, settings, requireWeight, o
   const doneSets = counts.reduce((a, c, i) => a + Math.min(c, plan[i].sets), 0)
   const unitWord = unit === 'kg' ? 'kilograms' : 'pounds'
   const lifted = liftedOf(log)
+  /** Any exercise with a weight: otherwise no "pounds lifted" anywhere. */
+  const lifts = plan.some((e) => !e.input)
   const setLine = `Set ${counts[at] + 1} of ${Math.max(ex.sets, counts[at] + 1)}${ex.aim ? `, aim for ${ex.aim}` : ''}`
 
   function go(i: number) {
@@ -85,7 +119,7 @@ export function WorkoutMode({ title, exercises, unit, settings, requireWeight, o
   }
 
   function setDone() {
-    if (!(Number(reps) > 0)) return setErr('Add the reps first.')
+    if (!ex.input && !(Number(reps) > 0)) return setErr('Add the reps first.')
     if (requireWeight && !weight.trim()) return setErr(`Add the ${unitWord} first.`)
     setErr('')
     const token = onSet(at, { weight, reps }, counts[at] + 1)
@@ -95,10 +129,11 @@ export function WorkoutMode({ title, exercises, unit, settings, requireWeight, o
     setEdits((e) => { const c = { ...e }; delete c[at]; return c })
     const c = countsOf(plan, nextLog)
     const nxt = c[at] < ex.sets ? at : nextOpen(plan, c, at + 1)
+    setClock(null)
     if (nxt >= 0) {
       setAt(nxt)
       const r = restAfter(ex.name, reps, settings)
-      setRest({ key: id, seconds: r.seconds, why: r.why, next: `${plan[nxt].name}, set ${c[nxt] + 1}` })
+      if (!noRest) setRest({ key: id, end: restEnd(r.seconds), seconds: r.seconds, why: r.why, next: `${plan[nxt].name}, set ${c[nxt] + 1}`, exercise: ex.name })
     } else setRest(null)
     notify.undo('Set saved', () => undo(id))
   }
@@ -114,20 +149,46 @@ export function WorkoutMode({ title, exercises, unit, settings, requireWeight, o
     go(e.i)
   }
 
-  const summary = `${log.length} ${log.length === 1 ? 'set' : 'sets'}, ${lifted.toLocaleString()} ${unitWord} lifted`
+  /** Add 30 seconds: the rest runs longer, and the exercise keeps it (Strength's `RestTimer`). */
+  function addRest() {
+    if (!rest) return
+    const seconds = rest.seconds + 30
+    setRest({ ...rest, seconds, why: `Rest ${restWords(seconds)} after ${rest.exercise}`, end: Math.max(rest.end, Date.now()) + 30_000 })
+    setSettings({ restByExercise: { ...(settings.restByExercise ?? {}), [rest.exercise.toLowerCase()]: seconds } })
+  }
+
+  function finish() { clearWorkout(); onFinish(rpe, log) }
+  function leave() { clearWorkout(); onExit(log) }
+
+  const sets = `${log.length} ${log.length === 1 ? 'set' : 'sets'}`
+  const summary = lifts ? `${sets}, ${lifted.toLocaleString()} ${unitWord} lifted` : sets
 
   /* ── The three states of the main panel: the set, the rest, the end. ── */
   const setPanel = (
     <>
       {/* Phone: the page's form rules shrink every input to field size; the
           two numbers are the screen here, so they stay large. */}
-      <div className={cn('flex flex-wrap gap-x-10 gap-y-4', phone && 'flex-col items-center [&_input]:text-answer!')}>
-        <PlusMinus label={unit === 'kg' ? 'Kilograms' : 'Pounds'} step={unit === 'kg' ? 2.5 : 5} max={2000} value={weight}
-          onChange={(v) => setEdits((d) => ({ ...d, [at]: { ...d[at], weight: v } }))} />
-        <PlusMinus label="Reps" max={100} value={reps}
-          onChange={(v) => setEdits((d) => ({ ...d, [at]: { ...d[at], reps: v } }))} />
-      </div>
+      {ex.input !== 'none' && (
+        <div className={cn('flex flex-wrap gap-x-10 gap-y-4', phone && 'flex-col items-center [&_input]:text-answer!')}>
+          {!ex.input && (
+            <PlusMinus label={unit === 'kg' ? 'Kilograms' : 'Pounds'} step={unit === 'kg' ? 2.5 : 5} max={2000} value={weight}
+              onChange={(v) => setEdits((d) => ({ ...d, [at]: { ...d[at], weight: v } }))} />
+          )}
+          <PlusMinus label="Reps" max={100} value={reps}
+            onChange={(v) => setEdits((d) => ({ ...d, [at]: { ...d[at], reps: v } }))} />
+        </div>
+      )}
       {err && <p role="alert" className="mt-3 text-body text-danger-text">{err}</p>}
+      {noRest && log.length > 0 && (
+        /* No prescribed rest, so no countdown: say so, and offer a clock
+           that counts up for as long as you choose to rest. */
+        <div className="mt-4 flex flex-col gap-2">
+          <p className="text-body text-fg-2">{noRest}</p>
+          {clock != null
+            ? <RestClock key={clock} target={null} onDismiss={() => setClock(null)} />
+            : <div><Button variant="secondary" size="lg" onClick={() => setClock((k) => (k ?? 0) + 1)}>Start rest timer</Button></div>}
+        </div>
+      )}
     </>
   )
   const donePanel = (
@@ -136,15 +197,15 @@ export function WorkoutMode({ title, exercises, unit, settings, requireWeight, o
   const endPanel = (
     <div className="flex flex-col gap-4">
       <p className="text-body text-fg-1">{summary}.</p>
-      <EffortChips label="How hard did it feel?" value={rpe} onChange={setRpe} />
+      {effort && <EffortChips label="How hard did it feel?" value={rpe} onChange={setRpe} />}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <Button variant="primary" size="lg" className={cn(phone && 'w-full')} onClick={() => onFinish(rpe, log)}>Save workout</Button>
+        <Button variant="primary" size="lg" className={cn(phone && 'w-full')} onClick={finish}>Save workout</Button>
         <RevealLink onClick={() => setFinishing(false)}>Back to the workout</RevealLink>
       </div>
     </div>
   )
   const main = finishing ? endPanel
-    : rest ? <WorkoutRest key={rest.key} seconds={rest.seconds} why={rest.why} next={rest.next} onSkip={() => setRest(null)} />
+    : rest ? <WorkoutRest key={rest.key} seconds={rest.seconds} endsAt={rest.key === carried ? rest.end : undefined} why={rest.why} next={rest.next} onSkip={() => setRest(null)} onAdd={addRest} />
       : allDone ? donePanel : setPanel
   // The one filled button: Set done, or the end's Save once everything is done.
   const primary = finishing || rest ? null
@@ -169,8 +230,8 @@ export function WorkoutMode({ title, exercises, unit, settings, requireWeight, o
     <div className={cn('flex flex-wrap items-center gap-x-5 gap-y-1', phone && 'justify-center')}>
       <VideoLink name={ex.name} label="Watch form" className="min-h-11" />
       {phone && <RevealLink onClick={() => setListOpen(true)}>Exercises</RevealLink>}
-      {phone && !finishing && <RevealLink onClick={() => setFinishing(true)}>Finish</RevealLink>}
-      <RevealLink onClick={() => onExit(log)}>Leave workout</RevealLink>
+      {phone && !finishing && <RevealLink className="min-w-11 justify-center" onClick={() => setFinishing(true)}>Finish</RevealLink>}
+      <RevealLink onClick={leave}>Leave workout</RevealLink>
     </div>
   )
 
@@ -200,8 +261,9 @@ export function WorkoutMode({ title, exercises, unit, settings, requireWeight, o
   return (
     <>
       <PageHeaderSlot
-        status={`${title}. ${ex.name}. ${doneSets} of ${totalSets} sets, ${lifted.toLocaleString()} ${unitWord} lifted.`}
-        action={!finishing && <Button size="lg" onClick={() => setFinishing(true)}>Finish workout</Button>}
+        status={`${title}. ${ex.name}. ${doneSets} of ${totalSets} sets${lifts ? `, ${lifted.toLocaleString()} ${unitWord} lifted` : ''}.`}
+        // Once every set is done the card's own button says Finish workout.
+        action={!finishing && !allDone && <Button size="lg" onClick={() => setFinishing(true)}>Finish workout</Button>}
       />
       <TrainGrid
         main={

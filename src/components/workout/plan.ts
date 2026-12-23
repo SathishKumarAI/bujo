@@ -28,6 +28,9 @@ export interface WorkoutExercise {
   /** Where pounds and reps start: last session's numbers, else the plan's. */
   weight: string
   reps: string
+  /** What is typed for a set: unset, the mode's weight and reps; `reps` only;
+   *  `none`, the set is one tap (a bodyweight page that stores no numbers). */
+  input?: 'reps' | 'none'
 }
 
 /** One set logged in this visit. `token` is the page's handle to undo it. */

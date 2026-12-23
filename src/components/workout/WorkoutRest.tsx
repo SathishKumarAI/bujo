@@ -9,16 +9,22 @@ import { mmssOf, useCountdown } from '../program/useCountdown'
  * rest is over the one button says what is next ("Start Bench press, set 2").
  * Counts with `program/useCountdown`, the same deadline clock as the
  * program's `RestTimer`. Remount (a new `key`) to restart.
+ *
+ * Add 30 seconds tells `onAdd`, which remembers the longer rest for the
+ * exercise, the way `RestTimer`'s +30s does on Strength (`lib/rest.ts`).
  */
-export function WorkoutRest({ seconds, why, next, onSkip }: {
+export function WorkoutRest({ seconds, endsAt, why, next, onSkip, onAdd }: {
   seconds: number
+  /** When the rest ends (epoch ms); a resumed rest keeps its deadline. */
+  endsAt?: number
   /** "You did 12 reps, so rest 30 seconds". */
   why: string
   /** "Bench press, set 2". */
   next: string
   onSkip: () => void
+  onAdd: () => void
 }) {
-  const { left, over, add } = useCountdown(seconds)
+  const { left, over, add } = useCountdown(seconds, endsAt)
   return (
     <div className="flex flex-col items-center gap-2 py-4 text-center">
       <p className="text-body text-fg-2">{over ? 'Rest over' : `Rest before ${next}`}</p>
@@ -28,7 +34,7 @@ export function WorkoutRest({ seconds, why, next, onSkip }: {
       <p className="text-body text-fg-2">{why}</p>
       <div className="mt-3 flex flex-wrap justify-center gap-3">
         <Button variant="primary" size="lg" onClick={onSkip}>{over ? `Start ${next}` : 'Skip rest'}</Button>
-        {!over && <Button variant="secondary" size="lg" onClick={() => add(30_000)}>Add 30 seconds</Button>}
+        {!over && <Button variant="secondary" size="lg" onClick={() => { add(30_000); onAdd() }}>Add 30 seconds</Button>}
       </div>
       <span className="sr-only" aria-live="polite">{over ? `Rest over. Next: ${next}` : ''}</span>
     </div>

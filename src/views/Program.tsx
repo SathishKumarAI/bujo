@@ -6,6 +6,7 @@ import { DayAnatomy, ExerciseList, ProgramMap, RestTimer, WeekTiles, useProgram 
 import { PageHeaderSlot } from '../components/shell/PageHeaderSlot'
 import { WorkoutMode } from '../components/workout/WorkoutMode'
 import { programPlan, type LoggedSet } from '../components/workout/plan'
+import { readWorkout, type SavedWorkout } from '../components/workout/resume'
 import { programSession } from '../components/program/phone/programLog'
 import { newSetRow } from '../components/gym/setRow'
 import { useJournal } from '../store'
@@ -73,6 +74,11 @@ export function Program() {
      Finish or Leave saves the session through `programSession`, the phone's
      Log path. So a day logged here is the day the page would have logged. */
   const [working, setWorking] = useState(false)
+  /* A visit kept from before the app closed (`workout/resume.ts`): today's,
+     on this day of the program, else nothing to offer. */
+  const saved = readWorkout('program', todayISO(), s.cur.exercises.map((e) => e.name))
+  const [resume, setResume] = useState<SavedWorkout | null>(null)
+  const start = (again: SavedWorkout | null) => { setResume(again); setWorking(true) }
   const setsOf = (i: number) => Math.max(1, Number.parseInt(s.cur.exercises[i].sets, 10) || 1)
   function save(rpe: string, log: LoggedSet[]) {
     const ticked = log.map((l) => newSetRow({ exercise: s.cur.exercises[l.i].name, weight: l.weight, reps: l.reps, kind: 'working' }))
@@ -87,6 +93,8 @@ export function Program() {
   if (working && s.cur.exercises.length) {
     return (
       <WorkoutMode
+        page="program"
+        resume={resume}
         title={`${s.cur.focus}, day ${s.day}`}
         exercises={programPlan(s.cur, data, s.curDone)}
         unit={data.settings.weightUnit}
@@ -105,7 +113,7 @@ export function Program() {
 
   /* A PHONE GETS ITS OWN PAGE (COD-461, COD-464): the program and the day as
      one bar, the day logged right here as set cards, no body map, no hand-off. */
-  if (phone) return <ProgramPhone s={s} onCheck={startRest} rest={restNode} onStart={() => setWorking(true)} />
+  if (phone) return <ProgramPhone s={s} onCheck={startRest} rest={restNode} onStart={() => start(null)} onResume={saved ? () => start(saved) : undefined} />
 
   const left = s.totalDays - s.doneCount
   const status = `${s.cur.focus}, day ${s.day}. ${s.p.name}: ${s.stats.exercises} exercises, ${s.stats.sets} sets, ${left} training ${left === 1 ? 'day' : 'days'} left.`
@@ -116,8 +124,11 @@ export function Program() {
         status={status}
         action={
           /* Workout mode, on this page (it used to hand the day's lifts to
-             Strength's logger through `lib/pendingSession`). */
-          <Button size="lg" onClick={() => setWorking(true)}>Start workout</Button>
+             Strength's logger through a one-shot handoff, deleted 2026-12-22). */
+          <div className="flex flex-wrap gap-2">
+            {saved && <Button size="lg" onClick={() => start(saved)}>Resume workout</Button>}
+            <Button size="lg" onClick={() => start(null)}>Start workout</Button>
+          </div>
         }
       />
       <PageLayout

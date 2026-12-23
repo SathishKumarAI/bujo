@@ -3,7 +3,6 @@ import { useGuideArrival } from '../lib/useGuideArrival'
 import { Icon as AppIcon } from '@/components/Icon'
 import { useEffect, useMemo, useState } from 'react'
 import { useJournal } from '../store'
-import { clearPendingSession, peekPendingSession } from '../lib/pendingSession'
 import { Input } from '../components/ui'
 import { Button } from '../components/ui/button'
 import { RevealLink, TrainCard, TrainGrid } from '../components/page/TrainCard'
@@ -34,8 +33,12 @@ import { storedSets } from '../components/gym/phone/strengthHelpers'
 import { restFor } from '../lib/rest'
 import { WorkoutMode } from '../components/workout/WorkoutMode'
 import { strengthPlan } from '../components/workout/plan'
+import { readWorkout, type SavedWorkout } from '../components/workout/resume'
 import { fillSet, unfillSet } from '../components/gym/setRow'
 import type { Split } from '../lib/types'
+
+/** What Strength keeps beside a workout in progress: its rows are local state. */
+type GymKept = { rows: SetRow[]; split: Split; date: string }
 
 /**
  * Strength · log sets quickly.
@@ -56,19 +59,8 @@ import type { Split } from '../lib/types'
 export function Gym() {
   const { data, addWorkout, addRoutine, removeRoutine, setSettings } = useJournal()
   const suggested = useMemo(() => nextSplit(data), [data])
-  // "Load into session" on the Program tab stashes the day's lifts and
-  // navigates here — the logger's rows are local state, so there is nothing it
-  // could call across the view switch. Seeded into the initialisers rather than
-  // applied from an effect: the logger paints already filled, and no `setState`
-  // runs during mount. Cleared below, once it has been read.
-  const handoff = peekPendingSession()
-  const [split, setSplit] = useState<Split>(handoff ? 'other' : suggested)
-  const [rows, setRows] = useState<SetRow[]>(
-    handoff?.length
-      ? handoff.map((exercise) => newSetRow({ exercise }))
-      : [newSetRow()],
-  )
-  useEffect(() => clearPendingSession(), [])
+  const [split, setSplit] = useState<Split>(suggested)
+  const [rows, setRows] = useState<SetRow[]>(() => [newSetRow()])
   const [routineName, setRoutineName] = useState('')
   /** A session you did yesterday and log today. Was hardcoded to `todayISO()`. */
   const [date, setDate] = useState(todayISO)
@@ -91,6 +83,10 @@ export function Gym() {
   const phone = useDevice() === 'mobile'
   /* Workout mode is open (`workout/WorkoutMode`). */
   const [working, setWorking] = useState(false)
+  /* A visit kept from before the app closed (`workout/resume.ts`). The rows
+     are local state, so they are kept beside it and put back first. */
+  const saved = readWorkout('gym', todayISO())
+  const [resume, setResume] = useState<SavedWorkout | null>(null)
 
   const unit = data.settings.weightUnit
   // Bar + smallest-plate step default per unit, for the auto warm-up generator.
@@ -281,6 +277,17 @@ export function Gym() {
   function startWorkout() {
     if (empty && preset) loadRoutine(preset.exercises, preset.split)
     setSummary(null)
+    setResume(null)
+    setWorking(true)
+  }
+  function resumeWorkout() {
+    if (!saved) return
+    const kept = saved.extra as GymKept
+    setRows(kept.rows)
+    setSplit(kept.split)
+    setDate(kept.date)
+    setSummary(null)
+    setResume(saved)
     setWorking(true)
   }
   if (working && (!empty || preset)) {
@@ -289,6 +296,9 @@ export function Gym() {
       <>
         {prToast}
         <WorkoutMode
+          page="gym"
+          resume={resume}
+          keep={{ rows, split, date } satisfies GymKept}
           title={`${splitMeta(split).label} day`}
           exercises={plan}
           unit={unit}
@@ -334,6 +344,7 @@ export function Gym() {
           lastSession={lastSession}
           rest={restTimer}
           onStart={preset || !empty ? startWorkout : undefined}
+          onResume={saved ? resumeWorkout : undefined}
         />
       </>
     )
@@ -353,7 +364,12 @@ export function Gym() {
         status={`${splitMeta(split).label} day${split === suggested ? ', as suggested' : ''}. ${lastLine}`}
         /* "Load the standard Pull day" became Start workout (Every button,
            Strength): the usual day loads when the session is empty. */
-        action={preset || !empty ? <Button size="lg" onClick={startWorkout}>Start workout</Button> : undefined}
+        action={(saved || preset || !empty) && (
+          <div className="flex flex-wrap gap-2">
+            {saved && <Button size="lg" onClick={resumeWorkout}>Resume workout</Button>}
+            {(preset || !empty) && <Button size="lg" onClick={startWorkout}>Start workout</Button>}
+          </div>
+        )}
       />
       <TrainGrid
         main={<>

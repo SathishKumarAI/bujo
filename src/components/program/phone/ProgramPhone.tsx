@@ -37,13 +37,15 @@ import { followOn, planRows, programSession, suggestWeight, weightStep } from '.
  * "filled" no longer means "done". Drafts live per day for the visit, so
  * stepping to peek at tomorrow does not throw away half a session.
  */
-export function ProgramPhone({ s, onCheck, rest, onStart }: {
+export function ProgramPhone({ s, onCheck, rest, onStart, onResume }: {
   s: ProgramState
   /** A set was ticked — start its rest. */
   onCheck: (exercise: string, qty: string) => void
   rest: React.ReactNode
   /** Opens workout mode (`workout/WorkoutMode`). */
   onStart?: () => void
+  /** A workout kept from before the app closed (`workout/resume.ts`). */
+  onResume?: () => void
 }) {
   const { data, addWorkout } = useJournal()
   const unit = data.settings.weightUnit
@@ -146,6 +148,7 @@ export function ProgramPhone({ s, onCheck, rest, onStart }: {
 
       {/* Workout mode (8.4): one set at a time, rest by itself. Secondary:
           Log workout stays this page's one filled button. */}
+      {onResume && <Button variant="secondary" size="lg" className="w-full" onClick={onResume}>Resume workout</Button>}
       {onStart && <Button variant="secondary" size="lg" className="w-full" onClick={onStart}>Start workout</Button>}
       <WorkoutHint />
       <section aria-label={`${s.cur.focus} · day ${s.cur.day}`} className="flex flex-col gap-3">

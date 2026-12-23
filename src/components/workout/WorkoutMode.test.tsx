@@ -9,7 +9,7 @@ import { ConfirmProvider } from '../ConfirmDialog'
 import { STORAGE_KEY } from '../../lib/storage'
 import { todayISO } from '../../lib/date'
 import { HYPERTROPHY_PROGRAM, exerciseKey } from '../../lib/programs'
-import { setPendingSession } from '../../lib/pendingSession'
+import { loadRoutine, seedRoutine } from '../../test/gymRoutine'
 import { Gym } from '../../views/Gym'
 import { Program } from '../../views/Program'
 import { programSession } from '../program/phone/programLog'
@@ -43,8 +43,9 @@ describe('Strength in workout mode', () => {
   it('stores exactly the session that Save set and Finish session store', async () => {
     desktop()
     // The page's own way.
-    setPendingSession(['Deadlift'])
+    seedRoutine(['Deadlift'])
     wrap(<Gym />)
+    await loadRoutine('desktop')
     await click('Increase Pounds')
     await click('Increase Reps')
     await click('Save set')
@@ -55,8 +56,9 @@ describe('Strength in workout mode', () => {
     localStorage.clear()
 
     // Workout mode, same lift, same numbers.
-    setPendingSession(['Deadlift'])
+    seedRoutine(['Deadlift'])
     wrap(<Gym />)
+    await loadRoutine('desktop')
     await click('Start workout')
     expect(screen.getByRole('heading', { name: 'Deadlift' })).toBeTruthy()
     await click('Increase Pounds')
