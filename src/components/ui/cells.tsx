@@ -130,14 +130,16 @@ export function FieldCell({ label, value, onChange, placeholder, type = 'text', 
  * switch takes its accessible name from the visible title. The switch's size
  * is `styles/phone-settings.css` (`.cell-switch`).
  */
-export function ToggleCell({ title, subtitle, on, onChange }: {
+export function ToggleCell({ title, subtitle, on, onChange, wanted }: {
   title: string
   subtitle?: ReactNode
   on: boolean
   onChange: (v: boolean) => void
+  /** The switch a hidden page needs (Settings › What to track): ringed. */
+  wanted?: boolean
 }) {
   return (
-    <label className="cell cursor-pointer">
+    <label className={`cell cursor-pointer${wanted ? ' cell-wanted' : ''}`} data-wanted={wanted || undefined}>
       <span className="min-w-0 flex-1">
         <span className="block text-body text-fg-1">{title}</span>
         {subtitle && <span className="block text-label text-fg-2">{subtitle}</span>}

@@ -2,6 +2,8 @@ import { useJournal } from '../../store'
 import type { Gender } from '../../lib/types'
 import { AboutYouCells, UnitsCells, WorkoutCells } from './AccountPhone'
 import { SyncAccountCells, YouCells } from '../account/AccountPhoneCells'
+import { TrackCells } from './TrackCells'
+import type { ViewId } from '../shell/viewChrome'
 
 /**
  * Who this journal belongs to — the verified account, the name on it, what it
@@ -35,14 +37,15 @@ import { SyncAccountCells, YouCells } from '../account/AccountPhoneCells'
  *   1. You — the local name and face, a label, nothing checked
  *   2. Sync across devices — the Google account; renders nothing when the
  *      build has no Supabase project, so a clone opens on (1) and still works
- *   3. About you — gender, the wellbeing gates, the nudge
- *   4. Units & week
+ *   3. What to track: the page switches (`TrackCells.tsx`)
+ *   4. About you: gender, private labels, the nudge
+ *   5. Units & week
  *
  * The desktop cards (`AccountCard`, `LocalAccountCard`) drew the same hooks
  * in three columns of prose until the owner asked the desktop to follow the
  * phone (2026-11-01); they were deleted in COD-571.
  */
-export function AccountTab() {
+export function AccountTab({ turnOn }: { turnOn?: ViewId }) {
   const { data, setSettings } = useJournal()
   const s = data.settings
 
@@ -60,9 +63,10 @@ export function AccountTab() {
   // first, then the account that syncs it, then the settings.
   return (
     <>
-      {/* Round two order: You, What to track, Units, then Sync. Which hand
-          holds the phone is a Units row now. */}
+      {/* Round two order: You, What to track, About you, Units, then Sync.
+          Which hand holds the phone is a Units row now. */}
       <YouCells />
+      <TrackCells turnOn={turnOn} />
       <AboutYouCells setGender={setGender} />
       <UnitsCells />
       <WorkoutCells />

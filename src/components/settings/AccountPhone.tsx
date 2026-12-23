@@ -24,7 +24,8 @@ export function AboutYouCells({ setGender }: { setGender: (g: Gender) => void })
   const { data, setSettings } = useJournal()
   const s = data.settings
   return (
-    <Cells title="What to track">
+    // The page switches, Cycle and Recovery among them, are `TrackCells`.
+    <Cells title="About you">
       {/* A value row: the native select draws the iOS wheel, its current value
           sits right-aligned where iOS puts it. The row is the label. */}
       <label className="cell">
@@ -36,8 +37,6 @@ export function AboutYouCells({ setGender }: { setGender: (g: Gender) => void })
           <option value="nonbinary">Non-binary</option>
         </select>
       </label>
-      <ToggleCell title="Cycle and fertility" on={s.cycleTrackerEnabled} onChange={(v) => setSettings({ cycleTrackerEnabled: v })} />
-      <ToggleCell title="Abstinence journal" on={s.nofapEnabled} onChange={(v) => setSettings({ nofapEnabled: v })} />
       {s.nofapEnabled && (
         <ToggleCell
           title="Private labels on Recovery"

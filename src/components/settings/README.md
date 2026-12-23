@@ -18,7 +18,8 @@ tab-shell rule below.
 | Change | File |
 |---|---|
 | A tab's name or order; the header tab pills | `../../views/Settings.tsx` |
-| The Account tab's order (You, What to track, Units, Workouts, Sync) | `AccountTab.tsx` |
+| The Account tab's order (You, What to track, About you, Units, Workouts, Sync) | `AccountTab.tsx` |
+| What to track: the six picks, Cycle and Recovery switches, the "Turn on X" line | `TrackCells.tsx` (the rule: `../../lib/trackChoices.ts` `isViewShown`) |
 | The four sync facts in zone 1 of the Sync tab | `SyncStatusBar.tsx` |
 | Theme, accent, text size, paper, Today cards, reset | `AppearanceTab.tsx` |
 | Weather, food lookup | `ConnectionsCard.tsx` |
@@ -36,7 +37,7 @@ tab-shell rule below.
 | Demo data, erase, back to start screen | `DemoResetCard.tsx` |
 | `Disclosure` (the advanced fold) | `shared.tsx` |
 | Handing the browser a file; THE backup file (`downloadBackup`) | `download.ts` |
-| What to track / Units / Workouts (Rest after 11 reps) rows | `AccountPhone.tsx` |
+| About you / Units / Workouts (Rest after 11 reps) rows | `AccountPhone.tsx` |
 | Share app and Send feedback, at the foot of every tab | `SettingsFoot.tsx` |
 | Appearance rows | `AppearancePhone.tsx` |
 | Every other Sync / Data card — passcode, weather & food, local model, encrypted sync, self-host, cloud folder & gist, Drive, protection, your data, tags, demo & reset, help links | its own file (rows only) |
