@@ -19,6 +19,8 @@ that draws a habit to this directory.
 | The by-time-of-day list | `RoutineTimeline.tsx` |
 | The read-first panel opened by tapping a habit | `HabitDetail.tsx` |
 | Every per-habit setting, and the modal's own stats | `HabitEditor.tsx` |
+| The one-time "Never miss twice for all your habits?" offer | `GraceOffer.tsx` |
+| "Skip this day" and "Undo skip" on a missed day's tile | `HabitCards.tsx` (`SkipDay`); the count rule is `habitSkippedOn` in `src/lib/stats.ts` |
 | The old deep-analytics group (heatmap, leaderboard, monthly, weekday, perfect days) | gone; Insights, Habits draws them (`../insights/habitsTab.tsx`) |
 | The mood/stress/sleep 7-day lines in one colour, and the dot marking a just-captured reading | `MetricsTrendCard.tsx` |
 | **Which** record a capture just wrote, and the ring on it | `src/components/CaptureReceipt.tsx`, `src/lib/recordKeys.ts` |
