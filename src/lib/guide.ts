@@ -18,8 +18,9 @@ import { VIEW_CHROME, type ViewId } from '../components/shell/viewChrome'
  * - `title` is `VIEW_CHROME[view].title`.
  * - the grouping comes from `SECTIONS` / `MEMBERS`, so moving a tab between
  *   sections moves it in the guide with no edit here.
- * - `why` and `how` are the two things nothing else in the app records, and are
- *   therefore the only prose this file owns.
+ * - `why`, `how` and `helps` are the three things nothing else in the app
+ *   records, and are therefore the only prose this file owns. The page's
+ *   "How this helps" panel (`shell/PageHelp.tsx`) draws all three.
  *
  * `guide.test.ts` asserts the cover both ways — an entry for every navigable
  * view, and no entry for a view that no longer exists. That test is the point:
@@ -28,10 +29,12 @@ import { VIEW_CHROME, type ViewId } from '../components/shell/viewChrome'
  */
 
 export interface GuideEntry {
-  /** Why the page exists — the payoff, not the mechanism. One sentence. */
+  /** What the page is for. One plain sentence. */
   why: string
-  /** First moves, in order. Each is something you can do right now. */
+  /** Two to four steps, each something you can do now, in the words on the screen. */
   how: string[]
+  /** One to three points: what the person GETS ("You see which habits slip"), not what the page does. */
+  helps: string[]
   /** Search terms the title and the `help` blurb do not already contain. */
   keywords?: string[]
 }
@@ -60,227 +63,333 @@ export const UNGUIDED: ViewId[] = [
   'today-checkin', 'today-tasks', 'today-notes', 'today-trends',
 ]
 
+/*
+ * Plain words for a reader over fifty who does not enjoy software
+ * (`docs/prompts/page-help.md`). Every step names a control by the words on
+ * its button today, read off the running app at 1440 with `?demo=1`. When a
+ * button is renamed, the step that names it is wrong: grep the old words here.
+ */
 export const ENTRIES: Partial<Record<ViewId, GuideEntry>> = {
   today: {
-    why: 'A day you did not write down is a day you cannot learn from — this page is what the habit is actually made of.',
+    why: 'This is where you mark your habits and say how the day went, so every other page has something to show you.',
     how: [
-      'Type one line and press Enter. Start it with t, e or n to pick task, event or note; * makes it important, #tag files it.',
-      'Click a bullet glyph to cycle its status — open, done, migrated, dropped.',
-      'Before bed, set mood, stress and sleep. Every chart in Insights is built from those three numbers.',
-      'Write one gratitude line and one memory. That is the whole daily ritual, and it takes about a minute.',
-      'The Habits tab is the month grid: add a habit, then tap a cell to mark the day. Count habits increment toward a target instead of just toggling.',
-      'Read the consistency percentage rather than the current streak — a streak forgives nothing and teaches less.',
+      'Press a habit tile when you have done it. Press it again to undo.',
+      'Under "How are you?", set mood, stress and energy, then press Save check-in.',
+      'Use Tasks (Log on a phone) for the day’s list, and Notes for one line about the day.',
+      'To add a task or a note from any page, use "Search or add" in the top bar.',
     ],
-    keywords: ['log', 'capture', 'diary', 'entry', 'bullet', 'rapid logging', 'gratitude', 'memory', 'habits', 'dot grid', 'streak', 'consistency', 'tracking', 'trackers', 'water', 'stimulants'],
+    helps: [
+      'You see at a glance which habits are done and which are still to go.',
+      'A few presses a day are enough for Insights to show what lifts or lowers your mood.',
+      'The Trends tab shows how steady each habit has been this month.',
+    ],
+    keywords: ['log', 'capture', 'diary', 'entry', 'bullet', 'rapid logging', 'gratitude', 'memory', 'habits', 'dot grid', 'streak', 'consistency', 'tracking', 'trackers', 'water', 'stimulants', 'check-in', 'mood'],
   },
   plan: {
-    why: 'Open tasks that quietly roll forward forever are how a journal dies; migration forces exactly one decision per task.',
+    why: 'Old tasks pile up and hide the ones that matter, so this page asks you to decide on each one.',
     how: [
-      'Open Plan at the end of a week or a month — that is when it earns its place.',
-      'Work the overdue list: move each task to today or tomorrow, or drop it. Dropping is a valid answer and half the point of the ritual.',
-      'Add recurring tasks so the things you do every day stop needing to be typed.',
-      'Import a .ics file to bring an existing calendar onto your Monthly.',
+      'Look at the week. Each day lists what is still open on it.',
+      'Under "Decide on overdue tasks", select tasks, then press Move to today, Tomorrow or Drop selected.',
+      'Under Repeats, add a task that comes back every day or every week.',
+      'Press "Add repeat or import calendar" to bring in a calendar file.',
     ],
-    keywords: ['migration', 'overdue', 'recurring', 'routine', 'ics', 'calendar import', 'weekly'],
+    helps: [
+      'Your list stays short, so you can trust what is on it.',
+      'Dropping a task you will not do is a decision, not a failure.',
+    ],
+    keywords: ['migration', 'migrated', 'overdue', 'recurring', 'routine', 'ics', 'calendar import', 'weekly', 'moved to next month'],
   },
   monthly: {
-    why: 'A month at a glance is the only view that shows shape — which weeks you lost, and whether the gaps line up with anything.',
+    why: 'One look at the month shows which weeks went well and which did not.',
     how: [
-      'Tap any day to open it in Today.',
-      'Record where you are this month and what you want out of it.',
-      'Add the photo of the month with a caption — it is the thing you will actually come back for.',
+      'Each day in the calendar shows its mood and how many entries it has.',
+      'Press a day to see what happened, then press "Open this day" to go to it.',
+      'Under "About this month", write where you are and your goals, and add a photo.',
+    ],
+    helps: [
+      'You notice a bad stretch early, before it becomes a habit.',
+      'A photo and a place make the month easy to remember a year from now.',
     ],
     keywords: ['calendar', 'month', 'spread', 'location', 'travel', 'photo'],
   },
   goals: {
-    why: 'Targets scattered across seven pages are targets nobody reads; this is the single list, and it is read-only on purpose.',
+    why: 'Every target you set on other pages is collected here, in one list.',
     how: [
-      'Read the bars top to bottom. Each one is an active target you set somewhere else.',
-      'Tap a row to jump to the page that owns it, and change it there.',
-      'A target you expected and cannot find has not been set yet — set it on its home page.',
+      'Read "Do more this week" and "Keep under this week" to see where each target stands.',
+      'Read "Longer goals" for challenges, books and your best streak.',
+      'Press Add goal to set a new target.',
+    ],
+    helps: [
+      'You see which targets are on pace before the week is over.',
+      'A limit kept at zero, such as no sugar, counts as a good result.',
     ],
     keywords: ['targets', 'progress', 'rollup', 'overview'],
   },
   fitness: {
-    why: 'The week, not the session, is the unit that decides whether training is working — and you cannot judge a week from memory.',
+    why: 'Here you log walks, runs and other sessions, and see if the week is on track.',
     how: [
-      'Pick the mode first. Cardio asks for duration and distance; strength asks for sets. The facts and the copy follow it.',
-      'Log the session while you are still warm. A session reconstructed at night is a session of guesses.',
-      'Check the week against its minutes target before deciding whether today is a rest day.',
+      'Under "Log a session", pick the activity, type the minutes and miles, then press Save session.',
+      'Press "Repeat last session" to log the same thing again in one press.',
+      'Read "This week" to see your minutes against the target.',
     ],
-    keywords: ['workout', 'exercise', 'cardio', 'run', 'training', 'session', 'rpe'],
+    helps: [
+      'You know if you have moved enough this week without counting in your head.',
+      '"What you do" shows which activities take most of your time.',
+    ],
+    keywords: ['workout', 'exercise', 'cardio', 'run', 'walk', 'training', 'session', 'rpe'],
   },
   gym: {
-    why: 'Sets, reps and load only mean something next to what you lifted last time — holding that comparison is the whole job of this page.',
+    why: 'A lift means most next to what you lifted last time, and this page keeps that record for you.',
     how: [
-      'Search the exercise picker and log your sets: weight, reps, RPE, set type.',
-      'Use the previous-session and live-1RM hints to choose today’s load instead of guessing it.',
-      'Open the muscle map for form cues and injury watch-outs before a lift that is new to you.',
-      'Take a progress photo now and again — the first-vs-latest compare is the only honest one.',
+      'Press Start workout, or pick an exercise under "Log a set".',
+      'Type the pounds and the reps, then press Save set. Press Finish session at the end.',
+      'Use the Plate calculator to see which plates go on the bar.',
+    ],
+    helps: [
+      '"Where you stand" shows your sets this week, the lifts that stalled and your records.',
+      'The weekly chart shows if the weight you lift goes up over time.',
     ],
     keywords: ['strength', 'lifting', 'sets', 'reps', 'plate calculator', '1rm', 'personal record', 'pr', 'muscle map'],
   },
   program: {
-    why: 'Twelve weeks is longer than motivation lasts; something you can put down and resume is what carries you across the gap.',
+    why: 'A twelve-week plan tells you what to lift on each day, so you do not have to decide.',
     how: [
-      'Pick the phase and the day — six days a week, three four-week phases.',
-      'Check exercises off as you go. A partial day is recorded as a partial day, not a failure.',
-      'Type what you actually managed against each target. The tracker keeps both numbers, which is what makes the block reviewable later.',
-      'Use “Load into session” to hand the day’s lifts to Strength so you do not retype them.',
+      'Pick the day at the top. Its exercises show under "Today’s exercises".',
+      'Press a set number when you finish that set, and press "Note what you did" to write the weight.',
+      'Press Watch form to see how an exercise is done.',
+      'Press Mark all done when the whole day is finished.',
     ],
-    keywords: ['hypertrophy', '12 week', 'ppl', 'push pull legs', 'block', 'phase'],
+    helps: [
+      'You can stop and start again, and the plan keeps your place.',
+      'Rest times and the walk after each workout are written on the page.',
+    ],
+    keywords: ['hypertrophy', 'build muscle', '12 week', 'ppl', 'push pull legs', 'block', 'phase'],
   },
   pickleball: {
-    why: 'A pickleball session is a match record — format, partner, games won and lost — and none of that survives being logged as a duration.',
+    why: 'A game of pickleball is more than minutes, so this page keeps the games you won and lost.',
     how: [
-      'Log the session: singles or doubles, games won and lost, duration, RPE.',
-      'Read win % and the win-rate trend rather than the session count. Playing more is not the same as playing better.',
-      'Read the physio notes before you decide to play through something.',
+      'Under "Log a session", pick Doubles or Singles, type games won, games lost and minutes, then press Save session.',
+      'Press "Add partner, place or notes" to say who you played with and where.',
+      'Try Today’s drill, then press Drilled.',
+    ],
+    helps: [
+      'The line at the top shows the share of games you won.',
+      'Recent sessions show who you played and how each one went.',
     ],
     keywords: ['sport', 'match', 'games', 'win rate', 'doubles', 'singles', 'partner'],
   },
   pullups: {
-    why: 'A pull-up session is a workout, but this page is the program, the calculator and the manual — none of which fit behind a duration field.',
+    why: 'A six-week plan takes you from your first pull-up to more, one day at a time.',
     how: [
-      'Enter your current max. It sets your training set, your ladder and your pyramid for you.',
-      'Record a session in the scheme’s own words — “three ladders to four” — and it stores the real sets underneath.',
-      'Work the manual below when you stall: form, the ability ladder, fourteen workout formats, nine progressions with demos.',
+      'Pick the day at the top and do the exercises under "Today’s exercises".',
+      'Press a set number when you finish that set. For a free session, press Log a session.',
+      'Press Open guides for form, methods and the next steps.',
+    ],
+    helps: [
+      'Your training set comes from your best effort, so each day is the right size for you.',
+      '"Last session" shows your reps and your week against the goal.',
     ],
     keywords: ['pull up', 'chin up', 'bodyweight', 'ladder', 'pyramid', 'emom', 'progression'],
   },
   coaching: {
-    why: 'Tracking tells you what happened. A curriculum tells you what to do on Tuesday, which is the harder and more useful question.',
+    why: 'A twelve-week plan tells you what to practise on each day, not only what you played.',
     how: [
-      'Find your level on the skill ladder honestly (2.0 → 4.5+) before picking a week.',
-      'Start the 12-week beginner→4.0 program to track your week against a day-by-day schedule.',
-      'Pull drills from the library by the skill you are missing, not the one you enjoy.',
+      'Read "Today’s focus" for what to practise today.',
+      'Press "Start the 60-minute session" for a full plan of the session.',
+      'Open a week in the 12-week plan, do its drills, then press Drilled.',
+      'Use the Library to look up a shot, a drill or a warm-up.',
+    ],
+    helps: [
+      'You know what to work on next, so practice is not random.',
+      'The skill ladder shows the level you are at and the next one up.',
     ],
     keywords: ['academy', 'drills', 'curriculum', 'skill ladder', 'mental game', 'pickleball coaching'],
   },
   nutrition: {
-    why: 'A calorie total cannot tell you the day was wrong. The ratio between protein, carbs and fat can.',
+    why: 'Writing down what you eat shows if the day was on target, not only how much you ate.',
     how: [
-      'Pick foods from the library (American and Indian staples), or set calories and macros directly.',
-      'Read the macro bar against the target ratio rather than the totals.',
-      'Log as you eat. A day reassembled from memory at 11pm is fiction with decimal places.',
+      'Search for a food, or press a food under "Your usual" to add one serving.',
+      'Under "What you ate", press minus or plus to change the servings.',
+      'Press "Add your own food, recipe or totals" for a food that is not on the list.',
     ],
-    keywords: ['food', 'macros', 'calories', 'protein', 'carbs', 'fat', 'diet', 'eating'],
+    helps: [
+      '"Left today" shows how many calories you have left.',
+      'You see if you ate enough protein and stayed under the carb and fat limits.',
+    ],
+    keywords: ['food', 'macros', 'calories', 'protein', 'carbs', 'fat', 'diet', 'eating', 'meal'],
   },
   challenges: {
-    why: 'A fixed-length discipline with rules is a different animal from a habit, and pretending otherwise is why most attempts at 75 Hard end quietly.',
+    why: 'A challenge has fixed rules for a fixed number of days, and this page counts each day for you.',
     how: [
-      'Pick 75 Hard, 75 Soft, the 90-day block, or write your own rules.',
-      'Check in against each day’s rules — the ring and the week calendar do the counting.',
-      'Choose strict mode deliberately: it resets you to Day 1 on a miss, which is either the point or the thing that ends the attempt.',
+      'Under Today, press each rule when you have done it.',
+      'Press "What was it?" to note what you did for that rule.',
+      'Read "All 75 days": filled is done, outlined is missed, grey is still to come.',
+      'Press a day under "Open a day" to see or correct it.',
+    ],
+    helps: [
+      'You see how many days are done and how many are left.',
+      'Missed days stay in view, so you always know where you stand.',
     ],
     keywords: ['75 hard', '90 day', 'discipline', 'streak', 'challenge'],
   },
   recovery: {
-    why: 'A streak counter with nowhere to write the relapse is a counter you stop opening after the first bad day.',
+    why: 'A streak counter is only useful if you can also write down the hard moments, with no judgement.',
     how: [
-      'Turn it on in Settings → Profile. It is off unless you ask for it.',
-      'Read the current streak beside the personal best; milestones mark the ones worth noticing.',
-      'Use the urge counter when it passes, and the relapse log when it does not. There is no judgement written into either.',
+      'Under "Log a moment", press "I held" or "It was hard, I gave in".',
+      'Pick what helped and what it was, then press Save.',
+      'Press "Breathe now" when an urge comes.',
     ],
-    keywords: ['recovery', 'abstinence', 'nofap', 'urges', 'relapse', 'milestones'],
+    helps: [
+      'The ring shows your days clean beside your best streak.',
+      '"What works for you" shows which kind of help works most often.',
+      'Everything on this page stays on this device.',
+    ],
+    keywords: ['recovery', 'abstinence', 'nofap', 'urges', 'relapse', 'milestones', 'halt', 'slip'],
   },
   cycle: {
-    why: 'A basal-temperature record is only useful as an unbroken line — a missed week is a gap that cannot be filled in later.',
+    why: 'A waking temperature taken each day shows the shape of your cycle, if few days are missing.',
     how: [
-      'Turn it on in Settings → Profile.',
-      'Enter today’s temperature. It honours the °F/°C unit you set.',
-      'Add free-form flags for anything worth remembering. Nothing here is predicted, scored or shared.',
+      'Under "Log today", type your waking temperature.',
+      'Pick Period, Spotting or No period, and any other signs.',
+      'Press a day under "Pick a day" to see or change it. Every answer saves as you go.',
+    ],
+    helps: [
+      '"Where you are" shows your phase and about when the next period is due.',
+      'Nothing is shared, and every date it gives is marked as an estimate.',
     ],
     keywords: ['period', 'fertility', 'temperature', 'bbt', 'phase', 'menstrual'],
   },
   mindset: {
-    why: 'How you talk to yourself about a bad week decides whether there is a good one after it — and that is trainable.',
+    why: 'How you talk to yourself after a bad day can be trained, one idea at a time.',
     how: [
-      'Browse the principles across focus, resilience, growth, composure, confidence, discipline and connection.',
-      'Pick two or three to actively work on. Ten is the same as none.',
-      'Write how you will apply each in your own words. A principle you cannot phrase yourself is one you have not taken.',
+      'Read today’s principle at the top and the task under "Try today".',
+      'Press Mark practiced when you have done it.',
+      'Keep up to three principles in focus. Press Swap to change one.',
+    ],
+    helps: [
+      'One small task a day is easier to keep than a long list.',
+      '"Where you practice" shows which ideas you have used most.',
     ],
     keywords: ['mental', 'psychology', 'resilience', 'discipline', 'composure', 'thinking'],
   },
   reading: {
-    why: 'Three shelves is the entire model — what you want, what you are inside, what you finished — and it is enough.',
+    why: 'Seeing the page you are on, and how far is left, helps you finish books.',
     how: [
-      'Add a book to want-to-read the moment you hear about it.',
-      'Move it to reading and nudge the page count; the progress bar is what gets books finished.',
-      'Rate it 1–5 on the way out. Set a yearly goal and pages and books roll up into Insights and Goals.',
+      'Press Add book to put a book on your shelf.',
+      'Under "Now reading", type the page you are on, then press Update page.',
+      'Write what you learned under Learnings, and keep articles under "Read later".',
+    ],
+    helps: [
+      'You see the day you will finish the book at your current pace.',
+      'The year box shows books finished and pages read against your goal.',
     ],
     keywords: ['books', 'shelf', 'pages', 'rating', 'library'],
   },
   collections: {
-    why: 'Not everything belongs to a date. A collection is the page for everything that does not.',
+    why: 'Not everything has a date, so lists, people and tags live on this page.',
     how: [
-      'Open the Future Log to see everything you have dated ahead of today, in one list.',
-      'Keep birthdays and people here rather than scattered through daily entries where you will never find them again.',
-      'Make a custom collection — a book list, a packing list, a project — using the same bullets as Today.',
+      'Press New collection to start a list, for example books to read or things to pack.',
+      'Open "People and birthdays" to keep birthdays in one place, and press Add a person.',
+      'Read "Coming up" for everything dated after today.',
     ],
-    keywords: ['future log', 'lists', 'birthdays', 'friends', 'contacts', 'custom pages'],
+    helps: [
+      'Lists and birthdays are easy to find, not lost between daily entries.',
+      'Items without a date wait in the Inbox until you deal with them.',
+    ],
+    keywords: ['future log', 'lists', 'birthdays', 'friends', 'contacts', 'custom pages', 'tags'],
   },
   focus: {
-    why: 'Deep work never shows up in a habit grid, because the number that matters is not that it happened but how it went.',
+    why: 'Deep work does not show on a habit tile, so this page records how long and how well you worked.',
     how: [
-      'Log a coding session: time, project, flow, stress, interruptions, languages.',
-      'Read the weekly hours and the minutes chart rather than the streak.',
-      'Check the focus↔stress insight. It is the one on this page that changes what you do next week.',
+      'Pick a block length under Work timer, then press Start.',
+      'A finished block logs itself. For work done without the timer, press "Log a past session".',
     ],
-    keywords: ['deep work', 'coding', 'flow', 'pomodoro', 'interruptions', 'developer', 'work'],
+    helps: [
+      '"What works for you" shows the block length and the day when you focus best.',
+      'You see your hours this week next to a usual week.',
+    ],
+    keywords: ['deep work', 'coding', 'flow', 'pomodoro', 'interruptions', 'developer', 'work', 'timer'],
   },
   insights: {
-    why: 'A journal you never read back is a diary, not a tool. This is the page that reads it back to you — and some things are only visible as a shape, which is why every chart lives here too.',
+    why: 'This page reads your journal back to you and shows what goes with what.',
     how: [
-      'Start on Overview: three findings in plain words, then entries each week, this week and one thing to do next.',
-      'The tabs hold the charts by subject: Mood and sleep, Habits, Training, Tasks and Records.',
-      'Read the correlation matrix on Mood and sleep. A weak cell is a result: "sleep does nothing for my mood" is exactly what a list of strong correlations can never tell you.',
-      'A finding says "goes with", never "causes". Two things moving together is not proof that one drives the other.',
-      'Run the weekly review once a week: how the week went, one thing for next week, one line about what to change.',
+      'Start on Overview. Read the findings, then press "See the days" to check one.',
+      'Use the tabs for charts by subject: Mood and sleep, Habits, Training, Tasks and Records.',
+      'Press "Start weekly review" once a week to look back and pick one thing for next week.',
+    ],
+    helps: [
+      'You learn what goes with a better mood, for example more sleep.',
+      '"Do next" gives you one small thing to do today.',
+      'Each finding says "goes with", never "causes", so it does not claim more than it knows.',
     ],
     keywords: ['findings', 'overview', 'streaks', 'weekly review', 'correlation', 'charts', 'analytics', 'heatmap', 'scatter', 'radar', 'year in pixels', 'stats', 'index', 'reflection'],
   },
   homeworkout: {
-    why: '“No equipment” is the most common reason a session does not happen. This removes the excuse rather than arguing with it.',
+    why: 'No equipment is the most common reason to skip a workout, and this page needs none.',
     how: [
-      'Reach it from Fitness → Bodyweight exercise library.',
-      'Pick exercises — each has its target muscle, how-to cues and a demo video.',
-      'Log reps, sets and time. It feeds your Fitness totals and history like any other session.',
+      'Under "Choose a routine", pick one, for example Full body. You can edit every exercise.',
+      'Do the exercises under "Today’s session" and press each set when it is done.',
+      'Press Open guides to see how each movement is done.',
+    ],
+    helps: [
+      '"Ready to progress" tells you when a movement is easy and what to try next.',
+      'Every session counts toward your week, like any other workout.',
     ],
     keywords: ['bodyweight', 'no equipment', 'home', 'calisthenics', 'demos'],
   },
   history: {
-    why: 'Five pages each kept their own list of past sessions, so "what did I do last week" meant visiting five pages.',
+    why: 'Every session from every sport is in one list, so you can see what you did last week.',
     how: [
-      'Pick a kind under Show, or leave All training to see every sport together.',
-      'Pick a window under When; All time shows everything you ever logged.',
-      'Open a row to correct it. The editor is the one its own page uses, so a fix here is the same fix there.',
+      'Under Show, pick a kind, or leave All training to see every sport.',
+      'Under When, pick how far back to look.',
+      'Press a session to see it or to correct it.',
+    ],
+    helps: [
+      '"Ask your data" answers questions such as "Am I training enough?"',
+      'A correction made here is the same correction on the page where you logged it.',
     ],
     keywords: ['past', 'sessions', 'log', 'record', 'edit', 'correct', 'workouts'],
   },
   guides: {
-    why: 'The manuals were tabs inside six different pages, so finding how to do a dead hang meant knowing it lived under Pull-ups.',
+    why: 'Every manual in the app is on one shelf, so you do not need to know which page holds it.',
     how: [
-      'Type one word in Search: a shot, a movement, a technique.',
-      'Open a guide and it opens where it lives, at the right chapter.',
-      'From any page, Help with this page in the account menu opens this shelf with that page first.',
+      'Type one word in Search, for example dink or dead hang.',
+      'Press a guide to open it where it lives, at the right chapter.',
+    ],
+    helps: [
+      'You find how to do a movement or a shot in a few seconds.',
+      'From any page, "Open the full guide" brings you here with that page first.',
     ],
     keywords: ['manual', 'library', 'reference', 'how to', 'form', 'drills', 'movements', 'help'],
   },
   settings: {
-    why: 'Everything about this journal rather than about a page: who it belongs to, whether it leaves this device, how it looks, and how to get it out. Nothing else in this app matters if you have not exported a backup.',
+    why: 'Everything about the journal itself: your name, how it looks, where it is kept and how to save a copy.',
     how: [
-      'Account · sign in with Google to reach this journal from another device, set the local name the app greets you with, and choose units. Signing in is NOT syncing: the passphrase on the next tab is what actually uploads anything.',
-      'Export JSON today, and again every month. Clearing browser data deletes the journal, and there is no copy to ask anyone for.',
-      'Set units, theme and the journal feel — paper texture, handwriting, accent, and which cards Today shows.',
-      'Turn on the Cycle or Recovery tracker here if you want them. Both are off unless you ask.',
-      '“Load demo data” fills about thirty days of samples so every chart has something in it. It replaces the current journal, and offers you a backup first.',
+      'Account: set your name, your units and what to track.',
+      'Appearance: choose a theme and a text size.',
+      'Data: save a copy of your journal. The button there says Export JSON.',
+      'Sync and privacy: send the journal to your other devices, or lock it with a passcode.',
+    ],
+    helps: [
+      'A saved copy is the only way to get your journal back if this browser is cleared.',
+      'You can turn Cycle and the abstinence journal on or off here.',
     ],
     // The trailing eight came from the retired `account` entry. Kept rather
     // than dropped: they are what someone types when they cannot find sign-in,
     // and the page they used to resolve to no longer exists (COD-297).
-    keywords: ['export', 'import', 'backup', 'theme', 'dark mode', 'units', 'privacy', 'passcode', 'demo data', 'reminders', 'login', 'sign in', 'sign out', 'account', 'google', 'passphrase', 'devices', 'profile'],
+    keywords: ['export', 'import', 'backup', 'save a copy', 'restore', 'theme', 'dark mode', 'units', 'privacy', 'passcode', 'demo data', 'reminders', 'login', 'sign in', 'sign out', 'account', 'google', 'passphrase', 'devices', 'profile'],
   },
+}
+
+/**
+ * The view whose entry speaks for the page on screen. A Today or Insights TAB
+ * (`today-tasks`, `insights-mood`) is one page in several addresses
+ * (`UNGUIDED` says why), so it answers with its page: the id before the dash.
+ */
+export function guideViewFor(view: ViewId): ViewId | undefined {
+  if (ENTRIES[view]) return view
+  const page = view.split('-')[0] as ViewId
+  return ENTRIES[page] ? page : undefined
 }
 
 export interface GuideCard {
@@ -292,6 +401,7 @@ export interface GuideCard {
   what: string
   why: string
   how: string[]
+  helps: string[]
   /** Which nav section it lives under, or `setup` for Account and Settings. */
   group: SectionId | 'setup'
   groupLabel: string
@@ -341,6 +451,7 @@ export const GUIDE: GuideCard[] = (() => {
       what: chrome.help,
       why: entry.why,
       how: entry.how,
+      helps: entry.helps,
       group,
       groupLabel: GROUP_LABEL[group],
       navLabel: NAV_LABEL[view] ?? chrome.title,
@@ -370,7 +481,7 @@ export function searchGuide(query: string): GuideCard[] {
   if (words.length === 0) return GUIDE
   return GUIDE.filter((c) => {
     const hay = [
-      c.title, c.navLabel, c.subtitle ?? '', c.what, c.why, c.how.join(' '), c.groupLabel,
+      c.title, c.navLabel, c.subtitle ?? '', c.what, c.why, c.how.join(' '), c.helps.join(' '), c.groupLabel,
       (ENTRIES[c.view]?.keywords ?? []).join(' '),
     ].join(' ').toLowerCase()
     return words.every((w) => hay.includes(w))

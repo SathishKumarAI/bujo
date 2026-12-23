@@ -56,6 +56,25 @@ describe('guide entries', () => {
     }
   })
 
+  // "Points, not paragraphs" (CLAUDE.md), asserted the `pickleballAcademy.test.ts`
+  // way: a count, a floor per point, and no point that copies another field.
+  it('gives every entry one why, two to four how, one to three helps, each a real line', () => {
+    for (const [view, e] of Object.entries(ENTRIES)) {
+      expect(e.how.length, `${view} how`).toBeGreaterThanOrEqual(2)
+      expect(e.how.length, `${view} how`).toBeLessThanOrEqual(4)
+      expect(e.helps.length, `${view} helps`).toBeGreaterThanOrEqual(1)
+      expect(e.helps.length, `${view} helps`).toBeLessThanOrEqual(3)
+      const points = [e.why, ...e.how, ...e.helps]
+      for (const p of points) expect(p.trim().length, `${view}: "${p}"`).toBeGreaterThanOrEqual(12)
+      expect(new Set(points.map((p) => p.toLowerCase())).size, `${view} repeats a point`).toBe(points.length)
+    }
+  })
+
+  it('names no control the screens no longer have (lib/guide.ts said "no checkbox" and an add bar)', () => {
+    const all = Object.values(ENTRIES).flatMap((e) => [e!.why, ...e!.how, ...e!.helps]).join(' ')
+    expect(all).not.toMatch(/checkbox|dot grid|glyph|Export JSON today|—|–/)
+  })
+
   it('titles and nav labels come from the app, not from this file', () => {
     // `gym` is the case that catches a hand-typed label: its tab label is
     // "Strength" in the nav while the view id says otherwise. (It was `nofap`
