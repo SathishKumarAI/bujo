@@ -38,6 +38,9 @@ export interface Guide {
   topics: ViewId[]
   /** Hidden while its page is turned off in Settings, as its tab is. */
   gate?: keyof SectionGates
+  /** Chapters Guides lists when this guide leads (`?topic=`), each opened
+   *  directly: values its page's `sticky` key accepts. */
+  chapters?: { value: string; label: string }[]
 }
 
 export const GUIDES: Guide[] = [
@@ -45,6 +48,12 @@ export const GUIDES: Guide[] = [
     id: 'pullups', title: 'Pull-ups', blurb: 'Form, methods, progressions, equipment',
     keywords: ['dead hang', 'negative', 'chin-up', 'bar', 'formats', 'training set', 'principles'],
     view: 'pullups', sticky: { key: 'pullups.chapter', value: 'form' }, guide: true, topics: ['pullups'],
+    // `PU_PANELS` in views/Pullups.tsx, less History (the record, not a guide).
+    chapters: [
+      { value: 'formats', label: 'Formats' }, { value: 'ability', label: 'Training set' },
+      { value: 'form', label: 'Form' }, { value: 'progressions', label: 'Progressions' },
+      { value: 'principles', label: 'Principles' }, { value: 'equipment', label: 'Equipment' },
+    ],
   },
   {
     id: 'homeworkout', title: 'Home workout', blurb: `${HOME_EXERCISES.length} movements, how to train`,

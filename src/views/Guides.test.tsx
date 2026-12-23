@@ -35,6 +35,17 @@ describe('Guides', () => {
     expect(readDeepLink()).toMatchObject({ view: 'pullups', guide: true })
   })
 
+  it('arriving from Pull-ups lists its chapters, each one click from its place', async () => {
+    window.history.replaceState(null, '', '/?view=guides&topic=pullups')
+    const nav = setup()
+    const card = screen.getByRole('heading', { name: 'Pull-ups chapters' }).closest('section') as HTMLElement
+    expect(within(card).getAllByRole('button')).toHaveLength(6)
+    await userEvent.click(within(card).getByRole('button', { name: 'Equipment' }))
+    expect(nav).toHaveBeenCalledWith('pullups')
+    expect(localStorage.getItem('bujo.ui.pullups.chapter')).toBe('equipment')
+    expect(readDeepLink()).toMatchObject({ view: 'pullups', guide: true })
+  })
+
   it('search narrows the shelf', async () => {
     setup()
     await userEvent.type(screen.getByRole('searchbox', { name: 'Search' }), 'dink')

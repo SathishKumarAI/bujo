@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type Dispatch, type SetStateAction } from 'react'
 import { ArrowSquareOut } from '@/components/icons'
 import { Icon } from '@/components/Icon'
 import { useJournal } from '../../store'
@@ -100,37 +100,8 @@ export function PickleRow({ p, onSave, onDelete, partnerNames, venueNames, tap =
   if (editing) {
     return (
       <li className={phone ? 'ios-form flex flex-col gap-5 py-3' : 'space-y-2 py-2.5'}>
-        {/* THE REAL FORM, not a re-declaration of part of it.
-
-            This row used to render five controls — format, won, lost,
-            duration, notes — against the log form's fourteen. So a session
-            corrected here could be switched to doubles and never given a
-            partner, nor an opponent, location, level, points or scoring.
-            Reported exactly that way, and it is the third time this shape has
-            been found this week.
-
-            The nine missing fields were never lost: `updatePickleball` merges
-            a `Partial<>`, so they survived untouched and unreachable. That is
-            why this is a render change and not a migration. COD-348. */}
-        <SessionFields
-          f={d}
-          set={(patch: Partial<SessionDraft>) => setD((c) => ({ ...c, ...patch }))}
-          recentPartners={partnerNames.slice(0, 1)}
-          allPartners={partnerNames}
-          recentVenues={venueNames.slice(0, 1)}
-          allVenues={venueNames}
-          yesterday={addDays(todayISO(), -1)}
-        />
-        <Textarea value={d.notes} onChange={(e) => setD((c) => ({ ...c, notes: e.target.value }))} placeholder="Notes" rows={2} />
-        <div className="flex gap-2">
-          <Button variant="secondary" onClick={save} className="press-3d flex-1">Save</Button>
-          <Button variant="secondary" onClick={() => setEditing(false)} className="press-3d flex-1">Cancel</Button>
-          {tap && (
-            /* No confirm: `removePickleball` goes through the store's
-               `removeWithUndo`, so the toast offers Undo for ten seconds. */
-            <Button variant="ghost" className="min-h-11 text-danger-text" onClick={onDelete}>Delete</Button>
-          )}
-        </div>
+        <PickleFields d={d} setD={setD} partnerNames={partnerNames} venueNames={venueNames}
+          onSave={save} onCancel={() => setEditing(false)} onDelete={tap ? onDelete : undefined} />
       </li>
     )
   }
@@ -166,6 +137,76 @@ export function PickleRow({ p, onSave, onDelete, partnerNames, venueNames, tap =
   )
 }
 
+
+/**
+ * The session's whole form and its Save, Cancel and Delete: drawn by a
+ * Recent sessions row here, and by History's edit panel (`PickleEdit`), so
+ * there is one editor and one write (`sessionPatch` into `updatePickleball`).
+ */
+function PickleFields({ d, setD, partnerNames, venueNames, onSave, onCancel, onDelete }: {
+  d: SessionDraft
+  setD: Dispatch<SetStateAction<SessionDraft>>
+  partnerNames: string[]
+  venueNames: string[]
+  onSave: () => void
+  onCancel: () => void
+  onDelete?: () => void
+}) {
+  return (
+    <>
+      {/* THE REAL FORM, not a re-declaration of part of it.
+
+          This row used to render five controls — format, won, lost,
+          duration, notes — against the log form's fourteen. So a session
+          corrected here could be switched to doubles and never given a
+          partner, nor an opponent, location, level, points or scoring.
+          Reported exactly that way, and it is the third time this shape has
+          been found this week.
+
+          The nine missing fields were never lost: `updatePickleball` merges
+          a `Partial<>`, so they survived untouched and unreachable. That is
+          why this is a render change and not a migration. COD-348. */}
+      <SessionFields
+        f={d}
+        set={(patch: Partial<SessionDraft>) => setD((c) => ({ ...c, ...patch }))}
+        recentPartners={partnerNames.slice(0, 1)}
+        allPartners={partnerNames}
+        recentVenues={venueNames.slice(0, 1)}
+        allVenues={venueNames}
+        yesterday={addDays(todayISO(), -1)}
+      />
+      <Textarea value={d.notes} onChange={(e) => setD((c) => ({ ...c, notes: e.target.value }))} placeholder="Notes" rows={2} />
+      <div className="flex gap-2">
+        <Button variant="secondary" onClick={onSave} className="press-3d flex-1">Save</Button>
+        <Button variant="secondary" onClick={onCancel} className="press-3d flex-1">Cancel</Button>
+        {onDelete && (
+          /* No confirm: `removePickleball` goes through the store's
+             `removeWithUndo`, so the toast offers Undo for ten seconds. */
+          <Button variant="ghost" className="min-h-11 text-danger-text" onClick={onDelete}>Delete</Button>
+        )}
+      </div>
+    </>
+  )
+}
+
+/** History's edit panel: one session's form, outside any list. */
+export function PickleEdit({ p, partnerNames, venueNames, onSave, onCancel, onDelete }: {
+  p: import('../../lib/types').PickleballSession
+  partnerNames: string[]
+  venueNames: string[]
+  onSave: (patch: Partial<import('../../lib/types').PickleballSession>) => void
+  onCancel: () => void
+  onDelete: () => void
+}) {
+  const [d, setD] = useState(() => draftFrom(p))
+  const phone = useDevice() === 'mobile'
+  return (
+    <div className={phone ? 'ios-form flex flex-col gap-5' : 'space-y-2'}>
+      <PickleFields d={d} setD={setD} partnerNames={partnerNames} venueNames={venueNames}
+        onSave={() => onSave(sessionPatch(d))} onCancel={onCancel} onDelete={onDelete} />
+    </div>
+  )
+}
 
 export function PickleballReview({ panel: asked, onPanel }: {
   /**

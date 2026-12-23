@@ -8,8 +8,9 @@ import type { ViewId } from './viewChrome'
  * BODY'S ROW OF TRAINING BUTTONS, desktop, under the colored header (round two
  * redesign, step 3b). Data and the remembered choice: `training.ts`.
  *
- * Shown on a training page and on Coaching, with History and Guides at the
- * far end. On Pickleball and Coaching it
+ * Shown on a training page, on Coaching, and on History and Guides (where
+ * the far-end link of the page you are on draws selected), with History and
+ * Guides at the far end. On Pickleball and Coaching it
  * adds a Coaching link: the brief keeps coaching "one link away" from
  * Pickleball rather than a peer tab.
  *
@@ -26,7 +27,7 @@ export function TrainRow({ view, onNavigate }: { view: ViewId; onNavigate: (id: 
     if (current) rememberTrain(current.id)
   }, [current])
 
-  if (!isTrainView(view) && view !== 'coaching') return null
+  if (!isTrainView(view) && view !== 'coaching' && view !== 'history' && view !== 'guides') return null
   const items: (TrainKind | { id: 'coaching'; label: string; view: ViewId })[] =
     view === 'pickleball' || view === 'coaching' ? [...TRAIN, { id: 'coaching', label: 'Coaching', view: 'coaching' }] : TRAIN
 
@@ -59,13 +60,15 @@ export function TrainRow({ view, onNavigate }: { view: ViewId; onNavigate: (id: 
           the far end: they leave training rather than pick a kind of it. */}
       <span className="ml-auto flex gap-4">
         {(['history', 'guides'] as const).map((v) => (
-          <a key={v} href={hrefFor(v)}
+          <a key={v} href={hrefFor(v)} aria-current={view === v ? 'page' : undefined}
             onClick={(e) => {
               if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return
               e.preventDefault()
               onNavigate(v)
             }}
-            className="inline-flex min-h-11 items-center px-2 font-semibold text-sec-text underline-offset-2 hover:underline">
+            className={`inline-flex min-h-11 items-center font-semibold whitespace-nowrap ${
+              view === v ? 'rounded-pill bg-sec-fill px-4 text-sec-on-fill' : 'px-2 text-sec-text underline-offset-2 hover:underline'
+            }`}>
             {v === 'history' ? 'History' : 'Guides'}
           </a>
         ))}
