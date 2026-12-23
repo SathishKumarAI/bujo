@@ -18,8 +18,9 @@ import type { ViewId } from './viewChrome'
  * The phone's ☰ sheet — `AccountMenu`'s contents as iOS grouped rows.
  *
  * OWNS: which of the account menu's items a phone gets, and their order.
- * DOES NOT OWN: the desktop menu (`AccountMenu.tsx`, unchanged — a row added
- * there that a phone also needs goes HERE too).
+ * DOES NOT OWN: the desktop. Its corner menu (`AccountMenu.tsx`) was removed
+ * on 2026-12-22: suggestions went to Today's Next up, Undo, Redo and Help to
+ * the foot of Settings (`settings/SettingsFoot.tsx`).
  *
  * Kept from the account menu: identity + sync line, Account & sync, Settings,
  * Help & guide, the suggestions (the badge's count), Undo/Redo. Share app,

@@ -11,14 +11,14 @@ The header's individual controls live one level down in
 | Which sections exist, which tabs they hold, what a gate hides | `sections.ts` |
 | A page's title, subtitle, ⓘ help text, whether it has a date cursor | `viewChrome.ts` |
 | Page frame, `<main>`, quick-add dialog, global hotkeys | `AppShell.tsx` |
-| The desktop top bar: Cadence, the five sections, Search or add, Settings, the corner menu | `SectionBar.tsx` |
-| The desktop colored page header: title, subtitle, tabs, date cursor | `PageHeader.tsx` (colors: `.page-banner`, `.banner-tab` in `styles/sections.css`) |
+| The desktop top bar (52px): Cadence, the Search or add field, the five sections and Settings | `SectionBar.tsx` |
+| The desktop colored page header, one row of about 84px: title and status left, tabs and action right | `PageHeader.tsx` (colors: `.page-banner`, `.banner-tab` in `styles/sections.css`) |
 | Body's row of training buttons, the remembered choice, Body's landing | `training.ts` (data), `TrainRow.tsx` (drawing); a training tab is `train: true` in `sections.ts` |
 | Which section color a page uses | `AppShell.tsx` sets `<html data-section>` from `sectionOf(view)` |
-| The five section links, active treatment, where a section click lands | `SectionNav.tsx` (`horizontal` in the top bar) |
+| The five section links, active treatment, where a section click lands | `SectionNav.tsx` (icon over label, 3px line under the selected one) |
 | The two header rows and their order | `TopBar.tsx` (+ `topbar/`) |
 | The PHONE header: ☰ · tab strip · Search or add; `TopBar` hands off to it on `useDevice() === 'mobile'` | `PhoneTopBar.tsx` (strip + 44px floor: `.phone-bar`, `.phone-strip` in `styles/phone.css`) |
-| What the phone ☰ sheet holds | `PhoneMenu.tsx` — a row the desktop `AccountMenu` gains that a phone needs goes in BOTH |
+| What the phone ☰ sheet holds | `PhoneMenu.tsx`. A desktop has no corner menu since 2026-12-22: the same rows are Settings (`settings/SettingsFoot.tsx`) and Today's Next up |
 | The section’s tabs: pills in the page header (`banner`), a scrolling row on a phone | `SectionTabs.tsx` |
 | The phone tab bar | `BottomNav.tsx` |
 | When either bar hides on scroll | `useHideOnScroll.ts` |
@@ -28,7 +28,7 @@ The header's individual controls live one level down in
 | The shared day/month cursor and URL sync | `cursor.tsx` |
 | `useNav()` — let a view switch views | `nav.tsx` |
 | `useDevice()` — mobile vs desktop, by width *and* pointer | `device.tsx` |
-| Account status, sign in/out | `AccountMenu.tsx` |
+| Account status, sign in/out | Settings, Account tab (`components/account/`); phone ☰ `PhoneMenu.tsx` |
 | Year/month jump popover behind the date label | `DateJumpPicker.tsx` |
 
 ## Decisions worth keeping

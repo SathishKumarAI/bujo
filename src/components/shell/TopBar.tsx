@@ -3,7 +3,6 @@ import { Icon } from '@/components/Icon'
 import { SHELL_SCOPE } from '../../lib/onePrimary'
 import { Button } from '../ui/button'
 import { Brand } from './Brand'
-import { AccountMenu } from './AccountMenu'
 import { SectionTabs } from './SectionTabs'
 import { HeaderRail } from './topbar/HeaderRail'
 import { DateNav } from './topbar/DateNav'
@@ -58,13 +57,11 @@ export function TopBar({
   gates,
   onNavigate,
   onQuickAdd,
-  onCommand,
 }: {
   view: ViewId
   gates: SectionGates
   onNavigate: (id: ViewId) => void
   onQuickAdd: () => void
-  onCommand: () => void
 }) {
   const chrome = VIEW_CHROME[view]
   const pageTitle = useHeaderTitle() ?? chrome.title
@@ -167,10 +164,9 @@ export function TopBar({
               <Icon as={MagnifyingGlass} size="sm" /> <span className="hidden sm:inline">Search or add</span>
             </Button>
 
-            {/* One menu. It was two — an avatar and a ⋯ — with two doors to
-                Settings, two differently-named doors to Help, and a theme
-                picker missing two of the six themes. See `AccountMenu`. */}
-            <AccountMenu view={view} onNavigate={onNavigate} onCommand={onCommand} />
+            {/* The corner account menu is gone (sub-screen review, "Top
+                bar", 2026-12-22): its suggestions are Today's Next up, its
+                other items are in Settings. See `SectionBar`. */}
           </div>
         </div>
       </HeaderRail>

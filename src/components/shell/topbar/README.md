@@ -14,9 +14,9 @@ and `shell/BottomNav.tsx` the sections.
 | *When* it folds — the scroll rule shared with `BottomNav` | `../useHideOnScroll.ts` |
 | The five section links, active treatment, where a section click lands | `../SectionNav.tsx` — **moved out of this directory**; it is the rail's upper half |
 | ‹ date › stepper and the year-wise jump popover | `DateNav.tsx` (popover markup: `../DateJumpPicker.tsx`, its only caller) |
-| The ⓘ blurb and the data-driven suggestions | `HelpMenu.tsx` — items only; they render inside the corner menu's **Help with this page** submenu, not a button of their own |
-| The suggestion count on the corner badge | `useSuggestionCount.ts` |
-| Name, share, ⌘K, Settings/Help, **page help, daily reminder, send feedback**, undo/redo, zoom | `../AccountMenu.tsx` — the one header menu, and now genuinely the only one |
+| The data-driven suggestions | `../../../lib/recommend.ts`, shown as Today's Next up (`../../../views/today/nextUp.ts`) since the corner menu went (2026-12-22) |
+| The suggestion count on the phone ☰ badge | `useSuggestionCount.ts` |
+| Undo, Redo, Help and guide on a desktop | `../../settings/SettingsFoot.tsx`, the foot of every Settings tab. The corner menu (`AccountMenu`) is gone |
 | The same, on a PHONE (no ⌘K, no per-page blurb) | `../PhoneMenu.tsx` — a bottom sheet behind the ☰ in `../PhoneTopBar.tsx` |
 | The feedback form itself | `../../feedback/FeedbackButton.tsx` — takes optional `open`/`onOpenChange`; the menu drives it |
 | Theme, paper, handwriting, book frame, text size | `../../views/Settings.tsx` → Appearance. **Not the header.** |
@@ -44,9 +44,7 @@ and `shell/BottomNav.tsx` the sections.
   reach on a phone, and two copies on a 390px screen is one too many.
   `SectionNav`’s horizontal branch went with the move rather than surviving
   behind a `vertical` prop: one caller, one layout.
-- **`HelpMenu` returns `null`** when the view has no blurb and the journal has
-  no suggestions, rather than rendering a dead button.
-- **One menu in the corner, not two.** `AccountMenu` (avatar) and
+- **No menu in the corner on a desktop (2026-12-22).** It was one, and before that two. `AccountMenu` (avatar) and
   `OverflowMenu` (⋯) sat side by side with two doors to Settings, two
   differently-named doors to Help, and a theme picker that listed **four of the
   six** themes — so choosing Dawn in Settings left the ⋯ menu showing nothing

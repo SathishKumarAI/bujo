@@ -14,10 +14,10 @@ import {
 import { useJournal } from '../../store'
 
 const CATEGORIES = [
-  { id: 'bug', label: '🐞 Bug' },
+  { id: 'bug', label: 'Bug' },
   { id: 'idea', label: 'Idea' },
-  { id: 'praise', label: '❤️ Praise' },
-  { id: 'other', label: '💬 Other' },
+  { id: 'praise', label: 'Praise' },
+  { id: 'other', label: 'Other' },
 ] as const
 
 type Status = { kind: 'idle' | 'sending' } | { kind: 'sent'; url?: string } | { kind: 'error'; msg: string }
@@ -33,11 +33,11 @@ const field = 'w-full rounded-card border border-line bg-ink-2 px-3 py-2 text-bo
  * Send feedback.
  *
  * `open`/`onOpenChange` are optional: pass them and the component is a bare
- * dialog someone else opens — which is how it reaches the corner menu, where
- * it lives now. Pass neither and it keeps its own button, as it did when it
+ * dialog someone else opens — which is how it reaches the foot of Settings,
+ * where it lives now (`settings/SettingsFoot.tsx`). Pass neither and it keeps its own button, as it did when it
  * stood in the header. Controlled mode hides the trigger, because a menu item
  * and a button are two doors to one dialog and this app has been trimming
- * exactly that (see `AccountMenu`).
+ * exactly that.
  */
 export function FeedbackButton({
   open: openProp,
@@ -94,7 +94,7 @@ export function FeedbackButton({
         {status.kind === 'sent' ? (
           <>
             <DialogHeader>
-              <DialogTitle>Thanks! 🙌</DialogTitle>
+              <DialogTitle>Thanks!</DialogTitle>
               <DialogDescription>Your feedback was filed. It helps shape what gets built next.</DialogDescription>
             </DialogHeader>
             <DialogFooter className="sm:justify-between">

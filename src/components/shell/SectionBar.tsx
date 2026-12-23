@@ -1,27 +1,30 @@
 import { MagnifyingGlass } from '@/components/icons'
 import { Icon } from '@/components/Icon'
-import { hrefFor } from '../../lib/deepLink'
-import { Button } from '../ui/button'
-import { AccountMenu } from './AccountMenu'
 import { SectionNav } from './SectionNav'
 import type { SectionGates } from './sections'
 import type { ViewId } from './viewChrome'
 
 /**
- * THE DESKTOP TOP BAR (round two redesign, step 3, 2026-12-22).
+ * THE DESKTOP TOP BAR (round two redesign, step 3; 52px since the sub-screen
+ * review's "Smaller top bars", 2026-12-22).
  *
- * Owns: the one row of navigation from `md` up. The word Cadence, the five
- * sections (`SectionNav`), Search or add, Settings, and the corner
- * menu. Does NOT own the page's title or tabs (`PageHeader`), or the phone
- * header (`PhoneTopBar`, unchanged).
+ * Owns: the one row of navigation from `md` up. The word Cadence, a "Search or
+ * add" field, then the five sections and Settings (`SectionNav`) at the right.
+ * Does NOT own the page's title or tabs (`PageHeader`), or the phone header
+ * (`PhoneTopBar`, unchanged).
  *
- * It replaces `SideRail`. What the rail carried and where it is now:
- * sections here; tabs in the colored `PageHeader`; the focus timer on Mind,
- * Focus; the sync pill in Settings, Sync; the streak in Insights. The corner
- * menu stays until its items move to Settings (brief, "Account menu").
+ * The corner account menu with its suggestion badge is gone (review, "Top
+ * bar"). Where its items are now, each one step from any page:
  *
- * Search or add is `secondary`, not `primary`: the one filled button on a
- * screen belongs to the page, and this bar is on every page.
+ * | Item | Now |
+ * |---|---|
+ * | Suggestions (the badge) | Today's Next up (`views/today/nextUp.ts`) |
+ * | Account and sync, theme | Settings' Account and Appearance tabs |
+ * | Help, Undo, Redo | the foot of every Settings tab (`SettingsFoot`); Ctrl+Z and Ctrl+Y still work |
+ * | Command palette | this bar's Search or add; Ctrl+K and `n` still open it |
+ *
+ * Search or add looks like a field and is a button: it opens the same dialog.
+ * The visible field is 36px; the button around it is 44px, the target floor.
  */
 export function SectionBar({
   view,
@@ -35,28 +38,23 @@ export function SectionBar({
   onCommand: () => void
 }) {
   return (
-    <header className="app-header sticky top-0 z-30 hidden h-16 items-center gap-4 border-b border-line bg-card px-6 md:flex">
-      <span className="shrink-0 text-title font-bold tracking-tight text-fg-1">Cadence</span>
-      <div className="flex min-w-0 flex-1 justify-center">
+    // Inline, because `.app-header`'s unlayered safe-area padding (`index.css`)
+    // beats a utility and took 10px of the 52 from the nav targets.
+    <header className="app-header sticky top-0 z-30 hidden h-13 items-stretch gap-4 border-b border-line bg-card px-6 md:flex" style={{ paddingTop: 0 }}>
+      <span className="shrink-0 self-center text-title font-bold tracking-tight text-fg-1">Cadence</span>
+      <button
+        type="button"
+        onClick={onCommand}
+        title="Search or add (Ctrl+K, or n)"
+        className="group flex h-11 max-w-[22rem] min-w-11 flex-1 items-center self-center"
+      >
+        <span className="flex h-9 w-full items-center gap-2 rounded-control bg-ink-2 px-3 text-body text-fg-2 group-hover:text-fg-1">
+          <Icon as={MagnifyingGlass} size="md" />
+          <span className="truncate">Search or add</span>
+        </span>
+      </button>
+      <div className="ml-auto flex shrink-0">
         <SectionNav view={view} gates={gates} onNavigate={onNavigate} />
-      </div>
-      <div className="flex shrink-0 items-center gap-2">
-        <Button variant="secondary" onClick={onCommand} title="Search or add (Ctrl+K, or n)">
-          <Icon as={MagnifyingGlass} size="sm" /> Search or add
-        </Button>
-        <a
-          href={hrefFor('settings')}
-          onClick={(e) => {
-            if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return
-            e.preventDefault()
-            onNavigate('settings')
-          }}
-          aria-current={view === 'settings' ? 'page' : undefined}
-          className="inline-flex min-h-11 items-center rounded-control px-3 font-medium text-fg-1 hover:bg-ink-2 aria-[current=page]:bg-sec-soft aria-[current=page]:text-sec-text"
-        >
-          Settings
-        </a>
-        <AccountMenu view={view} onNavigate={onNavigate} onCommand={onCommand} />
       </div>
     </header>
   )
