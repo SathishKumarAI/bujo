@@ -64,10 +64,12 @@ function codeFrom(req: Req): string | undefined {
  *
  * Measured 2026-12-23: the demo journal (`generateDemoData`) is 171 854
  * characters of JSON and 229 443 on the wire after `encryptString`, so 1 MB
- * is 4.4 times it. By `docs/DATA-STORE-DECISION.md` a journal is 0.29 MB of
- * JSON (about 0.39 MB on the wire) after one year and 1.20 MB (about 1.6 MB)
- * after five, so a daily user reaches this cap in about two and a half years.
- * Raise it then; the client photo budget (`SYNC_INLINE_BUDGET`) follows it.
+ * is 4.4 times it. But a journal grows: the newer measure in
+ * `docs/data-engineering/sync-audit-and-design.md` is 1 321 bytes of JSON a
+ * day, about 1 764 on the wire, so a daily user reaches 1 MB in about a year
+ * and a half. Raise this before then (3 MB holds about 4.5 years and stays
+ * under Vercel's 4.5 MB body limit), and raise `BLOB_SYNC_BUDGET` in
+ * `src/lib/bujocloud.ts` with it.
  */
 export const MAX_PAYLOAD = 1_000_000
 
