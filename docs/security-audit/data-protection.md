@@ -133,6 +133,31 @@ Not done: the 12-character rule for the sync passphrase.
 
 ## DATA-5 · Low · "Erase everything" does not revoke health tokens
 
+**Status: Fixed in `15dc4753`** (2026-12-23). `eraseDevice()` (`src/lib/wipe.ts`)
+calls `disconnectAll()` (`src/lib/import/connect.ts`) before it deletes a key.
+Each connected provider gets one revoke, all at once, each with a 4 second
+limit (`REVOKE_TIMEOUT_MS`). A revoke error or timeout never stops the erase.
+The summary says "Disconnected Oura." or names the place to do it by hand.
+
+| Provider | Revoke | Source |
+|---|---|---|
+| Oura | our function, `GET https://api.ouraring.com/oauth/revoke?access_token=` (it needs no secret, but Oura sends no CORS headers) | `providers.md`, Oura API v2 |
+| Google Health | our function, form `POST https://oauth2.googleapis.com/revoke` with `token=` | `providers.md`, Google Health |
+| Garmin | none: a Personal API key, held by the owner in Vercel. The summary says to delete the key in Garmin Connect on the web, Settings | `owner-setup.md` 4.1 |
+
+- The access token is refreshed first when it is expired, so a revoke does
+  not fail on a stale token.
+- The Settings "Disconnect" row already revoked; it now shows the result.
+- The `bujo:` keys in `sessionStorage` (the PKCE verifier) are removed too.
+- No new host: the browser calls `/api/health-token` (`'self'`).
+- Manual places: Oura app, Settings, App integrations
+  (ouraring.com/blog/data-sharing-partner-integrations, read 2026-12-23);
+  Google, myaccount.google.com/connections.
+- Not verified against a real provider: the Oura revoke method and the Oura
+  manual place.
+- Tests: `src/lib/wipe.test.ts`, "erasing revokes health grants first". The
+  four revoke tests fail with the `disconnectAll()` call removed (armed).
+
 **Evidence**
 
 - `src/lib/wipe.ts` removes `bujo:health:*` keys locally. It does not call

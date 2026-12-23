@@ -63,7 +63,7 @@ Sorted by severity. Each status is Open unless a commit is named.
 | DOCK-2 | Medium | Docker | Web container runs as root, writable root fs, all default capabilities | Open |
 | DOCK-4 | Medium | Docker | Compose publishes web and API proxy on all interfaces, CORS `*` and password `bujo` by default | Open |
 | DATA-4 | Low | Data protection | CSV export allows formula injection (`=`, `+`, `-`, `@`) | Open |
-| DATA-5 | Low | Data protection | "Erase everything" does not revoke health tokens at the provider | Open |
+| DATA-5 | Low | Data protection | "Erase everything" does not revoke health tokens at the provider | Fixed in `15dc4753` |
 | DATA-6 | Low | Data protection | A backup file is plaintext even when the journal is passcode protected | Open |
 | DATA-8 | Low | Data protection | `bujo.ui.*` and `bujo:food-cache` stay in plaintext and show which sensitive pages are used | Open |
 | AUTH-2 | Low | Auth and sync | Supabase update policy does not pin `id`, so a user can move their row to another account id | Fixed in `a08467bd` (migration to run) |
