@@ -21,7 +21,9 @@ import { nextUps } from './nextUp'
  * Owns: the date said once (as the page's h1, through `PageHeaderSlot`'s
  * `title`), where the day stands ("1 task open, 8 habits to
  * go"), the habit ring, the day stepper, and the one Next up suggestion with
- * its button and "Not now". Does NOT own the header itself (`PageHeader`,
+ * its button and "Not now". On a desktop the status is ONE line (standing,
+ * then "Next up: …") so the header stays one ~84px row; the suggestion's
+ * reason is the button's description. Does NOT own the header itself (`PageHeader`,
  * which draws the h1) or the choice of suggestion (`nextUp.ts`).
  *
  * Below 48rem `PageHeaderSlot` draws it inline above the cards, with no ring
@@ -91,27 +93,31 @@ export function TodayHeader() {
     </a>
   )
 
+  // One line on a desktop (sub-screen review: the header is one ~84px row):
+  // where the day stands, then what Next up is. The reason is the button's
+  // description, and a phone, which has the room, also shows it.
   const status = (
-        <>
-          {next ? (
-            <span className="mt-1 block">
-              <span className="font-semibold">Next up: {next.title}.</span> {next.reason}
-            </span>
-          ) : isToday && (
-            <span className="mt-1 block">You are up to date.</span>
-          )}
-          <span className="mt-1 block">{standing}</span>
-          {next && (
-            <button type="button" onClick={notNow} className="min-h-11 font-semibold underline underline-offset-4">
-              Not now
-            </button>
-          )}
-        </>
+    <>
+      {standing}
+      {next ? <> · <span className="font-semibold">Next up: {next.title}</span></> : isToday && <> · You are up to date</>}
+      {phone && next?.reason && <span className="mt-1 block">{next.reason}</span>}
+    </>
   )
   const action = (
-        <span className="flex flex-wrap items-center gap-4">
+        <span className="flex flex-wrap items-center gap-3">
           {!phone && due > 0 && <HabitRing done={done} due={due} />}
-          {next && <Button variant="primary" size="lg" onClick={act}>{next.action.label}</Button>}
+          {next && (
+            <>
+              <Button variant="primary" size="lg" onClick={act} title={next.reason || undefined} aria-describedby={next.reason ? 'today-next-why' : undefined}>
+                {next.action.label}
+              </Button>
+              {next.reason && <span id="today-next-why" className="sr-only">{next.reason}</span>}
+              {/* A quiet link, not a second white button (`.banner-quiet`). */}
+              <button type="button" onClick={notNow} className="banner-quiet min-h-11 px-1 font-semibold underline underline-offset-4">
+                Not now
+              </button>
+            </>
+          )}
           {!phone && (
             <span className="flex items-center gap-2">
               {step(-1, 'Previous day', CaretLeft)}
@@ -137,15 +143,17 @@ export function TodayHeader() {
  *  ring repeats them, so it is `aria-hidden`. Strokes are the header's own
  *  text colour, the track a quarter of it. */
 function HabitRing({ done, due }: { done: number; due: number }) {
-  const R = 30
+  // 56px, down from 72: the ring set the header's height once the status was
+  // one line (72 + the banner's 28px padding = 100px).
+  const R = 24
   const C = 2 * Math.PI * R
   return (
-    <span className="relative grid size-[4.5rem] shrink-0 place-items-center">
-      <svg width="72" height="72" viewBox="0 0 72 72" aria-hidden className="absolute inset-0">
-        <circle cx="36" cy="36" r={R} fill="none" stroke="currentColor" strokeOpacity="0.25" strokeWidth="6" />
+    <span className="relative grid size-14 shrink-0 place-items-center">
+      <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden className="absolute inset-0">
+        <circle cx="28" cy="28" r={R} fill="none" stroke="currentColor" strokeOpacity="0.25" strokeWidth="5" />
         <circle
-          cx="36" cy="36" r={R} fill="none" stroke="currentColor" strokeWidth="6" strokeLinecap="round"
-          strokeDasharray={C} strokeDashoffset={C * (1 - done / due)} transform="rotate(-90 36 36)"
+          cx="28" cy="28" r={R} fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round"
+          strokeDasharray={C} strokeDashoffset={C * (1 - done / due)} transform="rotate(-90 28 28)"
         />
       </svg>
       <span className="relative text-center text-label leading-tight font-semibold tabular-nums">

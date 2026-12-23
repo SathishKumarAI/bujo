@@ -174,6 +174,17 @@ export function GymHistory({ list, unit, onLoad }: {
 }
 
 /** Correcting the sets of a session already logged. */
+/** Consecutive rows of one exercise, each with its index in `rows`. */
+function groupRuns<T extends { exercise: string }>(rows: T[]): { r: T; i: number }[][] {
+  const out: { r: T; i: number }[][] = []
+  rows.forEach((r, i) => {
+    const last = out[out.length - 1]
+    if (last && last[0].r.exercise === r.exercise) last.push({ r, i })
+    else out.push([{ r, i }])
+  })
+  return out
+}
+
 export function SetEditor({ workout, unit, onSave, onCancel }: {
   workout: Workout
   unit: string
@@ -211,31 +222,39 @@ export function SetEditor({ workout, unit, onSave, onCancel }: {
     <div className="mt-2 space-y-2 border-t border-line pt-3">
       {rows.length === 0 ? (
         <p className="text-label text-fg-2">This session has no structured sets to edit.</p>
-      ) : rows.map((r, i) => (
-        <div key={i} className="flex items-center gap-2">
-          <span className="min-w-0 flex-1 truncate text-label text-fg-1" title={r.exercise}>{r.exercise}</span>
-          <Input
-            type="number"
-            value={r.weight}
-            onChange={(e) => patch(i, { weight: e.target.value })}
-            aria-label={`${r.exercise} weight in ${unit}`}
-            className="num w-20 shrink-0 py-1 text-right text-label"
-          />
-          <span aria-hidden className="text-label text-fg-2">×</span>
-          <Input
-            type="number"
-            value={r.reps}
-            onChange={(e) => patch(i, { reps: e.target.value })}
-            aria-label={`${r.exercise} reps`}
-            className="num w-16 shrink-0 py-1 text-right text-label"
-          />
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => setRows((cur) => cur.filter((_, n) => n !== i))}
-            aria-label={`Remove ${r.exercise} from this session`}
-            className="shrink-0 text-fg-2 hover:text-red"
-          >×</Button>
+      ) : groupRuns(rows).map((g) => (
+        // The exercise once, its sets side by side: one line per set made a
+        // 13-set session 991px, past a 900px window's panel (History, 2026-12-22).
+        <div key={g[0].i}>
+          <p className="truncate text-label font-semibold text-fg-1" title={g[0].r.exercise}>{g[0].r.exercise}</p>
+          <div className="mt-1 flex flex-wrap gap-x-4 gap-y-2">
+            {g.map(({ r, i }, n) => (
+              <span key={i} className="flex items-center gap-1">
+                <Input
+                  type="number"
+                  value={r.weight}
+                  onChange={(e) => patch(i, { weight: e.target.value })}
+                  aria-label={`${r.exercise} set ${n + 1} weight in ${unit}`}
+                  className="num w-20 shrink-0 py-1 text-right text-label"
+                />
+                <span aria-hidden className="text-label text-fg-2">×</span>
+                <Input
+                  type="number"
+                  value={r.reps}
+                  onChange={(e) => patch(i, { reps: e.target.value })}
+                  aria-label={`${r.exercise} set ${n + 1} reps`}
+                  className="num w-14 shrink-0 py-1 text-right text-label"
+                />
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => setRows((cur) => cur.filter((_, x) => x !== i))}
+                  aria-label={`Remove ${r.exercise} set ${n + 1} from this session`}
+                  className="shrink-0 text-fg-2 hover:text-red"
+                >×</Button>
+              </span>
+            ))}
+          </div>
         </div>
       ))}
       <label className="block text-label text-fg-2">

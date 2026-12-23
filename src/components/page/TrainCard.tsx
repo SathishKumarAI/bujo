@@ -13,10 +13,14 @@ import { cn } from '../../lib/cn'
  * and the gutters are the shell's, and a container query on the element that
  * declares the container never matches (CLAUDE.md, three times).
  */
-export function TrainGrid({ main, aside, below }: { main: ReactNode; aside?: ReactNode; below?: ReactNode }) {
+export function TrainGrid({ main, aside, below, wideAside }: { main: ReactNode; aside?: ReactNode; below?: ReactNode; wideAside?: boolean }) {
   return (
     <div className="page-shell page-enter shell-fluid @container/train mx-auto w-full">
-      <div className={cn('grid grid-cols-[minmax(0,1fr)] gap-5', aside && '@min-[52rem]/train:grid-cols-[minmax(0,1fr)_minmax(18rem,22rem)]')}>
+      {/* `wideAside`: History's editor panel (about 470px in the mockup), so a
+          Strength set editor fits without scrolling inside the panel. */}
+      <div className={cn('grid grid-cols-[minmax(0,1fr)] gap-5', aside && (wideAside
+        ? '@min-[52rem]/train:grid-cols-[minmax(0,1fr)_minmax(18rem,30rem)]'
+        : '@min-[52rem]/train:grid-cols-[minmax(0,1fr)_minmax(18rem,22rem)]'))}>
         {/* `min-w-0` on both, or a wide child widens the track (the implicit
             track trap in CLAUDE.md). */}
         <div className="flex min-w-0 flex-col gap-5">{main}</div>

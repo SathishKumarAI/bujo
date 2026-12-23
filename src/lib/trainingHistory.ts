@@ -3,6 +3,7 @@ import { splitMeta } from './fitness'
 import { repsOf } from './pullups'
 import { addDays } from './date'
 import { hasSomething } from './cycleInsights'
+import { INTENSITY_WORD, urgeName } from './urge'
 import type { JournalData, PickleballSession, Workout } from './types'
 
 /**
@@ -126,8 +127,8 @@ function logRows(data: JournalData, kind: LogKind): HistoryRow[] {
         detail: [r.trigger?.trim() || 'No reason written', r.count && r.count > 1 ? `${r.count} times` : ''].filter(Boolean).join(', '),
       })),
       ...(s?.urgeLog ?? []).map((u) => ({
-        kind, id: `u-${u.id}`, date: u.date, title: 'Urge resisted', panel: 'feedback' as const,
-        detail: [u.trigger?.trim() || 'No trigger written', u.intensity ? `intensity ${u.intensity} of 5` : ''].filter(Boolean).join(', '),
+        kind, id: `u-${u.id}`, date: u.date, title: u.outcome === 'followed' ? 'Urge followed' : 'Urge resisted', panel: 'feedback' as const,
+        detail: [urgeName(u.trigger) || 'No trigger written', INTENSITY_WORD[(u.intensity ?? 0) - 1] ?? ''].filter(Boolean).join(', '),
       })),
     ]
   }

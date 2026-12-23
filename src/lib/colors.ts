@@ -69,7 +69,7 @@ const THEME_PALETTES: Record<string, Record<string, string>> = {
     green: '#89d185', red: '#f57979', maroon: '#f48771', peach: '#ce9178', yellow: '#dcdcaa', pink: '#d374a3',
   },
   dawn: {
-    text: '#3a322a', subtext1: '#574d40', subtext0: '#6f6354', overlay2: '#8a7d6b', overlay1: '#6a6154', overlay0: '#6f6354',
+    text: '#3a322a', subtext1: '#574d40', subtext0: '#665a4b', overlay2: '#8a7d6b', overlay1: '#6a6154', overlay0: '#6f6354',
     surface2: '#ddc9ad', surface1: '#ecdcc4', surface0: '#f4e9d6', base: '#faf3e7', mantle: '#fffdf8', crust: '#f1e6d2',
     mauve: '#974608', lavender: '#7c3aed', blue: '#235edf', sapphire: '#1e40af', sky: '#0369a1', teal: '#0d6962',
     green: '#126c33', red: '#b21f1f', maroon: '#9f1239', peach: '#a13d08', yellow: '#7c6803', pink: '#be185d',
@@ -268,7 +268,7 @@ export function onAccent(accentHex: string, target = 4.6): string {
 
 /**
  * What `--muted` (`bg-ink-2`) actually paints — the rung a control or an inset
- * panel sits on. Mirrors `index.css`: the card lifted 14% toward the
+ * panel sits on. Mirrors `index.css`: the card lifted 12% toward the
  * foreground on the dark themes, `surface0` on the light ones, which keep
  * their own tinted neutrals.
  */
@@ -276,7 +276,7 @@ export function raisedSurface(): string {
   const card = cardSurface()
   if (relLum(rgb(cat('base'))) > 0.4) return cat('surface0')
   const [c, t] = [rgb(card), rgb(cat('text'))]
-  return toHex(c.map((v, i) => v * 0.86 + t[i] * 0.14))
+  return toHex(c.map((v, i) => v * 0.88 + t[i] * 0.12))
 }
 
 /**

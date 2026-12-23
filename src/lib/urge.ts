@@ -5,10 +5,24 @@ import { dayDiff, todayISO, addDays, fromISODay, WEEKDAYS } from './date'
 /**
  * Old preset spellings, shown under the name the preset lists use now.
  * "Smoking" was `URGE_PRESETS`' word for what `ADDICTION_PRESETS` calls
- * "Nicotine" (COD-251). DISPLAY ONLY: the stored `trigger` keeps its word, and
- * the name join (`urgesLabelled`) stays exact on purpose.
+ * "Nicotine" (COD-251). The stored `trigger` keeps its word; what is shown
+ * (`urgeDisplay`) and what is joined (`urgesLabelled`) both read it through
+ * `urgeName`, so a row the page shows as Nicotine also counts as Nicotine.
  */
 export const URGE_ALIAS: Record<string, string> = { smoking: 'Nicotine' }
+
+/** A stored trigger under the name the preset lists use now. */
+export const urgeName = (trigger?: string) => {
+  const raw = (trigger ?? '').trim()
+  return URGE_ALIAS[raw.toLowerCase()] ?? raw
+}
+
+/**
+ * The word for an intensity, 1 to 5, because "3" alone is a number on a scale
+ * nobody was told the ends of. One idea each, so a string is right. Recovery's
+ * chips and History's rows say the same words.
+ */
+export const INTENSITY_WORD = ['Faint', 'Mild', 'Moderate', 'Strong', 'Overwhelming'] as const
 
 /**
  * What to call one logged urge, and the situation it was logged with.
@@ -24,7 +38,7 @@ export function urgeDisplay(
   addictions: { id: string; name: string }[] = [],
 ): { name: string; situation?: string } {
   const raw = (u.trigger ?? '').trim()
-  const own = URGE_ALIAS[raw.toLowerCase()] ?? raw
+  const own = urgeName(raw)
   const bound = u.addictionId ? addictions.find((a) => a.id === u.addictionId)?.name : undefined
   if (!bound) return { name: own }
   return own && own.toLowerCase() !== bound.toLowerCase() ? { name: bound, situation: raw } : { name: bound }
@@ -238,15 +252,16 @@ export function peakUrgeHour(urgeLog: UrgeWin[] = []): PeakHour | undefined {
  *
  * The two preset lists used to disagree ("Nicotine" against "Smoking"), so a
  * user who tracked the first and tapped the second got **zero** attribution.
- * `URGE_PRESETS` says "Nicotine" now and `urgeDisplay` shows an old "Smoking"
- * row under that name, but this join stays exact: rows stored as "Smoking"
- * still do not match here, and the panel prints the coverage. The real fix is
- * `UrgeWin.addictionId`, written at capture time (COD-251).
+ * `URGE_PRESETS` says "Nicotine" now, and an old "Smoking" row is read through
+ * `urgeName` here as in `urgeDisplay`: the page showed it as Nicotine and
+ * counted it as nothing, two answers about one row. The alias is an explicit
+ * one-word table, not a loose rule, so it cannot cross-hit. The real fix is
+ * still `UrgeWin.addictionId`, written at capture time (COD-251).
  */
 export function urgesLabelled(urgeLog: UrgeWin[] = [], name: string): UrgeWin[] {
   const key = (name ?? '').trim().toLowerCase()
   if (!key) return []
-  return (urgeLog ?? []).filter((u) => (u?.trigger ?? '').trim().toLowerCase() === key)
+  return (urgeLog ?? []).filter((u) => urgeName(u?.trigger).toLowerCase() === key)
 }
 
 /** How many logged urges carry a label matching one of the tracked names. */
@@ -268,7 +283,7 @@ export function urgeLabelCoverage(urgeLog: UrgeWin[] = [], names: string[] = [])
   const keys = new Set(names.map((n) => (n ?? '').trim().toLowerCase()).filter(Boolean))
   const log = (urgeLog ?? []).filter(Boolean)
   return {
-    matched: log.filter((u) => keys.has((u.trigger ?? '').trim().toLowerCase())).length,
+    matched: log.filter((u) => keys.has(urgeName(u.trigger).toLowerCase())).length,
     total: log.length,
   }
 }

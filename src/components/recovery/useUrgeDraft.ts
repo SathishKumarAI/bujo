@@ -24,11 +24,8 @@ export const TECHNIQUES: { id: 'surf' | 'delay' | 'halt' | 'reach-out'; label: s
 ]
 /** Intensity 1–5 on the app's severity ramp. Index is `intensity - 1`. */
 export const INTENSITY_HUE = ['green', 'teal', 'yellow', 'peach', 'red'] as const
-/**
- * The word beside the number, because "3" alone is a number on a scale nobody
- * was told the ends of. One idea each, so a string is right.
- */
-export const INTENSITY_WORD = ['Faint', 'Mild', 'Moderate', 'Strong', 'Overwhelming'] as const
+/** The word beside the number; it lives in `lib/urge.ts` so History says it too. */
+export { INTENSITY_WORD } from '../../lib/urge'
 
 export function useUrgeDraft() {
   const { data, resistUrge, logLapseDay } = useJournal()

@@ -105,10 +105,11 @@ not answerable from this record and is not synthesised. `UrgeWin` carries `at`
 but no addiction reference — only free-text `trigger` — so the per-addiction
 clock is a **name join** (`urgesLabelled`), it can legitimately match nothing,
 and `AddictionBreakdownCard` prints its own coverage on every render. The preset
-lists do not agree with each other (`ADDICTION_PRESETS` has "Nicotine",
-`URGE_PRESETS` has "Smoking"), which is exactly the zero-match case, and the
-demo seed reproduces it so both branches are on screen for every gate. Fixing
-either honestly means capturing the field — COD-251, not a chart.
+lists agree now (both say "Nicotine"), and an old "Smoking" row is read through
+`urgeName` (`URGE_ALIAS`) by the join as it is by the display, so a row shown
+as Nicotine also counts as Nicotine. The zero-match branch is no longer in the
+demo seed; `NoFap.test.tsx` arms it by removing the Nicotine rows. Fixing the
+join honestly means capturing the field: COD-251, not a chart.
 
 **Four components read the store; the rest take derived data.**
 `AddictionStreaksCard`, `CommitmentCard`, `TriggerPlansCard`, `UrgeSurfingCard`

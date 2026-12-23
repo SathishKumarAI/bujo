@@ -521,14 +521,21 @@ describe('urgesLabelled · the only urge→addiction link the model has', () => 
   })
 
   /**
-   * The finding this whole panel is honest about: `ADDICTION_PRESETS` offers
-   * "Nicotine" and `URGE_PRESETS` offers "Smoking", so tracking the first while
-   * tapping the second attributes nothing. A loose substring rule would paper
-   * over it here and cross-hit elsewhere, so the match stays exact and the UI
-   * prints the coverage instead.
+   * `URGE_PRESETS` used to say "Smoking" where `ADDICTION_PRESETS` says
+   * "Nicotine". The page already SHOWS an old "Smoking" row as Nicotine
+   * (`urgeDisplay`), so an exact join counted a row the reader sees as
+   * Nicotine as nothing: two answers about one row. The join now reads the
+   * same `URGE_ALIAS` table, which is an explicit list of old spellings, not
+   * a loose rule, so it still cannot cross-hit.
    */
-  it('does not guess that Smoking means Nicotine', () => {
-    expect(urgesLabelled(log, 'Nicotine')).toEqual([])
+  it('counts an old "Smoking" row as Nicotine, as the page shows it', () => {
+    expect(urgesLabelled(log, 'Nicotine').map((u) => u.id)).toEqual(['3'])
+    expect(urgeLabelCoverage(log, ['Nicotine'])).toEqual({ matched: 1, total: 4 })
+  })
+
+  it('stays exact past the alias table: no substring guesses', () => {
+    expect(urgesLabelled(log, 'Doom')).toEqual([])
+    expect(urgesLabelled([{ id: '9', date: '2026-06-09', trigger: 'Smoking weed' }], 'Nicotine')).toEqual([])
   })
 
   it('ignores untagged urges and an empty name', () => {
@@ -548,7 +555,8 @@ describe('urgeLabelCoverage', () => {
 
   /** A clock built from one of four urges must not look like one built from four. */
   it('reports the matched count against the whole log, not against itself', () => {
-    expect(urgeLabelCoverage(log, ['Nicotine', 'Doomscrolling'])).toEqual({ matched: 1, total: 4 })
+    // Doomscrolling, and "Smoking" read as Nicotine through `URGE_ALIAS`.
+    expect(urgeLabelCoverage(log, ['Nicotine', 'Doomscrolling'])).toEqual({ matched: 2, total: 4 })
   })
 
   it('counts nothing when no tracked name is logged, and still reports the total', () => {

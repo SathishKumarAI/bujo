@@ -115,3 +115,9 @@
   background: #ffffff;
   color: var(--sec-deep);
 }
+/* A secondary link beside it (Today's "Not now"): the banner's own white text
+   on the deep ground, the same pair, so one white button stays the action. */
+.page-banner .banner-action .banner-quiet {
+  background: transparent;
+  color: #ffffff;
+}

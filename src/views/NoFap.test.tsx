@@ -36,8 +36,8 @@ import { TECHNIQUES } from '../components/recovery/TechniquesBlock'
  * opens it first, and asserting it starts SHUT is the coverage that default
  * gets outside a browser probe.
  */
-function mount() {
-  localStorage.setItem('bujo:data', JSON.stringify(generateDemoData()))
+function mount(data = generateDemoData()) {
+  localStorage.setItem('bujo:data', JSON.stringify(data))
   const out = render(
     <NavProvider navigate={() => {}}>
       <CursorProvider>
@@ -229,12 +229,23 @@ describe('Recovery · the registry is the page', () => {
     for (const q of ['On what days', 'At what times']) {
       expect(panel.textContent).toContain(q)
     }
-    // Both hour branches ship from one seed: a real clock for the addiction
-    // whose label matches an urge, and the reason for the one whose does not.
+    // A real clock for an addiction whose label matches an urge.
     expect(panel.textContent).toContain('cluster at')
-    expect(panel.textContent).toContain('so there is no clock to draw')
     // And the denominator, which is the whole point of printing it.
     expect(panel.textContent).toMatch(/\d+ of \d+ logged urges carry a label/)
+  })
+
+  /** The other hour branch. The seed labels an urge for every tracked
+   *  addiction since its "Smoking" row became "Nicotine" (DEMO 26), so the
+   *  branch is armed here by removing them rather than left unrendered. */
+  it('says why there is no clock when no urge carries the label', async () => {
+    const user = userEvent.setup()
+    const data = generateDemoData()
+    data.nofap!.urgeLog = data.nofap!.urgeLog!.filter((u) => u.trigger !== 'Nicotine')
+    const { container } = mount(data)
+    await user.click(railRow(GROUP_LABEL.patterns))
+    const panel = container.querySelector('[data-card="addictionbreakdown"]')!
+    expect(panel.textContent).toContain('No urge carries the label Nicotine, so there is no clock to draw')
   })
 
   /**
