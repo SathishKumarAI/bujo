@@ -123,7 +123,7 @@ create policy journals_insert_own on public.journals
 
 drop policy if exists journals_update_own on public.journals;
 create policy journals_update_own on public.journals
-  for update using (owner = auth.uid()) with check (owner = auth.uid());
+  for update using (owner = auth.uid()) with check (owner = auth.uid() and id = auth.uid());
 
 drop policy if exists journals_delete_own on public.journals;
 create policy journals_delete_own on public.journals
