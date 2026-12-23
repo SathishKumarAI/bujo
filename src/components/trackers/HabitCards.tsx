@@ -5,6 +5,7 @@ import { prettyDay, todayISO } from '../../lib/date'
 import { habitDoneOn, habitTarget, habitValueOn, isNumericHabit, isSteppableHabit, limitStatus, nextHabitValue, weeklyHabitCount } from '../../lib/stats'
 import { HABIT_KEY } from '../../lib/recordKeys'
 import { justCapturedProps, useJustCaptured } from '../CaptureReceipt'
+import { limitKeptOn } from '../../lib/streak'
 import type { Habit, JournalData } from '../../lib/types'
 
 /**
@@ -15,11 +16,13 @@ import type { Habit, JournalData } from '../../lib/types'
  * 44px. Not done: the section's soft fill. Done: the section's solid fill and
  * a check, and the line under the name says "Done", so color is never the
  * only sign. A habit you avoid is worded as the win (owner, 2026-12-22): the
- * tile reads "No caffeine", says "Kept today" with the done fill and a check
- * while no slip is logged, and "Slipped" with a warning mark once one is. A
- * future day is "Not yet", never kept. A tap still logs or removes the slip.
+ * tile reads "No caffeine" and says "Kept so far" while no slip is logged
+ * today, "Slipped" with a warning mark once one is. It takes the done fill
+ * and a check only once its day is over and it was kept ("Kept"), because the
+ * counter counts it then and not before (Day ink, item 1: stamps match the
+ * count). A future day is "Not yet". A tap still logs or removes the slip.
  * An avoid habit with a `weeklyGoal` is a CAP and keeps its count instead:
- * "2 of 5 at most this week". So a check means success everywhere.
+ * "2 of 5 this week", a warning only once over. So a check means success.
  * DOES NOT OWN: which habits are drawn or how many (`HabitRows`), or what a
  * tap writes (its props, the same helpers every reader uses).
  *
@@ -63,7 +66,10 @@ export function HabitCards({ habits, data, today, onToggle, onSetValue }: {
         const cap = h.avoid && h.weeklyGoal ? h.weeklyGoal : 0
         const used = cap ? weeklyHabitCount(data, h.id, today) : 0
         const future = today > todayISO()
-        const win = cap ? used <= cap : h.avoid ? !on && !future : on
+        // A limit earns its stamp when its day is over and it was kept, so a
+        // tile never shows done while "N of M done" leaves it out (Day ink, item 1).
+        const past = today < todayISO()
+        const win = h.avoid ? past && limitKeptOn(data, h, today) : on
         const tile = `flex h-full min-h-[5.5rem] w-full flex-col justify-between gap-2 rounded-[1rem] p-4 text-left ${
           win ? 'bg-sec-sel text-sec-on-sel' : 'bg-sec-soft text-sec-text'
         }`
@@ -117,11 +123,11 @@ export function HabitCards({ habits, data, today, onToggle, onSetValue }: {
             >
               <span className="flex w-full items-start justify-between gap-2">
                 {name}
-                {win ? <Icon as={Check} size="md" /> : (h.avoid && (cap || on)) && <Icon as={Warning} size="md" />}
+                {win ? <Icon as={Check} size="md" /> : h.avoid && (cap ? used > cap : on) && <Icon as={Warning} size="md" />}
               </span>{' '}
               <span className="text-body">
-                {cap ? `${used} of ${cap} at most this week${used > cap ? ', over' : ''}`
-                  : h.avoid ? (on ? 'Slipped' : future ? 'Not yet' : today === todayISO() ? 'Kept today' : 'Kept')
+                {cap ? `${used} of ${cap} this week${used > cap ? ', over' : ''}`
+                  : h.avoid ? (on ? 'Slipped' : future ? 'Not yet' : past ? 'Kept' : 'Kept so far')
                   : on ? 'Done' : 'Tap when done'}
               </span>
               {h.avoid && <span className="sr-only">, {on ? 'tap to remove the slip' : 'tap to log a slip'}</span>}

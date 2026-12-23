@@ -1,7 +1,7 @@
 import type { Habit, JournalData, Relapse, AddictionStreak } from './types'
 import { addDays, dayDiff, fromISODay, todayISO } from './date'
 import { STREAK_MILESTONES as MILESTONE_DAYS } from './milestones'
-import { habitDoneOn, habitStreak } from './stats'
+import { habitDoneOn, habitStreak, weeklyHabitCount } from './stats'
 import { habitsDueOn, isScheduledOn } from './schedule'
 import { urgeDisplay } from './urge'
 
@@ -460,8 +460,18 @@ export function haltTally(data: JournalData): { state: HaltState; label: string;
     .sort((a, b) => b.count - a.count)
 }
 
+/**
+ * Whether an avoid habit was KEPT on `day`: no slip logged, or, for a cap
+ * (`weeklyGoal`), the week up to that day stayed at or under it. Day ink
+ * (`docs/CADENCE-PROMPT.md`, item 1): a limit earns its stamp only once its
+ * day is over, so callers ask this of past days only.
+ */
+export function limitKeptOn(data: JournalData, h: Habit, day: string): boolean {
+  return h.weeklyGoal ? weeklyHabitCount(data, h.id, day) <= h.weeklyGoal : !habitDoneOn(data, h, day)
+}
+
 export interface DayHabitSummary {
-  /** Build habits scheduled on this day (avoid habits excluded — see below). */
+  /** Habits scheduled on this day: build habits, plus avoid habits once the day is over. */
   due: number
   /** How many of those are done. */
   done: number
@@ -479,9 +489,10 @@ export interface DayHabitSummary {
  * pixels apart start disagreeing — the duplication the masthead rewrite already
  * removed once, coming back as arithmetic instead of as markup.
  *
- * `buildOnly`, because `habitDoneOn` is true for an *avoid* habit when you
- * LOGGED it, i.e. when you slipped: counting those would let a bad day push the
- * ratio up. Same correction `HabitsSurface` carries, now in one place.
+ * An avoid habit is never counted by `habitDoneOn`, which is true when you
+ * LOGGED it, i.e. when you slipped. It counts only on a PAST day, as done when
+ * kept (`limitKeptOn`), because that is when its tile draws a stamp: the
+ * stamps on Today and this number must agree (`docs/CADENCE-PROMPT.md`).
  *
  * `pct` is null rather than 0 when nothing is scheduled. A journal with no
  * habits has not failed at them, and "0%" in the masthead is a verdict on a
@@ -495,8 +506,9 @@ export function dayHabitSummary(
    *  cannot disagree when it is on — the failure this helper exists to stop. */
   opts: { includeArchived?: boolean } = {},
 ): DayHabitSummary {
-  const due = habitsDueOn(data, day, { buildOnly: true, includeArchived: opts.includeArchived })
-  const done = due.filter((h) => habitDoneOn(data, h, day)).length
+  const over = day < todayISO()
+  const due = habitsDueOn(data, day, { includeArchived: opts.includeArchived }).filter((h) => over || !h.avoid)
+  const done = due.filter((h) => (h.avoid ? limitKeptOn(data, h, day) : habitDoneOn(data, h, day))).length
   return {
     due: due.length,
     done,
