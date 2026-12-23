@@ -23,7 +23,7 @@ import { isScheduledOn } from '../../lib/schedule'
 import { Icon } from '@/components/Icon'
 import { useState } from 'react'
 import { cat, onAccent, onRaised } from '../../lib/colors'
-import { habitConsistency, habitTarget, isNumericHabit } from '../../lib/stats'
+import { habitConsistency, habitDoneOn, habitTarget, isNumericHabit } from '../../lib/stats'
 import { goalTier } from '../../lib/streak'
 import { habitCellFill } from '../../lib/habitStats'
 import { habitRowChips, type HabitChip } from '../../lib/habitRowChips'
@@ -183,7 +183,7 @@ export function CategoryRows({
                   </td>
                 )
               }
-              const on = (data.habitLog[d] ?? []).includes(h.id)
+              const on = habitDoneOn(data, h, d)
               return (
                 <td
                   key={d}

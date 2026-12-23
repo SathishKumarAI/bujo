@@ -1,6 +1,7 @@
 import { cat } from '../lib/colors'
 import { fromISODay } from '../lib/date'
-import type { Habit } from '../lib/types'
+import { habitDoneOn } from '../lib/stats'
+import type { Habit, JournalData } from '../lib/types'
 
 // Annular-sector path (a wedge of a ring) on an SVG canvas centred at (cx,cy).
 function sector(cx: number, cy: number, rIn: number, rOut: number, a0: number, a1: number): string {
@@ -16,15 +17,13 @@ function sector(cx: number, cy: number, rIn: number, rOut: number, a0: number, a
  */
 export function RadialTracker({
   habits,
-  habitLog,
-  habitValues,
+  data,
   days,
   today,
   size = 380,
 }: {
   habits: Habit[]
-  habitLog: Record<string, string[]>
-  habitValues?: Record<string, Record<string, number>>
+  data: JournalData
   days: string[]
   today: string
   size?: number
@@ -41,13 +40,7 @@ export function RadialTracker({
 
   const angle = (i: number) => START + (i / N) * SWEEP
 
-  function done(h: Habit, d: string): boolean {
-    if (h.type === 'count') {
-      const v = habitValues?.[d]?.[h.id] ?? 0
-      return v >= (h.target && h.target > 0 ? h.target : 1)
-    }
-    return (habitLog[d] ?? []).includes(h.id)
-  }
+  const done = (h: Habit, d: string) => habitDoneOn(data, h, d)
 
   return (
     <div className="flex flex-col items-center gap-4 lg:flex-row lg:items-start lg:justify-center">

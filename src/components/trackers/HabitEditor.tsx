@@ -16,6 +16,7 @@ import { dayIntensity, intensityOpacity } from '../../lib/habitIntensity'
 import { HABIT_CATEGORIES as CATEGORIES, HABIT_CATEGORY_LABEL, type Habit, type HabitCategory } from '../../lib/types'
 import { useConfirm } from '../ConfirmDialog'
 import { useFocusTrap } from '../../lib/useFocusTrap'
+import { HabitLinkSetting } from './HabitLinkSetting'
 
 /**
  * HABIT EDITOR · every per-habit setting, in a modal, plus the stats that make
@@ -165,6 +166,7 @@ export function HabitEditor({ habit, onClose }: { habit: Habit; onClose: () => v
               <input type="checkbox" checked={!!habit.grace} onChange={(e) => set({ grace: e.target.checked || undefined })} className="accent-sec-text" aria-label="Never miss twice" />
             </label>
           )}
+          <HabitLinkSetting habit={habit} set={set} />
           <label className="block text-body text-fg-1">Weekly goal <span className="text-fg-2">(times/week, optional)</span><div className="mt-1"><Stepper value={habit.weeklyGoal ?? undefined} onChange={(v) => set({ weeklyGoal: v })} step={1} min={0} aria-label="Weekly goal" /></div></label>
 
           <div>

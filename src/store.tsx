@@ -1,5 +1,7 @@
 import { challengeRuleKey } from './lib/recordKeys'
 import { restartFrom } from './lib/streak'
+import { toggleHabitIn } from './lib/habitLink'
+import { habitDoneOn } from './lib/stats'
 import {
   createContext,
   useCallback,
@@ -598,26 +600,11 @@ export function JournalProvider({ children }: { children: ReactNode }) {
 
       toggleHabit: (date, habitId) => {
         const h = data.habits.find((x) => x.id === habitId)
-        const on = !(data.habitLog[date] ?? []).includes(habitId)
+        const on = !(h ? habitDoneOn(data, h, date) : (data.habitLog[date] ?? []).includes(habitId))
         const said = h ? `${h.name} ${h.avoid ? (on ? 'logged' : 'unlogged') : on ? 'done' : 'unchecked'}` : null
-        patchWithUndo(said, (d) => {
-          const cur = d.habitLog[date] ?? []
-          const adding = !cur.includes(habitId)
-          const next = adding ? [...cur, habitId] : cur.filter((x) => x !== habitId)
-          // Timestamp-based input: record WHEN the habit was checked, for the
-          // time-of-day check-in analysis. Cleared when un-checked. Skip "avoid"
-          // habits — logging them is a slip, not a positive check-in, so it
-          // shouldn't pollute the "when you check in" chart.
-          const avoid = d.habits.find((h) => h.id === habitId)?.avoid
-          const dayTimes = { ...(d.habitTimes?.[date] ?? {}) }
-          if (adding && !avoid) dayTimes[habitId] = new Date().toISOString()
-          else delete dayTimes[habitId]
-          return {
-            ...d,
-            habitLog: { ...d.habitLog, [date]: next },
-            habitTimes: { ...(d.habitTimes ?? {}), [date]: dayTimes },
-          }
-        })
+        // Link-aware: a stamp from a workout or page is overruled, not ticked off.
+        // The time-of-day stamp rule lives in `toggleHabitIn` beside the rest.
+        patchWithUndo(said, (d) => toggleHabitIn(d, habitId, date))
       },
 
       setHabitNote: (date, habitId, text) =>
@@ -707,7 +694,7 @@ export function JournalProvider({ children }: { children: ReactNode }) {
         patch((d) => ({ ...d, books: [...(d.books ?? []), { id: uid('bk'), createdAt: todayISO(), ...b }] })),
 
       updateBook: (id, bpatch) =>
-        patch((d) => ({ ...d, books: (d.books ?? []).map((b) => (b.id === id ? { ...b, ...bpatch } : b)) }), `book:${id}`),
+        patch((d) => ({ ...d, books: (d.books ?? []).map((b) => (b.id === id ? { ...b, ...bpatch, ...(bpatch.currentPage != null && bpatch.currentPage !== b.currentPage ? { pageOn: todayISO() } : {}) } : b)) }), `book:${id}`),
 
       removeBook: (id) =>
         removeWithUndo('Book', (d) => ({ ...d, books: (d.books ?? []).filter((b) => b.id !== id) })),

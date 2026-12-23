@@ -118,6 +118,8 @@ export function mergeJournals(winner: JournalData, loser: JournalData): JournalD
   for (const k of ID_ARRAYS) out[k] = unionById(w[k], l[k])
   for (const [k, key] of KEYED_ARRAYS) out[k] = unionByKey(w[k], l[k], key)
   for (const k of MAPS) out[k] = fillMap(w[k], l[k])
+  // A removed stamp is a dated log: union the days, never let one device's list win.
+  if (w.stampsRemoved || l.stampsRemoved) out.stampsRemoved = unionListMap(w.stampsRemoved, l.stampsRemoved)
 
   // settings: winner wins every scalar, but five fields inside settings are
   // actually DATA LOGS, not preferences — a whole-object take from the winner

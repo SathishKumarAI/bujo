@@ -468,8 +468,7 @@ export function HabitsSurface({ slot }: { slot: 'capture' | 'review' }) {
         ) : radial ? (
           <RadialTracker
             habits={visibleHabits}
-            habitLog={data.habitLog}
-            habitValues={data.habitValues}
+            data={data}
             days={monthDays(ym)}
             today={today}
           />

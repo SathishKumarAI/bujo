@@ -5,6 +5,7 @@ import type { JournalData } from './types'
 import { isOpenStatus } from './bullets'
 import { todayISO, addDays } from './date'
 import { habitStreak } from './stats'
+import { stampOn } from './habitLink'
 import { isScheduledOn } from './schedule'
 
 export type PenaltyTier = 'light' | 'medium' | 'heavy' | 'legendary'
@@ -90,7 +91,7 @@ export function missesFor(data: JournalData, today = todayISO()): MissReport {
     // Was a weekday-only test, so a habit whose `startedOn` is still in the
     // future counted as missed and earned you make-up drills for it. COD-199.
     if (!isScheduledOn(h, y)) continue
-    const done = (data.habitLog[y] ?? []).includes(h.id)
+    const done = (data.habitLog[y] ?? []).includes(h.id) || stampOn(data, h, y) != null
     const skip = (data.habitSkips?.[h.id] ?? []).includes(y)
     if (done || skip) continue
     const streak = habitStreak(data, h.id, addDays(y, -1))

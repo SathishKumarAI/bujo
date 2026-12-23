@@ -2,7 +2,8 @@
 // the caller downloads it. Kept dependency-free and defensive about commas/quotes.
 import type { JournalData } from './types'
 import { labelOf } from '../domain/activities'
-import { habitDoneOn } from './stats'
+import { habitCheckDays, habitDoneOn } from './stats'
+import { stampDays } from './habitLink'
 import { personalRecords, cardioPBs, epley1RM } from './fitness'
 
 function esc(v: unknown): string {
@@ -28,6 +29,12 @@ export function habitsCsv(data: JournalData): string {
     for (const id of ids) {
       const h = data.habits.find((x) => x.id === id)
       rows.push([date, h?.name ?? id, h?.category ?? ''])
+    }
+  }
+  // Days a linked entry filled (a workout fills Exercise) are done days too.
+  for (const h of data.habits) {
+    for (const date of stampDays(data, h)) {
+      if (!(data.habitLog[date] ?? []).includes(h.id)) rows.push([date, h.name, h.category])
     }
   }
   rows.sort((a, b) => (a[0] < b[0] ? -1 : 1))
@@ -111,10 +118,10 @@ export function habitLogCsv(data: JournalData): string {
   for (const h of data.habits) {
     // Union of every day this habit has either a check or a numeric value.
     const days = new Set<string>()
-    for (const [date, ids] of Object.entries(data.habitLog)) if (ids.includes(h.id)) days.add(date)
+    for (const date of habitCheckDays(data, h)) days.add(date)
     for (const [date, byId] of Object.entries(values)) if (h.id in byId) days.add(date)
     for (const date of [...days].sort()) {
-      const checked = (data.habitLog[date] ?? []).includes(h.id)
+      const checked = (h.type ?? 'check') === 'check' && habitDoneOn(data, h, date)
       const value = values[date]?.[h.id]
       const target = h.target ?? ''
       // `habitDoneOn` rather than a second opinion: it is what the app itself

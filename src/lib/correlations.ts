@@ -1,6 +1,7 @@
 import type { JournalData, Habit } from './types'
 import { isScheduledOn } from './schedule'
-import { habitDoneOn, habitRecordedOn, currentStreak, taskCompletion, habitStreak, dayCompletion } from './stats'
+import { stampDays } from './habitLink'
+import { habitCheckDays, habitDoneOn, habitRecordedOn, currentStreak, taskCompletion, habitStreak, dayCompletion } from './stats'
 import { addDays, prettyDay, todayISO, dayDiff, ymOf, prettyMonth, WEEKDAYS } from './date'
 
 /** Live (non-archived) habit lookup by id. */
@@ -118,7 +119,9 @@ export function metricMatrix(data: JournalData, minPairs = 5): MatrixCell[] {
     if (m.stress != null) put(m.date, 'stress', m.stress)
     if (m.sleep != null) put(m.date, 'sleep', m.sleep)
   }
-  for (const date of Object.keys(data.habitLog ?? {})) {
+  const habitDays = new Set(Object.keys(data.habitLog ?? {}))
+  for (const h of data.habits) stampDays(data, h).forEach((d) => habitDays.add(d))
+  for (const date of habitDays) {
     const c = dayCompletion(data, date)
     if (c.ratio != null) put(date, 'habits', Math.round(c.ratio * 100))
   }
@@ -490,10 +493,7 @@ export interface StreakLeader {
 
 /** All-time longest run of consecutive done-days for one habit (history-wide). */
 function habitBestStreak(data: JournalData, h: Habit): number {
-  const days = new Set<string>()
-  for (const [day, ids] of Object.entries(data.habitLog)) {
-    if (ids.includes(h.id)) days.add(day)
-  }
+  const days = new Set<string>(habitCheckDays(data, h))
   // Numeric habits log values, not the habitLog id list.
   if ((h.type ?? 'check') !== 'check') {
     for (const day of Object.keys(data.habitValues ?? {})) {
@@ -600,9 +600,7 @@ export function habitMonthlyDeltas(
     if (counts.has(ym) && habitDoneOn(data, h, day)) counts.set(ym, counts.get(ym)! + 1)
   }
   if ((h.type ?? 'check') === 'check') {
-    for (const [day, ids] of Object.entries(data.habitLog)) {
-      if (ids.includes(h.id)) tally(day)
-    }
+    habitCheckDays(data, h).forEach(tally)
   } else {
     for (const day of Object.keys(data.habitValues ?? {})) tally(day)
   }
