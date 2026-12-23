@@ -261,6 +261,7 @@ be cleared by the browser, **export a backup regularly** (Settings → Export).
 - [`docs/MANUAL.md`](docs/MANUAL.md) — **the user manual**: why, what, the first five minutes, the ritual, backups
 - [`docs/FEATURE-REFERENCE.md`](docs/FEATURE-REFERENCE.md) — **every surface**, generated from `src/lib/guide.ts` (`npm run manual`)
 - [`docs/diagrams/`](docs/diagrams/README.md) — **architecture diagrams**: storage & sync, data model, shell & views, verification pipeline (Mermaid)
+- [`docs/health-integrations/`](docs/health-integrations/README.md): **live health data** from rings, watches and health apps: providers, transports, owner setup, and the `health-import` skill
 - [`docs/engineering/`](docs/engineering/README.md) — **engineering views**: the app through 5 lenses (user · architecture · backend · data-eng · ML)
 - [`docs/WHY.md`](docs/WHY.md) — **why bujo: research, taste-direction, critical thinking & options** (incl. tracker-redesign directions)
 - [`docs/PIPELINE.md`](docs/PIPELINE.md) — one-command ship pipeline (`scripts/ship.sh`) + CI
