@@ -64,7 +64,8 @@ export function FinishDay() {
       window.history.replaceState(null, '', `${window.location.pathname}?${p}${window.location.hash}`)
     }
   }
-  const flow = open && <FinishFlow date={day} heading={heading} onClose={() => close(false)} />
+  // `data-finish-day`: `MilestoneToast` stays quiet while this is open (no celebration).
+  const flow = open && <div data-finish-day><FinishFlow date={day} heading={heading} onClose={() => close(false)} /></div>
   const title = 'Finish the day'
   const description = 'Only what is still blank. Skip writes nothing.'
 
@@ -72,7 +73,8 @@ export function FinishDay() {
   return (
     <Dialog open={open} onOpenChange={close}>
       <DialogContent
-        className="sm:max-w-xl"
+        // Its own scroll: the stamps of a long habit list ran off the screen.
+        className="max-h-[90dvh] overflow-y-auto sm:max-w-xl"
         onOpenAutoFocus={(e) => { if (heading.current) { e.preventDefault(); heading.current.focus() } }}
       >
         <DialogTitle className="text-heading font-semibold">{title}</DialogTitle>
@@ -110,7 +112,11 @@ function FinishFlow({ date, heading, onClose }: { date: string; heading: RefObje
         {count}
         {title(<>{h.emoji && <span aria-hidden className="mr-2">{h.emoji}</span>}{h.name}</>)}
         <p className="text-body text-fg-1">Did you do it {when}?{counted && ` Done marks ${habitTarget(h)}${h.unit ? ` ${h.unit}` : ''}.`}</p>
-        <Answers><Button variant="primary" size="lg" onClick={done}>Done</Button><Skip onClick={next} /></Answers>
+        <Answers><Button variant="primary" size="lg" onClick={done}>
+          {/* The sheet's own Done closes it; this one answers. Extra words
+              BEFORE the visible one (axe 2.5.3). */}
+          <span className="sr-only">{h.name}:</span> Done
+        </Button><Skip onClick={next} /></Answers>
       </Step>
     )
   }
@@ -207,14 +213,16 @@ function Summary({ date, title, onClose }: { date: string; title: Title; onClose
       {due > 0 && <p className="text-body text-fg-1">{done} of {due} done</p>}
       {/* `inert`: the tiles show the stamps and take no tap. Their names go
           to a screen reader in the list beside them. */}
-      <div inert><HabitRows habits={habits} data={data} today={date} onToggle={() => {}} onSetValue={() => {}} first={habits.length} /></div>
+      {/* `finish-stamps`: Cadence draws the page's stamps here too
+          (`styles/cadence-day-ink.css`, scoped to `main` and this). */}
+      <div inert className="finish-stamps"><HabitRows habits={habits} data={data} today={date} onToggle={() => {}} onSetValue={() => {}} first={habits.length} /></div>
       <ul className="sr-only">
         {habits.filter((h) => isScheduledOn(h, date)).map((h) => {
           const on = habitDoneOn(data, h, date)
           return <li key={h.id}>{h.name}: {h.avoid ? (on ? 'slipped' : 'kept so far') : on ? 'done' : 'not done'}</li>
         })}
       </ul>
-      <div><Button variant="primary" size="lg" onClick={onClose}>Close</Button></div>
+      <div><Button variant="primary" size="lg" onClick={onClose}>Finish</Button></div>
     </div>
   )
 }

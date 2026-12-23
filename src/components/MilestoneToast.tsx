@@ -33,7 +33,8 @@ export function MilestoneToast() {
     }
     prev.current = next
     // Defer out of the effect body to avoid a synchronous cascading render.
-    if (hit) queueMicrotask(() => setParty(hit))
+    // Not while Finish the day is open: that flow has no celebration (Task 6).
+    if (hit && !document.querySelector('[data-finish-day]')) queueMicrotask(() => setParty(hit))
   }, [data])
 
   useEffect(() => {

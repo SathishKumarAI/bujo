@@ -105,7 +105,7 @@ describe('Finish the day · Skip costs nothing', () => {
   it('writes exactly what was answered, through the same helpers as the tiles and the check-in', () => {
     const dialog = mount(journal())
     const btn = (name: string) => within(dialog).getByRole('button', { name })
-    fireEvent.click(btn('Done')) // Read: a tile tap
+    fireEvent.click(within(dialog).getByRole('button', { name: /: Done$/ })) // Read: a tile tap
     fireEvent.click(btn('Skip')) // Water: nothing
     fireEvent.change(within(dialog).getByLabelText('Stress'), { target: { value: '3' } })
     fireEvent.click(btn('Save')) // energy untouched: not written
@@ -124,7 +124,7 @@ describe('Finish the day · Skip costs nothing', () => {
   it('marks a counted habit at its target, as a full tile would', () => {
     const dialog = mount(journal())
     fireEvent.click(within(dialog).getByRole('button', { name: 'Skip' }))
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Done' }))
+    fireEvent.click(within(dialog).getByRole('button', { name: /: Done$/ }))
     expect(dayOf(saved()).values).toEqual({ water: 8 })
   })
 })
@@ -132,7 +132,7 @@ describe('Finish the day · Skip costs nothing', () => {
 describe('Finish the day · the stamps', () => {
   it('says the same "N of M done" as the Habits card behind it', () => {
     const dialog = mount(journal())
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Done' }))
+    fireEvent.click(within(dialog).getByRole('button', { name: /: Done$/ }))
     for (let i = 0; i < 4; i++) fireEvent.click(within(dialog).getByRole('button', { name: 'Skip' }))
     // Read and Walk of Read, Walk, Water, Coffee, Energy (Sugar is an avoid
     // habit, counted only once its day is over: `dayHabitSummary`).
