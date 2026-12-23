@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { JournalProvider } from '../store'
 import { ConfirmProvider } from '../components/ConfirmDialog'
 import { NavProvider } from '../components/shell/nav'
@@ -16,8 +16,9 @@ import { Today, type TodayTab } from './Today'
  */
 afterEach(() => { cleanup(); localStorage.clear() })
 
-function mount(tab: TodayTab, layout: 'focused' | 'classic' = 'focused', phone = false) {
+function mount(tab: TodayTab, layout: 'focused' | 'classic' = 'focused', phone = false, edit?: (d: ReturnType<typeof generateDemoData>) => void) {
   const d = generateDemoData()
+  edit?.(d)
   d.settings.layout = layout
   localStorage.setItem('bujo:data', JSON.stringify(d))
   localStorage.setItem('bujo:onboarded', '1')
@@ -77,3 +78,28 @@ describe('Today · one tab, its own cards', () => {
     expect(has('How are you?')).toBe(true)
   })
 })
+
+// Owner, 2026-12-22: "move the reminder into the header too". A due backup is
+// the header's Next up, not a row that makes the page scroll.
+describe('Today · a due backup is Next up', () => {
+  const due = (d: ReturnType<typeof generateDemoData>) => { delete d.settings.lastBackup; delete d.settings.fastActiveStart }
+
+  it('asks in the header and draws no backup row', () => {
+    mount('day', 'focused', false, due)
+    expect(screen.getByRole('button', { name: 'Save a copy' })).toBeTruthy()
+    expect(screen.queryByRole('region', { name: 'Backup' })).toBeNull()
+  })
+
+  it('"Not now" snoozes it a week, as the row’s Later did', () => {
+    mount('day', 'focused', false, due)
+    fireEvent.click(screen.getByRole('button', { name: 'Not now' }))
+    expect(localStorage.getItem('bujo.ui.backup.snooze')).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+    expect(screen.queryByRole('button', { name: 'Save a copy' })).toBeNull()
+  })
+
+  it('the classic layout keeps its row', () => {
+    mount('day', 'classic', false, due)
+    expect(screen.getByRole('region', { name: 'Backup' })).toBeTruthy()
+  })
+})
+
