@@ -10,6 +10,7 @@ import { weekCoverage } from '../lib/coverage'
 import { PROGRAMS } from '../lib/programs'
 import { Card } from './ui'
 import { useDevice } from './shell/device'
+import { isViewShown } from '../lib/trackChoices'
 
 /**
  * "Today's plan" · a compact daily command-centre. It *summarises and links*
@@ -104,6 +105,8 @@ export function TodayPlanCard({ date: day = todayISO() }: { date?: string }) {
     })
   }
   if (focusMin > 0) chips.push({ label: `${focusMin}m focused`, color: 'lavender', icon: Timer, to: 'focus', done: true })
+  // `trackers` stands for the habits (it redirects to Today, which is never off).
+  const shownChips = chips.filter((c) => isViewShown(c.to === 'trackers' ? 'insights-habits' : c.to, data.settings))
 
   // Week-at-a-glance (folded in from the old Coverage card to keep Today to one
   // summary card · avoids the "crowded Today" con from DECISIONS D-34).
@@ -129,7 +132,7 @@ export function TodayPlanCard({ date: day = todayISO() }: { date?: string }) {
         </button>
       )}
       <div className="flex flex-wrap gap-2">
-        {chips.map((c) => {
+        {shownChips.map((c) => {
           const Icon = c.icon
           return (
             <button

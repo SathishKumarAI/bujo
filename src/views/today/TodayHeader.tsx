@@ -19,6 +19,7 @@ import { useFolderBackup } from '../../components/useFolderBackup'
 import { useStickyState } from '../../lib/useStickyState'
 import { FinishDayButton } from './FinishDay'
 import { finishShows } from './finishPlan'
+import { isViewShown } from '../../lib/trackChoices'
 
 /**
  * TODAY'S PART OF THE COLORED HEADER (redesign brief, Today and 8.2).
@@ -59,9 +60,12 @@ export function TodayHeader() {
   const open = dayEntries.filter((e) => isOpenStatus(e.status)).length
   const { due, done } = dayHabitSummary(data, day, { includeArchived: data.settings.trackerShowArchived })
   const toGo = due - done
+  // A pick that is off (Settings › What to track) is not counted here either.
+  const tasksOn = isViewShown('today-tasks', data.settings)
+  const habitsOn = isViewShown('insights-habits', data.settings)
   const standing = [
-    `${open} ${open === 1 ? 'task' : 'tasks'} open`,
-    due > 0 ? (toGo > 0 ? `${toGo} ${toGo === 1 ? 'habit' : 'habits'} to go` : 'every habit done') : null,
+    tasksOn ? `${open} ${open === 1 ? 'task' : 'tasks'} open` : null,
+    habitsOn && due > 0 ? (toGo > 0 ? `${toGo} ${toGo === 1 ? 'habit' : 'habits'} to go` : 'every habit done') : null,
   ].filter(Boolean).join(', ')
 
   const [hiddenDay, hiddenKeys = ''] = hidden.split('|')
@@ -157,7 +161,7 @@ export function TodayHeader() {
   const status = (
     <>
       {standing}
-      {next ? <> · <span className="font-semibold">Next up: {next.title}</span></> : isToday && <> · You are up to date</>}
+      {next ? <>{standing && ' · '}<span className="font-semibold">Next up: {next.title}</span></> : isToday && <>{standing && ' · '}You are up to date</>}
     </>
   )
   // One solid button per page: from 6 pm Finish the day is it, and Next up
@@ -166,7 +170,7 @@ export function TodayHeader() {
   const nextProps = { onClick: act, title: next?.reason || undefined, 'aria-describedby': next?.reason ? 'today-next-why' : undefined }
   const action = (
         <span className="flex flex-wrap items-center gap-3">
-          {!phone && due > 0 && <HabitRing done={done} due={due} />}
+          {!phone && habitsOn && due > 0 && <HabitRing done={done} due={due} />}
           <FinishDayButton date={day} />
           {next && (
             <>

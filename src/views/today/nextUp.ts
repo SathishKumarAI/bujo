@@ -5,6 +5,7 @@ import { PROGRAMS } from '../../lib/programs'
 import { recommendations } from '../../lib/recommend'
 import type { JournalData } from '../../lib/types'
 import type { ViewId } from '../../components/shell/viewChrome'
+import { isViewShown } from '../../lib/trackChoices'
 
 /**
  * NEXT UP · the one suggestion Today's header makes (redesign brief 8.2).
@@ -25,6 +26,9 @@ import type { ViewId } from '../../components/shell/viewChrome'
  *    habit goal). They were the desktop corner menu's badge until 2026-12-22.
  *
  * Only on the calendar's today: a past day has nothing to do next.
+ *
+ * A suggestion whose page is off (Settings › What to track) is dropped: its
+ * page is `action.to`, or the page its `does` opens (`DOES_PAGE`).
  */
 export type NextUp = {
   /** Stable per suggestion, so "Not now" hides this one and not the next. */
@@ -32,6 +36,12 @@ export type NextUp = {
   title: string
   reason: string
   action: { label: string; to?: ViewId; does?: 'backup' | 'folder' | 'storage' | 'end-fast' | 'check-in' | 'sort-tasks' | 'show-log' | 'weekly-review' }
+}
+
+/** The page each `does` belongs to, for the What to track rule. */
+const DOES_PAGE: Record<NonNullable<NextUp['action']['does']>, ViewId> = {
+  backup: 'settings', storage: 'settings', 'end-fast': 'nutrition', 'check-in': 'today-checkin',
+  'sort-tasks': 'today-tasks', 'show-log': 'today-tasks', 'weekly-review': 'insights',
 }
 
 export const OLD_TASK_LIMIT = 10
@@ -125,5 +135,5 @@ export function nextUps(data: JournalData, day: string, now: Date): NextUp[] {
     })
   }
 
-  return out
+  return out.filter((n) => isViewShown(n.action.to ?? (n.action.does ? DOES_PAGE[n.action.does] : 'today'), data.settings))
 }
