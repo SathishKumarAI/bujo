@@ -48,17 +48,17 @@ plan, the PostgREST hardening). It does not repeat what those files fixed.
 
 ## Findings
 
-Sorted by severity. Every status is Open.
+Sorted by severity. Each status is Open unless a commit is named.
 
 | Id | Severity | Area | Title | Status |
 |---|---|---|---|---|
 | DOCK-1 | High | Docker | Hard-coded `authenticator` password plus settable JWT claims give read and write of every self-host journal | Open |
-| API-1 | Medium | Auth and sync | `/api/sync` takes unauthenticated 8 MB writes with no rate limit (storage and cost abuse) | Open |
-| API-2 | Medium | Auth and sync | Garmin owner passphrase on `/api/health-token` has no attempt limit | Open |
-| API-3 | Medium | Auth and sync | `/api/feedback` files GitHub issues with raw Markdown, uncapped meta fields and a per-instance rate limit | Open |
+| API-1 | Medium | Auth and sync | `/api/sync` takes unauthenticated 8 MB writes with no rate limit (storage and cost abuse) | Fixed in `4da63908` |
+| API-2 | Medium | Auth and sync | Garmin owner passphrase on `/api/health-token` has no attempt limit | Fixed in `d0de656b` |
+| API-3 | Medium | Auth and sync | `/api/feedback` files GitHub issues with raw Markdown, uncapped meta fields and a per-instance rate limit | Fixed in `47539fb1` |
 | DATA-1 | Medium | Data protection | Photos stay in plaintext in IndexedDB when a passcode is set | Open |
 | DATA-2 | Medium | Data protection | Health tokens and the Garmin owner passphrase stay in plaintext in `localStorage` when a passcode is set | Open |
-| DATA-3 | Medium | Data protection | A 4-character passcode is accepted for the at-rest encryption | Open |
+| DATA-3 | Medium | Data protection | A 4-character passcode is accepted for the at-rest encryption | Fixed in `9971d963` |
 | SUP-1 | Medium | Supply chain | Production tree: 1 critical, 5 high, 1 moderate (`vite` 8.0.16 critical) | Open |
 | DOCK-2 | Medium | Docker | Web container runs as root, writable root fs, all default capabilities | Open |
 | DOCK-4 | Medium | Docker | Compose publishes web and API proxy on all interfaces, CORS `*` and password `bujo` by default | Open |
@@ -66,8 +66,8 @@ Sorted by severity. Every status is Open.
 | DATA-5 | Low | Data protection | "Erase everything" does not revoke health tokens at the provider | Open |
 | DATA-6 | Low | Data protection | A backup file is plaintext even when the journal is passcode protected | Open |
 | DATA-8 | Low | Data protection | `bujo.ui.*` and `bujo:food-cache` stay in plaintext and show which sensitive pages are used | Open |
-| AUTH-2 | Low | Auth and sync | Supabase update policy does not pin `id`, so a user can move their row to another account id | Open |
-| AUTH-4 | Low | Auth and sync | `/api/sync` still accepts the sync code in the query string | Open |
+| AUTH-2 | Low | Auth and sync | Supabase update policy does not pin `id`, so a user can move their row to another account id | Fixed in `a08467bd` (migration to run) |
+| AUTH-4 | Low | Auth and sync | `/api/sync` still accepts the sync code in the query string | Fixed in `4da63908` |
 | WEB-1 | Low | Web | Self-host CSP has drifted from `vercel.json` and no test covers it | Open |
 | WEB-7 | Low | Web | Tauri config sets `"csp": null` | Open |
 | SUP-2 | Low | Supply chain | Full tree: 3 critical, 23 high, 35 moderate, 9 low, almost all dev tooling | Open |

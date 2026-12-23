@@ -13,22 +13,25 @@ import { describe, expect, it, vi, beforeEach } from 'vitest'
  * read this handler.
  */
 
-interface FakeBlob { pathname: string; url: string; uploadedAt: Date; size: number }
+interface FakeBlob { pathname: string; url: string; uploadedAt: Date; size: number; body?: string }
 
 const store = { blobs: [] as FakeBlob[] }
 const calls = { put: [] as string[], copy: [] as [string, string][], del: [] as string[][] }
 let failArchive = false
+let failLimits = false
 
 vi.mock('@vercel/blob', () => ({
   list: async ({ prefix, limit }: { prefix: string; limit?: number }) => {
     if (failArchive && prefix.includes('/v')) throw new Error('store unavailable')
+    if (failLimits && prefix.startsWith('limits/')) throw new Error('store unavailable')
     const blobs = store.blobs.filter((b) => b.pathname.startsWith(prefix))
     return { blobs: limit ? blobs.slice(0, limit) : blobs, hasMore: false }
   },
   put: async (pathname: string, body: string) => {
-    calls.put.push(pathname)
+    // Attempt-limit records (`api/_limit.ts`) are bookkeeping, not journal writes.
+    if (!pathname.startsWith('limits/')) calls.put.push(pathname)
     store.blobs = store.blobs.filter((b) => b.pathname !== pathname)
-    store.blobs.push({ pathname, url: `https://blob.test/${pathname}`, uploadedAt: new Date(), size: body.length })
+    store.blobs.push({ pathname, url: `https://blob.test/${pathname}`, uploadedAt: new Date(), size: body.length, body })
     return { pathname }
   },
   copy: async (fromUrl: string, toPathname: string) => {
@@ -43,7 +46,14 @@ vi.mock('@vercel/blob', () => ({
   },
 }))
 
-const { default: handler } = await import('./sync')
+const { default: handler, SYNC_LIMITS, MAX_PAYLOAD } = await import('./sync')
+// Read from the source, not imported: `bujocloud.ts` is browser code and this
+// project typechecks with node types only.
+const { readFileSync } = await import('node:fs')
+const BLOB_SYNC_BUDGET = Number(
+  readFileSync(`${process.cwd()}/src/lib/bujocloud.ts`, 'utf8')
+    .match(/export const BLOB_SYNC_BUDGET = ([\d_]+)/)?.[1].replace(/_/g, ''),
+)
 
 const CODE = 'a'.repeat(40)
 const live = `sync/${CODE}.json`
@@ -56,11 +66,11 @@ function call(req: {
   headers?: Record<string, string>
   body?: unknown
 }) {
-  const out: { code?: number; body?: unknown } = {}
+  const out: { code?: number; body?: unknown; headers: Record<string, string> } = { headers: {} }
   const res = {
     status(n: number) { out.code = n; return res },
     json(b: unknown) { out.body = b },
-    setHeader() {},
+    setHeader(k: string, v: string) { out.headers[k] = v },
     end() {},
   }
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -79,7 +89,12 @@ beforeEach(() => {
   store.blobs = []
   calls.put = []; calls.copy = []; calls.del = []
   failArchive = false
-  vi.stubGlobal('fetch', async (u: string) => ({ text: async () => `payload-of:${u.split('?')[0]}` }))
+  failLimits = false
+  vi.stubGlobal('fetch', async (u: string) => {
+    const url = u.split('?')[0]
+    const rec = store.blobs.find((b) => b.url === url && b.pathname.startsWith('limits/'))
+    return { text: async () => rec?.body ?? `payload-of:${url}` }
+  })
 })
 
 describe('a write never destroys the only copy', () => {
@@ -150,7 +165,7 @@ describe('what was archived can be read back', () => {
   it('lists versions newest first, with timestamps and sizes', async () => {
     seed(hist(1000000000000), 30 * 60_000)
     seed(hist(2000000000000), 10 * 60_000)
-    const r = await call({ method: 'GET', query: { code: CODE, versions: '1' } })
+    const r = await call({ method: 'GET', headers: { 'x-sync-code': CODE }, query: { versions: '1' } })
     expect(r.code).toBe(200)
     const vs = (r.body as { versions: { v: number }[] }).versions
     expect(vs.map((x) => x.v)).toEqual([2000000000000, 1000000000000])
@@ -160,37 +175,37 @@ describe('what was archived can be read back', () => {
 
   it('reads one earlier payload by its timestamp', async () => {
     seed(hist(1700000000000))
-    const r = await call({ method: 'GET', query: { code: CODE, v: '1700000000000' } })
+    const r = await call({ method: 'GET', headers: { 'x-sync-code': CODE }, query: { v: '1700000000000' } })
     expect(r.code).toBe(200)
     expect(r.body).toEqual({ payload: `payload-of:https://blob.test/${hist(1700000000000)}` })
   })
 
   it('reads the live payload when no version is asked for', async () => {
     seed(live)
-    const r = await call({ method: 'GET', query: { code: CODE } })
+    const r = await call({ method: 'GET', headers: { 'x-sync-code': CODE } })
     expect(r.body).toEqual({ payload: `payload-of:https://blob.test/${live}` })
   })
 
   it('falls back to the live payload rather than guessing at a junk version', async () => {
     seed(live)
-    const r = await call({ method: 'GET', query: { code: CODE, v: 'not-a-timestamp' } })
+    const r = await call({ method: 'GET', headers: { 'x-sync-code': CODE }, query: { v: 'not-a-timestamp' } })
     expect(r.code).toBe(200)
     expect(r.body).toEqual({ payload: `payload-of:https://blob.test/${live}` })
   })
 
   it('404s a version that does not exist', async () => {
     seed(live)
-    const r = await call({ method: 'GET', query: { code: CODE, v: '1234567890123' } })
+    const r = await call({ method: 'GET', headers: { 'x-sync-code': CODE }, query: { v: '1234567890123' } })
     expect(r.code).toBe(404)
   })
 })
 
-describe('the code arrives in a header now, and in a query string for one release', () => {
+describe('the code arrives in a header, never in the URL', () => {
   /**
    * COD-267. A code in a query string is a secret written into serverless
    * access logs, CDN logs, browser history and `Referer` headers — and
    * possession of the code is what makes the passphrase cheap to attack. The
-   * query arm stays only so a bundle cached before that release keeps syncing.
+   * query arm stayed one release for cached bundles, and AUTH-4 removed it.
    */
   it('reads the code from x-sync-code', async () => {
     seed(live)
@@ -199,9 +214,9 @@ describe('the code arrives in a header now, and in a query string for one releas
     expect(r.body).toEqual({ payload: `payload-of:https://blob.test/${live}` })
   })
 
-  it('still reads a legacy ?code= query', async () => {
+  it('refuses a code in the query string, so no code is written to an access log', async () => {
     seed(live)
-    expect((await call({ method: 'GET', query: { code: CODE } })).code).toBe(200)
+    expect((await call({ method: 'GET', query: { code: CODE } })).code).toBe(400)
   })
 
   it('prefers the header when both are present', async () => {
@@ -225,22 +240,31 @@ describe('the code arrives in a header now, and in a query string for one releas
 
 describe('the endpoint still refuses what it always refused', () => {
   it('rejects a code that is not hex', async () => {
-    expect((await call({ method: 'GET', query: { code: 'not-hex!' } })).code).toBe(400)
+    expect((await call({ method: 'GET', headers: { 'x-sync-code': 'not-hex!' } })).code).toBe(400)
     expect((await call({ method: 'POST', body: { code: 'xyz', payload: 'p' } })).code).toBe(400)
   })
 
-  it('rejects a payload over the size cap', async () => {
-    const r = await call({ method: 'POST', body: { code: CODE, payload: 'x'.repeat(8_000_001) } })
-    expect(r.code).toBe(400)
+  it('refuses a write over 3 MB with 413, and takes one at exactly 3 MB', async () => {
+    // API-1. The demo journal is about 229 KB on the wire, so 3 MB is 13 times it.
+    expect(MAX_PAYLOAD).toBe(3_000_000)
+    const over = await call({ method: 'POST', body: { code: CODE, payload: 'x'.repeat(3_000_001) } })
+    expect(over.code).toBe(413)
+    expect(calls.put).toEqual([])
+    const at = await call({ method: 'POST', body: { code: CODE, payload: 'x'.repeat(3_000_000) } })
+    expect(at.code).toBe(200)
+  })
+
+  it('the client photo budget leaves room for the cap once encrypted', () => {
+    // The payload is the encrypted blob, 1.335 times the journal JSON
+    // (measured on the demo journal). Over the cap, photos would make a real
+    // push fail instead of being skipped.
+    expect(BLOB_SYNC_BUDGET * 1.34).toBeLessThan(MAX_PAYLOAD)
   })
 
   it('rejects a method it does not serve, however the code arrived', async () => {
-    // Was asymmetric before COD-267: the code came from the BODY for anything
-    // that was not a GET, so a DELETE carrying it in the query string was
-    // refused as a bad code (400) and never reached the 405. `codeFrom` reads
-    // all three sources for every method, so the two agree now.
+    // A code in the query string is no code at all since AUTH-4, so that one is a 400.
     expect((await call({ method: 'DELETE', body: { code: CODE } })).code).toBe(405)
-    expect((await call({ method: 'DELETE', query: { code: CODE } })).code).toBe(405)
+    expect((await call({ method: 'DELETE', query: { code: CODE } })).code).toBe(400)
     expect((await call({ method: 'DELETE', headers: { 'x-sync-code': CODE } })).code).toBe(405)
   })
 
@@ -248,9 +272,65 @@ describe('the endpoint still refuses what it always refused', () => {
     // It used to return `(e as Error).message` to an unauthenticated endpoint.
     vi.stubGlobal('fetch', async () => { throw new Error('secret-internal-detail') })
     seed(live)
-    const r = await call({ method: 'GET', query: { code: CODE } })
+    const r = await call({ method: 'GET', headers: { 'x-sync-code': CODE } })
     expect(r.code).toBe(500)
     expect(JSON.stringify(r.body)).not.toContain('secret-internal-detail')
     expect(r.body).toEqual({ error: 'sync failed' })
+  })
+})
+
+describe('attempt limits on writes (API-1)', () => {
+  const push = (code: string, ip = '203.0.113.7') =>
+    call({ method: 'POST', headers: { 'x-sync-code': code, 'x-forwarded-for': ip }, body: { payload: 'p' } })
+  const code = (i: number) => i.toString(16).padStart(40, '0')
+
+  it('a heavy real session never sees a 429', async () => {
+    // Auto-sync pushes 4 s after the last edit, so one device makes at most
+    // 150 writes in 10 minutes. Two devices on one passphrase, both at that rate:
+    for (let i = 0; i < 150; i++) {
+      expect((await push(CODE, '203.0.113.7')).code).toBe(200)
+      expect((await push(CODE, '203.0.113.8')).code).toBe(200)
+    }
+  })
+
+  it('one journal past its limit gets 429 with Retry-After and a plain message', async () => {
+    for (let i = 0; i < SYNC_LIMITS.perJournal.max; i++) await push(CODE, `198.51.100.${i % 200}`)
+    const r = await push(CODE, '198.51.100.250')
+    expect(r.code).toBe(429)
+    expect(Number(r.headers['Retry-After'])).toBeGreaterThan(0)
+    expect((r.body as { error: string }).error).toMatch(/too many/i)
+  })
+
+  it('one IP past its limit gets 429 across many journals, and another IP does not', async () => {
+    // Journals that exist already, so the new-journal limit is not what fires.
+    for (const i of [...Array(SYNC_LIMITS.perIp.max).keys(), 99999]) seed(`sync/${code(i)}.json`, 60 * 60_000)
+    for (let i = 0; i < SYNC_LIMITS.perIp.max; i++) await push(code(i))
+    const r = await push(code(99999))
+    expect(r.code).toBe(429)
+    expect(Number(r.headers['Retry-After'])).toBeGreaterThan(0)
+    expect((await push(code(99999), '192.0.2.1')).code).toBe(200)
+  })
+
+  it('one IP that opens many new journals in a day gets 429', async () => {
+    for (let i = 0; i < SYNC_LIMITS.newPerIp.max; i++) expect((await push(code(i))).code).toBe(200)
+    const r = await push(code(500))
+    expect(r.code).toBe(429)
+    expect((r.body as { error: string }).error).toMatch(/new sync passphrases/)
+    // Writes to a journal that exists still land.
+    expect((await push(code(0))).code).toBe(200)
+  })
+
+  it('a refused write costs no journal write', async () => {
+    for (let i = 0; i < SYNC_LIMITS.perJournal.max; i++) await push(CODE, `198.51.100.${i % 200}`)
+    calls.put = []
+    await push(CODE, '198.51.100.250')
+    expect(calls.put).toEqual([])
+  })
+
+  it('a store that cannot count lets the write through', async () => {
+    // Fail open: a broken limit store must not stop a real person saving.
+    failLimits = true
+    expect((await push(CODE)).code).toBe(200)
+    expect(calls.put).toEqual([live])
   })
 })

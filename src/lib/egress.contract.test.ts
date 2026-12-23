@@ -137,8 +137,9 @@ describe('nothing leaves except through forEgress', () => {
     const api = scannable.filter(([p]) => p.includes('/api/'))
     expect(api.map(([p]) => p.replace(/^.*\/api\//, 'api/')).sort())
       // `health-token.ts` forwards provider tokens and GETs inbound health
-      // data; it is handed no journal, so it is not a carrier.
-      .toEqual(['api/feedback.ts', 'api/health-token.ts', 'api/sync.ts'])
+      // data; it is handed no journal, so it is not a carrier. `_limit.ts`
+      // reads and writes attempt counters only, keyed by an HMAC.
+      .toEqual(['api/_limit.ts', 'api/feedback.ts', 'api/health-token.ts', 'api/sync.ts'])
   })
 
   it('has no caller of forNetwork except forEgress', () => {

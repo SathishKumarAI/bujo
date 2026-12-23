@@ -78,6 +78,11 @@ What is already good:
 
 ## DATA-3 · Medium · A 4-character passcode is accepted
 
+**Status: Fixed in `9971d963`** (2026-12-23). A new or changed passcode needs
+8 characters, and the form says "At least 8 characters." before anything is
+typed. `unlock` has no length rule, so an older short passcode still opens.
+Not done: the 12-character rule for the sync passphrase.
+
 **Evidence**
 
 - `src/components/settings/PasscodeCard.tsx:14`: `if (pc.length < 4)` is the
