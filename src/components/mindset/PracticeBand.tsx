@@ -68,7 +68,7 @@ export function PracticeBand({
               const active = activeCategories.has(r.name)
               return (
                 <div key={r.name} className="grid grid-cols-[8.75rem_1fr_1.75rem] items-center gap-3 py-1">
-                  <span className="flex min-w-0 items-center gap-1.5 text-label text-fg-2">
+                  <span className="flex min-w-0 items-center gap-2 text-label text-fg-2">
                     <Icon as={categoryIcon(r.name)} size="sm" className="shrink-0 text-fg-3" />
                     <span className="truncate">{r.name}</span>
                   </span>

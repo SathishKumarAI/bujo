@@ -53,12 +53,12 @@ export function RoutineTimeline({
         const done = scheduled.filter((h) => habitDoneOn(data, h, today)).length
         return (
           <div key={slot}>
-            <div className="mb-1.5 flex items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 text-body font-medium text-fg-1"><Icon as={slotGlyph(slot)} size="sm" /> {meta.label}</span>
+            <div className="mb-2 flex items-center gap-2">
+              <span className="inline-flex items-center gap-2 text-body font-medium text-fg-1"><Icon as={slotGlyph(slot)} size="sm" /> {meta.label}</span>
               {slot === now && <Pill color="sec" size="micro">now</Pill>}
               <span className="ml-auto text-label text-fg-2">{done}/{scheduled.length || list.length}</span>
             </div>
-            <ul className="space-y-1.5">
+            <ul className="space-y-2">
               {list.map((h) => {
                 const type = h.type ?? 'check'
                 const numeric = isNumericHabit(h)
@@ -71,7 +71,7 @@ export function RoutineTimeline({
                 const note = data.habitNotes?.[today]?.[h.id] ?? ''
                 const open = noting === h.id
                 return (
-                  <li key={h.id} className={`rounded-card bg-ink-2 p-2.5 ${dueToday ? '' : 'opacity-50'}`}>
+                  <li key={h.id} className={`rounded-card bg-ink-2 p-3 ${dueToday ? '' : 'opacity-50'}`}>
                     <div className="flex items-center gap-3">
                       <button
                         onClick={() => (numeric ? onSetValue(today, h.id, next) : onToggle(today, h.id))}
@@ -91,7 +91,7 @@ export function RoutineTimeline({
                         {h.cue && <span className="block truncate text-caption text-fg-2">{h.cue}</span>}
                       </button>
                       {numeric && !h.avoid && <span className="shrink-0 text-label text-fg-2">{type === 'rating' ? `${val}/5` : `${val}/${target}${type === 'timer' ? 'm' : ''}`}</span>}
-                      {streak > 0 && <span className="inline-flex shrink-0 items-center gap-0.5 text-label" style={{ color: onRaised('peach') }}><Icon as={Flame} size="sm" /> {streak}</span>}
+                      {streak > 0 && <span className="inline-flex shrink-0 items-center gap-1 text-label" style={{ color: onRaised('peach') }}><Icon as={Flame} size="sm" /> {streak}</span>}
                       <Button variant="ghost" size="icon-sm" onClick={() => setNoting(open ? null : h.id)} aria-label={`Note for ${h.name}`} title="Jot a note" className={`shrink-0 ${note || open ? 'text-sec-text' : 'text-fg-2 hover:text-fg-1'}`}><Icon as={Note} size="sm" /></Button>
                     </div>
                     {(open || note) && (

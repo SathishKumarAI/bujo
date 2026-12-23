@@ -112,7 +112,7 @@ export function PullupQuickLog({
             <p className="text-body text-fg-1">{PULLUP_METHODS.find((m) => m.value === method)?.label}</p>
           </div>
           {last && (
-            <button type="button" onClick={onRepeat} className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-pill bg-ink-2 px-3 text-label font-semibold text-fg-1">
+            <button type="button" onClick={onRepeat} className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-pill bg-ink-2 px-3 text-label font-semibold text-fg-1">
               <Icon as={ArrowCounterClockwise} size="sm" className="text-fg-2" />
               Repeat {last.reps}<span className="sr-only"> reps from {prettyDay(last.date)}</span>
             </button>
@@ -127,7 +127,7 @@ export function PullupQuickLog({
           <output aria-live="polite" aria-label="Top set" className="min-w-[2.5rem] text-center text-heading font-bold tabular-nums text-fg-1">{top}</output>
           <button type="button" className="round-btn" onClick={() => setTop(Math.min(50, top + 1))} aria-label="Top set, one more"><Icon as={Plus} size="sm" /></button>
         </div>
-        <p className="px-4 py-2.5 text-label text-fg-2 shadow-[inset_0_1px_0_var(--color-line)]">
+        <p className="px-4 py-3 text-label text-fg-2 shadow-[inset_0_1px_0_var(--color-line)]">
           Today <b className="text-fg-1">{guide.daily}</b> · this week <b className="text-fg-1">{guide.weekReps}</b> of {guide.weekly}
         </p>
       </div>

@@ -301,7 +301,7 @@ function AtRiskNudge({ date }: { date: string }) {
         {atRisk.map(({ habit, streak }) => (
           <li
             key={habit.id}
-            className="inline-flex items-center gap-1.5 rounded-pill px-2.5 py-1 text-label"
+            className="inline-flex items-center gap-2 rounded-pill px-2 py-1 text-label"
             style={washStyle('peach')}
           >
             <Icon as={Flame} size="sm" />
@@ -344,7 +344,7 @@ function WeeklyGoalRings({ date }: { date: string }) {
           const { done, goal, pct } = weeklyGoalProgress(data, h, date, data.settings.weekStart ?? 0)
           const hit = done >= goal
           return (
-            <div key={h.id} className="flex min-w-0 max-w-28 flex-1 basis-20 flex-col items-center gap-1.5">
+            <div key={h.id} className="flex min-w-0 max-w-28 flex-1 basis-20 flex-col items-center gap-2">
               <span className="relative grid h-16 w-16 place-items-center">
                 <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden>
                   {/* `surface0`, not `surface1`: the track is the part of the
@@ -355,7 +355,7 @@ function WeeklyGoalRings({ date }: { date: string }) {
                     cx="32" cy="32" r={R} fill="none"
                     stroke={cat(hit ? 'green' : h.color)} strokeWidth="6" strokeLinecap="round"
                     strokeDasharray={C} strokeDashoffset={C * (1 - pct / 100)}
-                    transform="rotate(-90 32 32)" style={{ transition: 'stroke-dashoffset 0.3s' }}
+                    transform="rotate(-90 32 32)" style={{ transition: 'stroke-dashoffset var(--dur-slow) var(--ease-standard)' }}
                   />
                 </svg>
                 <span className="absolute text-label font-medium tabular-nums" style={{ color: hit ? cat('green') : cat('subtext1') }}>{done}/{goal}</span>

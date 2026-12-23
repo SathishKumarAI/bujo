@@ -48,7 +48,7 @@ export function Abbr({ term, children, className = '' }: {
   if (!entry || flat) return <span className={className}>{shown}</span>
 
   return (
-    <span className={`inline-flex items-baseline gap-0.5 ${className}`}>
+    <span className={`inline-flex items-baseline gap-1 ${className}`}>
       <abbr title={entry.expansion} className="no-underline">{shown}</abbr>
       <Popover>
         <PopoverTrigger asChild>
@@ -67,7 +67,7 @@ export function Abbr({ term, children, className = '' }: {
         </PopoverTrigger>
         <PopoverContent align="start" className="max-w-xs" onClick={(e) => e.stopPropagation()}>
           <p className="text-body font-medium text-fg-1">{entry.expansion}</p>
-          <p className="mt-1.5 text-label text-fg-2">{entry.long}</p>
+          <p className="mt-2 text-label text-fg-2">{entry.long}</p>
           {entry.source && (
             <p className="mt-2 border-t border-line pt-2 text-caption text-fg-2">
               Source:{' '}

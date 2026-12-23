@@ -45,13 +45,13 @@ export function ReadingReview({
               column to its label and leaves the flex-1 track at 0px — the bug
               that made six charts in this app render flat and look deliberate. */}
           <div
-            className="flex items-stretch gap-1.5"
+            className="flex items-stretch gap-2"
             style={{ height: 84 }}
             role="img"
             aria-label={`Books finished per month: ${byMonth.map((m) => `${m.label} ${m.count}`).join(', ')}`}
           >
             {byMonth.map((m) => (
-              <div key={m.month} className="flex flex-1 flex-col items-center gap-1.5">
+              <div key={m.month} className="flex flex-1 flex-col items-center gap-2">
                 <div className="flex w-full flex-1 items-end">
                   <div
                     className={`w-full ${m.count ? 'bg-fg-1' : 'bg-ink-2'}`}
@@ -117,7 +117,7 @@ export function ReadingReview({
                   <p className="mb-2 text-caption tracking-[0.08em] text-fg-3 uppercase">Rating distribution · {rated} rated</p>
                   {[...dist].reverse().map((r) => (
                     <div key={r.stars} className="grid grid-cols-[3rem_1fr_1.5rem] items-center gap-3 py-1 text-label">
-                      <span className="flex items-center gap-0.5 text-fg-2">
+                      <span className="flex items-center gap-1 text-fg-2">
                         {r.stars}
                         <Icon as={Star} size="sm" active className="text-yellow" />
                       </span>

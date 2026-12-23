@@ -41,7 +41,7 @@ export function Sheet({ open, onOpenChange, title, description, children }: {
         <div className="flex items-center justify-between gap-3 border-b border-line px-4 pt-1 pb-3">
           <div className="min-w-0">
             <DialogTitle className="text-heading font-semibold">{title}</DialogTitle>
-            {description && <DialogDescription className="mt-0.5 text-label text-fg-2">{typeof description === 'string' ? description
+            {description && <DialogDescription className="mt-1 text-label text-fg-2">{typeof description === 'string' ? description
               : description.map((l, k) => <span key={l} className="block">{k > 0 && <><span className="sr-only">,</span>{' '}</>}{l}</span>)}</DialogDescription>}
           </div>
           {/* iOS's sheet Done: bold brand TEXT, no fill — a wash button here

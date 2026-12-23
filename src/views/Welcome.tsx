@@ -77,11 +77,11 @@ export function Welcome() {
               folder. Your existing cloud syncs it across devices.
             </p>
             <ul className="mt-3 space-y-1 text-label text-fg-2">
-              <li className="flex items-center gap-1.5"><Icon as={Check} size="sm" style={{ color: onRaised('green') }} /> No account, no sign-in</li>
-              <li className="flex items-center gap-1.5"><Icon as={Check} size="sm" style={{ color: onRaised('green') }} /> Works with any cloud you already use</li>
-              <li className="flex items-center gap-1.5"><Icon as={Check} size="sm" style={{ color: onRaised('green') }} /> Your files, your control</li>
+              <li className="flex items-center gap-2"><Icon as={Check} size="sm" style={{ color: onRaised('green') }} /> No account, no sign-in</li>
+              <li className="flex items-center gap-2"><Icon as={Check} size="sm" style={{ color: onRaised('green') }} /> Works with any cloud you already use</li>
+              <li className="flex items-center gap-2"><Icon as={Check} size="sm" style={{ color: onRaised('green') }} /> Your files, your control</li>
             </ul>
-            <span className="mt-4 inline-flex items-center gap-1.5 text-body font-medium text-sec-text">
+            <span className="mt-4 inline-flex items-center gap-2 text-body font-medium text-sec-text">
               <Icon as={FolderOpen} size="sm" /> {busy ? 'Opening…' : 'Choose folder'}
             </span>
             {!supported && <p className="mt-2 text-label text-red">Requires Chrome or Edge. Choose “This device only” instead.</p>}
@@ -100,10 +100,10 @@ export function Welcome() {
               connect a cloud folder later in Settings.
             </p>
             <ul className="mt-3 space-y-1 text-label text-fg-2">
-              <li className="flex items-center gap-1.5"><Icon as={Check} size="sm" style={{ color: onRaised('green') }} /> Fastest, fully offline</li>
-              <li className="flex items-center gap-1.5"><Icon as={Check} size="sm" style={{ color: onRaised('green') }} /> Export backups anytime</li>
+              <li className="flex items-center gap-2"><Icon as={Check} size="sm" style={{ color: onRaised('green') }} /> Fastest, fully offline</li>
+              <li className="flex items-center gap-2"><Icon as={Check} size="sm" style={{ color: onRaised('green') }} /> Export backups anytime</li>
             </ul>
-            <span className="mt-4 inline-flex items-center gap-1.5 text-body font-medium text-blue">Continue on this device →</span>
+            <span className="mt-4 inline-flex items-center gap-2 text-body font-medium text-blue">Continue on this device →</span>
           </button>
         </div>
 
@@ -123,7 +123,7 @@ export function Welcome() {
           </p>
         </div>
 
-        <p className="rise mt-6 flex items-center justify-center gap-1.5 text-center text-label text-fg-2" style={{ animationDelay: '360ms' }}>
+        <p className="rise mt-6 flex items-center justify-center gap-2 text-center text-label text-fg-2" style={{ animationDelay: '360ms' }}>
           <Icon as={ShieldCheck} size="sm" /> No tracking. Your data stays yours.
         </p>
       </div>

@@ -85,7 +85,7 @@ export function TrackerVisuals({ data, today }: { data: JournalData; today: stri
         {streaks.length === 0 ? (
           <Empty>No check habits yet.</Empty>
         ) : (
-          <ul className="grid grid-cols-[auto_1fr_auto] gap-y-1.5">
+          <ul className="grid grid-cols-[auto_1fr_auto] gap-y-2">
             {streaks.map(({ h, streak, best }) => (
               <li key={h.id} className="col-span-3 grid grid-cols-subgrid items-center gap-x-2 text-body">
                 <span className="max-w-48 truncate text-fg-1">{h.emoji ? `${h.emoji} ` : ''}{h.name}</span>
@@ -96,7 +96,7 @@ export function TrackerVisuals({ data, today }: { data: JournalData; today: stri
                     <span aria-hidden title={`best ever: ${best} days`} className="absolute top-0 h-full w-0.5" style={{ left: `calc(${(best / maxStreak) * 100}% - 1px)`, background: cat('peach'), opacity: 0.6 }} />
                   )}
                 </div>
-                <span className="inline-flex min-w-14 items-center justify-end gap-0.5 tabular-nums" style={{ color: onRaised('peach') }} title={`current ${streak}, best ever ${best}`}><Icon as={Flame} size="sm" />{streak}<span className="text-fg-2">/{best}</span></span>
+                <span className="inline-flex min-w-14 items-center justify-end gap-1 tabular-nums" style={{ color: onRaised('peach') }} title={`current ${streak}, best ever ${best}`}><Icon as={Flame} size="sm" />{streak}<span className="text-fg-2">/{best}</span></span>
               </li>
             ))}
           </ul>
@@ -138,7 +138,7 @@ export function TrackerVisuals({ data, today }: { data: JournalData; today: stri
           nothing. So: print every value, and name the winner in the subtitle
           where it can actually be read. */}
       <Card band title="Best weekdays" subtitle={bestDow == null ? 'Avg completion by day (last 90 days)' : `Last 90 days · strongest on ${WEEKDAYS[bestDow]}`}>
-        <div className="flex items-stretch justify-between gap-1.5" style={{ height: 120 }} role="img" aria-label="Bar chart of average habit completion by weekday over 90 days">
+        <div className="flex items-stretch justify-between gap-2" style={{ height: 120 }} role="img" aria-label="Bar chart of average habit completion by weekday over 90 days">
           {wd.map((r, i) => (
             <div key={i} className="flex flex-1 flex-col items-center gap-1">
               <span className="text-micro tabular-nums text-fg-2">{r == null ? '–' : `${Math.round(r * 100)}%`}</span>

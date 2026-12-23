@@ -65,9 +65,9 @@ export function BottomNav({
             }}
             aria-label={s.label}
             aria-current={active ? 'page' : undefined}
-            // 44px minimum target (WCAG 2.5.5) — `py-1.5` around a 20px icon
+            // 44px minimum target (WCAG 2.5.5) — 6px of padding around a 20px icon
             // and a micro label came out at 40 on a phone.
-            className={`relative flex min-h-11 flex-1 flex-col items-center justify-center gap-0.5 py-1.5 text-label transition-colors ${active ? 'text-brand-text' : 'text-fg-2'}`}
+            className={`relative flex min-h-11 flex-1 flex-col items-center justify-center gap-1 py-2 text-label transition-colors ${active ? 'text-brand-text' : 'text-fg-2'}`}
           >
             {/* An active indicator BEHIND the icon rather than a 2px hairline
                 pinned to the bar's top edge. At phone size that hairline was

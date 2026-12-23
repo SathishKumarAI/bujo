@@ -39,7 +39,7 @@ export function PhasesCard() {
       <div className="grid gap-3 sm:grid-cols-2">
         {CYCLE_PHASES.map((ph) => (
           <div key={ph.id} className="rounded-card bg-ink-2 p-3">
-            <div className="mb-1.5 flex items-center gap-2">
+            <div className="mb-2 flex items-center gap-2">
               <span className="text-body font-medium" style={{ color: onRaised(ph.color) }}>{ph.name}</span>
               <Pill color={ph.color} size="micro" className="px-2">{ph.days}</Pill>
             </div>
@@ -82,9 +82,9 @@ function Points({ items: raw, label, tone }: { items: string[]; label?: string; 
       {items.length === 1 ? (
         <span className="text-label text-fg-2">{label ? ' ' : ''}{items[0]}</span>
       ) : (
-        <ul className={`space-y-0.5 text-label text-fg-2 ${label ? 'mt-0.5' : ''}`}>
+        <ul className={`space-y-1 text-label text-fg-2 ${label ? 'mt-1' : ''}`}>
           {items.map((t) => (
-            <li key={t} className="flex gap-1.5">
+            <li key={t} className="flex gap-2">
               {/* A real bullet, `aria-hidden`: the `<li>` is what announces
                   the item, and a painted "·" read out before every line is
                   noise in a screen reader. */}

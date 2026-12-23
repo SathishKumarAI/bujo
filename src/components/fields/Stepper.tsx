@@ -63,7 +63,7 @@ export function Stepper({
   }
 
   return (
-    <div className={cn('inline-flex flex-col gap-0.5', className)}>
+    <div className={cn('inline-flex flex-col gap-1', className)}>
       {label && <span className="text-label text-fg-2">{label}</span>}
       {/* 44px buttons and field (brief: no target under 44px; they were 28px).
           `onClick` with `detail === 0` is the keyboard: Enter or Space on a

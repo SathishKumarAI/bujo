@@ -260,7 +260,7 @@ export function Nutrition() {
                 placeholder={f.hint}
                 aria-label={`${f.label} for this day, in ${f.unit === 'g' ? 'grams' : 'kcal'}`}
                 onChange={(e) => setMetric(date, { [f.key]: e.target.value ? Number(e.target.value) : undefined })}
-                className="num mt-0.5 w-full py-1 text-right"
+                className="num mt-1 w-full py-1 text-right"
               />
             </label>
           ))}

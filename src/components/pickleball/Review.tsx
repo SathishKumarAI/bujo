@@ -99,7 +99,7 @@ export function PickleRow({ p, onSave, onDelete, partnerNames, venueNames, tap =
   }
   if (editing) {
     return (
-      <li className={phone ? 'ios-form flex flex-col gap-5 py-3' : 'space-y-2 py-2.5'}>
+      <li className={phone ? 'ios-form flex flex-col gap-5 py-3' : 'space-y-2 py-3'}>
         <PickleFields d={d} setD={setD} partnerNames={partnerNames} venueNames={venueNames}
           onSave={save} onCancel={() => setEditing(false)} onDelete={tap ? onDelete : undefined} />
       </li>
@@ -126,7 +126,7 @@ export function PickleRow({ p, onSave, onDelete, partnerNames, venueNames, tap =
           "doubles 0–0" and looked empty. It is the sport's required field
           (`domain/activities.ts`), so it reads before the optional ones. */}
       <span className="text-fg-1">{prettyDay(p.date)} <span className="text-fg-2">· {p.format}{p.durationMin ? ` · ${p.durationMin} min` : ''}{p.partner ? ` · with ${p.partner}` : ''}{opponentLabel(p) ? ` · vs ${opponentLabel(p)}` : ''}{p.location ? ` · ${p.location}` : ''}</span>
-        {how && <span className="mt-0.5 block text-label text-fg-2">{how}</span>}
+        {how && <span className="mt-1 block text-label text-fg-2">{how}</span>}
       </span>
       <span className="flex items-center gap-2">
         <span style={{ color: onRaised('green') }}>{p.gamesWon}</span>–<span style={{ color: onRaised('red') }}>{p.gamesLost}</span>
@@ -433,7 +433,7 @@ export function PickleballReview({ panel: asked, onPanel }: {
             railAt="never"
           />
           <div className="min-w-0">
-            <div className="mb-3 flex flex-wrap items-baseline gap-x-3 border-b border-line pb-1.5">
+            <div className="mb-3 flex flex-wrap items-baseline gap-x-3 border-b border-line pb-2">
               <h3 className="flex items-center gap-2 text-heading font-medium text-fg-1">
                 <Icon as={current.icon} size="md" style={{ color: onRaised(current.color) }} />
                 {current.label}
@@ -449,12 +449,12 @@ export function PickleballReview({ panel: asked, onPanel }: {
                 wash of itself, which measured 3.64–4.40 across latte and dawn
                 on `ChipPick` and is the calibration trap in CLAUDE.md. */}
             {facetRows.length > 1 && (
-              <div className="mb-3 flex flex-wrap items-center gap-1.5" role="group" aria-label={`${current.label} sub-sections`}>
+              <div className="mb-3 flex flex-wrap items-center gap-2" role="group" aria-label={`${current.label} sub-sections`}>
                 <button
                   type="button"
                   onClick={() => setFacet(null)}
                   aria-pressed={activeFacet == null}
-                  className={`rounded-pill border px-2.5 py-0.5 text-label transition-colors active:scale-95 ${activeFacet == null ? 'text-fg-1' : 'border-line bg-ink-2 text-fg-2 hover:border-line-strong hover:text-fg-1'}`}
+                  className={`rounded-pill border px-2 py-1 text-label transition-colors active:scale-95 ${activeFacet == null ? 'text-fg-1' : 'border-line bg-ink-2 text-fg-2 hover:border-line-strong hover:text-fg-1'}`}
                   style={activeFacet == null ? { borderColor: cat(current.color), background: cat(current.color) + '1f' } : undefined}
                 >
                   All <span className="num text-fg-2">{groupCount}</span>
@@ -465,7 +465,7 @@ export function PickleballReview({ panel: asked, onPanel }: {
                     type="button"
                     onClick={() => setFacet(f.id)}
                     aria-pressed={activeFacet === f.id}
-                    className={`rounded-pill border px-2.5 py-0.5 text-label transition-colors active:scale-95 ${activeFacet === f.id ? 'text-fg-1' : 'border-line bg-ink-2 text-fg-2 hover:border-line-strong hover:text-fg-1'}`}
+                    className={`rounded-pill border px-2 py-1 text-label transition-colors active:scale-95 ${activeFacet === f.id ? 'text-fg-1' : 'border-line bg-ink-2 text-fg-2 hover:border-line-strong hover:text-fg-1'}`}
                     style={activeFacet === f.id ? { borderColor: cat(current.color), background: cat(current.color) + '1f' } : undefined}
                   >
                     {f.label} <span className="num text-fg-2">{f.count}</span>
@@ -485,7 +485,7 @@ export function PickleballReview({ panel: asked, onPanel }: {
           <button
             type="button"
             onClick={() => setFocus(null)}
-            className="inline-flex items-center gap-1.5 rounded-pill border border-line bg-ink-2 px-2.5 py-0.5 text-label text-fg-1 transition-colors hover:border-line-strong"
+            className="inline-flex items-center gap-2 rounded-pill border border-line bg-ink-2 px-2 py-1 text-label text-fg-1 transition-colors hover:border-line-strong"
           >
             {focusLabel} · {shown.length} of {sessions.length}
             <span aria-hidden>×</span>
@@ -543,7 +543,7 @@ export function PickleballReview({ panel: asked, onPanel }: {
             value={data.settings.pickleballGoalGames || ''}
             onChange={(e) => setSettings({ pickleballGoalGames: e.target.value ? Number(e.target.value) : undefined })}
             placeholder="—"
-            className="w-16 py-0.5 text-right"
+            className="w-16 py-1 text-right"
           />
           games a week
         </label>

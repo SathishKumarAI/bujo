@@ -185,7 +185,7 @@ export function SessionLogger({
             aria-pressed={split === s.id}
             aria-label={`${s.label} day`}
             title={`${s.label} day`}
-            className="inline-flex min-h-11 items-center rounded-pill px-2.5 py-1.5 text-body"
+            className="inline-flex min-h-11 items-center rounded-pill px-2 py-2 text-body"
             style={{
               background: split === s.id ? cat(s.color) : cat('surface0'),
               color: split === s.id ? onAccent(cat(s.color)) : cat('subtext1'),
@@ -217,7 +217,7 @@ export function SessionLogger({
         <button
           type="button"
           onClick={() => onLoadRoutine(preset.exercises, preset.split)}
-          className="mb-2 inline-flex items-center gap-1.5 text-label text-sec-text hover:underline"
+          className="mb-2 inline-flex items-center gap-2 text-label text-sec-text hover:underline"
         >
           <AppIcon as={Stack} size="sm" /> Load the standard {splitLabel} day · {preset.exercises.length} exercises
         </button>
@@ -270,14 +270,14 @@ export function SessionLogger({
                     recents={recentExercises}
                   />
                 </div>
-                <Input type="number" value={row.weight} onChange={(e) => setRow(i, { weight: e.target.value })} placeholder={unit} aria-label="Weight" className={`${AT.weight} h-11 py-1.5 @min-[30rem]/act:h-auto`} />
-                <Input type="number" value={row.reps} onChange={(e) => setRow(i, { reps: e.target.value })} placeholder="reps" aria-label="Reps" className={`${AT.reps} h-11 py-1.5 @min-[30rem]/act:h-auto`} />
-                <Input type="number" value={row.rpe ?? ''} onChange={(e) => setRow(i, { rpe: e.target.value })} placeholder="RPE" aria-label="RPE, effort 1 to 10" title="RPE · effort 1–10" className={`${AT.rpe} h-11 py-1.5 @min-[30rem]/act:h-auto`} />
+                <Input type="number" value={row.weight} onChange={(e) => setRow(i, { weight: e.target.value })} placeholder={unit} aria-label="Weight" className={`${AT.weight} h-11 py-2 @min-[30rem]/act:h-auto`} />
+                <Input type="number" value={row.reps} onChange={(e) => setRow(i, { reps: e.target.value })} placeholder="reps" aria-label="Reps" className={`${AT.reps} h-11 py-2 @min-[30rem]/act:h-auto`} />
+                <Input type="number" value={row.rpe ?? ''} onChange={(e) => setRow(i, { rpe: e.target.value })} placeholder="RPE" aria-label="RPE, effort 1 to 10" title="RPE · effort 1–10" className={`${AT.rpe} h-11 py-2 @min-[30rem]/act:h-auto`} />
                 <button onClick={() => setRow(i, { kind: nextKind })} title={kindMeta.title} aria-label={`Set type: ${kindMeta.title}`} className={`${AT.kind} ${TOUCH} grid place-items-center rounded-control text-label font-medium @min-[30rem]/act:w-8`} style={{ background: cat('surface0'), color: onRaised(kindMeta.color) }}>{kindMeta.label}</button>
                 <Button variant="ghost" size="icon-sm" onClick={() => setRows((r) => r.filter((_, idx) => idx !== i))} aria-label="Remove row" className={`${AT.remove} h-11 w-11 text-fg-2 hover:text-red`}><AppIcon as={X} size="sm" /></Button>
               </div>
               {(prev || oneRM || row.exercise.trim()) && (
-                <div className="mt-0.5 flex items-center gap-3 text-micro text-fg-2 @min-[30rem]/act:ml-9">
+                <div className="mt-1 flex items-center gap-3 text-micro text-fg-2 @min-[30rem]/act:ml-9">
                   {prev && (
                     <button
                       type="button"
@@ -289,7 +289,7 @@ export function SessionLogger({
                     </button>
                   )}
                   {oneRM && <span style={{ color: onRaised('sec') }}>1RM ~{oneRM}{unit}</span>}
-                  {complete && <span className="inline-flex items-center gap-0.5" style={{ color: onRaised('green') }}><AppIcon as={Check} size="sm" /> logged</span>}
+                  {complete && <span className="inline-flex items-center gap-1" style={{ color: onRaised('green') }}><AppIcon as={Check} size="sm" /> logged</span>}
                   {/* ONE CONTROL, NOT TWO. It starts the rest this set is due,
                       and the duration is not edited here — the timer's own
                       `+30s` writes back to the exercise, which is where the
@@ -315,7 +315,7 @@ export function SessionLogger({
                 const ramp = warmupRamp(Number(row.weight) || 0, defaultBar, warmStep)
                 if (!ramp.length) return null
                 return (
-                  <div className="mt-1 flex flex-wrap items-center gap-1.5 text-micro text-fg-2 @min-[30rem]/act:ml-9">
+                  <div className="mt-1 flex flex-wrap items-center gap-2 text-micro text-fg-2 @min-[30rem]/act:ml-9">
                     <span className="inline-flex items-center gap-1" title="Auto warm-up ramp to this working weight">
                       <AppIcon as={Stack} size="sm" style={{ color: onRaised('blue') }} /> Warm-up:
                     </span>
@@ -331,7 +331,7 @@ export function SessionLogger({
                           })
                         }
                         title={`Add ${r.weight}${unit} warm-up set`}
-                        className="rounded-pill px-2 py-0.5 transition-colors hover:text-fg-1"
+                        className="rounded-pill px-2 py-1 transition-colors hover:text-fg-1"
                         style={washStyle('blue')}
                       >
                         {r.pct === 0 ? 'bar' : `${r.pct}%`} · {r.weight}{unit}
@@ -371,7 +371,7 @@ export function SessionLogger({
           "Add set" and "Save routine" are not why anyone opened this page. */}
       <div className="mt-3 flex flex-wrap items-center gap-2">
         {!compact && <StatefulButton variant="primary" onClick={onFinish} className="press-3d">Finish session</StatefulButton>}
-        <Button variant="secondary" onClick={() => addRow()} className="press-3d inline-flex items-center gap-1.5">
+        <Button variant="secondary" onClick={() => addRow()} className="press-3d inline-flex items-center gap-2">
           <AppIcon as={Plus} size="sm" /> Add set
         </Button>
       </div>

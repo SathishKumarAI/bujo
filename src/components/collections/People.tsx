@@ -194,7 +194,7 @@ export function People() {
               {friends.map((f) => {
                 const d = daysToBirthday(f.birthday)
                 return (
-                  <li key={f.id} className="flex items-start gap-3 border-t border-line py-2.5">
+                  <li key={f.id} className="flex items-start gap-3 border-t border-line py-3">
                     {f.avatar ? (
                       <img src={f.avatar} alt="" className="size-9 shrink-0 rounded-pill" />
                     ) : (
@@ -210,7 +210,7 @@ export function People() {
                       {f.notes && <p className="text-pretty text-fg-2">{f.notes}</p>}
                       {f.bio && <p className="truncate text-fg-2">{f.bio}</p>}
                       {f.company && <p className="truncate text-fg-2">{f.company}</p>}
-                      <div className="mt-0.5 flex flex-wrap items-center gap-x-4 text-label">
+                      <div className="mt-1 flex flex-wrap items-center gap-x-4 text-label">
                         {(f.links ?? []).map((l) => (
                           <a key={l} href={l} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-1 text-sec-text hover:underline">
                             <Icon as={ArrowSquareOut} size="sm" /> {new URL(l).hostname.replace('www.', '')}

@@ -21,14 +21,14 @@ export function RecoveryMap({ recovery, setFocusEx }: { recovery: MuscleRecovery
       {named.length === 0 ? (
         <Empty>Log some working sets to see what's recovered and ready.</Empty>
       ) : (
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-2">
           {named.map((r) => {
             const color = stateColor[r.state]
             return (
               <button
                 key={r.muscle}
                 onClick={() => setFocusEx(r.name)}
-                className="inline-flex items-center gap-1.5 rounded-pill px-2.5 py-1 text-label"
+                className="inline-flex items-center gap-2 rounded-pill px-2 py-1 text-label"
                 style={washStyle(color)}
                 title={`${r.name}: ${r.daysSince == null ? 'never trained' : `last trained ${r.daysSince}d ago`} · ${stateLabel[r.state]}`}
               >

@@ -127,7 +127,7 @@ function Row({ row: r, today, on, onToggle }: { row: OverdueRow; today: string; 
   ].filter(Boolean).join(', ')
   return (
     <li>
-      <label className="flex min-h-11 cursor-pointer items-center gap-3 py-1.5">
+      <label className="flex min-h-11 cursor-pointer items-center gap-3 py-2">
         <Checkbox checked={on} onCheckedChange={onToggle} />
         <span className="min-w-0 flex-1">
           <span className="block text-body text-fg-1">{r.text}</span>

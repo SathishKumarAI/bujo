@@ -81,7 +81,7 @@ export function CompetitionPhone({ allPartners }: { allPartners: string[] }) {
         <div className="flex items-center gap-2">
           {/* A pill over a real date input — the phone's own date wheel. No
               `max`: an event you have entered but not yet played is logged too. */}
-          <label className="relative inline-flex h-[2.75rem] shrink-0 items-center gap-1.5 rounded-[0.75rem] bg-ink-2 px-3 text-body font-medium text-fg-1">
+          <label className="relative inline-flex h-[2.75rem] shrink-0 items-center gap-2 rounded-[0.75rem] bg-ink-2 px-3 text-body font-medium text-fg-1">
             <Icon as={CalendarDot} size="sm" className="text-fg-2" />
             {dayLabel}
             <Icon as={CaretDown} size="sm" className="text-fg-2" />
@@ -120,12 +120,12 @@ export function CompetitionPhone({ allPartners }: { allPartners: string[] }) {
               does not wrap, which put Bronze 5px past the cell's content box
               at 390px (363 vs 358). Here the medals sit under the field,
               right-aligned, and may wrap. */}
-          <div className="cell cell-stack gap-1.5">
+          <div className="cell cell-stack gap-2">
             <label className="flex min-h-[2.25rem] items-center gap-3">
               <span className="w-[6.5rem] shrink-0 text-body text-fg-1">Placement</span>
               <input value={ev.placement} onChange={(e) => set({ placement: e.target.value })} placeholder="2nd of 8" className="cell-input" />
             </label>
-            <div className="flex flex-wrap justify-end gap-1.5" role="group" aria-label="Medal">
+            <div className="flex flex-wrap justify-end gap-2" role="group" aria-label="Medal">
               {MEDALS.filter((m) => m !== ev.placement).map((m) => (
                 <button key={m} type="button" className="suggest" onClick={() => set({ placement: m })}>{m}</button>
               ))}
@@ -164,7 +164,7 @@ export function CompetitionPhone({ allPartners }: { allPartners: string[] }) {
               trail={e.daysUntil === 0 ? 'Today' : e.daysUntil === 1 ? 'Tomorrow' : `${e.daysUntil} days`} />
           ))}
           <ControlCell label="Tournament-day checklist">
-            <ul className="flex flex-col gap-1.5">
+            <ul className="flex flex-col gap-2">
               {PREP_CHECKLIST.map((x) => <li key={x} className="text-label text-fg-2">{x}</li>)}
             </ul>
           </ControlCell>

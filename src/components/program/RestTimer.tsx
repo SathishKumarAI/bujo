@@ -59,7 +59,7 @@ export function RestTimer({ seconds, exercise, onDismiss, onExtend }: {
           at the bottom, which only ever holds one sentence.
         */}
         <span role="timer" aria-live="off" className={`num text-h2 ${over ? 'text-green' : 'text-fg-1'}`}>{mmss}</span>
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-2">
           {!over && (
             <Button variant="secondary" size="sm" onClick={toggle}>{paused ? 'Resume' : 'Pause'}</Button>
           )}

@@ -127,7 +127,7 @@ function AnatomyCard({
           ? 'Muscles worked by this exercise'
           : <span>Showing your <span style={{ color: onRaised(splitMeta(split).color) }}>{focusLabel}</span> · or look one up</span>
       }
-      right={focusEx && <Button variant="secondary" onClick={() => setFocusEx(null)} className="press-3d inline-flex items-center gap-1.5"><AppIcon as={X} size="sm" /> Clear</Button>}
+      right={focusEx && <Button variant="secondary" onClick={() => setFocusEx(null)} className="press-3d inline-flex items-center gap-2"><AppIcon as={X} size="sm" /> Clear</Button>}
     >
       <div className="mb-3 space-y-2">
         <ExercisePicker
@@ -138,7 +138,7 @@ function AnatomyCard({
         />
         <div className="flex flex-wrap items-center gap-2">
           {focusEx && musclesForExercise(focusEx).length > 0 && (
-            <Button variant="secondary" onClick={() => { addRow(focusEx) }} className="press-3d inline-flex items-center gap-1.5">
+            <Button variant="secondary" onClick={() => { addRow(focusEx) }} className="press-3d inline-flex items-center gap-2">
               <AppIcon as={Plus} size="sm" /> Add to session
             </Button>
           )}
@@ -147,7 +147,7 @@ function AnatomyCard({
               href={videoUrl(focusEx)}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 text-body text-red hover:underline"
+              className="inline-flex items-center gap-2 text-body text-red hover:underline"
             >
               <AppIcon as={Video} size="md" /> YouTube
             </a>
@@ -164,18 +164,18 @@ function AnatomyCard({
       {focusEx && <BodyView3D exercise={focusEx} />}
 
       {focusEx && exerciseInfo(focusEx) && (
-        <div className="mt-3 space-y-1 rounded-card bg-ink-2 p-2.5 text-label">
+        <div className="mt-3 space-y-1 rounded-card bg-ink-2 p-3 text-label">
           <p className="text-fg-2"><span className="font-medium text-green">Cue:</span> {exerciseInfo(focusEx)!.cue}</p>
           <p className="text-fg-2"><span className="font-medium text-peach">Watch:</span> {exerciseInfo(focusEx)!.watch}</p>
         </div>
       )}
 
-      <div className="mt-3 flex flex-wrap justify-center gap-1.5">
+      <div className="mt-3 flex flex-wrap justify-center gap-2">
         {activeMuscles.length === 0 ? (
           <span className="text-label text-fg-2">Type an exercise, pick a split, or tap a set row’s target.</span>
         ) : (
           muscleNames(activeMuscles).map((m) => (
-            <Pill key={m} color={splitMeta(split).color} className="px-2.5">
+            <Pill key={m} color={splitMeta(split).color} className="px-2">
               {m}
             </Pill>
           ))
@@ -197,7 +197,7 @@ function SavedRoutines({ routines, onRemove, onLoad }: { routines: Routine[]; on
             const Icon = splitGlyph(r.split)
             return (
               <li key={r.id} className="group flex items-center justify-between">
-                <button onClick={() => onLoad(r.exercises, r.split)} className="inline-flex items-center gap-1.5 text-left text-fg-1 hover:text-fg-1" title="Load into session">
+                <button onClick={() => onLoad(r.exercises, r.split)} className="inline-flex items-center gap-2 text-left text-fg-1 hover:text-fg-1" title="Load into session">
                   <AppIcon as={Icon} size="sm" style={{ color: onRaised(m.color) }} /> {r.name}
                   <span className="ml-1 text-fg-2">{r.exercises.length} exercises</span>
                 </button>

@@ -140,7 +140,7 @@ export function AddictionBreakdownCard({
         <div className="grid grid-cols-[minmax(0,1fr)] gap-x-5 gap-y-4 @md:grid-cols-2">
           {/* ON WHAT DAYS */}
           <section className="min-w-0">
-            <h3 className="mb-1.5 flex items-center gap-1.5 border-b border-line pb-1 text-label text-fg-2">
+            <h3 className="mb-2 flex items-center gap-2 border-b border-line pb-1 text-label text-fg-2">
               <Icon as={CalendarX} size="sm" className="text-red" /> On what days
             </h3>
             {/* `fluid`, so the cell size falls out of whichever column this
@@ -155,7 +155,7 @@ export function AddictionBreakdownCard({
               fluid
               label={`${name}: twelve weeks of lapse days, ${days} logged. Rows are weekdays, Sunday at the top.`}
             />
-            <p className="mt-1.5 text-label text-fg-2">
+            <p className="mt-2 text-label text-fg-2">
               {peak
                 ? <>Rows are weekdays. Heaviest is <span className="font-medium" style={{ color: onRaised('red') }}>{peak.label}</span>{peak.avg != null && quantified && <> at {peak.avg} a time</>} · {peak.days} of {days} lapse day{days === 1 ? '' : 's'} fell there.</>
                 : <>Rows are weekdays, Sunday at the top. Nothing logged in this window — an empty cell is a clear day.</>}
@@ -164,13 +164,13 @@ export function AddictionBreakdownCard({
 
           {/* AT WHAT TIMES */}
           <section className="min-w-0">
-            <h3 className="mb-1.5 flex items-center gap-1.5 border-b border-line pb-1 text-label text-fg-2">
+            <h3 className="mb-2 flex items-center gap-2 border-b border-line pb-1 text-label text-fg-2">
               <Icon as={Clock} size="sm" className="text-peach" /> At what times
             </h3>
             {urges > 0 && peakHour ? (
               <>
                 <HourStrip hourHist={hourHist} label={`${name}: urges by hour of day, peak at ${peakHour.label} with ${peakHour.count} of ${urges}.`} />
-                <p className="mt-1.5 text-label text-fg-2">
+                <p className="mt-2 text-label text-fg-2">
                   Urges labelled <span className="font-medium text-fg-1">{name}</span> cluster at{' '}
                   <span className="font-medium" style={{ color: onRaised('peach') }}>{peakHour.label}</span> · {peakHour.count} of {urges}.
                 </p>
@@ -190,7 +190,7 @@ export function AddictionBreakdownCard({
                 that does not say it is one. One paragraph, not two: this card is
                 the longest on the page and a second `text-label` block per card
                 cost ~40px a phone screen for a line break. */}
-            <p className="mt-1.5 text-label text-fg-3">
+            <p className="mt-2 text-label text-fg-3">
               A lapse records the day, not the time, so this clock is your <em>urges</em> — <span className="num">{coverage.matched}</span> of{' '}
               <span className="num">{coverage.total}</span> logged urge{coverage.total === 1 ? '' : 's'} carry a label matching a tracked addiction.
               Knowing which times set off a craving is what lets you plan for one ·{' '}

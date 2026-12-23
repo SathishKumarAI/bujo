@@ -74,9 +74,9 @@ export function TodayHabits({
           onClick={() => toggleHabit(today, h.id)}
           aria-pressed={on}
           title={[h.avoid ? (on ? 'Slipped today' : 'Clean today') : '', h.cue].filter(Boolean).join(' · ') || undefined}
-          // `min-h-11` — 44px (WCAG 2.5.5). `py-1.5` on a 15px line put these
+          // `min-h-11` — 44px (WCAG 2.5.5). 6px of padding on a 15px line put these
           // at 34px, and they are the most-tapped control on a phone.
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-pill border px-3 py-1.5 text-body transition-colors active:scale-95"
+          className="inline-flex min-h-11 items-center gap-2 rounded-pill border px-3 py-2 text-body transition-colors active:scale-95"
           style={habitChipStyle(on ? (h.avoid ? 'slip' : 'on') : 'off', h.color)}
         >
           {h.avoid ? <Icon as={Prohibit} size="sm" /> : h.emoji ? <span>{h.emoji}</span> : <span style={{ color: onRaised(h.color) }}>●</span>}
@@ -91,7 +91,7 @@ export function TodayHabits({
           aria-label={hasNote ? `Edit note for ${h.name}` : `Add a note for ${h.name}`}
           aria-expanded={open}
           title={hasNote ? notes[h.id] : 'Add a note'}
-          className="ml-0.5 grid size-6 shrink-0 place-items-center rounded-control opacity-45 transition-opacity hover:bg-ink-2 hover:opacity-100 focus-visible:opacity-100 group-hover/habit:opacity-100 data-[note]:opacity-100"
+          className="ml-1 grid size-6 shrink-0 place-items-center rounded-control opacity-45 transition-opacity hover:bg-ink-2 hover:opacity-100 focus-visible:opacity-100 group-hover/habit:opacity-100 data-[note]:opacity-100"
           data-note={hasNote || open ? '' : undefined}
           style={{ color: hasNote || open ? cat('sec') : cat('overlay0') }}
         >
@@ -213,10 +213,10 @@ export function TodayHabits({
               Mark {total - done} left
             </Button>
           )}
-          <span className="inline-flex items-center gap-1.5">
+          <span className="inline-flex items-center gap-2">
             <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden>
               <circle cx="11" cy="11" r={R} fill="none" stroke={cat('surface1')} strokeWidth="2.5" />
-              <circle cx="11" cy="11" r={R} fill="none" stroke={cat(allDone ? 'green' : 'sec')} strokeWidth="2.5" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - pct / 100)} transform="rotate(-90 11 11)" style={{ transition: 'stroke-dashoffset 0.3s' }} />
+              <circle cx="11" cy="11" r={R} fill="none" stroke={cat(allDone ? 'green' : 'sec')} strokeWidth="2.5" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - pct / 100)} transform="rotate(-90 11 11)" style={{ transition: 'stroke-dashoffset var(--dur-slow) var(--ease-standard)' }} />
             </svg>
             <span className="text-label tabular-nums text-fg-2">{done}/{total}</span>
           </span>
@@ -234,7 +234,7 @@ export function TodayHabits({
           return (
             <div key={s}>
               {grouped && (
-                <p className="mb-1.5 flex items-center gap-1.5 text-label font-medium text-fg-2">
+                <p className="mb-2 flex items-center gap-2 text-label font-medium text-fg-2">
                   <Icon as={slotGlyph(s)} size="sm" /> {m.label}
                   {sBuild.length > 0 && <span className="text-fg-2">· {sDone}/{sBuild.length}</span>}
                 </p>

@@ -269,7 +269,7 @@ export function HomeWorkout() {
                 : (
                   <ul className="divide-y divide-line">
                     {sessions.slice(0, 2).map((s) => (
-                      <li key={s.id} className="flex flex-wrap justify-between gap-x-4 py-2.5 text-body">
+                      <li key={s.id} className="flex flex-wrap justify-between gap-x-4 py-3 text-body">
                         <span className="text-fg-1">{prettyDay(s.date)}</span>
                         <span className="text-fg-2">
                           {s.sets.length} {s.sets.length === 1 ? 'exercise' : 'exercises'}{s.durationMin != null && `, ${s.durationMin} min`}

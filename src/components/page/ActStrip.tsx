@@ -37,7 +37,7 @@ export function ActStrip({ label, onOpen, summary }: {
       data-act-strip
       className="group sticky top-[calc(var(--header-h,3.5rem)+1rem)] flex h-fit w-10 flex-col items-center gap-2 rounded-card border border-line bg-ink-1 py-3 text-label text-fg-2 transition-colors hover:border-line-strong hover:text-fg-1"
     >
-      <Icon as={CaretLeft} size="sm" className="shrink-0 transition-transform duration-200 group-hover:-translate-x-0.5" />
+      <Icon as={CaretLeft} size="sm" className="shrink-0 transition-transform duration-(--dur-ui) group-hover:-translate-x-0.5" />
       {/* Sideways, so the strip stays 40px wide whatever the label says — but
           only while it IS a column. Stacked, `.zone-act` is the full width of
           the page and a 40px tower of rotated text in the middle of it reads
@@ -118,7 +118,7 @@ export function ActHide({ what, onHide, className = '' }: {
       className={`group inline-flex shrink-0 items-center gap-1 text-label text-fg-2 transition-colors hover:text-fg-1 ${className}`}
     >
       Hide
-      <Icon as={CaretRight} size="sm" className="transition-transform duration-200 group-hover:translate-x-0.5" />
+      <Icon as={CaretRight} size="sm" className="transition-transform duration-(--dur-ui) group-hover:translate-x-0.5" />
     </button>
   )
 }

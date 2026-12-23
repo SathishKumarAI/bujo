@@ -81,12 +81,12 @@ export function CompetitionPanel() {
           <Card band title={<span className="inline-flex items-center gap-2"><Icon as={CalendarDot} size="md" className="text-peach" /> Upcoming events</span>} subtitle="Countdown &amp; a tournament-day prep checklist" collapsible>
             <ul className="mb-3 space-y-2">
               {upcoming.map((e) => (
-                <li key={e.id} className="flex items-center justify-between gap-2 rounded-card border p-2.5" style={{ borderColor: e.soon ? cat('peach') : cat('surface0'), background: e.soon ? cat('peach') + '0d' : cat('base') }}>
+                <li key={e.id} className="flex items-center justify-between gap-2 rounded-card border p-3" style={{ borderColor: e.soon ? cat('peach') : cat('surface0'), background: e.soon ? cat('peach') + '0d' : cat('base') }}>
                   <span className="min-w-0">
                     <span className="text-body font-medium text-fg-1">{e.name}</span>
                     <span className="block truncate text-label text-fg-2">{prettyDay(e.date)} · {FORMAT_LABEL[e.format]}{e.division ? ` · ${e.division}` : ''}</span>
                   </span>
-                  <Pill color={e.soon ? 'peach' : 'sec'} className="px-2.5 py-1 font-medium">
+                  <Pill color={e.soon ? 'peach' : 'sec'} className="px-2 py-1 font-medium">
                     {e.daysUntil === 0 ? 'Today' : e.daysUntil === 1 ? 'Tomorrow' : `${e.daysUntil} days`}
                   </Pill>
                 </li>
@@ -104,7 +104,7 @@ export function CompetitionPanel() {
             <DisclosureRow label="Tournament-day prep checklist">
               <ul className="space-y-1">
                 {PREP_CHECKLIST.map((x) => (
-                  <li key={x} className="flex gap-1.5 text-label text-fg-2"><span className="text-peach">•</span> {x}</li>
+                  <li key={x} className="flex gap-2 text-label text-fg-2"><span className="text-peach">•</span> {x}</li>
                 ))}
               </ul>
             </DisclosureRow>
@@ -156,7 +156,7 @@ export function CompetitionPanel() {
               )}
               <ul className="mt-3 divide-y divide-surface0">
                 {[...duprStats.points].reverse().slice(0, 8).map((p) => (
-                  <li key={p.date} className="group flex items-center justify-between gap-2 py-1.5 text-body">
+                  <li key={p.date} className="group flex items-center justify-between gap-2 py-2 text-body">
                     <span className="text-fg-1">{prettyDay(p.date)}</span>
                     <span className="flex items-center gap-2">
                       <span className="font-medium tabular-nums" style={{ color: onRaised('sec') }}>{p.rating}</span>

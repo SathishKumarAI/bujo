@@ -33,11 +33,11 @@ export function LearningFeed({ books }: { books: Book[] }) {
       ) : (
         <ul className="mt-3 max-h-96 divide-y divide-line overflow-y-auto" tabIndex={0} aria-label="Learning feed">
           {entries.map((l, i) => (
-            <li key={i} className="grid grid-cols-[6rem_1fr] gap-4 py-2.5 text-body">
+            <li key={i} className="grid grid-cols-[6rem_1fr] gap-4 py-3 text-body">
               <span className="text-label text-fg-2">{prettyDay(l.date)}</span>
               <span>
                 <span className="text-fg-1">{l.text}</span>
-                <span className="mt-0.5 block text-label text-fg-2">{l.bookTitle}</span>
+                <span className="mt-1 block text-label text-fg-2">{l.bookTitle}</span>
               </span>
             </li>
           ))}

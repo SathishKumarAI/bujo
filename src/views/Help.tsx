@@ -209,7 +209,7 @@ function StartHere({
         {tutorial.steps.map((s, i) => (
           <li key={s.title} className="flex gap-3">
             <span
-              className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-pill text-micro font-medium"
+              className="mt-1 grid size-5 shrink-0 place-items-center rounded-pill text-micro font-medium"
               style={{ background: 'var(--color-surface1)', color: onRaised('sec') }}
               aria-hidden
             >
@@ -217,7 +217,7 @@ function StartHere({
             </span>
             <div className="min-w-0">
               <p className="text-body font-medium text-fg-1">{s.title}</p>
-              <p className="mt-0.5 text-label leading-relaxed text-fg-2">{s.body.join(' ')}</p>
+              <p className="mt-1 text-label leading-relaxed text-fg-2">{s.body.join(' ')}</p>
               {s.to && (
                 <Button
                   variant="ghost"
@@ -253,16 +253,16 @@ function Feature({ card, open, onGo }: { card: GuideCard; open: boolean; onGo: (
       right={card.navLabel !== card.title ? <Pill tone="muted" size="caption">{card.title}</Pill> : undefined}
     >
       <p className="text-body leading-relaxed text-fg-2">{card.what}</p>
-      <p className="mt-3 mb-1.5 text-micro tracking-wider text-fg-2 uppercase">How to use it</p>
-      <ol className="space-y-1.5">
+      <p className="mt-3 mb-2 text-micro tracking-wider text-fg-2 uppercase">How to use it</p>
+      <ol className="space-y-2">
         {card.how.map((step, i) => (
-          <li key={step} className="flex gap-2.5 text-label leading-relaxed text-fg-1">
+          <li key={step} className="flex gap-3 text-label leading-relaxed text-fg-1">
             <span className="shrink-0 font-mono text-fg-2" aria-hidden>{i + 1}.</span>
             <span>{step}</span>
           </li>
         ))}
       </ol>
-      <Button onClick={() => onGo(card.view)} variant="secondary" size="sm" className="mt-3 gap-1.5">
+      <Button onClick={() => onGo(card.view)} variant="secondary" size="sm" className="mt-3 gap-2">
         Open {card.navLabel} <AppIcon as={ArrowRight} size="sm" />
       </Button>
     </Card>
@@ -282,7 +282,7 @@ function Bullets() {
       </p>
       <ul className="grid gap-2 sm:grid-cols-2">
         {BULLET_LEGEND.map((b) => (
-          <li key={b.label} className="flex items-center gap-3 rounded-card bg-ink-2 px-3 py-1.5 text-body">
+          <li key={b.label} className="flex items-center gap-3 rounded-card bg-ink-2 px-3 py-2 text-body">
             <span className="w-5 text-center font-mono" style={{ color: onRaised('sec') }}>{b.glyph}</span>
             <span className="text-fg-1">{b.label}</span>
           </li>

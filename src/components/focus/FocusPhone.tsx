@@ -65,7 +65,7 @@ export function FocusPhone({ sessions, recentProjects, recentTags, onLog, review
       <DayStrip value={f.date} onChange={(d) => set({ date: d })} today={today} label="Day to log" mark={(d) => focusMark(sessions, d)} />
       <TimerPhone />
 
-      <section aria-label="Log a session" className="flex flex-col gap-1.5">
+      <section aria-label="Log a session" className="flex flex-col gap-2">
         <div className="flex items-baseline justify-between gap-2 px-1">
           <h2 className="shrink-0 text-heading font-semibold text-fg-1">Log a session</h2>
           {/* What the bars below were filled from — or, once you log, that it
@@ -97,7 +97,7 @@ export function FocusPhone({ sessions, recentProjects, recentTags, onLog, review
                ~30px it cost was the row the Log dock needed. Named for a
                screen reader by the group. */
             <div className="cell">
-              <div role="group" aria-label="Tags" className="flex flex-wrap gap-1.5" style={{ ['--tone' as string]: 'var(--color-peach)' }}>
+              <div role="group" aria-label="Tags" className="flex flex-wrap gap-2" style={{ ['--tone' as string]: 'var(--color-peach)' }}>
                 {tags.map((t) => (
                   <button key={t} type="button" className="chip-toggle" aria-pressed={f.tags.includes(t)} onClick={() => set({ tags: toggle(f.tags, t) })}>
                     <Icon as={Check} size="sm" />{t}

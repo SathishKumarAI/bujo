@@ -444,7 +444,7 @@ function TrainingSetCalc({
           className="num w-20 py-1 text-right"
         />
       </label>
-      <div className="space-y-1.5 text-body">
+      <div className="space-y-2 text-body">
         <Row label="Training set"><span style={{ color: onRaised('sec') }}>{set} rep{set === 1 ? '' : 's'}/set</span></Row>
         <Row label="Ladder"><span className="num text-fg-1">{ladder(set).join(', ')}</span></Row>
         <Row label="Pyramid"><span className="num text-fg-1">{pyramid(set).join(', ')}</span></Row>
@@ -464,7 +464,7 @@ function TrainingSetCalc({
 
 function Row({ label, children, divide = false }: { label: string; children: React.ReactNode; divide?: boolean }) {
   return (
-    <div className={`flex justify-between gap-3 ${divide ? 'border-t border-line pt-1.5' : ''}`}>
+    <div className={`flex justify-between gap-3 ${divide ? 'border-t border-line pt-2' : ''}`}>
       <span className="text-fg-2">{label}</span>
       {children}
     </div>
@@ -640,7 +640,7 @@ function LogSessionCard({
               <span className="block text-body font-medium text-fg-1">{repsOf(last.sets)} reps</span>
               <span className="block text-label text-fg-2">{prettyDay(last.date)} · your last session</span>
             </span>
-            <Button variant="secondary" onClick={repeatLast} className="group/rep inline-flex shrink-0 items-center gap-1.5">
+            <Button variant="secondary" onClick={repeatLast} className="group/rep inline-flex shrink-0 items-center gap-2">
               <Icon as={ArrowCounterClockwise} size="sm" />
               Repeat
             </Button>
@@ -650,7 +650,7 @@ function LogSessionCard({
         <FormRule>What you did</FormRule>
 
         <div>
-          <span className="mb-1.5 block text-body text-fg-1" id="pullup-method">Method</span>
+          <span className="mb-2 block text-body text-fg-1" id="pullup-method">Method</span>
           <div aria-labelledby="pullup-method">
             <Segmented
               value={method}
@@ -711,7 +711,7 @@ function LogSessionCard({
             about to save", set as the quietest thing on the card. */}
         <output
           aria-live="polite"
-          className="block rounded-card border border-brand/30 bg-brand-wash/40 px-3 py-2.5 text-center transition-colors duration-200"
+          className="block rounded-card border border-brand/30 bg-brand-wash/40 px-3 py-3 text-center transition-colors duration-(--dur-ui)"
         >
           {reps.length === 0 ? (
             <span className="text-body text-fg-2">Pick a top set and rounds to see the scheme.</span>
@@ -722,8 +722,8 @@ function LogSessionCard({
                   a straight 4×4 are different sessions that both read as "4"
                   in the form, and the scheme alone does not say which rule
                   drew it. */}
-              <span className="mt-0.5 flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 text-label text-fg-2">
-                <span className="rounded-pill bg-ink-2 px-2 py-0.5 capitalize">{method}</span>
+              <span className="mt-1 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-label text-fg-2">
+                <span className="rounded-pill bg-ink-2 px-2 py-1 capitalize">{method}</span>
                 <span>{total} reps in {reps.length} set{reps.length === 1 ? '' : 's'}</span>
               </span>
             </>
@@ -814,7 +814,7 @@ function LogSessionCard({
         {/* Says what was written, where the button is — the receipt bar lives at
             the other end of the screen, and a form that empties itself with no
             word is indistinguishable from one that lost your input. */}
-        <p aria-live="polite" className={`text-center text-label transition-opacity duration-300 ${justLogged ? 'opacity-100' : 'opacity-0'}`} style={{ color: onRaised('green') }}>
+        <p aria-live="polite" className={`text-center text-label transition-opacity duration-(--dur-ui) ${justLogged ? 'opacity-100' : 'opacity-0'}`} style={{ color: onRaised('green') }}>
           {justLogged ? `Logged · ${justLogged}` : ' '}
         </p>
       </div>
@@ -940,7 +940,7 @@ function Review(rest: ChapterProps) {
           onChange={(id: string | null) => setChapter(id ?? panels[0].id)}
         />
         <div className="min-w-0">
-          <div className="mb-3 flex flex-wrap items-baseline gap-x-3 border-b border-line pb-1.5">
+          <div className="mb-3 flex flex-wrap items-baseline gap-x-3 border-b border-line pb-2">
             <h2 className="text-heading font-medium text-fg-1">{current.label}</h2>
             <p className="text-label text-fg-2">{current.blurb}</p>
             {chapter === 'history' && <span className="ml-auto"><ShowMore list={history} /></span>}
@@ -1092,7 +1092,7 @@ function Chapter({
           <PanelCard key={e.item} title={e.item}>
             <p className="text-label text-fg-2">{e.spec}</p>
             {!e.noBuy && (
-              <p className="mt-1.5 text-label">
+              <p className="mt-2 text-label">
                 <a href={buyingGuideUrl(e.item, e.url)} target="_blank" rel="noreferrer">How to choose one</a>
               </p>
             )}

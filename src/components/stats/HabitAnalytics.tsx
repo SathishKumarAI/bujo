@@ -47,7 +47,7 @@ export function HabitAnalytics() {
             {moodImpact.map((h) => (
               <li key={h.habitId} className="flex items-center gap-2 text-body">
                 <span
-                  className="w-14 shrink-0 rounded px-1.5 py-0.5 text-center text-label font-medium"
+                  className="w-14 shrink-0 rounded px-1 py-1 text-center text-label font-medium"
                   style={{ background: cat('surface0'), color: h.lift >= 0 ? cat('green') : cat('red') }}
                 >
                   {h.lift >= 0 ? '+' : ''}{h.lift}

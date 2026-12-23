@@ -56,7 +56,7 @@ export function QuickLog({ f, set, onLog, recentPartners, allPartners, recentVen
   const added = [f.worked.length > 0, f.toFix.length > 0, f.energy, f.pain, f.level, f.scoring, f.pointsFor, f.pointsAgainst, !singles && f.opponent, f.opponent2, f.notes.trim()].filter(Boolean).length
 
   return (
-    <section aria-label="Log a session" className="ios-form flex flex-col gap-3.5">
+    <section aria-label="Log a session" className="ios-form flex flex-col gap-4">
       {/* The day is the page's `DayStrip` (in the top bar), so the row that
           held a date pill beside Format is Format alone — one day, one picker. */}
       <Seg
@@ -75,7 +75,7 @@ export function QuickLog({ f, set, onLog, recentPartners, allPartners, recentVen
           const ahead = k === 'gamesWon' ? won > lost : lost > won
           return [
             i === 1 && <hr key="rule" />,
-            <div key={k} className="flex flex-col items-center gap-1 px-2 py-2.5">
+            <div key={k} className="flex flex-col items-center gap-1 px-2 py-3">
               <span className="text-label font-semibold tracking-wider text-fg-2 uppercase">{name}</span>
               {/* − N + on ONE row: the buttons flank the number they change. */}
               <div className="flex w-full items-center justify-between">

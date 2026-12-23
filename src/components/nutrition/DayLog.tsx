@@ -136,7 +136,7 @@ export function FoodEditor({ entry, onSave, onCancel, onDelete }: {
         aria-label={`Name of ${entry.name}`}
         className="min-h-11 py-1"
       />
-      <div className="grid grid-cols-4 gap-1.5">
+      <div className="grid grid-cols-4 gap-2">
         {([['kcal', 'Calories'], ['protein', 'Protein, g'], ['carbs', 'Carbs, g'], ['fat', 'Fat, g']] as const).map(([key, label]) => (
           <label key={key} className="block text-micro text-fg-2">
             {label}
@@ -145,7 +145,7 @@ export function FoodEditor({ entry, onSave, onCancel, onDelete }: {
               value={d[key]}
               onChange={(e) => setD((c) => ({ ...c, [key]: e.target.value }))}
               aria-label={`${entry.name} ${key === 'kcal' ? 'calories' : key}`}
-              className="num mt-0.5 min-h-11 py-1 text-right"
+              className="num mt-1 min-h-11 py-1 text-right"
             />
           </label>
         ))}
@@ -154,7 +154,7 @@ export function FoodEditor({ entry, onSave, onCancel, onDelete }: {
         <Button
           variant="secondary"
           size="lg"
-          className="press-3d inline-flex flex-1 items-center justify-center gap-1.5"
+          className="press-3d inline-flex flex-1 items-center justify-center gap-2"
           onClick={() => onSave({
             name: d.name.trim() || entry.name,
             kcal: num(d.kcal),

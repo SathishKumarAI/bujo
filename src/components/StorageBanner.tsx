@@ -29,7 +29,7 @@ export function StorageBanner() {
   return (
     <div
       role="alert"
-      className="flex items-center justify-center gap-2 border-b border-red bg-red/15 px-4 py-1.5 text-label text-fg-1"
+      className="flex items-center justify-center gap-2 border-b border-red bg-red/15 px-4 py-2 text-label text-fg-1"
     >
       <Icon as={Warning} size="sm" />
       <span>

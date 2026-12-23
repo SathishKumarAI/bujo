@@ -42,7 +42,7 @@ export function NewChallengeForm({ onCreate }: { onCreate: (c: Omit<Challenge, '
   return (
     <div className="space-y-3">
       <div>
-        <p className="mb-1.5 text-label text-fg-2">Preset</p>
+        <p className="mb-2 text-label text-fg-2">Preset</p>
         {/* Five presets are 430px of segments — off the edge of a phone
             sheet, so there they are the phone's picker: a native select. */}
         {phone ? (

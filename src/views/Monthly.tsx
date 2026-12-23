@@ -114,7 +114,7 @@ function MonthlyPage() {
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <Card hideInfo title="Calendar">
           <p className="mb-3 text-label text-fg-2">Mood is written as Good, Okay or Low. The number is how many entries the day has.</p>
-          <div className="grid grid-cols-7 gap-1.5 text-label">
+          <div className="grid grid-cols-7 gap-2 text-label">
             {weekdayLabels(weekStart).map((w) => <div key={w} className="pb-1 text-center text-fg-2">{w}</div>)}
             {Array.from({ length: firstWeekday }).map((_, i) => <div key={`pad${i}`} />)}
             {days.map((d) => {
@@ -186,7 +186,7 @@ function MonthlyPage() {
           <div className="grid gap-5 sm:grid-cols-[2fr_1fr]">
             {/* Entries-per-day sparkline */}
             <div>
-              <div className="mb-1.5 flex items-baseline justify-between text-label text-fg-2">
+              <div className="mb-2 flex items-baseline justify-between text-label text-fg-2">
                 <span>Entries per day</span>
                 <span>peak <b style={{ color: onRaised('sec') }}>{maxPerDay}</b></span>
               </div>
@@ -233,11 +233,11 @@ function MonthlyPage() {
           {/* Logging rhythm by weekday + journaling streak */}
           <div className="mt-5 grid gap-5 border-t border-line pt-4 sm:grid-cols-[2fr_1fr]">
             <div>
-              <div className="mb-1.5 flex items-baseline justify-between text-label text-fg-2">
+              <div className="mb-2 flex items-baseline justify-between text-label text-fg-2">
                 <span>By weekday</span>
                 <span>busiest <b style={{ color: onRaised('sapphire') }}>{busiestWeekday.count > 0 ? busiestWeekday.label : '—'}</b></span>
               </div>
-              <div className="flex items-end gap-1.5" role="img" aria-label={`Entries by weekday this month; busiest is ${busiestWeekday.label}`}>
+              <div className="flex items-end gap-2" role="img" aria-label={`Entries by weekday this month; busiest is ${busiestWeekday.label}`}>
                 {weekdays.map((w) => (
                   <div key={w.weekday} className="flex flex-1 flex-col items-center gap-1">
                     <div className="flex h-12 w-full items-end">
@@ -277,11 +277,11 @@ function MonthlyPage() {
       {monthlyTotal > 0 && (
         <Card band title="Entries per month" subtitle="Your journaling rhythm over the last 12 months"
           help="Each bar is one month's total entries, ending with the month you're viewing. Use it to spot busy seasons and quiet stretches across the year.">
-          <div className="mb-1.5 flex items-baseline justify-between text-label text-fg-2">
+          <div className="mb-2 flex items-baseline justify-between text-label text-fg-2">
             <span>Last 12 months</span>
             <span><b style={{ color: onRaised('sec') }}>{monthlyTotal}</b> entries</span>
           </div>
-          <div className="flex items-end gap-1.5" role="img" aria-label={`Entries per month over the last 12 months, ${monthlyTotal} total`}>
+          <div className="flex items-end gap-2" role="img" aria-label={`Entries per month over the last 12 months, ${monthlyTotal} total`}>
             {monthlyCounts.map((m) => (
               <div key={m.ym} className="flex flex-1 flex-col items-center gap-1">
                 <div className="flex h-20 w-full items-end">

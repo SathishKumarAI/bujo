@@ -84,7 +84,7 @@ export function TopBar({
     // thing that earns a blur. `--shadow-raise` puts the bar a rung in front of
     // whatever is sliding under it; the hairline stays because a translucent
     // surface over arbitrary content cannot rely on colour alone to end.
-    <header className="app-header sticky top-0 z-30 border-b border-line bg-card/75 pt-2.5 shadow-raise backdrop-blur-lg md:hidden">
+    <header className="app-header sticky top-0 z-30 border-b border-line bg-card/75 pt-3 shadow-raise backdrop-blur-lg md:hidden">
       {/* ── Row 1 · who, and the controls that are not about this page ───── */}
       <HeaderRail collapsed={collapsed}>
         {/* ONE ROW on desktop. The brand is in the rail’s head, the page
@@ -138,7 +138,7 @@ export function TopBar({
             </div>
           )}
 
-          <div className="ml-auto flex items-center justify-end gap-1.5">
+          <div className="ml-auto flex items-center justify-end gap-2">
             {/* Help and Send feedback used to stand here as two more buttons.
                 They are items in the corner menu now — and feedback in
                 particular was `hidden sm:inline-flex`, so on a phone the app
@@ -146,7 +146,7 @@ export function TopBar({
                 is why it can exist at every size. */}
 
             {/* ── Page action, then everything else ───────────────────────── */}
-            <span aria-hidden className="mx-0.5 h-5 w-px shrink-0 bg-line" />
+            <span aria-hidden className="mx-1 h-5 w-px shrink-0 bg-line" />
 
             {/* `aria-label` because the words are `hidden` below `sm`, which
                 left the app's primary action as a button containing one
@@ -160,7 +160,7 @@ export function TopBar({
                 so without it the dev one-primary guard charges it to whichever
                 page happened to load first — and then warns on any page with a
                 primary of its own. See `lib/onePrimary.ts`. */}
-            <Button variant="primary" primaryScope={SHELL_SCOPE} size="sm" onClick={onQuickAdd} aria-label="Search or add" className="gap-1.5">
+            <Button variant="primary" primaryScope={SHELL_SCOPE} size="sm" onClick={onQuickAdd} aria-label="Search or add" className="gap-2">
               <Icon as={MagnifyingGlass} size="sm" /> <span className="hidden sm:inline">Search or add</span>
             </Button>
 

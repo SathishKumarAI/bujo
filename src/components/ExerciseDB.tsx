@@ -80,7 +80,7 @@ export function ExerciseDB({ onPick }: { onPick: (name: string, muscles?: number
                   <Icon as={Barbell} size="lg" style={{ color: onRaised('overlay0') }} />
                 )}
               </div>
-              <div className="px-2 py-1.5 text-label text-fg-1">{ex.name}</div>
+              <div className="px-2 py-2 text-label text-fg-1">{ex.name}</div>
             </button>
           ))}
         </div>
@@ -111,7 +111,7 @@ export function ExerciseDB({ onPick }: { onPick: (name: string, muscles?: number
                   href={videoUrl(selected.name)}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 text-body text-red hover:underline"
+                  className="inline-flex items-center gap-2 text-body text-red hover:underline"
                 >
                   <Icon as={Video} size="md" /> Watch on YouTube
                 </a>
@@ -134,7 +134,7 @@ export function ExerciseDB({ onPick }: { onPick: (name: string, muscles?: number
             </div>
             <footer className="flex justify-end gap-2 border-t border-line px-4 py-3">
               <Button variant="secondary" onClick={() => setSelected(null)} className="press-3d rounded-control">Close</Button>
-              <Button variant="primary" onClick={() => { onPick(selected.name, selected.muscles); setSelected(null) }} className="press-3d rounded-control inline-flex items-center gap-1.5">
+              <Button variant="primary" onClick={() => { onPick(selected.name, selected.muscles); setSelected(null) }} className="press-3d rounded-control inline-flex items-center gap-2">
                 <Icon as={Plus} size="sm" /> Add to session
               </Button>
             </footer>

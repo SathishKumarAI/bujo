@@ -33,7 +33,7 @@ import { HOME_EQUIPMENT, HOME_GOALS, HOME_LEVERS, HOME_PRINCIPLES } from '../../
 
 export function Head({ title, blurb }: { title: string; blurb: string }) {
   return (
-    <div className="mb-3 flex flex-wrap items-baseline gap-x-3 border-b border-line pb-1.5">
+    <div className="mb-3 flex flex-wrap items-baseline gap-x-3 border-b border-line pb-2">
       <h3 className="text-heading font-medium text-fg-1">{title}</h3>
       <p className="text-label text-fg-2">{blurb}</p>
     </div>
@@ -245,7 +245,7 @@ export function Equipment() {
               /* Inline, not a bordered footer row: eight cards each paying a
                  border and two paddings for one link cost 0.44 phone screens
                  on their own. */
-              <p className="mt-1.5 text-label">
+              <p className="mt-2 text-label">
                 <a href={buyingGuideUrl(e.item, e.url)} target="_blank" rel="noreferrer">How to choose one</a>
               </p>
             )}

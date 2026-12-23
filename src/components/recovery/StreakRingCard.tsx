@@ -74,7 +74,7 @@ export function StreakRingCard({ stats, relapsedToday, startedOn, bare = false, 
             <circle cx="64" cy="64" r={R} fill="none" stroke={cat('surface0')} strokeWidth="9" />
             <circle cx="64" cy="64" r={R} fill="none" strokeWidth="9" strokeLinecap="round"
               strokeDasharray={C} strokeDashoffset={C - (C * stats.progressPct) / 100}
-              style={{ stroke: ringColor, transition: 'stroke-dashoffset 0.6s cubic-bezier(0.22,1,0.36,1)' }} />
+              style={{ stroke: ringColor, transition: 'stroke-dashoffset var(--dur-slow) var(--ease-emphasis)' }} />
           </svg>
           <div className="absolute text-center">
             <div className="text-display font-medium leading-none" style={{ color: ringColor }}>{stats.current}</div>
@@ -82,16 +82,16 @@ export function StreakRingCard({ stats, relapsedToday, startedOn, bare = false, 
           </div>
         </div>
         <div className={bare ? 'min-w-0 flex-1 text-left' : 'flex-1 text-center sm:text-left'}>
-          <div className="inline-flex items-center gap-1.5 text-body text-fg-1"><Icon as={Shield} size="sm" style={{ color: ringColor }} /> Your main streak · since {prettyDay(startedOn)}</div>
+          <div className="inline-flex items-center gap-2 text-body text-fg-1"><Icon as={Shield} size="sm" style={{ color: ringColor }} /> Your main streak · since {prettyDay(startedOn)}</div>
           {/* The "other urges are logged below" sentence is gone in the zone-1
               hero: every tracked thing now has its OWN streak card in the
               review, so the page shows what this used to have to explain. It
               stays on the card form, which has no such neighbour. */}
-          {!bare && <p className="mt-0.5 text-label text-fg-2">This ring counts your main streak. Other urges are counted separately.</p>}
+          {!bare && <p className="mt-1 text-label text-fg-2">This ring counts your main streak. Other urges are counted separately.</p>}
           {relapsedToday && (
-            <div className="mt-1.5 rounded-card p-2 text-left text-label" style={{ background: cat('red') + '12', border: `1px solid ${cat('red')}44` }}>
+            <div className="mt-2 rounded-card p-2 text-left text-label" style={{ background: cat('red') + '12', border: `1px solid ${cat('red')}44` }}>
               <span className="inline-flex items-center gap-1 font-medium" style={{ color: onRaised('red') }}><Icon as={X} size="sm" /> Reset today · and that’s okay.</span>
-              <p className="mt-0.5 text-fg-1">You didn’t lose everything: your <strong style={{ color: onRaised('green') }}>{stats.totalClean} total clean days</strong> and <strong style={{ color: onRaised('peach') }}>{stats.best}-day best</strong> are kept. One slip is a stumble, not a restart · log the reason below and keep going.</p>
+              <p className="mt-1 text-fg-1">You didn’t lose everything: your <strong style={{ color: onRaised('green') }}>{stats.totalClean} total clean days</strong> and <strong style={{ color: onRaised('peach') }}>{stats.best}-day best</strong> are kept. One slip is a stumble, not a restart · log the reason below and keep going.</p>
             </div>
           )}
           {next ? (
@@ -100,7 +100,7 @@ export function StreakRingCard({ stats, relapsedToday, startedOn, bare = false, 
                 Next: <span className="font-medium" style={{ color: onRaised('teal') }}>{next.label}</span> · <span className="text-fg-2">{stats.daysToNext} day{stats.daysToNext === 1 ? '' : 's'} to go</span>
               </p>
               <div className="mt-2 h-2 overflow-hidden rounded-pill bg-ink-2">
-                <div className="h-full rounded-pill transition-[width] duration-500" style={{ width: `${stats.progressPct}%`, background: 'var(--sec-fill)' }} />
+                <div className="h-full rounded-pill transition-[width] duration-(--dur-slow)" style={{ width: `${stats.progressPct}%`, background: 'var(--sec-fill)' }} />
               </div>
               {!bare && <p className="mt-2 text-label text-fg-2 italic">“{next.benefit}”</p>}
             </>

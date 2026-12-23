@@ -144,14 +144,14 @@ function SessionRow({ s, onSave, onDelete }: { s: DevSession; onSave: (patch: Pa
   if (editing && !flat) return <li className="border-t border-line py-3">{editor}</li>
 
   return (
-    <li className="group border-t border-line py-2.5">
+    <li className="group border-t border-line py-3">
       <div className="flex items-baseline gap-3">
         <span className="text-body text-fg-1">{s.project || 'Session'}</span>
         <span className="text-label text-fg-2">{prettyDay(s.date)}</span>
-        {/* `-my-2.5` cancels the row's own `py-2.5`, so a 44px hit target
+        {/* `-my-3` cancels the row's own `py-3`, so a 44px hit target
             (COD-96) does not make a long list 17% taller. The controls were a
             bare "Edit" and a bare "×" whose targets were the glyphs. */}
-        <div className="-my-2.5 ml-auto flex items-center gap-1">
+        <div className="-my-3 ml-auto flex items-center gap-1">
           <button
             onClick={startEditing}
             className="min-h-11 rounded-control px-2 text-label font-medium text-sec-text hover:underline"
@@ -161,7 +161,7 @@ function SessionRow({ s, onSave, onDelete }: { s: DevSession; onSave: (patch: Pa
           <button
             onClick={onDelete}
             aria-label={`Delete session on ${prettyDay(s.date)}`}
-            className="min-h-11 rounded-control px-2.5 text-label font-medium text-danger-text hover:bg-danger-wash"
+            className="min-h-11 rounded-control px-2 text-label font-medium text-danger-text hover:bg-danger-wash"
           >
             Delete
           </button>

@@ -5,7 +5,7 @@ const reduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-r
 const easeOut = (t: number) => 1 - Math.pow(1 - t, 3)
 
 /**
- * Animate a number from 0 → target with an ease-out curve.
+ * Animate a number from 0 → target with a decelerating curve.
  *
  * Lives in `lib/` rather than beside its components on purpose: a file that
  * exports both a hook and components breaks Fast Refresh, which is what the

@@ -507,7 +507,7 @@ export function Cycle() {
             in `DayWindow`. */}
         <div>
           <div className="min-w-0">
-            <p className="mb-1.5 text-label font-medium text-fg-1">Everything you logged</p>
+            <p className="mb-2 text-label font-medium text-fg-1">Everything you logged</p>
             <DayLog
               entries={log}
               unit={unit}
@@ -640,7 +640,7 @@ export function Cycle() {
                 <section data-domain={group}>
                   {/* On a phone the section select above already names the group; its
                       blurb describes charts a phone does not draw. Kept for screen readers. */}
-                  <div className={phone ? 'sr-only' : 'mb-3 flex flex-wrap items-baseline gap-x-3 border-b border-line pb-1.5'}>
+                  <div className={phone ? 'sr-only' : 'mb-3 flex flex-wrap items-baseline gap-x-3 border-b border-line pb-2'}>
                     <h2 className="text-heading font-medium text-fg-1">{GROUP_LABEL[group]}</h2>
                     <p className="text-label text-fg-2">{GROUP_BLURB[group]}</p>
                     <span className="num ml-auto text-label text-fg-3">{shown.length}</span>
@@ -688,10 +688,10 @@ export function Cycle() {
               row you have to select is a disclaimer most readers never meet. It
               was always visible under the guide shelf and it stays that way. */}
           <section aria-labelledby="cycle-caveat" className="mt-4 rounded-card bg-red/10 p-3 text-label text-fg-2">
-            <h3 id="cycle-caveat" className="mb-1 flex items-center gap-1.5 font-medium text-fg-1">
+            <h3 id="cycle-caveat" className="mb-1 flex items-center gap-2 font-medium text-fg-1">
               <Icon as={ShieldWarning} size="sm" className="shrink-0 text-red" />Before you rely on this
             </h3>
-            <ul className="list-disc space-y-0.5 pl-9">
+            <ul className="list-disc space-y-1 pl-9">
               {CYCLE_DISCLAIMER.map((p) => <li key={p}>{p}</li>)}
             </ul>
           </section>
@@ -766,7 +766,7 @@ export function Cycle() {
                     day is drawn with its state, and the key says which marks
                     are records and which are estimates. */}
                 <Card hideInfo title="Pick a day">
-                  <div className="mb-1.5 flex items-center gap-1">
+                  <div className="mb-2 flex items-center gap-1">
                     <button type="button" onClick={() => shiftMonth(-1)} aria-label="Previous month" className="grid h-11 w-11 place-items-center rounded-control text-fg-2 hover:bg-ink-2 hover:text-fg-1">
                       <Icon as={CaretLeft} size="sm" />
                     </button>
@@ -813,10 +813,10 @@ export function Cycle() {
             {dayWindow}
             {!details && (
               <section aria-labelledby="cycle-caveat" className="mt-4 rounded-card bg-red/10 p-3 text-label text-fg-2">
-                <h3 id="cycle-caveat" className="mb-1 flex items-center gap-1.5 font-medium text-fg-1">
+                <h3 id="cycle-caveat" className="mb-1 flex items-center gap-2 font-medium text-fg-1">
                   <Icon as={ShieldWarning} size="sm" className="shrink-0 text-red" />Before you rely on this
                 </h3>
-                <ul className="list-disc space-y-0.5 pl-9">
+                <ul className="list-disc space-y-1 pl-9">
                   {CYCLE_DISCLAIMER.map((p) => <li key={p}>{p}</li>)}
                 </ul>
               </section>
@@ -856,7 +856,7 @@ export function Cycle() {
            moves with the day strip now, and the sentence shows only when it
            asks for something (late or due). Owner: "show the data from the
            top, the focus is the data entry". */
-        <div className="cells px-4 py-2.5">
+        <div className="cells px-4 py-3">
           <div className="flex items-baseline justify-between gap-2">
             <span className="text-title font-bold text-fg-1 tabular-nums">
               {day} <span className="text-body font-medium text-fg-2">{day != null ? `of about ${length ?? 28} days` : 'Not started'}</span>
@@ -865,7 +865,7 @@ export function Cycle() {
           </div>
           {early && <p className="text-label text-fg-2">{early}</p>}
           {day != null && (
-            <div className="mt-1.5 h-1.5 overflow-hidden rounded-pill bg-ink-2" role="progressbar" aria-label="Cycle day against your average" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(Math.min(100, (day / (length ?? 28)) * 100))}>
+            <div className="mt-2 h-1.5 overflow-hidden rounded-pill bg-ink-2" role="progressbar" aria-label="Cycle day against your average" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(Math.min(100, (day / (length ?? 28)) * 100))}>
               <div className="h-full rounded-pill" style={{ width: `${Math.min(100, (day / (length ?? 28)) * 100)}%`, background: cat(phase?.color ?? 'mauve') }} />
             </div>
           )}

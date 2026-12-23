@@ -51,22 +51,22 @@ export function Onboarding({ onClose }: { onClose: () => void }) {
         </div>
         <div className="grid h-11 w-11 place-items-center rounded-pill bg-secondary"><AppIcon as={Icon} size="lg" className="text-primary" /></div>
         <h2 className="mt-3 font-display text-title text-foreground">{step.title}</h2>
-        <p className="mt-1.5 text-body text-fg-2">{step.body}</p>
+        <p className="mt-2 text-body text-fg-2">{step.body}</p>
 
-        <div className="mt-5 flex items-center gap-1.5">
+        <div className="mt-5 flex items-center gap-2">
           {STEPS.map((_, n) => (
             <span key={n} className="h-1.5 rounded-pill transition-all" style={{ width: n === i ? 18 : 6, background: n === i ? 'var(--color-mauve)' : 'var(--color-surface1)' }} />
           ))}
           <div className="ml-auto flex gap-2">
             {step.to && <Button variant="ghost" size="sm" onClick={() => { nav(step.to as ViewId); done() }} className="h-auto p-0 text-label text-fg-2 hover:text-fg-1">Show me</Button>}
             {last ? (
-              <Button onClick={done} className="press-3d gap-1.5">Start journaling</Button>
+              <Button onClick={done} className="press-3d gap-2">Start journaling</Button>
             ) : (
-              <Button onClick={() => setI(i + 1)} className="press-3d gap-1.5">Next <AppIcon as={ArrowRight} size="sm" /></Button>
+              <Button onClick={() => setI(i + 1)} className="press-3d gap-2">Next <AppIcon as={ArrowRight} size="sm" /></Button>
             )}
           </div>
         </div>
-        <p className="mt-4 flex items-center justify-center gap-1.5 text-center text-caption text-fg-2"><AppIcon as={ShieldCheck} size="sm" /> Private & local-first. Your data is yours.</p>
+        <p className="mt-4 flex items-center justify-center gap-2 text-center text-caption text-fg-2"><AppIcon as={ShieldCheck} size="sm" /> Private & local-first. Your data is yours.</p>
       </div>
     </div>
   )

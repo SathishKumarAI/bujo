@@ -53,7 +53,7 @@ export function PenaltyCard() {
       open={open}
       onOpenChange={setOpen}
     >
-      <ul className="mb-3 space-y-0.5 text-body text-fg-2">
+      <ul className="mb-3 space-y-1 text-body text-fg-2">
         {report.items.map((it, i) => (
           <li key={i} className="flex gap-2"><span className="text-fg-2">·</span>{it}</li>
         ))}

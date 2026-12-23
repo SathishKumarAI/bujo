@@ -99,7 +99,7 @@ export function WeeklyReview({ onClose }: { onClose?: () => void } = {}) {
         <>
           <h2 ref={heading} tabIndex={-1} className={h2}>Pick one thing for next week</h2>
           {picks.length ? (
-            <div role="group" aria-label="One thing for next week" className="mb-6 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            <div role="group" aria-label="One thing for next week" className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
               {picks.map((name) => {
                 const on = focus === name
                 return (

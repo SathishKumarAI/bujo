@@ -46,7 +46,7 @@ export function PageHeader({ view, gates, onNavigate }: {
     // `shell-fluid`, the cap most pages use (`styles/layout.css`), so the
     // header's edges line up with the cards under it.
     <div className="hidden px-6 pt-6 md:block">
-      <div className="page-banner shell-fluid mx-auto flex w-full flex-wrap items-center gap-x-6 gap-y-3 rounded-[1.25rem] px-6 py-3.5">
+      <div className="page-banner shell-fluid mx-auto flex w-full flex-wrap items-center gap-x-6 gap-y-3 rounded-[1.25rem] px-6 py-4">
         <div className="min-w-0 flex-[1_1_16rem]">
           <h1 className="text-[1.5rem] leading-tight font-bold tracking-tight">{title}</h1>
           {/* No static subtitle: "where things stand" is the page's own

@@ -268,7 +268,7 @@ export function HabitsSurface({ slot }: { slot: 'capture' | 'review' }) {
               </Cells>
               <Sheet open={adding} onOpenChange={setAdding} title="Add a habit">
                 <div>
-            <div className="mb-2 flex flex-wrap items-center gap-1.5">
+            <div className="mb-2 flex flex-wrap items-center gap-2">
               <span className="text-body text-fg-2">Quick add:</span>
               {HABIT_PRESETS.map((p) => (
                 <button
@@ -322,7 +322,7 @@ export function HabitsSurface({ slot }: { slot: 'capture' | 'review' }) {
                 <option value="cut">cut down on</option>
               </select>
               {/* Second style: the header holds the page's one primary. */}
-              <Button size="lg" onClick={add} className="press-3d inline-flex items-center gap-1.5"><Icon as={Plus} size="sm" /> Add habit</Button>
+              <Button size="lg" onClick={add} className="press-3d inline-flex items-center gap-2"><Icon as={Plus} size="sm" /> Add habit</Button>
             </div>
 </div>
               </Sheet>
@@ -339,7 +339,7 @@ export function HabitsSurface({ slot }: { slot: 'capture' | 'review' }) {
             Add a habit
           </button>
           {adding && <div className="collapse-in space-y-3 pt-2">
-            <div className="mb-2 flex flex-wrap items-center gap-1.5">
+            <div className="mb-2 flex flex-wrap items-center gap-2">
               <span className="text-body text-fg-2">Quick add:</span>
               {HABIT_PRESETS.map((p) => (
                 <button
@@ -393,7 +393,7 @@ export function HabitsSurface({ slot }: { slot: 'capture' | 'review' }) {
                 <option value="cut">cut down on</option>
               </select>
               {/* Second style: the header holds the page's one primary. */}
-              <Button size="lg" onClick={add} className="press-3d inline-flex items-center gap-1.5"><Icon as={Plus} size="sm" /> Add habit</Button>
+              <Button size="lg" onClick={add} className="press-3d inline-flex items-center gap-2"><Icon as={Plus} size="sm" /> Add habit</Button>
             </div>
           </div>}
           </>)}
@@ -460,7 +460,7 @@ export function HabitsSurface({ slot }: { slot: 'capture' | 'review' }) {
              overflows, not whether it did — with `justify-end` it moved from
              off the right edge to off the left one. Seven controls do not fit
              on a 390px row and the row has to say so itself. */
-          <div className="flex flex-wrap items-center justify-end gap-1.5">
+          <div className="flex flex-wrap items-center justify-end gap-2">
             {!radial && layout === 'classic' && (
               <select
                 aria-label="Open a day to mark it"
@@ -487,7 +487,7 @@ export function HabitsSurface({ slot }: { slot: 'capture' | 'review' }) {
                     aria-label={`${o.title} layout`}
                     aria-pressed={layout === o.id}
                     title={o.title}
-                    className="min-h-11 min-w-11 px-2 py-1.5"
+                    className="min-h-11 min-w-11 px-2 py-2"
                     /* Neutral fill, not mauve. The page is allowed one
                        accent-filled control and it belongs to "Add habit"; a
                        layout switcher that also fills with accent makes two,
@@ -555,7 +555,7 @@ export function HabitsSurface({ slot }: { slot: 'capture' | 'review' }) {
                 <tr>
                   <th className="sticky left-0 z-10 bg-ink-1 p-1 text-left font-normal text-fg-2">Habit</th>
                   {days.map((d) => (
-                    <th key={d} className={`p-0.5 text-center font-normal ${d === today ? 'text-sec-text' : 'text-fg-2'}`}>{Number(d.slice(8))}</th>
+                    <th key={d} className={`p-1 text-center font-normal ${d === today ? 'text-sec-text' : 'text-fg-2'}`}>{Number(d.slice(8))}</th>
                   ))}
                   <th className="p-1 pr-2 text-fg-2">%</th>
                 </tr>
@@ -613,7 +613,7 @@ function ArchivedHabits() {
     <Card band title="Archived habits" subtitle="Out of the grid, restore any time" collapsible>
       <ul className="flex flex-wrap gap-2">
         {archived.map((h) => (
-          <li key={h.id} className="inline-flex items-center gap-2 rounded-pill bg-ink-2 px-2.5 py-1 text-body">
+          <li key={h.id} className="inline-flex items-center gap-2 rounded-pill bg-ink-2 px-2 py-1 text-body">
             <span style={{ color: onRaised(h.color) }}>●</span>
             <span className="text-fg-1">{h.emoji ? `${h.emoji} ` : ''}{h.name}</span>
             <Button variant="ghost" onClick={() => updateHabit(h.id, { archived: false })} className="min-h-11 px-2 text-label text-green">restore</Button>

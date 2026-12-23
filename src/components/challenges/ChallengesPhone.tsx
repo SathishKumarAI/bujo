@@ -112,7 +112,7 @@ export function ChallengesPhone({ active, focused, onFocus, today, note, calenda
         <div className="mt-2 h-2 overflow-hidden rounded-pill bg-ink-2" role="progressbar" aria-label="Days complete" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percentComplete(data, c, today)}>
           <div className="h-full rounded-pill bg-green transition-[width]" style={{ width: `${percentComplete(data, c, today)}%` }} />
         </div>
-        <p className="mt-1.5 text-label text-fg-2">{nextStep(data, c, today).text}</p>
+        <p className="mt-2 text-label text-fg-2">{nextStep(data, c, today).text}</p>
         <div className="mt-3 grid grid-cols-3 gap-3 border-t border-line pt-3">
           {([['Done', completedDays(data, c, today)], ['Missed', missedDays(data, c, today)], ['Streak', streak]] as const).map(([label, v]) => (
             <div key={label}>
@@ -141,7 +141,7 @@ export function ChallengesPhone({ active, focused, onFocus, today, note, calenda
                     aria-label={`${rule}: ${on ? 'done, tap to untick' : 'tap when done'}`} onClick={() => toggleChallengeRule(c.id, d, i)}>
                     <span aria-hidden><Icon as={Check} size="md" /></span>
                   </button>
-                  <button type="button" className="min-w-0 flex-1 py-2.5 text-left" aria-haspopup={on ? 'dialog' : undefined} disabled={!on}
+                  <button type="button" className="min-w-0 flex-1 py-3 text-left" aria-haspopup={on ? 'dialog' : undefined} disabled={!on}
                     onClick={() => setOpen(i)}>
                     <span className={`block text-body font-medium ${on ? 'text-fg-2' : 'text-fg-1'}`}>{rule}</span>
                     {r && <span className="block text-label text-fg-2">{r.done} of {r.of} days{on && ', tap to say what it was'}</span>}

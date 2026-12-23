@@ -53,7 +53,7 @@ export function YouCells() {
       ) : (
       <div className="cell cell-stack gap-2">
         <span className="text-label text-fg-2">Face</span>
-        <div role="group" aria-label="Face" className="flex flex-wrap gap-1.5">
+        <div role="group" aria-label="Face" className="flex flex-wrap gap-2">
           {EMOJI.map((e) => (
             <button key={e} type="button" aria-pressed={emoji === e} aria-label={`Avatar ${e}`} onClick={() => setEmoji(e)}
               className={`grid size-11 place-items-center rounded-control text-xl ${emoji === e ? 'bg-brand-wash ring-2 ring-brand' : 'bg-ink-2'}`}>

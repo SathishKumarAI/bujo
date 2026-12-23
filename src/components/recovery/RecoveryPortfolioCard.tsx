@@ -10,7 +10,7 @@ type Portfolio = ReturnType<typeof addictionPortfolio>
 export function RecoveryPortfolioCard({ portfolio }: { portfolio: Portfolio }) {
   return (
     <Card band hideInfo title={<span className="inline-flex items-center gap-2"><Icon as={ListNumbers} size="sm" className="text-sec-text" /> Recovery portfolio</span>} subtitle="Every streak you’re holding, ranked by current run">
-      <ul className="space-y-1.5">
+      <ul className="space-y-2">
         {portfolio.map((p, i) => (
           <li key={p.id} className="flex items-center gap-3 rounded-card bg-ink-2 px-3 py-2 text-body">
             <span className="grid h-6 w-6 shrink-0 place-items-center rounded-control text-caption font-medium" style={i === 0 ? washStyle('sec') : { background: cat('surface0'), color: onRaised('subtext0') }}>{i + 1}</span>

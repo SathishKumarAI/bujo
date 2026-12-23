@@ -37,13 +37,13 @@ export function TriggerPlansCard() {
       {plans.length > 0 && (
         <ul className="mt-3 space-y-2">
           {plans.map((pl) => (
-            <li key={pl.id} className="group rounded-card bg-ink-2 p-2.5 text-body">
+            <li key={pl.id} className="group rounded-card bg-ink-2 p-3 text-body">
               <div className="flex items-center gap-2">
                 <Pill color="sec" size="caption">{pl.addiction}</Pill>
                 <span className="text-fg-1"><span className="text-fg-2">when</span> {pl.trigger}</span>
                 <Button variant="ghost" size="icon-sm" onClick={() => removeTriggerPlan(pl.id)} aria-label="Remove plan" className="ml-auto text-fg-2 reveal hover:text-red">{flat ? <Icon as={Trash} size="sm" /> : '×'}</Button>
               </div>
-              {pl.coping && <p className="mt-0.5 text-label text-fg-2"><span className="text-teal">{flat ? 'then' : '→ then'}</span> {pl.coping}</p>}
+              {pl.coping && <p className="mt-1 text-label text-fg-2"><span className="text-teal">{flat ? 'then' : '→ then'}</span> {pl.coping}</p>}
             </li>
           ))}
         </ul>

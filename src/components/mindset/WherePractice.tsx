@@ -46,7 +46,7 @@ export function WherePractice({
                 <span className="min-w-0 text-fg-1">{c.name}</span>
                 <span className="num shrink-0 text-fg-2">{c.count} {c.count === 1 ? 'day' : 'days'}</span>
               </div>
-              <span className="mt-1.5 block h-2.5 rounded-pill bg-ink-2" aria-hidden>
+              <span className="mt-2 block h-2.5 rounded-pill bg-ink-2" aria-hidden>
                 <span className="block h-full rounded-pill bg-sec-fill" style={{ width: `${Math.round(c.share * 100)}%` }} />
               </span>
             </li>

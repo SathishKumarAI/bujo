@@ -80,7 +80,7 @@ export function MuscleVolumeBalance({ load, sets, unroled, setFocusEx }: {
         <Empty>Log some working sets this week to see your per-muscle volume.</Empty>
       ) : (
         <div className="@container">
-          <div className="grid gap-x-6 gap-y-1.5 @lg:grid-cols-2">
+          <div className="grid gap-x-6 gap-y-2 @lg:grid-cols-2">
             {[named.slice(0, Math.ceil(named.length / 2)), named.slice(Math.ceil(named.length / 2))]
               .filter((half) => half.length > 0)
               .map((half, i) => (

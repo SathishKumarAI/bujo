@@ -42,7 +42,7 @@ import { HABIT_KEY } from '../../lib/recordKeys'
  * target the user set, and that is the whole vocabulary.
  */
 function RowChip({ chip: c }: { chip: HabitChip }) {
-  const box = 'inline-flex shrink-0 items-center gap-0.5 text-micro'
+  const box = 'inline-flex shrink-0 items-center gap-1 text-micro'
   switch (c.kind) {
     case 'streak':
       return <span title={`${c.days}-day streak`} className={box} style={{ color: onRaised('peach') }}><Icon as={Flame} size="sm" />{c.days}</span>
@@ -109,7 +109,7 @@ export function CategoryRows({
             onDragOver={(e) => { if (dragId) { e.preventDefault(); setOverId(h.id) } }}
             onDrop={(e) => { e.preventDefault(); if (dragId) onReorder(category as HabitCategory, dragId, h.id); setDragId(null); setOverId(null) }}
           >
-            <td className="sticky left-0 z-10 bg-ink-1 py-0.5 pr-2 text-left text-fg-1">
+            <td className="sticky left-0 z-10 bg-ink-1 py-1 pr-2 text-left text-fg-1">
               {/* Cap the sticky name column so long habit names truncate instead
                   of widening the column and overlapping the day cells on mobile.
                   Every badge below is `shrink-0` and the name was the one
@@ -128,7 +128,7 @@ export function CategoryRows({
                   belonging to the *next* habit. Splitting the cell into two rows
                   would have fixed the alignment and made every row two lines
                   tall, which is a worse trade in a table this dense. */}
-              <div className="flex max-w-[44vw] flex-wrap items-center gap-0.5 pl-7 sm:max-w-[260px]">
+              <div className="flex max-w-[44vw] flex-wrap items-center gap-1 pl-7 sm:max-w-[260px]">
                 <span
                   draggable
                   onDragStart={() => setDragId(h.id)}
@@ -165,7 +165,7 @@ export function CategoryRows({
                   <td
                     key={d}
                     {...justCapturedProps(justCaptured.has(HABIT_KEY(d, h.id)))}
-                    className={`p-0.5 text-center ${justCaptured.has(HABIT_KEY(d, h.id)) ? 'just-captured' : ''}`}
+                    className={`p-1 text-center ${justCaptured.has(HABIT_KEY(d, h.id)) ? 'just-captured' : ''}`}
                   >
                     <span
                       role="img"
@@ -188,7 +188,7 @@ export function CategoryRows({
                 <td
                   key={d}
                   {...justCapturedProps(justCaptured.has(HABIT_KEY(d, h.id)))}
-                  className={`p-0.5 text-center ${justCaptured.has(HABIT_KEY(d, h.id)) ? 'just-captured' : ''}`}
+                  className={`p-1 text-center ${justCaptured.has(HABIT_KEY(d, h.id)) ? 'just-captured' : ''}`}
                 >
                   <span
                     role="img"

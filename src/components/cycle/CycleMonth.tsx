@@ -243,11 +243,11 @@ export function CycleMonth({ days, entries, selected, today, onSelect, estimates
           a mark tell them apart without the hue, and this key is what says
           which one is a record and which one is a guess. */}
       <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-label text-fg-2">
-        <li className="flex items-center gap-1.5"><span aria-hidden className="inline-block size-4 rounded-[4px]" style={{ background: periodFill }} />Period, logged</li>
-        <li className="flex items-center gap-1.5"><span aria-hidden className="num text-fg-1">{NONE_GLYPH}</span>No period, logged</li>
-        <li className="flex items-center gap-1.5"><span aria-hidden className="inline-block size-4 rounded-[4px] border-2 border-dashed border-red" />Period, estimate</li>
-        <li className="flex items-center gap-1.5"><span aria-hidden className="inline-block size-4 rounded-[4px] border-2 border-dotted border-green" />Fertile window, estimate</li>
-        <li className="flex items-center gap-1.5"><span aria-hidden className="inline-block size-4 rounded-[4px] border border-line" />Plain: bleeding not logged</li>
+        <li className="flex items-center gap-2"><span aria-hidden className="inline-block size-4 rounded-[4px]" style={{ background: periodFill }} />Period, logged</li>
+        <li className="flex items-center gap-2"><span aria-hidden className="num text-fg-1">{NONE_GLYPH}</span>No period, logged</li>
+        <li className="flex items-center gap-2"><span aria-hidden className="inline-block size-4 rounded-[4px] border-2 border-dashed border-red" />Period, estimate</li>
+        <li className="flex items-center gap-2"><span aria-hidden className="inline-block size-4 rounded-[4px] border-2 border-dotted border-green" />Fertile window, estimate</li>
+        <li className="flex items-center gap-2"><span aria-hidden className="inline-block size-4 rounded-[4px] border border-line" />Plain: bleeding not logged</li>
       </ul>
     </div>
   )

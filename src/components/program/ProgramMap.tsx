@@ -38,7 +38,7 @@ export function ProgramMap({ s }: { s: ProgramState }) {
         a progressbar role would make a screen reader read the number twice.
       */}
       <div aria-hidden className="rounded-pill mb-3 h-1.5 w-full overflow-hidden" style={{ background: cat('surface0') }}>
-        <div className="rounded-pill h-full transition-[width] duration-500" style={{ width: `${pct}%`, background: cat('green') }} />
+        <div className="rounded-pill h-full transition-[width] duration-(--dur-slow)" style={{ width: `${pct}%`, background: cat('green') }} />
       </div>
 
       {/*
@@ -74,7 +74,7 @@ export function ProgramMap({ s }: { s: ProgramState }) {
       >
         {s.p.weeks.map((w) => (
           <Fragment key={w.week}>
-            <div className="flex items-center gap-1.5 pr-2 text-label">
+            <div className="flex items-center gap-2 pr-2 text-label">
               <span className="whitespace-nowrap text-fg-1">{s.unit} {w.week}</span>
               {/* The week's own label, on a map wide enough to hold it. The
                   `auto` header track takes whatever this asks for, so on a
@@ -137,7 +137,7 @@ function DayCell({ s, week, day, focus }: { s: ProgramState; week: number; day: 
       // No width of its own any more: the grid track above sizes it, which is
       // what keeps the columns aligned across weeks. `min-w-0` so a long focus
       // name cannot push the track wider than its `6.5rem` cap.
-      className="min-h-11 min-w-0 rounded px-1.5 py-1 text-left transition-colors"
+      className="min-h-11 min-w-0 rounded px-1 py-1 text-left transition-colors"
       style={{
         background: fill,
         color: fg,
@@ -214,7 +214,7 @@ export function WeekTiles({ s }: { s: ProgramState }) {
               onClick={() => s.goTo(s.week, d.day)}
               aria-pressed={selected}
               aria-label={`Day ${d.day} ${d.focus}${state}`}
-              className={`flex min-h-11 w-full flex-col items-start justify-center gap-0.5 rounded-control px-3 py-2 text-left text-body transition-colors ${
+              className={`flex min-h-11 w-full flex-col items-start justify-center gap-1 rounded-control px-3 py-2 text-left text-body transition-colors ${
                 selected ? 'bg-sec-fill text-sec-on-fill' : complete ? 'bg-sec-soft text-sec-text' : 'bg-ink-2 text-fg-1 hover:bg-sec-soft hover:text-sec-text'
               } ${next && !selected ? 'shadow-[inset_0_0_0_2px_var(--sec-fill)]' : ''}`}
             >

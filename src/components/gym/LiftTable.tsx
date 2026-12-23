@@ -64,7 +64,7 @@ export function LiftTable({
   return (
     <Card band className={className} title="Lifts" subtitle="Best set, estimated 1RM, and what it is worth against your bodyweight" defer>
       <div className="mb-3 flex items-baseline justify-between border-b border-line pb-3">
-        <span className="inline-flex items-center gap-1.5 text-body text-fg-1">
+        <span className="inline-flex items-center gap-2 text-body text-fg-1">
           <Icon as={Trophy} size="sm" style={{ color: onRaised('yellow') }} /> Big three
         </span>
         {/* "—", not "0". Nobody has logged a squat is not the same as a squat

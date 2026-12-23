@@ -111,7 +111,7 @@ export function ExercisePicker({
         aria-expanded={open}
         aria-label={value ? `Exercise: ${value}` : 'Pick exercise'}
         onClick={() => { setOpen((o) => !o); setTimeout(() => inputRef.current?.focus(), 0) }}
-        className="flex w-full items-center justify-between gap-1 rounded-card border border-line-strong bg-ink-0 px-2 py-1.5 text-left text-body text-fg-1"
+        className="flex w-full items-center justify-between gap-1 rounded-card border border-line-strong bg-ink-0 px-2 py-2 text-left text-body text-fg-1"
       >
         <span className={value ? 'truncate' : 'text-fg-2'}>{value || 'Pick exercise…'}</span>
         <Icon as={CaretDown} size="sm" className="shrink-0 text-fg-2" />
@@ -121,7 +121,7 @@ export function ExercisePicker({
         <>
           <div className="fixed inset-0 z-40" onClick={close} aria-hidden />
           <div className="absolute top-full left-0 z-50 mt-1 w-72 overflow-hidden rounded-card border border-line-strong bg-ink-1 shadow-xl">
-            <div className="flex items-center gap-2 border-b border-line px-2.5 py-2">
+            <div className="flex items-center gap-2 border-b border-line px-2 py-2">
               <Icon as={MagnifyingGlass} size="sm" className="text-fg-2" />
               <input
                 ref={inputRef}
@@ -147,12 +147,12 @@ export function ExercisePicker({
               {showCustom && (
                 <Option id={optionId(0)} name={`+ Add “${q.trim()}”`} active={active === 0} selected={false} onPick={() => pick(q.trim())} accent />
               )}
-              {recent.length > 0 && <li role="presentation" className="px-3 pt-1.5 pb-0.5 text-micro tracking-wide text-fg-2 uppercase">Recent</li>}
+              {recent.length > 0 && <li role="presentation" className="px-3 pt-2 pb-1 text-micro tracking-wide text-fg-2 uppercase">Recent</li>}
               {recent.map((r, i) => {
                 const idx = (showCustom ? 1 : 0) + i
                 return <Option key={`r-${r}`} id={optionId(idx)} name={r} active={active === idx} selected={r === value} onPick={() => pick(r)} />
               })}
-              {lib.length > 0 && <li role="presentation" className="px-3 pt-1.5 pb-0.5 text-micro tracking-wide text-fg-2 uppercase">Library</li>}
+              {lib.length > 0 && <li role="presentation" className="px-3 pt-2 pb-1 text-micro tracking-wide text-fg-2 uppercase">Library</li>}
               {lib.map((e, i) => {
                 const idx = (showCustom ? 1 : 0) + recent.length + i
                 return <Option key={`l-${e}`} id={optionId(idx)} name={e} active={active === idx} selected={e === value} onPick={() => pick(e)} />
@@ -184,7 +184,7 @@ function Option({
       aria-selected={selected}
       onClick={onPick}
       onMouseDown={(e) => e.preventDefault()} // keep focus in the input
-      className={`flex cursor-pointer items-center justify-between px-3 py-1.5 text-left text-body ${active ? 'bg-ink-2' : ''}`}
+      className={`flex cursor-pointer items-center justify-between px-3 py-2 text-left text-body ${active ? 'bg-ink-2' : ''}`}
       style={{ color: accent ? cat('sec') : selected ? cat('sec') : cat('subtext1') }}
     >
       {name}

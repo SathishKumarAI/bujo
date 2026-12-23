@@ -65,7 +65,7 @@ export function EntryRow({ entry, open: openProp, onOpenChange }: {
   )
 
   return (
-    <li {...justCapturedProps(justNew)} className={`flex flex-col py-0.5 ${justNew ? 'just-captured' : ''}`}>
+    <li {...justCapturedProps(justNew)} className={`flex flex-col py-1 ${justNew ? 'just-captured' : ''}`}>
       <div className="flex items-start gap-1">
         {task ? (
           <button

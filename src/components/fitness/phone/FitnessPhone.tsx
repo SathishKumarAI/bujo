@@ -78,7 +78,7 @@ export function FitnessPhone({ mode, onMode, sessions, unit, day, onDay, mark }:
           picker). The day is the view's, so it outlives a mode switch. */}
       <DayStrip value={day} onChange={onDay} today={today} label="Day to log" mark={mark} />
 
-      <section aria-label={MODE_COPY[mode].formHeading} className="ios-form flex flex-col gap-3.5">
+      <section aria-label={MODE_COPY[mode].formHeading} className="ios-form flex flex-col gap-4">
         <Seg label="Mode" value={mode} onChange={switchMode} options={modeSegments()} />
 
         <ActivityFieldsPhone part="main" mode={mode} draft={draft} onChange={patch} unit={unit} />

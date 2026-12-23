@@ -241,7 +241,7 @@ export function ChipPick<T extends string | number>({
             fifteen years ago. `text-label font-medium` keeps it unmistakably a
             label and stops it being the loudest thing in its own group: in a
             form the CONTROL is the content. */}
-        <legend className="mb-1.5 flex w-full items-baseline gap-2 text-label font-medium text-fg-1">
+        <legend className="mb-2 flex w-full items-baseline gap-2 text-label font-medium text-fg-1">
           <span>{label}</span>
           {/* THE WORD FOR THE VALUE YOU PICKED. A rank means nothing on its
               own, and the endpoints define only the ends — "3" on a 1–5 is
@@ -310,7 +310,7 @@ export function ChipPick<T extends string | number>({
           <span>{scale.low}</span>
           <span>{scale.high}</span>
         </div>
-        {hint && <p className="mt-1.5 text-label text-fg-2">{hint}</p>}
+        {hint && <p className="mt-2 text-label text-fg-2">{hint}</p>}
         {after}
       </fieldset>
     )
@@ -319,10 +319,10 @@ export function ChipPick<T extends string | number>({
   return (
     <fieldset className={cn('min-w-0', className)}>
       {/* A caption, not a heading — see the scale variant's legend above. */}
-      <legend className="mb-1.5 text-label font-medium text-fg-1">{label}</legend>
+      <legend className="mb-2 text-label font-medium text-fg-1">{label}</legend>
       {/* `data-chip-row` is the hook `styles/phone.css` turns into one
           segmented row on a phone. It draws nothing on its own. */}
-      <div data-chip-row={multi ? 'multi' : ''} className={cn('flex flex-wrap items-center', dense ? 'gap-1' : 'gap-1.5')}>
+      <div data-chip-row={multi ? 'multi' : ''} className={cn('flex flex-wrap items-center', dense ? 'gap-1' : 'gap-2')}>
         {options.map((o) => {
           const on = multi ? (Array.isArray(value) && (value as readonly T[]).includes(o.value)) : value === o.value
           const t = o.tone ?? tone
@@ -386,7 +386,7 @@ export function ChipPick<T extends string | number>({
                 // only, so a chip row never gets wider.
                 'min-h-11 rounded-pill border text-label duration-(--dur-quick)',
                 'transition-[color,background-color,border-color,box-shadow,transform]',
-                dense ? 'px-2 py-1' : 'px-3 py-1.5',
+                dense ? 'px-2 py-1' : 'px-3 py-2',
                 // The press is the feedback. `active:scale-95` reads as the
                 // control accepting the tap on a touch screen, where there is
                 // no hover to tell you anything.
@@ -413,7 +413,7 @@ export function ChipPick<T extends string | number>({
         })}
         {after}
       </div>
-      {hint && <p className="mt-1.5 text-label text-fg-2">{hint}</p>}
+      {hint && <p className="mt-2 text-label text-fg-2">{hint}</p>}
     </fieldset>
   )
 }
@@ -469,7 +469,7 @@ export function Stepper({
 
   return (
     <div className={cn('min-w-0', className)}>
-      <label htmlFor={id} className="mb-1.5 block text-body text-fg-1">{label}</label>
+      <label htmlFor={id} className="mb-2 block text-body text-fg-1">{label}</label>
       <div className="flex items-stretch gap-1">
         <button
           type="button"
@@ -519,7 +519,7 @@ export function Stepper({
           <Icon as={Plus} size="sm" />
         </button>
       </div>
-      {hint && <p className="mt-1.5 text-label text-fg-2">{hint}</p>}
+      {hint && <p className="mt-2 text-label text-fg-2">{hint}</p>}
     </div>
   )
 }
@@ -559,7 +559,7 @@ export function DayPick({
           aria-label="Another date"
           onChange={(e) => e.target.value && onChange(e.target.value)}
           className={cn(
-            'min-h-11 rounded-pill border px-3 py-1.5 text-label transition-colors',
+            'min-h-11 rounded-pill border px-3 py-2 text-label transition-colors',
             known
               ? 'border-line-strong bg-ink-2 text-fg-2 hover:border-brand/60 hover:text-fg-1'
               : 'border-brand bg-brand-wash text-brand-text',

@@ -69,7 +69,7 @@ export function RecipeForm({ mine, onAdd }: { mine: Food[]; onAdd: (food: Custom
             onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addIngredient() } }}
             placeholder="Start typing a food"
             aria-label="Ingredient"
-            className="mt-0.5 py-1"
+            className="mt-1 py-1"
           />
           <datalist id={listId}>
             {library.map((f) => <option key={f.name} value={f.name}>{f.serving}</option>)}
@@ -77,9 +77,9 @@ export function RecipeForm({ mine, onAdd }: { mine: Food[]; onAdd: (food: Custom
         </label>
         <label className="block w-20 text-micro text-fg-2">
           Servings
-          <Input type="number" min="0" step="0.5" value={amount} onChange={(e) => setAmount(e.target.value)} aria-label="Servings of this ingredient" className="num mt-0.5 py-1 text-right" />
+          <Input type="number" min="0" step="0.5" value={amount} onChange={(e) => setAmount(e.target.value)} aria-label="Servings of this ingredient" className="num mt-1 py-1 text-right" />
         </label>
-        <Button variant="secondary" onClick={addIngredient} disabled={!found || !(Number(amount) > 0)} className="press-3d inline-flex items-center gap-1.5">
+        <Button variant="secondary" onClick={addIngredient} disabled={!found || !(Number(amount) > 0)} className="press-3d inline-flex items-center gap-2">
           <Icon as={Plus} size="sm" /> Add
         </Button>
       </div>
@@ -88,7 +88,7 @@ export function RecipeForm({ mine, onAdd }: { mine: Food[]; onAdd: (food: Custom
       {items.length > 0 && (
         <ul className="divide-y divide-line rounded-control border border-line">
           {items.map((it, i) => (
-            <li key={`${it.food.name}-${i}`} className="flex items-center gap-2 px-2.5 py-1.5 text-body">
+            <li key={`${it.food.name}-${i}`} className="flex items-center gap-2 px-2 py-2 text-body">
               <span className="min-w-0 flex-1 truncate text-fg-1">{it.food.name}</span>
               <span className="num text-label text-fg-2">{it.servings} × {it.food.serving}</span>
               <span className="num w-16 text-right text-label text-fg-1">{Math.round(it.food.kcal * it.servings)} kcal</span>
@@ -106,7 +106,7 @@ export function RecipeForm({ mine, onAdd }: { mine: Food[]; onAdd: (food: Custom
       <div className="flex flex-wrap items-end gap-3">
         <label className="block w-24 text-micro text-fg-2">
           Makes portions
-          <Input type="number" min="1" step="1" value={portions} onChange={(e) => setPortions(e.target.value)} aria-label="How many portions the recipe makes" className="num mt-0.5 py-1 text-right" />
+          <Input type="number" min="1" step="1" value={portions} onChange={(e) => setPortions(e.target.value)} aria-label="How many portions the recipe makes" className="num mt-1 py-1 text-right" />
         </label>
         {/* The preview says what one portion will log, before it is logged. */}
         {per && (
@@ -117,13 +117,13 @@ export function RecipeForm({ mine, onAdd }: { mine: Food[]; onAdd: (food: Custom
       </div>
 
       {tried && issues.length > 0 && (
-        <ul className="space-y-0.5 text-label text-yellow">
+        <ul className="space-y-1 text-label text-yellow">
           {issues.map((i) => <li key={i}>{i}</li>)}
         </ul>
       )}
 
       <div className="flex flex-wrap items-center gap-3">
-        <Button variant="secondary" onClick={save} className="press-3d inline-flex items-center gap-1.5">
+        <Button variant="secondary" onClick={save} className="press-3d inline-flex items-center gap-2">
           <Icon as={Plus} size="sm" /> Log a portion and keep it
         </Button>
         <ResetField

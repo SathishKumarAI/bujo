@@ -54,7 +54,7 @@ export function CoachSessions({ onLoad }: { onLoad: (exercises: string[], split:
       {/* The filter is a filter: it changes which sessions render, not which
           one is highlighted. A mode switch that only moves a highlight is the
           defect the page contract names outright. */}
-      <div className="mb-3 flex flex-wrap gap-1.5">
+      <div className="mb-3 flex flex-wrap gap-2">
         <FilterChip label="All" active={tag === null} onClick={() => setTag(null)} />
         {COACH_TAGS.map((t) => (
           <FilterChip key={t} label={t} active={tag === t} onClick={() => setTag(tag === t ? null : t)} />
@@ -82,7 +82,7 @@ function FilterChip({ label, active, onClick }: { label: string; active: boolean
     <button
       onClick={onClick}
       aria-pressed={active}
-      className={`rounded-pill px-2.5 py-1 text-label transition-colors ${
+      className={`rounded-pill px-2 py-1 text-label transition-colors ${
         active ? 'bg-ink-2 font-medium text-fg-1' : 'text-fg-2 hover:bg-ink-2 hover:text-fg-1'
       }`}
     >
@@ -119,7 +119,7 @@ function SessionRow({ session, open, onToggle, onLoad }: {
           {session.warmup.length > 0 && (
             <Prescription label="Warm-up" moves={session.warmup} note="not loaded" />
           )}
-          <ul className="space-y-0.5">
+          <ul className="space-y-1">
             {session.main.map((b, i) => (
               isSuperset(b) ? (
                 <li key={i} className="text-fg-2">

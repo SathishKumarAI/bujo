@@ -133,14 +133,14 @@ export function BarList({ rows, labelWidth = 'w-10' }: {
               <button
                 type="button"
                 onClick={r.onPick}
-                className="flex w-full items-center gap-2 rounded-control px-1 py-0.5 text-left transition-colors hover:bg-ink-2"
+                className="flex w-full items-center gap-2 rounded-control px-1 py-1 text-left transition-colors hover:bg-ink-2"
                 aria-label={spoken}
                 title={r.announce}
               >
                 {body}
               </button>
             ) : (
-              <span className="flex w-full items-center gap-2 px-1 py-0.5" title={r.announce}>
+              <span className="flex w-full items-center gap-2 px-1 py-1" title={r.announce}>
                 {body}
               </span>
             )}

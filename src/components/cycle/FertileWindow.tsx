@@ -130,7 +130,7 @@ export function FertileWindow({ bands, length }: {
         </g>
       </svg>
 
-      <dl className="mt-3 space-y-1.5 text-label text-fg-2">
+      <dl className="mt-3 space-y-2 text-label text-fg-2">
         <div>
           <dt className="inline font-medium text-fg-1">Ovulation is one day, not a phase. </dt>
           <dd className="inline">

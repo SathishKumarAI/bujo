@@ -97,7 +97,7 @@ export function NutritionPhone({
         <div className="mt-2 h-2 overflow-hidden rounded-pill bg-ink-2" role="progressbar" aria-label="Calories against target" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct(kcal, targets.calories))}>
           <div className="h-full rounded-pill transition-[width]" style={{ width: `${pct(kcal, targets.calories)}%`, background: cat(calorie.color) }} />
         </div>
-        <p className="mt-1.5 text-label text-fg-2">
+        <p className="mt-2 text-label text-fg-2">
           {plain(calorie.line)}
           {streak > 1 && <span style={{ color: onRaised('green') }}> {streak} days in target</span>}
         </p>

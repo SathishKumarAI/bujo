@@ -49,7 +49,7 @@ export function ResetCostCard({ current, best, totalClean }: {
         {/* GIVEN UP */}
         <div className="rounded-card p-3" style={{ background: `${cat('peach')}12`, border: `1px solid ${cat('peach')}44` }}>
           <p className="text-label text-fg-2">You would give up</p>
-          <p className="num mt-0.5 text-display leading-none" style={{ color: onRaised('peach') }}>{c.days}</p>
+          <p className="num mt-1 text-display leading-none" style={{ color: onRaised('peach') }}>{c.days}</p>
           <p className="mt-1 text-label text-fg-2">day{c.days === 1 ? '' : 's'} of the current run</p>
           <ul className="mt-2 space-y-1 text-label text-fg-1">
             {c.milestone && (
@@ -66,7 +66,7 @@ export function ResetCostCard({ current, best, totalClean }: {
         {/* KEPT · the same size, deliberately. */}
         <div className="rounded-card p-3" style={{ background: `${cat('green')}12`, border: `1px solid ${cat('green')}44` }}>
           <p className="text-label text-fg-2">You would keep</p>
-          <p className="num mt-0.5 text-display leading-none" style={{ color: onRaised('green') }}>{c.kept}</p>
+          <p className="num mt-1 text-display leading-none" style={{ color: onRaised('green') }}>{c.kept}</p>
           <p className="mt-1 text-label text-fg-2">clean days already banked</p>
           <ul className="mt-2 space-y-1 text-label text-fg-1">
             <li>Your personal best stays where it is.</li>

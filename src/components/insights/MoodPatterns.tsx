@@ -323,7 +323,7 @@ export function LapseLagCard() {
         not direction.
         {lag.windowsOverlap && ' Lapses this close together share days, so one low day can sit in more than one window.'}
       </p>
-      <p className="mt-1.5 text-label text-fg-2">
+      <p className="mt-2 text-label text-fg-2">
         Why this chart exists: <a href="https://nida.nih.gov/publications/drugs-brains-behavior-science-addiction/treatment-recovery" target="_blank" rel="noreferrer">NIDA · Treatment and Recovery</a>{' '}
         names &ldquo;stress, cues linked to the drug use (such as people, places, things, and moods),
         and contact with drugs&rdquo; among the most common triggers for relapse. That is a reason to
@@ -380,25 +380,25 @@ export function MoodBandRiskCard() {
       title="Urges by mood band"
       subtitle={`Lapse share and urge intensity, split by how the day was rated · ${rows.reduce((a, r) => a + r.days, 0)} rated days`}
     >
-      <ul className="space-y-2.5" aria-label="Share of days that were lapse days, and average urge intensity, by mood band">
+      <ul className="space-y-3" aria-label="Share of days that were lapse days, and average urge intensity, by mood band">
         {rows.map((r) => {
           const thin = r.days < BAND_MIN_DAYS
           return (
-            <li key={r.band} className="rounded-card bg-ink-2 p-2.5">
-              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+            <li key={r.band} className="rounded-card bg-ink-2 p-3">
+              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                 <span className="text-label font-medium text-fg-1">{r.label}</span>
                 <span className="text-micro tabular-nums text-fg-2">mood {r.range[0]}–{r.range[1]}</span>
                 <span className="ml-auto text-micro tabular-nums text-fg-2">{r.days} day{r.days === 1 ? '' : 's'}</span>
               </div>
               {r.days === 0 ? (
-                <p className="mt-1.5 text-label text-fg-2">No day rated in this band yet.</p>
+                <p className="mt-2 text-label text-fg-2">No day rated in this band yet.</p>
               ) : thin ? (
-                <p className="mt-1.5 text-label text-fg-2">
+                <p className="mt-2 text-label text-fg-2">
                   Only {r.days} day{r.days === 1 ? '' : 's'} rated here — not enough to put a share on.
                 </p>
               ) : (
                 <>
-                  <div className="mt-1.5 flex items-center gap-2">
+                  <div className="mt-2 flex items-center gap-2">
                     <span className="h-2.5 min-w-0 flex-1 overflow-hidden rounded-pill" style={{ background: cat('surface1') }}>
                       <span className="block h-full rounded-pill" style={{ width: `${((r.lapseRate ?? 0) / widest) * 100}%`, background: cat('red') }} />
                     </span>

@@ -11,7 +11,7 @@ export function PageHint({ id, points }: { id: string; points: readonly string[]
   if (hint === 'hidden') return null
   return (
     <aside aria-label="How this page works" className="ex-hint">
-      <ul className="min-w-0 flex-1 list-disc space-y-0.5 pl-4">
+      <ul className="min-w-0 flex-1 list-disc space-y-1 pl-4">
         {points.map((t) => <li key={t}>{t}</li>)}
       </ul>
       <button type="button" className="min-h-11 shrink-0 self-start font-semibold text-brand-text" onClick={() => setHint('hidden')}>Got it</button>

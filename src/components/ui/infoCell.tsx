@@ -27,7 +27,7 @@ export function InfoCell({ title, subtitle, icon = Info, tone = 'overlay1', poin
       <Sheet open={open} onOpenChange={setOpen} title={title} description={subtitle}>
         <div className="flex flex-col gap-4">
           {points && (
-            <ul className="flex list-disc flex-col gap-1.5 pl-5 text-body text-fg-1">
+            <ul className="flex list-disc flex-col gap-2 pl-5 text-body text-fg-1">
               {points.map((p) => <li key={p}>{p}</li>)}
             </ul>
           )}

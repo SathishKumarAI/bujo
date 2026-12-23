@@ -118,7 +118,7 @@ export function ColumnChart({
   return (
     <div>
       <div
-        className="flex items-end gap-1.5"
+        className="flex items-end gap-2"
         style={{ height }}
         role="img"
         aria-label={`${ariaLabel}: ${bars.map((b) => b.text).join(', ')}`}
@@ -133,7 +133,7 @@ export function ColumnChart({
         ))}
       </div>
       {ticks && (
-        <div className="mt-1.5 flex gap-1.5 text-micro text-fg-2" aria-hidden>
+        <div className="mt-2 flex gap-2 text-micro text-fg-2" aria-hidden>
           {bars.map((b, i) => (
             <span key={b.key} className="num flex-1 text-center">
               {i % tickEvery === 0 ? b.label : ''}

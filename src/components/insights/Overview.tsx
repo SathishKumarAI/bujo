@@ -41,7 +41,7 @@ export function FindingsRow() {
       {found.map((f) => (
         <Card key={f.id} band hideInfo>
           {/* The strength in words, so colour is never the only sign. */}
-          <p className="mb-2 inline-flex rounded-pill bg-sec-soft px-2.5 py-0.5 text-label font-medium text-sec-text">
+          <p className="mb-2 inline-flex rounded-pill bg-sec-soft px-2 py-1 text-label font-medium text-sec-text">
             {f.strength === 'strong' ? 'Strong link' : 'Moderate link'}
           </p>
           <h2 className="text-title leading-snug font-semibold text-fg-1">{f.text}</h2>
@@ -95,7 +95,7 @@ export function ThisWeekCard() {
       </table>
       <dl className="mt-3 divide-y divide-line text-body">
         {rows.map(([k, v]) => (
-          <div key={k} className="flex items-center justify-between gap-3 py-2.5">
+          <div key={k} className="flex items-center justify-between gap-3 py-3">
             <dt className="min-w-0 truncate text-fg-1">{k}</dt>
             <dd className="num shrink-0 text-fg-2">{v}</dd>
           </div>

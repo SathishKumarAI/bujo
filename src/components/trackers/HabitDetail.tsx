@@ -125,7 +125,7 @@ export function HabitDetail({
         <div className="space-y-4 p-5">
           {/* Stat tiles */}
           <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
-            <StatTile compact label={avoid ? 'clean' : 'streak'} value={<span className="inline-flex items-center gap-0.5">{avoid ? <Icon as={ShieldCheck} size="sm" /> : <Icon as={Flame} size="sm" />}{streak}</span>} />
+            <StatTile compact label={avoid ? 'clean' : 'streak'} value={<span className="inline-flex items-center gap-1">{avoid ? <Icon as={ShieldCheck} size="sm" /> : <Icon as={Flame} size="sm" />}{streak}</span>} />
             <StatTile compact label="best ever" value={best} />
             <StatTile compact label="30-day" value={`${r30.pct}%`} />
             <StatTile compact label="90-day" value={`${r90.pct}%`} />
@@ -148,7 +148,7 @@ export function HabitDetail({
 
           {/* Day heatmap */}
           <div>
-            <p className="mb-1.5 text-label text-fg-2">Last {WEEKS} weeks · {avoid ? 'clean = empty, slip = filled' : 'greener cells = done'}</p>
+            <p className="mb-2 text-label text-fg-2">Last {WEEKS} weeks · {avoid ? 'clean = empty, slip = filled' : 'greener cells = done'}</p>
             <div className="overflow-x-auto">
               <div
                 className="grid grid-flow-col grid-rows-7 gap-0.5"

@@ -68,7 +68,7 @@ export function FitnessHistory({ list, unit }: {
         key={w.id}
         title={name}
         right={
-          <span className="flex items-center gap-1.5" {...justCapturedProps(fresh)}>
+          <span className="flex items-center gap-2" {...justCapturedProps(fresh)}>
             {w.durationMin != null && <Tag>{w.durationMin}m</Tag>}
             {w.distanceKm != null && <Tag>{displayDistance(w.distanceKm, unit)} {unit}</Tag>}
             {/* Edit before delete, and both named. */}
@@ -155,7 +155,7 @@ export function FitnessHistory({ list, unit }: {
           value={data.settings.fitnessGoalMin ?? ''}
           onChange={(e) => setSettings({ fitnessGoalMin: e.target.value ? Number(e.target.value) : undefined })}
           placeholder="150"
-          className="w-16 py-0.5 text-right"
+          className="w-16 py-1 text-right"
         />
         active minutes a week
       </label>

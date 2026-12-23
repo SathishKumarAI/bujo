@@ -162,7 +162,7 @@ export function useStatsCards(): StatsCards {
       <div className={`grid grid-cols-7 ${large ? 'gap-1.5' : 'gap-0.5'}`}>
         {monthDays(ym).map((d, i) => (
           <div key={d} title={`${moods.has(d) ? `${d}: mood ${moods.get(d)}/10` : `${d}: no mood logged`}${lapses.has(d) ? ' · lapse logged' : ''}`}
-            className={`grid aspect-square cursor-default place-items-center rounded transition-transform duration-150 hover:scale-[1.18] ${large ? 'text-heading' : 'text-micro'}`}
+            className={`grid aspect-square cursor-default place-items-center rounded transition-transform duration-(--dur-quick) hover:scale-[1.18] ${large ? 'text-heading' : 'text-micro'}`}
             // Two different backgrounds, so two different rules.
             //
             // An unlogged day draws its date on the empty-cell surface, and
@@ -206,7 +206,7 @@ export function useStatsCards(): StatsCards {
                   {Array.from({ length: 31 }, (_, di) => {
                     const date = `${year}-${mm}-${String(di + 1).padStart(2, '0')}`
                     const v = moodOn.get(date)
-                    return <span key={di} className={`${sq} rounded-[2px] transition-transform duration-150 hover:scale-[1.6]`} title={`${v != null ? `${date}: ${v}/10` : date}${lapses.has(date) ? ' · lapse logged' : ''}`} style={{ background: moodColor(v), ...ringFor(date, moodColor(v), large ? 2 : 1.5) }} />
+                    return <span key={di} className={`${sq} rounded-[2px] transition-transform duration-(--dur-quick) hover:scale-[1.6]`} title={`${v != null ? `${date}: ${v}/10` : date}${lapses.has(date) ? ' · lapse logged' : ''}`} style={{ background: moodColor(v), ...ringFor(date, moodColor(v), large ? 2 : 1.5) }} />
                   })}
                 </div>
               </div>
@@ -317,12 +317,12 @@ export function useStatsCards(): StatsCards {
   {moodCalGrid(false)}
   {/* The scale key — colour here IS the value — plus the ring, which is a
       second variable on the same cells and therefore needs saying. */}
-  <div className="mt-3 flex flex-wrap items-center justify-center gap-x-2 gap-y-1.5 text-label text-fg-2">
+  <div className="mt-3 flex flex-wrap items-center justify-center gap-x-2 gap-y-2 text-label text-fg-2">
     <span>low</span>
     {[0, 2, 4, 6, 8, 10].map((m) => <span key={m} className="h-3 w-5 rounded-sm" style={{ background: moodColor(m) }} />)}
     <span>great</span>
     {lapses.size > 0 && (
-      <span className="flex items-center gap-1.5">
+      <span className="flex items-center gap-2">
         <span aria-hidden className="ml-1 h-3 w-5 rounded-sm" style={{ background: moodColor(4), boxShadow: `inset 0 0 0 1.5px ${onAccent(moodColor(4))}` }} />
         lapse logged
       </span>

@@ -101,7 +101,7 @@ export function TechniquesBlock({ plans, next, daysToNext }: {
           <span className="font-medium text-sec-text">Your plan:</span> {plans.map((pl) => `${pl.addiction} → ${pl.coping || pl.trigger}`).slice(0, 2).join(flat ? '; ' : ' · ').replace(/ → /g, flat ? ': ' : ' → ')}
         </div>
       )}
-      {next && <p className="mt-2 inline-flex items-center gap-1.5 rounded-card bg-peach/10 p-2 text-label text-fg-2"><Icon as={Warning} size="sm" className="text-peach" /> You’re {daysToNext} day{daysToNext === 1 ? '' : 's'} from {next.label}. Don’t trade weeks of progress for 10 minutes.</p>}
+      {next && <p className="mt-2 inline-flex items-center gap-2 rounded-card bg-peach/10 p-2 text-label text-fg-2"><Icon as={Warning} size="sm" className="text-peach" /> You’re {daysToNext} day{daysToNext === 1 ? '' : 's'} from {next.label}. Don’t trade weeks of progress for 10 minutes.</p>}
     </RefBlock>
   )
 }

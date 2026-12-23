@@ -132,7 +132,7 @@ export function Review({ sessions, history, heat, totalExercises, onAdd, onRemov
               </>
             ) : (
               <>
-                <ul className="list-disc space-y-0.5 pl-5 text-label text-fg-2">
+                <ul className="list-disc space-y-1 pl-5 text-label text-fg-2">
                   {w.sets.map((line, i) => <li key={i}>{plain(line.replace(/\s+(\d+\s*[x×])/i, ', $1'))}</li>)}
                 </ul>
                 {w.notes && <p className="mt-2 border-t border-line pt-2 text-label text-fg-2 italic">“{w.notes}”</p>}
@@ -189,7 +189,7 @@ export function Review({ sessions, history, heat, totalExercises, onAdd, onRemov
             onChange={(id: string | null) => setPanel(id ?? 'history')}
           />
           <div className="min-w-0">
-            <div className="mb-3 flex flex-wrap items-baseline gap-x-3 border-b border-line pb-1.5">
+            <div className="mb-3 flex flex-wrap items-baseline gap-x-3 border-b border-line pb-2">
               <h2 className="text-heading font-medium text-fg-1">{current.label}</h2>
               <p className="text-label text-fg-2">{current.blurb}</p>
               {panel === 'history' && <span className="ml-auto"><ShowMore list={history} /></span>}

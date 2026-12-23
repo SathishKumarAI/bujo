@@ -115,7 +115,7 @@ export function SessionFieldsPhone({ f, set, allPartners, allVenues, sections, n
         <Cells title="How it went">
           {([['worked', 'What worked', 'green'], ['toFix', 'To work on', 'peach']] as const).map(([k, label, tone]) => (
             <ControlCell key={k} label={label} hint={f[k].length ? `${f[k].length} picked` : 'Tap any'}>
-              <div role="group" aria-label={label} className="grid grid-cols-3 gap-1.5" style={{ ['--tone' as string]: `var(--color-${tone})` }}>
+              <div role="group" aria-label={label} className="grid grid-cols-3 gap-2" style={{ ['--tone' as string]: `var(--color-${tone})` }}>
                 {SESSION_SKILLS.map((s) => (
                   <button key={s.value} type="button" className="chip-toggle" aria-pressed={f[k].includes(s.value)} onClick={() => toggle(k, s.value)}>
                     <Icon as={Check} size="sm" />{s.label}

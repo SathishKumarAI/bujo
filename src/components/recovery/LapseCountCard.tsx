@@ -58,7 +58,7 @@ export function LapseCountCard({ name, byWeekday, peak, trend }: {
           </BarChart>
         </ResponsiveContainer>
       </div>
-      <p className="mt-1.5 text-label text-fg-2">
+      <p className="mt-2 text-label text-fg-2">
         A bar is the average of the days it actually happened, so a clean {peak.label} does not flatter the number — an empty weekday means none logged, not zero.
       </p>
       <p className="mt-1 text-label text-fg-2">
