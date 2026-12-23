@@ -149,6 +149,39 @@ export function setActiveSection(section: string): void {
  * NAME (`CalendarHeatmap color`, `Ring color`, `onRaised`, `washStyle`) takes
  * the section with no new prop.
  */
+/**
+ * DAY INK (`docs/CADENCE-PROMPT.md`): under the Cadence theme the page has one
+ * colour, the weekday's, set on `<html data-day>` by the stylesheet. These are
+ * the same seven inks for `cat()`, which inline styles and charts read and a
+ * stylesheet cannot reach (prompt item 7). Change one here and in
+ * `styles/cadence-day-ink.css` together.
+ */
+export const DAY_INKS: Record<string, string> = {
+  sun: '#b51f4b', mon: '#575a86', tue: '#bd3118', wed: '#0b5fa5', thu: '#28683a', fri: '#866000', sat: '#7b4a2f',
+}
+
+let activeInkDay = 'wed'
+
+/** Select the day `cat()` inks Cadence in. `AppShell` calls it during render,
+ *  with the same day it writes to `<html data-day>`. */
+export function setActiveInkDay(day: string): void {
+  activeInkDay = DAY_INKS[day] ? day : 'wed'
+}
+
+/** Decorative accents. Under Cadence they all print in the day's ink; red,
+ *  peach and yellow keep their own colour, because there they mean "needs
+ *  care" and colour plus a word is the rule. */
+const INKED = new Set(['rosewater', 'flamingo', 'pink', 'mauve', 'maroon', 'green', 'teal', 'sky', 'sapphire', 'blue', 'lavender'])
+
+function inkToken(name: string): string | undefined {
+  if (activeThemeName !== 'cadence') return undefined
+  const ink = DAY_INKS[activeInkDay]
+  if (name === 'sec' || INKED.has(name)) return ink
+  if (name === 'sec-mid') return mixOklab(ink, '#ffffff', 55)
+  if (name === 'sec-soft') return mixOklab(ink, '#ffffff', 9)
+  return undefined
+}
+
 function sectionToken(name: string): string | undefined {
   if (name !== 'sec' && name !== 'sec-mid' && name !== 'sec-soft') return undefined
   const s = SECTION_COLORS[activeSection]
@@ -159,7 +192,7 @@ function sectionToken(name: string): string | undefined {
 }
 
 export function cat(name: string): string {
-  return sectionToken(name) ?? (activePalette[name] || CAT[name] || CAT.mauve)
+  return inkToken(name) ?? sectionToken(name) ?? (activePalette[name] || CAT[name] || CAT.mauve)
 }
 
 // `color-mix(in oklab, a pct%, b)`, the way sections.css mixes. Same math as

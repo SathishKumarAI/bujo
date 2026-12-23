@@ -104,7 +104,7 @@ it('readableOn returns the accent untouched when it already passes', () => {
 })
 
 it("cat('sec') is the page's section color per section and theme, never the old violet", () => {
-  setActiveTheme('cadence')
+  setActiveTheme('latte') // Cadence prints in the day's ink instead (dayInkPalette.test.ts)
   setActiveSection('body')
   expect(cat('sec')).toBe(SECTION_COLORS.body.deep)
   expect(cat('sec-mid')).toBe(SECTION_COLORS.body.mid)
