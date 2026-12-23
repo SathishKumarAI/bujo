@@ -7,7 +7,7 @@
 | A tab's view id and its `?view=today&tab=` form | `../../App.tsx`, `../../lib/deepLink.ts` |
 | The day's header part: the date, where the day stands, the habit ring, the stepper, Next up | `TodayHeader.tsx` |
 | The backup reminder row above the cards | `../../components/BackupNudge.tsx` |
-| Which one Next up suggestion shows, and its words | `nextUp.ts` |
+| Which one Next up suggestion shows, and its words | `nextUp.ts` (a due backup is added by `TodayHeader`, from `components/useBackupNudge.ts`) |
 | The day's tasks as checkbox rows, the task's inline edit form (one open at a time), Add task, Carry forward | `LogCard.tsx` |
 | Mood, stress, energy, sleep and what shaped the day | `CheckInCard.tsx` |
 | The day's one line (the memory text and photo) and its gratitude line | `OneLineCard.tsx` |

@@ -14,7 +14,8 @@ import type { ViewId } from '../../components/shell/viewChrome'
  *
  * The order: what is running or fixed in time first, then what can wait.
  *
- * 1. Something running: a fast.
+ * 1. Something running: a fast. (A due backup goes right after it; the
+ *    header adds it, because the rule reads this device's snooze.)
  * 2. An event on today's log ("Dentist at 3pm today"), open ones in log order.
  * 3. The next day of a program in progress, when nothing is logged today.
  * 4. The weekly review, on the last day of the week (`settings.weekStart`).
@@ -30,7 +31,7 @@ export type NextUp = {
   key: string
   title: string
   reason: string
-  action: { label: string; to?: ViewId; does?: 'end-fast' | 'check-in' | 'sort-tasks' | 'show-log' | 'weekly-review' }
+  action: { label: string; to?: ViewId; does?: 'backup' | 'end-fast' | 'check-in' | 'sort-tasks' | 'show-log' | 'weekly-review' }
 }
 
 export const OLD_TASK_LIMIT = 10

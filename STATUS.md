@@ -14,14 +14,17 @@ header one row at 85px, History panel 480px, fg-3 at 4.5 in all 8 themes,
 one name per urge, the phone walk opens History's sheets), #649 (Today as
 Day, Tasks, Notes and Trends tabs; each fits one desktop screen).
 
+Then #651 (a phone's Today is Habits, Check-in, Log and Notes, one screen
+each) and the backup ask moved into Today's header as a Next up suggestion
+("Not now" snoozes it a week), so it adds no height; the classic layout keeps
+its row.
+
 **Open:**
-- Phone Today still scrolls: Day +644px (Habits and How are you stack),
-  Tasks +17, Notes +122. Asked the owner whether to split Day on a phone.
-- The backup reminder is about 250px; when shown, Day scrolls +170 at
-  1440x900.
 - fg-2 and fg-3 are under 4.5 on the hover ground (`ink-3`) in dark themes.
 - `?view=day&tab=tasks` (old alias) does not open Tasks; onboarding's
   "Capture in Today" opens Day.
+- Today's tabs were measured on the demo journal only: a running fast, a
+  long Next up title or a long log will be taller.
 
 Traps from this session:
 - Several agents and gates at once slow vitest 2x: whole-page tests timed
