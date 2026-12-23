@@ -280,7 +280,9 @@ export function exerciseProgression(data: JournalData, exercise: string): { date
     for (const line of w.sets) { const p = parseSet(line); if (p && p.exercise.toLowerCase() === ex) best = Math.max(best, p.weight) }
     if (best > 0) byDay.set(w.date, Math.max(byDay.get(w.date) ?? 0, best))
   }
-  return [...byDay.entries()].map(([date, weight]) => ({ date: date.slice(5), weight })).sort((a, b) => (a.date < b.date ? -1 : 1))
+  // Sorted on the full ISO date BEFORE it is cut to MM-DD: sorting the label put
+  // January ahead of December in any trend that crossed New Year (COD-704).
+  return [...byDay.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([date, weight]) => ({ date: date.slice(5), weight }))
 }
 
 /** Working-set volume for a whole workout (uses structured rows, else parses strings). */
@@ -462,8 +464,8 @@ export function e1rmProgression(data: JournalData, exercise: string): { date: st
     if (best > 0) byDay.set(w.date, Math.max(byDay.get(w.date) ?? 0, best))
   }
   return [...byDay.entries()]
+    .sort(([a], [b]) => a.localeCompare(b)) // full date, not MM-DD (COD-704)
     .map(([date, e1rm]) => ({ date: date.slice(5), e1rm }))
-    .sort((a, b) => (a.date < b.date ? -1 : 1))
 }
 
 // ── Training-day heatmap (F: #162) ───────────────────────────────────────────
