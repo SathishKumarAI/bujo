@@ -1,9 +1,13 @@
 /**
  * CATEGORY ROWS · the classic month grid, one collapsible category at a time.
  *
- * Owns the `<tr>`s: the sticky name cell, the day cells and what tapping one
- * writes, the partial/floor/met fill states, drag-to-reorder within a category,
- * and how a row chip is drawn.
+ * Owns the `<tr>`s: the sticky name cell, the day cells, the partial/floor/met
+ * fill states, drag-to-reorder within a category, and how a row chip is drawn.
+ *
+ * The day cells are MARKS, not buttons (sub-screen review: 384 controls under
+ * 44px on Today, most of them these 16px cells). Each is a named `role="img"`.
+ * Marking a day is the card's one "Open a day" control (`HabitsSurface`): it
+ * moves Today to that day, where the habit tiles tick it. Two steps, 44px each.
  *
  * Owns none of the arithmetic. Streaks, consistency and cell fill come from
  * `lib/stats.ts` and `lib/habitStats.ts`; **whether** a chip appears and
@@ -19,7 +23,7 @@ import { isScheduledOn } from '../../lib/schedule'
 import { Icon } from '@/components/Icon'
 import { useState } from 'react'
 import { cat, onAccent, onRaised } from '../../lib/colors'
-import { habitConsistency, habitTarget, isNumericHabit, nextHabitValue } from '../../lib/stats'
+import { habitConsistency, habitTarget, isNumericHabit } from '../../lib/stats'
 import { goalTier } from '../../lib/streak'
 import { habitCellFill } from '../../lib/habitStats'
 import { habitRowChips, type HabitChip } from '../../lib/habitRowChips'
@@ -55,7 +59,7 @@ function RowChip({ chip: c }: { chip: HabitChip }) {
 
 // ── Category section of habit rows ───────────────────────────────────────────
 export function CategoryRows({
-  category, habits, days, today, cell, data, onToggle, onSetValue, onEdit, onReorder, collapsed, onToggleCollapse,
+  category, habits, days, today, cell, data, onEdit, onReorder, collapsed, onToggleCollapse,
 }: {
   category: string
   habits: Habit[]
@@ -64,8 +68,6 @@ export function CategoryRows({
   weekStart: 0 | 1
   cell: string
   data: JournalData
-  onToggle: (date: string, id: string) => void
-  onSetValue: (date: string, id: string, value: number) => void
   onEdit: (id: string) => void
   onReorder: (category: HabitCategory, dragId: string, dropId: string) => void
   collapsed: boolean
@@ -137,7 +139,7 @@ export function CategoryRows({
                 {avoid ? <Icon as={Prohibit} size="sm" className="shrink-0" style={{ color: onRaised('red') }} aria-label="avoid habit" />
                   : h.emoji ? <span className="shrink-0">{h.emoji}</span> : <span className="shrink-0" style={{ color: onRaised(h.color) }}>●</span>}
                 {avoid && h.emoji && <span className="shrink-0">{h.emoji}</span>}
-                <button onClick={() => onEdit(h.id)} aria-label={`${h.name} — activity & stats`} title={[avoid ? `${h.name} · habit to avoid` : h.name, h.cue, 'tap for activity & stats'].filter(Boolean).join(' · ')} className={`max-w-[10rem] shrink-0 truncate hover:text-fg-1 hover:underline ${h.archived ? 'text-fg-2 line-through' : ''}`}>{h.name}</button>
+                <button onClick={() => onEdit(h.id)} aria-label={`${h.name} — activity & stats`} title={[avoid ? `${h.name} · habit to avoid` : h.name, h.cue, 'tap for activity & stats'].filter(Boolean).join(' · ')} className={`min-h-11 max-w-[10rem] shrink-0 truncate text-left hover:text-fg-1 hover:underline ${h.archived ? 'text-fg-2 line-through' : ''}`}>{h.name}</button>
                 {h.unit && <span className="shrink-0 text-fg-2">({h.unit})</span>}
                 {chips.map((c) => <RowChip key={c.kind} chip={c} />)}
               </div>
@@ -165,12 +167,11 @@ export function CategoryRows({
                     {...justCapturedProps(justCaptured.has(HABIT_KEY(d, h.id)))}
                     className={`p-0.5 text-center ${justCaptured.has(HABIT_KEY(d, h.id)) ? 'just-captured' : ''}`}
                   >
-                    <button
-                      disabled={disabled}
-                      onClick={() => onSetValue(d, h.id, nextHabitValue(type, target, val))}
+                    <span
+                      role="img"
                       title={`${val}/${target}${h.floor ? ` (floor ${h.floor})` : ''}${met ? ' · stretch met' : atFloor ? ' · met floor' : partial ? ' · partial' : ''}`}
                       aria-label={`${h.name} ${d}: ${val} of ${target}${met ? ', stretch target met' : atFloor ? ', met floor' : partial ? ', partial' : ''}`}
-                      className={`relative grid ${cell} place-items-center overflow-hidden rounded text-micro disabled:opacity-20`}
+                      className={`relative mx-auto grid ${cell} place-items-center overflow-hidden rounded text-micro ${disabled ? 'opacity-20' : ''}`}
                       style={{ background: met ? slipColor : atFloor ? slipColor + '44' : 'transparent', border: `1px solid ${met || atFloor || partial ? slipColor : cat('surface1')}`, color: met ? onAccent(slipColor) : cat('subtext1') }}
                     >
                       {/* Partial: a bottom-up fill bar sized to the target ratio. */}
@@ -178,7 +179,7 @@ export function CategoryRows({
                         <span aria-hidden className="absolute inset-x-0 bottom-0" style={{ height: `${Math.round(fill.ratio * 100)}%`, background: slipColor, opacity: 0.4 }} />
                       )}
                       <span className="relative">{val > 0 ? val : ''}</span>
-                    </button>
+                    </span>
                   </td>
                 )
               }
@@ -189,12 +190,11 @@ export function CategoryRows({
                   {...justCapturedProps(justCaptured.has(HABIT_KEY(d, h.id)))}
                   className={`p-0.5 text-center ${justCaptured.has(HABIT_KEY(d, h.id)) ? 'just-captured' : ''}`}
                 >
-                  <button
-                    disabled={disabled}
-                    onClick={() => onToggle(d, h.id)}
-                    aria-label={avoid ? `${h.name} slip on ${d}` : `${h.name} on ${d}`}
+                  <span
+                    role="img"
+                    aria-label={avoid ? `${h.name} on ${d}: ${on ? 'slipped' : 'clean'}` : `${h.name} on ${d}: ${on ? 'done' : 'not done'}`}
                     title={avoid ? (on ? 'Slipped' : 'Clean') : undefined}
-                    className={`grid ${cell} place-items-center rounded-none border disabled:opacity-20`}
+                    className={`mx-auto grid ${cell} place-items-center rounded-none border ${disabled ? 'opacity-20' : ''}`}
                     style={{ borderColor: avoid && on ? cat('red') : cat('surface1'), background: on ? slipColor : 'transparent' }}
                   />
                 </td>

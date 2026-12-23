@@ -4,7 +4,7 @@
 |---|---|
 | The day's header part: the date, where the day stands, the habit ring, the stepper, Next up | `TodayHeader.tsx` |
 | Which one Next up suggestion shows, and its words | `nextUp.ts` |
-| The day's tasks as checkbox rows, the task sheet, Add task, Carry forward | `LogCard.tsx` |
+| The day's tasks as checkbox rows, the task's inline edit form (one open at a time), Add task, Carry forward | `LogCard.tsx` |
 | Mood, stress, energy, sleep and what shaped the day | `CheckInCard.tsx` |
 | The day's one line (the memory text and photo) and its gratitude line | `OneLineCard.tsx` |
 | The classic layout's dateline (`DayMasthead`, `DayHeader`) and rapid-log card | `cards.tsx` |

@@ -24,13 +24,24 @@ const LONG_ENTRY = 180
  *
  * Rendered by Today, Collections, the tag pages and the inbox band.
  */
-export function EntryRow({ entry }: { entry: Entry }) {
+export function EntryRow({ entry, open: openProp, onOpenChange }: {
+  entry: Entry
+  /** Driven by a list that keeps one line open at a time (Today's log). */
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
+}) {
   // Marked here rather than at the five call sites. A capture that writes a
   // note can land in front of any of them.
   const justNew = useJustCaptured().has(ENTRY_KEY(entry.id))
   const { cycleStatus, toggleImportant, deleteEntry, updateEntry } = useJournal()
   const dropped = entry.status === 'dropped'
-  const [open, setOpen] = useState(false)
+  const [openState, setOpenState] = useState(false)
+  const open = openProp ?? openState
+  const setOpen = (next: boolean | ((o: boolean) => boolean)) => {
+    const v = typeof next === 'function' ? next(open) : next
+    setOpenState(v)
+    onOpenChange?.(v)
+  }
   const [draft, setDraft] = useState(entry.text)
   // A rapid log is meant to be scannable: long entries clamp to two lines with
   // a way to open them. On characters, not rendered height, so it is stable.
@@ -120,7 +131,8 @@ export function EntryRow({ entry }: { entry: Entry }) {
           </label>
           <div className="flex flex-wrap gap-2">
             <Button size="lg" onClick={() => { commit(); setOpen(false) }}>Done</Button>
-            <Button size="lg" variant="danger" onClick={() => deleteEntry(entry.id)}>Delete</Button>
+            {/* Not red: the store's Undo message is the safety, not a warning colour. */}
+            <Button size="lg" variant="ghost" onClick={() => { deleteEntry(entry.id); setOpen(false) }}>Delete</Button>
           </div>
         </div>
       )}

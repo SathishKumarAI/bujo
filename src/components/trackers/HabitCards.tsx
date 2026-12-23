@@ -27,7 +27,7 @@ import type { Habit, JournalData } from '../../lib/types'
  * or tap the "3 of 8" line (the keyboard path), and a number field opens in
  * place. Enter or leaving the field sets it; Escape keeps the old value.
  *
- * No week squares: the history is the month grid in "How the day adds up".
+ * No week squares: the history is the month grid in Today's "Trends" row.
  * Accessible names keep the old wording ("Read — mark done today"), which
  * starts with the tile's name (axe 2.5.3).
  */
