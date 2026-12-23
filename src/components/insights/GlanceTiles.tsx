@@ -40,7 +40,7 @@ export function GlanceTiles({ tiles, label, row = false }: {
   return (
     <ul aria-label={label} className={`grid grid-cols-2 gap-3 ${row ? ROW[Math.min(5, tiles.length)] : ''}`}>
       {tiles.map((t) => (
-        <li key={t.key} className="flex min-w-0 items-center gap-3 rounded-card bg-ink-2 p-4">
+        <li key={t.key} className="flex min-w-0 items-center gap-3 rounded-card bg-ink-2 p-4 max-sm:flex-col max-sm:items-start max-sm:gap-2">
           <Icon as={t.icon} size="md" className="shrink-0 text-fg-1" />
           <div className="min-w-0">
             <p className="num text-title leading-tight font-semibold text-fg-1">{t.value}</p>

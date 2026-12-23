@@ -126,7 +126,7 @@ export function CheckinTimes({ hours }: { hours: number[] }) {
     <Card icon={Clock} band hideInfo className="h-full" title="When you check in" subtitle={peak != null ? `Most often around ${fmtHour(peak)}` : 'Habit check-ins by hour of day'}>
       <div className="flex h-28 items-end gap-px" role="img" aria-label={`Bar chart of habit check-ins by hour of day${peak != null ? `, most around ${fmtHour(peak)}` : ''}`}>
         {hours.map((c, h) => (
-          <div key={h} className="flex flex-1 flex-col items-center justify-end" title={`${fmtHour(h)}, ${c} check-in${c === 1 ? '' : 's'}`}>
+          <div key={h} className="flex h-full flex-1 flex-col items-center justify-end" title={`${fmtHour(h)}, ${c} check-in${c === 1 ? '' : 's'}`}>
             <div className={`w-full rounded-sm ${h === peak ? 'bg-sec-fill' : c ? 'bg-sec-mid' : 'bg-ink-2'}`} style={{ height: `${Math.max(c ? 6 : 2, (c / max) * 100)}%` }} />
           </div>
         ))}

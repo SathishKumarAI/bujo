@@ -51,19 +51,23 @@ function Bars({ rows, label }: { rows: { key: string; at: string; value: number 
   const max = Math.max(1, ...rows.map((r) => r.value ?? 0))
   return (
     <div role="img" aria-label={label}>
-      <div className="flex h-48 items-end gap-2">
+      {/* The value sits above its bar out of flow, in the top padding: in the
+          column it shrank the marked bar by its own height, so the best week
+          drew shorter than the weeks it beat. */}
+      <div className="flex h-48 items-end gap-2 pt-6">
         {rows.map((r) => (
           <div key={r.key} className="flex h-full min-w-0 flex-1 flex-col justify-end">
-            {r.marked && <span className="mb-1 text-center text-label font-medium tabular-nums text-fg-1">{r.say}</span>}
             <div
-              className={`w-full rounded-t-control ${r.value == null ? 'bg-line' : r.marked ? 'bg-sec-fill' : 'bg-sec-mid'}`}
+              className={`relative w-full rounded-t-control ${r.value == null ? 'bg-line' : r.marked ? 'bg-sec-fill' : 'bg-sec-mid'}`}
               style={{ height: r.value ? `${(r.value / max) * 100}%` : '2px' }}
-            />
+            >
+              {r.marked && <span className="absolute inset-x-0 bottom-full mb-1 text-center text-label font-medium tabular-nums text-fg-1">{r.say}</span>}
+            </div>
           </div>
         ))}
       </div>
       <div aria-hidden className="mt-2 flex gap-2">
-        {rows.map((r) => <span key={r.key} className="min-w-0 flex-1 truncate text-center text-label text-fg-2">{r.at}</span>)}
+        {rows.map((r) => <span key={r.key} className="min-w-0 flex-1 text-center text-label leading-tight text-fg-2">{r.at}</span>)}
       </div>
     </div>
   )
