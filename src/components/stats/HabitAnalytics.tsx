@@ -89,7 +89,7 @@ export function HabitAnalytics() {
                 </span>
                 <span className="text-caption font-medium tabular-nums text-fg-1">{m.done}</span>
                 <div className="flex w-full flex-1 items-end">
-                  <div className="w-full rounded-t" style={{ height: `${Math.max(2, (m.done / maxMonthly) * 100)}%`, background: cat('mauve') }} title={`${m.label}: ${m.done} done`} />
+                  <div className="w-full rounded-t" style={{ height: `${Math.max(2, (m.done / maxMonthly) * 100)}%`, background: cat('sec') }} title={`${m.label}: ${m.done} done`} />
                 </div>
                 <span className="text-micro text-fg-2">{m.label.split(' ')[0]}</span>
               </div>

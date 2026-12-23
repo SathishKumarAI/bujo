@@ -9,7 +9,7 @@ import { todayISO } from '../lib/date'
 import type { ViewId } from './shell/viewChrome'
 
 const TONE = {
-  do: { color: 'mauve', Icon: ArrowRight },
+  do: { color: 'sec', Icon: ArrowRight },
   win: { color: 'green', Icon: CheckCircle },
   info: { color: 'blue', Icon: Barbell },
 } as const
@@ -26,13 +26,13 @@ export function CoachCard() {
   if (tips.length === 0) return null
 
   return (
-    <Card band title={<span className="inline-flex items-center gap-2"><AppIcon as={Compass} size="md" className="text-mauve" /> Your coach</span>} hideInfo>
+    <Card band title={<span className="inline-flex items-center gap-2"><AppIcon as={Compass} size="md" className="text-sec-text" /> Your coach</span>} hideInfo>
       <ul className="space-y-2">
         {tips.map((t) => {
           const { color, Icon } = TONE[t.tone]
           return (
             <li key={t.id}>
-              <button onClick={() => nav(t.to as ViewId)} className="press-3d flex w-full items-start gap-2.5 rounded-card bg-ink-2 p-3 text-left hover:border-mauve">
+              <button onClick={() => nav(t.to as ViewId)} className="press-3d flex w-full items-start gap-2.5 rounded-card bg-ink-2 p-3 text-left hover:border-sec-text">
                 <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-pill" style={{ background: cat(color) + '22' }}>
                   <AppIcon as={Icon} size="sm" style={{ color: onRaised(color) }} />
                 </span>

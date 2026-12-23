@@ -185,7 +185,7 @@ function Option({
       onClick={onPick}
       onMouseDown={(e) => e.preventDefault()} // keep focus in the input
       className={`flex cursor-pointer items-center justify-between px-3 py-1.5 text-left text-body ${active ? 'bg-ink-2' : ''}`}
-      style={{ color: accent ? cat('mauve') : selected ? cat('mauve') : cat('subtext1') }}
+      style={{ color: accent ? cat('sec') : selected ? cat('sec') : cat('subtext1') }}
     >
       {name}
     </li>

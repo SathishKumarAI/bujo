@@ -99,7 +99,7 @@ function MonthlyPage() {
   const TYPE_META = [
     { key: 'task' as const, label: 'tasks', glyph: '·', color: 'green', n: mix.task },
     { key: 'event' as const, label: 'events', glyph: '○', color: 'blue', n: mix.event },
-    { key: 'note' as const, label: 'notes', glyph: '–', color: 'mauve', n: mix.note },
+    { key: 'note' as const, label: 'notes', glyph: '–', color: 'sec', n: mix.note },
   ]
 
   const shownItems = dayEvents(shown)
@@ -187,7 +187,7 @@ function MonthlyPage() {
             <div>
               <div className="mb-1.5 flex items-baseline justify-between text-label text-fg-2">
                 <span>Entries per day</span>
-                <span>peak <b style={{ color: onRaised('mauve') }}>{maxPerDay}</b></span>
+                <span>peak <b style={{ color: onRaised('sec') }}>{maxPerDay}</b></span>
               </div>
               <div className="flex h-16 items-end gap-px" role="img" aria-label={`Entries per day across ${prettyMonth(ym)}: peak ${maxPerDay}`}>
                 {perDay.map((p) => (
@@ -197,7 +197,7 @@ function MonthlyPage() {
                     title={`${p.date}: ${p.count} entr${p.count === 1 ? 'y' : 'ies'}`}
                     style={{
                       height: `${Math.max(p.count ? 8 : 2, (p.count / maxPerDay) * 100)}%`,
-                      background: p.date === today ? cat('mauve') : p.count ? cat('blue') : cat('surface0'),
+                      background: p.date === today ? cat('sec') : p.count ? cat('blue') : cat('surface0'),
                     }}
                   />
                 ))}
@@ -263,7 +263,7 @@ function MonthlyPage() {
               </div>
               <div>
                 <div className="text-label text-fg-2">Longest streak</div>
-                <div className="text-heading font-medium" style={{ color: onRaised('mauve') }}>
+                <div className="text-heading font-medium" style={{ color: onRaised('sec') }}>
                   {streak.longest} day{streak.longest === 1 ? '' : 's'}
                 </div>
               </div>
@@ -278,7 +278,7 @@ function MonthlyPage() {
           help="Each bar is one month's total entries, ending with the month you're viewing. Use it to spot busy seasons and quiet stretches across the year.">
           <div className="mb-1.5 flex items-baseline justify-between text-label text-fg-2">
             <span>Last 12 months</span>
-            <span><b style={{ color: onRaised('mauve') }}>{monthlyTotal}</b> entries</span>
+            <span><b style={{ color: onRaised('sec') }}>{monthlyTotal}</b> entries</span>
           </div>
           <div className="flex items-end gap-1.5" role="img" aria-label={`Entries per month over the last 12 months, ${monthlyTotal} total`}>
             {monthlyCounts.map((m) => (
@@ -289,7 +289,7 @@ function MonthlyPage() {
                     title={`${m.label}: ${m.count} entr${m.count === 1 ? 'y' : 'ies'}`}
                     style={{
                       height: `${Math.max(m.count ? 6 : 2, (m.count / maxMonthly) * 100)}%`,
-                      background: m.ym === ym ? cat('mauve') : m.count ? cat('blue') : cat('surface0'),
+                      background: m.ym === ym ? cat('sec') : m.count ? cat('blue') : cat('surface0'),
                     }}
                   />
                 </div>

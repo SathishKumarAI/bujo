@@ -15,7 +15,7 @@ import type { PartnerStat, VenueStat, OpponentRecord, LevelBucket } from '../../
  */
 export function PartnerChemistryCard({ partners, onPick }: { partners: PartnerStat[]; onPick?: (partner: string) => void }) {
   return (
-    <Card band title={<span className="inline-flex items-center gap-2"><Icon as={Users} size="md" className="text-mauve" /> Partner chemistry</span>} subtitle="Win rate by doubles partner, most-played first" collapsible>
+    <Card band title={<span className="inline-flex items-center gap-2"><Icon as={Users} size="md" className="text-sec-text" /> Partner chemistry</span>} subtitle="Win rate by doubles partner, most-played first" collapsible>
       <ul className="space-y-3">
         {partners.map((p) => (
           <li key={p.partner}>
@@ -28,7 +28,7 @@ export function PartnerChemistryCard({ partners, onPick }: { partners: PartnerSt
               <span className="shrink-0 text-fg-2">{p.sessions} {p.sessions === 1 ? 'session' : 'sessions'} · {p.games} games · <span style={{ color: onRaised('green') }}>{p.winPct}%</span></span>
             </div>
             <div className="h-2.5 overflow-hidden rounded-pill bg-ink-2" role="img" aria-label={`${p.partner} win rate ${p.winPct}% over ${p.games} games`}>
-              <div className="h-full rounded-pill" style={{ width: `${p.winPct}%`, background: cat('mauve') }} />
+              <div className="h-full rounded-pill" style={{ width: `${p.winPct}%`, background: cat('sec') }} />
             </div>
           </li>
         ))}

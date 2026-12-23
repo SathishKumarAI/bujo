@@ -8,7 +8,6 @@ import { notify } from '../lib/notify'
 import { Button } from '../components/ui/button'
 import { Card, Input } from '../components/ui'
 import { DisclosureRow, EmptyFrame, PageLayout } from '../components/page'
-import { MoreLink } from '../components/page/MoreLink'
 import { PageHeaderSlot } from '../components/shell/PageHeaderSlot'
 import { UsualTiles } from '../components/nutrition/UsualTiles'
 import { LeftToday } from '../components/nutrition/LeftToday'
@@ -335,11 +334,11 @@ export function Nutrition() {
                   <FoodSearch onAdd={addFood} />
                   {/* Three rarely used forms behind ONE link (the brief:
                       "Custom food, recipes and daily totals share one link"). */}
-                  <MoreLink label="Add your own food, recipe or totals" openLabel="Hide your own food, recipe and totals">
+                  <DisclosureRow label="Add your own food, recipe or totals">
                     <CustomFoodForm onAdd={addCustomFood} />
                     <RecipeForm mine={mine} onAdd={addCustomFood} />
                     {totalsFold}
-                  </MoreLink>
+                  </DisclosureRow>
                 </section>
               </Card>
               {/* The day read back, with edit, servings and remove. */}
@@ -361,7 +360,7 @@ export function Nutrition() {
       zone3={
         /* Trend, patterns, the macro split and the targets: read on a
            Sunday, not while choosing lunch, so they sit behind one link. */
-        <MoreLink label="Trends and patterns" openLabel="Hide trends and patterns" className="mt-2">
+        <DisclosureRow label="Trends and patterns" className="mt-2">
           <NutritionReview
             panel={panel}
             onPanel={setPanel}
@@ -377,7 +376,7 @@ export function Nutrition() {
               </section>
             }
           />
-        </MoreLink>
+        </DisclosureRow>
       }
     />
   </>)

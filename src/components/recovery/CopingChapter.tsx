@@ -42,7 +42,7 @@ export function CopingChapter() {
     <Card
       band
       collapsible
-      title={<span className="inline-flex items-center gap-2"><Icon as={BookOpen} size="sm" style={{ color: onRaised('mauve') }} /> How to get through it</span>}
+      title={<span className="inline-flex items-center gap-2"><Icon as={BookOpen} size="sm" style={{ color: onRaised('sec') }} /> How to get through it</span>}
       subtitle="Four things that work on an urge, and what was measured about each"
     >
       {/* The names, as a row. `aria-pressed` rather than a tab list: these

@@ -74,7 +74,7 @@ export function TechniquesBlock({ plans, next, daysToNext }: {
   const flat = useContext(FlatCards)
   return (
     <RefBlock
-      title={<span className="inline-flex items-center gap-2"><Icon as={Sparkle} size="sm" className="text-mauve" /> Beat the urge</span>}
+      title={<span className="inline-flex items-center gap-2"><Icon as={Sparkle} size="sm" className="text-sec-text" /> Beat the urge</span>}
       subtitle={flat ? 'Proven techniques. An urge peaks and passes in about 15 to 20 minutes' : 'Proven techniques, an urge peaks and passes in ~15–20 min'}
     >
       <div className="@container/tech">
@@ -98,7 +98,7 @@ export function TechniquesBlock({ plans, next, daysToNext }: {
       </div>
       {plans.length > 0 && (
         <div className="mt-3 rounded-card bg-secondary/50 p-2 text-label text-fg-2">
-          <span className="font-medium text-mauve">Your plan:</span> {plans.map((pl) => `${pl.addiction} → ${pl.coping || pl.trigger}`).slice(0, 2).join(flat ? '; ' : ' · ').replace(/ → /g, flat ? ': ' : ' → ')}
+          <span className="font-medium text-sec-text">Your plan:</span> {plans.map((pl) => `${pl.addiction} → ${pl.coping || pl.trigger}`).slice(0, 2).join(flat ? '; ' : ' · ').replace(/ → /g, flat ? ': ' : ' → ')}
         </div>
       )}
       {next && <p className="mt-2 inline-flex items-center gap-1.5 rounded-card bg-peach/10 p-2 text-label text-fg-2"><Icon as={Warning} size="sm" className="text-peach" /> You’re {daysToNext} day{daysToNext === 1 ? '' : 's'} from {next.label}. Don’t trade weeks of progress for 10 minutes.</p>}

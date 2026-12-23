@@ -217,7 +217,7 @@ export function Barbell({ plates, unit = 'kg', bar }: { plates: number[]; unit?:
       <rect x={sleeveLen + shaft - 3} y={midY - 10} width={6} height={20} rx={1.5} fill="url(#plate-steel)" />
 
       {bar != null && (
-        <text x={sleeveLen + shaft / 2} y={midY - 14} textAnchor="middle" fill={cat('subtext0')} fontSize={9}>
+        <text x={sleeveLen + shaft / 2} y={midY - 14} textAnchor="middle" fill={cat('subtext0')} fontSize={13}>
           {bar}{unit} bar
         </text>
       )}

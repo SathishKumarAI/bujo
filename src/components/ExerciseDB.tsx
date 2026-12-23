@@ -70,7 +70,7 @@ export function ExerciseDB({ onPick }: { onPick: (name: string, muscles?: number
             <button
               key={ex.id}
               onClick={() => setSelected(ex)}
-              className="group overflow-hidden rounded-card bg-ink-2 text-left transition-colors hover:border-mauve"
+              className="group overflow-hidden rounded-card bg-ink-2 text-left transition-colors hover:border-sec-text"
               title={`View ${ex.name}`}
             >
               <div className="grid h-24 place-items-center overflow-hidden bg-ink-1">
@@ -123,7 +123,7 @@ export function ExerciseDB({ onPick }: { onPick: (name: string, muscles?: number
                     <MuscleMap muscles={selected.muscles} />
                     <div className="mt-2 flex flex-wrap gap-1">
                       {muscleNames(selected.muscles).map((m) => (
-                        <Pill key={m} color="mauve">{m}</Pill>
+                        <Pill key={m} color="sec">{m}</Pill>
                       ))}
                     </div>
                   </>

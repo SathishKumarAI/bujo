@@ -562,7 +562,7 @@ function Manual({ chapter }: { chapter: string }) {
                         <div>
                           <p className="mb-1 text-label font-medium text-fg-1">How to do it</p>
                           <ol className="space-y-1">
-                            {t.how.map((step, i) => <li key={i} className="flex gap-2 text-label text-fg-2"><span className="shrink-0 font-medium" style={{ color: onRaised('mauve') }}>{i + 1}.</span> {step}</li>)}
+                            {t.how.map((step, i) => <li key={i} className="flex gap-2 text-label text-fg-2"><span className="shrink-0 font-medium" style={{ color: onRaised('sec') }}>{i + 1}.</span> {step}</li>)}
                           </ol>
                         </div>
                         <div className="grid gap-2 sm:grid-cols-2">
@@ -664,7 +664,7 @@ function Manual({ chapter }: { chapter: string }) {
                 <span aria-hidden
                   className={`grid h-7 w-7 shrink-0 place-items-center rounded-pill text-caption font-medium ${here === lvl.id ? 'now-ring' : ''}`}
                   style={
-                    here === lvl.id ? { background: cat('mauve'), color: onAccent(cat('mauve')) }
+                    here === lvl.id ? { background: cat('sec'), color: onAccent(cat('sec')) }
                       : behind.includes(lvl.id) ? { background: cat('green'), color: onAccent(cat('green')) }
                         : { background: cat('surface1'), color: onRaised('text') }
                   }>
@@ -675,11 +675,11 @@ function Manual({ chapter }: { chapter: string }) {
                     style={{ background: behind.includes(lvl.id) ? cat('green') : cat('surface1') }} />
                 )}
               </div>
-              <div className={`min-w-0 flex-1 rounded-card bg-ink-2 p-3 ring-1 transition-[transform,box-shadow] hover:-translate-y-px ${here === lvl.id ? 'ring-mauve' : 'ring-transparent hover:ring-line-strong'}`}>
+              <div className={`min-w-0 flex-1 rounded-card bg-ink-2 p-3 ring-1 transition-[transform,box-shadow] hover:-translate-y-px ${here === lvl.id ? 'ring-sec-text' : 'ring-transparent hover:ring-line-strong'}`}>
               <div className="mb-1.5 flex flex-wrap items-center gap-2">
                 <span className="text-body font-medium" style={{ color: onRaised(lvl.color) }}>{lvl.name}</span>
                 <Pill color={lvl.color} size="micro" className="px-2">DUPR {say(lvl.dupr)}</Pill>
-                {here === lvl.id && <span className="rounded-pill bg-mauve/15 px-2 py-0.5 text-micro text-fg-1">You are here{flat ? ', ' : ' · '}{rating}</span>}
+                {here === lvl.id && <span className="rounded-pill bg-sec-soft px-2 py-0.5 text-micro text-fg-1">You are here{flat ? ', ' : ' · '}{rating}</span>}
               </div>
               {/* The symptoms before the syllabus. A DUPR band is a number;
                   this is what the number feels like from inside a game, and

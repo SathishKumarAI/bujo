@@ -436,7 +436,7 @@ function TrainingSetCalc({
         />
       </label>
       <div className="space-y-1.5 text-body">
-        <Row label="Training set"><span style={{ color: onRaised('mauve') }}>{set} rep{set === 1 ? '' : 's'}/set</span></Row>
+        <Row label="Training set"><span style={{ color: onRaised('sec') }}>{set} rep{set === 1 ? '' : 's'}/set</span></Row>
         <Row label="Ladder"><span className="num text-fg-1">{ladder(set).join(', ')}</span></Row>
         <Row label="Pyramid"><span className="num text-fg-1">{pyramid(set).join(', ')}</span></Row>
         {/* Daily only. The weekly target is a zone-1 fact, and printing it
@@ -1042,7 +1042,7 @@ function Chapter({
         <tr key={a.group} className="border-t border-line">
           <th scope="row" className="py-1 pr-2 text-left font-normal text-fg-1">{a.group}</th>
           <td className="num py-1 pr-2 text-fg-2">{a.range}</td>
-          <td className="num py-1 pr-2" style={{ color: onRaised('mauve') }}>{a.trainingSet}</td>
+          <td className="num py-1 pr-2" style={{ color: onRaised('sec') }}>{a.trainingSet}</td>
           <td className="py-1 pr-2 text-fg-2">{a.daily}</td>
           <td className="py-1 text-fg-2">{a.weekly}</td>
         </tr>

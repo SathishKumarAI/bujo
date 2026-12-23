@@ -87,7 +87,7 @@ export function Stepper({
           value={value ?? ''}
           onChange={(e) => onChange(e.target.value === '' ? undefined : clamp(Number(e.target.value)))}
           aria-label={ariaLabel ?? label}
-          className="num h-11 w-16 rounded-control border border-ctl-ring bg-ink-2 px-1 text-center text-body text-fg-1 focus:border-mauve focus:outline-none"
+          className="num h-11 w-16 rounded-control border border-ctl-ring bg-ink-2 px-1 text-center text-body text-fg-1 focus:border-sec-text focus:outline-none"
         />
         {suffix && <span className="text-body text-fg-2">{suffix}</span>}
         <Button

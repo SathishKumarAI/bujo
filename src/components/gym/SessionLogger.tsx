@@ -97,7 +97,7 @@ const AT = {
   // Reached through the wrapper rather than by giving `ExercisePicker` a
   // `className`: its height is this row's decision, not the component's, and
   // it is used elsewhere (the anatomy lookup) where 44 is not wanted.
-  picker: 'col-start-2 col-span-3 row-start-1 min-w-0 [&_button]:h-11 @min-[30rem]/act:col-auto @min-[30rem]/act:col-span-1 @min-[30rem]/act:row-auto @min-[30rem]/act:[&_button]:h-auto',
+  picker: 'col-start-2 col-span-3 row-start-1 min-w-0 [&_button]:h-11 @min-[30rem]/act:col-auto @min-[30rem]/act:col-span-1 @min-[30rem]/act:row-auto',
   weight: 'col-start-1 row-start-2 @min-[30rem]/act:col-auto @min-[30rem]/act:row-auto',
   reps: 'col-start-2 row-start-2 @min-[30rem]/act:col-auto @min-[30rem]/act:row-auto',
   rpe: 'col-start-3 row-start-2 @min-[30rem]/act:col-auto @min-[30rem]/act:row-auto',
@@ -105,8 +105,9 @@ const AT = {
   remove: 'col-start-4 row-start-1 justify-self-end @min-[30rem]/act:col-auto @min-[30rem]/act:row-auto',
 }
 
-/** 44px while the row is two lines, compact once it is one. */
-const TOUCH = 'h-11 w-full @min-[30rem]/act:h-7'
+/** 44px on both layouts: the sub-screen review's target floor (fix 5) holds
+ *  on the one-line desktop row too, where these were 28px. */
+const TOUCH = 'h-11 w-full'
 
 export function SessionLogger({
   data, split, setSplit, rows, setRows, setRow, addRow, onLoadRoutine,
@@ -216,7 +217,7 @@ export function SessionLogger({
         <button
           type="button"
           onClick={() => onLoadRoutine(preset.exercises, preset.split)}
-          className="mb-2 inline-flex items-center gap-1.5 text-label text-mauve hover:underline"
+          className="mb-2 inline-flex items-center gap-1.5 text-label text-sec-text hover:underline"
         >
           <AppIcon as={Stack} size="sm" /> Load the standard {splitLabel} day · {preset.exercises.length} exercises
         </button>
@@ -240,7 +241,7 @@ export function SessionLogger({
           const prev = row.exercise.trim() ? lastSetFor(data, row.exercise) : null
           const oneRM = row.weight && row.reps ? epley1RM(Number(row.weight), Number(row.reps)) : null
           const kind = row.kind ?? 'working'
-          const kindMeta = { working: { label: '•', color: 'mauve', title: 'Working set' }, warmup: { label: 'W', color: 'blue', title: 'Warm-up' }, drop: { label: 'D', color: 'maroon', title: 'Drop set' } }[kind]
+          const kindMeta = { working: { label: '•', color: 'sec', title: 'Working set' }, warmup: { label: 'W', color: 'blue', title: 'Warm-up' }, drop: { label: 'D', color: 'maroon', title: 'Drop set' } }[kind]
           const nextKind = { working: 'warmup', warmup: 'drop', drop: 'working' }[kind] as SetRow['kind']
           // Strong-style "completed set" · a filled weight+reps row reads as done (green accent).
           const complete = !!(row.weight.trim() && row.reps.trim())
@@ -254,7 +255,7 @@ export function SessionLogger({
                   aria-pressed={focused}
                   title="Show this exercise on the muscle map"
                   className={`${AT.focus} ${TOUCH} grid place-items-center rounded-control disabled:opacity-30 @min-[30rem]/act:w-7`}
-                  style={{ background: focused ? cat('mauve') : cat('surface0'), color: focused ? onAccent(cat('mauve')) : cat('subtext0') }}
+                  style={{ background: focused ? cat('sec') : cat('surface0'), color: focused ? onAccent(cat('sec')) : cat('subtext0') }}
                 >
                   <AppIcon as={Crosshair} size="sm" />
                 </button>
@@ -273,7 +274,7 @@ export function SessionLogger({
                 <Input type="number" value={row.reps} onChange={(e) => setRow(i, { reps: e.target.value })} placeholder="reps" aria-label="Reps" className={`${AT.reps} h-11 py-1.5 @min-[30rem]/act:h-auto`} />
                 <Input type="number" value={row.rpe ?? ''} onChange={(e) => setRow(i, { rpe: e.target.value })} placeholder="RPE" aria-label="RPE, effort 1 to 10" title="RPE · effort 1–10" className={`${AT.rpe} h-11 py-1.5 @min-[30rem]/act:h-auto`} />
                 <button onClick={() => setRow(i, { kind: nextKind })} title={kindMeta.title} aria-label={`Set type: ${kindMeta.title}`} className={`${AT.kind} ${TOUCH} grid place-items-center rounded-control text-label font-medium @min-[30rem]/act:w-8`} style={{ background: cat('surface0'), color: onRaised(kindMeta.color) }}>{kindMeta.label}</button>
-                <Button variant="ghost" size="icon-sm" onClick={() => setRows((r) => r.filter((_, idx) => idx !== i))} aria-label="Remove row" className={`${AT.remove} h-11 w-11 text-fg-2 hover:text-red @min-[30rem]/act:h-7 @min-[30rem]/act:w-7`}><AppIcon as={X} size="sm" /></Button>
+                <Button variant="ghost" size="icon-sm" onClick={() => setRows((r) => r.filter((_, idx) => idx !== i))} aria-label="Remove row" className={`${AT.remove} h-11 w-11 text-fg-2 hover:text-red`}><AppIcon as={X} size="sm" /></Button>
               </div>
               {(prev || oneRM || row.exercise.trim()) && (
                 <div className="mt-0.5 flex items-center gap-3 text-micro text-fg-2 @min-[30rem]/act:ml-9">
@@ -282,12 +283,12 @@ export function SessionLogger({
                       type="button"
                       onClick={() => setRow(i, { weight: String(prev.weight ?? ''), reps: String(prev.reps ?? '') })}
                       title="Repeat last set, fill weight & reps"
-                      className="inline-flex items-center gap-1 hover:text-mauve"
+                      className="inline-flex items-center gap-1 hover:text-sec-text"
                     >
                       <AppIcon as={ArrowCounterClockwise} size="sm" /> last: {prev.weight}{unit}×{prev.reps}
                     </button>
                   )}
-                  {oneRM && <span style={{ color: onRaised('mauve') }}>1RM ~{oneRM}{unit}</span>}
+                  {oneRM && <span style={{ color: onRaised('sec') }}>1RM ~{oneRM}{unit}</span>}
                   {complete && <span className="inline-flex items-center gap-0.5" style={{ color: onRaised('green') }}><AppIcon as={Check} size="sm" /> logged</span>}
                   {/* ONE CONTROL, NOT TWO. It starts the rest this set is due,
                       and the duration is not edited here — the timer's own

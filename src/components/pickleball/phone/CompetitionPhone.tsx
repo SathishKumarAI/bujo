@@ -159,7 +159,7 @@ export function CompetitionPhone({ allPartners }: { allPartners: string[] }) {
       {upcoming.length > 0 && (
         <Cells title="Coming up">
           {upcoming.map((e) => (
-            <Cell key={e.id} icon={CalendarDot} tone={e.soon ? 'peach' : 'mauve'} title={e.name}
+            <Cell key={e.id} icon={CalendarDot} tone={e.soon ? 'peach' : 'sec'} title={e.name}
               subtitle={`${prettyDay(e.date)} · ${FORMAT_LABEL[e.format]}${e.division ? ` · ${e.division}` : ''}`}
               trail={e.daysUntil === 0 ? 'Today' : e.daysUntil === 1 ? 'Tomorrow' : `${e.daysUntil} days`} />
           ))}
@@ -190,7 +190,7 @@ export function CompetitionPhone({ allPartners }: { allPartners: string[] }) {
         <Cells title="Ratings">
           {[...stats.points].reverse().slice(0, 8).map((p) => (
             <EditRow key={p.date} label="Edit rating," title={prettyDay(p.date)}
-              value={<span className="font-semibold tabular-nums" style={{ color: onRaised('mauve') }}>{p.rating}</span>}
+              value={<span className="font-semibold tabular-nums" style={{ color: onRaised('sec') }}>{p.rating}</span>}
               onPress={() => { setDupr({ date: p.date, rating: String(p.rating) }); setDuprFrom(p.date); duprForm.current?.scrollIntoView?.({ block: 'center' }) }}
               remove={(
                   <button type="button" className="comp-remove" aria-label={`Remove rating from ${prettyDay(p.date)}`} onClick={async () => {

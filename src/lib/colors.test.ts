@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { cat, setActiveTheme, washStyle, onAccent, readableOn, cardSurface, HABIT_COLORS } from './colors'
+import { cat, setActiveTheme, setActiveSection, SECTION_COLORS, washStyle, onAccent, readableOn, cardSurface, HABIT_COLORS } from './colors'
 
 const THEMES = ['mocha', 'latte', 'neon', 'vscode', 'dawn', 'clay', 'claydark', 'cadence']
 const ACCENTS = ['rosewater', 'flamingo', 'pink', 'mauve', 'red', 'maroon', 'peach', 'yellow', 'green', 'teal', 'sky', 'sapphire', 'blue', 'lavender']
@@ -101,4 +101,24 @@ describe('onAccent picks a neutral that survives the fill', () => {
 it('readableOn returns the accent untouched when it already passes', () => {
   setActiveTheme('mocha')
   expect(readableOn(cat('green'), cat('base'))).toBe(cat('green'))
+})
+
+it("cat('sec') is the page's section color per section and theme, never the old violet", () => {
+  setActiveTheme('cadence')
+  setActiveSection('body')
+  expect(cat('sec')).toBe(SECTION_COLORS.body.deep)
+  expect(cat('sec-mid')).toBe(SECTION_COLORS.body.mid)
+  expect(cat('sec-soft')).toBe(SECTION_COLORS.body.soft)
+  setActiveSection('mind')
+  expect(cat('sec')).toBe(SECTION_COLORS.mind.deep)
+  // A dark theme reads the light tint: deep on a dark card would be ~1.5:1.
+  setActiveTheme('mocha')
+  expect(cat('sec')).not.toBe(SECTION_COLORS.mind.deep)
+  expect(ratio(cat('sec'), cardSurface())).toBeGreaterThan(4.5)
+  // An unknown section falls back to Today, like `:root` with no data-section.
+  setActiveSection('nope')
+  setActiveTheme('latte')
+  expect(cat('sec')).toBe(SECTION_COLORS.today.deep)
+  setActiveTheme('mocha')
+  setActiveSection('today')
 })

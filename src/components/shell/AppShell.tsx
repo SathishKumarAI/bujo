@@ -23,6 +23,7 @@ import type { ViewId } from './viewChrome'
 
 /** Phone pages drawn without the bottom tab bar: the workout days. */
 const NO_TAB_BAR: ViewId[] = ['program', 'pullups', 'homeworkout']
+import { setActiveSection } from '../../lib/colors'
 import { useFocusTimerRunner } from '../../lib/useFocusTimerRunner'
 
 /**
@@ -82,6 +83,8 @@ export function AppShell({
   // `<html data-section>` picks the section color (`styles/sections.css`).
   // A page outside the five sections, Settings among them, uses Insights'.
   const section = sectionOf(view) ?? 'insights'
+  // The JS half (`cat('sec')`, for charts), set before the page renders.
+  setActiveSection(section)
   useEffect(() => {
     document.documentElement.dataset.section = section
   }, [section])
@@ -131,7 +134,7 @@ export function AppShell({
           focused. Listed as a known gap in docs/ACCESSIBILITY.md. */}
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-card focus:bg-ink-1 focus:px-3 focus:py-2 focus:text-body focus:text-fg-1 focus:outline-2 focus:outline-mauve"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-card focus:bg-ink-1 focus:px-3 focus:py-2 focus:text-body focus:text-fg-1 focus:outline-2 focus:outline-sec-text"
       >
         Skip to content
       </a>

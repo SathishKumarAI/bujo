@@ -142,7 +142,7 @@ export function LogSession({
           </label>
         )}
 
-        <SegmentScale label="Focus / flow" value={f.focus} onChange={(v) => set({ focus: v })} color="mauve" hint="0 scattered · 10 deep flow" />
+        <SegmentScale label="Focus / flow" value={f.focus} onChange={(v) => set({ focus: v })} color="sec" hint="0 scattered · 10 deep flow" />
         <SegmentScale label="Stress" value={f.stress} onChange={(v) => set({ stress: v })} color="red" hint="0 calm · 10 high" />
 
         <Stepper

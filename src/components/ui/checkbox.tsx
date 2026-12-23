@@ -50,6 +50,8 @@ const TONE = {
     rowOn: 'group-data-[state=checked]/row:border-transparent group-data-[state=checked]/row:bg-brand-wash group-data-[state=checked]/row:text-brand-text',
     hover: 'hover:border-brand',
     rowHover: 'group-hover/row:border-brand',
+    boxOn: 'group-data-[state=checked]/cb:border-transparent group-data-[state=checked]/cb:bg-brand-wash group-data-[state=checked]/cb:text-brand-text',
+    boxHover: 'group-hover/cb:border-brand',
   },
   danger: {
     mark: '✕',
@@ -57,6 +59,8 @@ const TONE = {
     rowOn: 'group-data-[state=checked]/row:border-transparent group-data-[state=checked]/row:bg-danger-wash group-data-[state=checked]/row:text-danger-text',
     hover: 'hover:border-danger-text',
     rowHover: 'group-hover/row:border-danger-text',
+    boxOn: 'group-data-[state=checked]/cb:border-transparent group-data-[state=checked]/cb:bg-danger-wash group-data-[state=checked]/cb:text-danger-text',
+    boxHover: 'group-hover/cb:border-danger-text',
   },
 } as const
 
@@ -70,23 +74,29 @@ function Checkbox({
   ...props
 }: React.ComponentProps<typeof CheckboxPrimitive.Root> & { tone?: keyof typeof TONE }) {
   const t = TONE[tone]
+  /*
+    A 44px BUTTON AROUND A 20px BOX (sub-screen review, fix 5: "a small icon
+    can stay small if its button is 44px"). The Root was the 20px box, and a
+    `<label>` around it does not forward the click (see `CheckRow` below), so
+    the target really was 20px on Plan, Week and Challenges. `-m-3` gives the
+    extra 24px back, so the row lays out exactly as it did.
+  */
   return (
     <CheckboxPrimitive.Root
       data-slot="checkbox"
       className={cn(
-        'peer outline-none',
-        BOX,
-        t.hover,
-        t.on,
-        'focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50',
+        'peer group/cb -m-3 inline-grid size-11 shrink-0 place-items-center rounded-control outline-none',
+        'focus-visible:ring-[3px] focus-visible:ring-ring/50',
         'disabled:cursor-not-allowed disabled:opacity-50',
         className
       )}
       {...props}
     >
-      <CheckboxPrimitive.Indicator data-slot="checkbox-indicator" className="num text-caption leading-none">
-        {t.mark}
-      </CheckboxPrimitive.Indicator>
+      <span aria-hidden="true" className={cn(BOX, t.boxHover, t.boxOn)}>
+        <CheckboxPrimitive.Indicator data-slot="checkbox-indicator" className="num text-caption leading-none">
+          {t.mark}
+        </CheckboxPrimitive.Indicator>
+      </span>
     </CheckboxPrimitive.Root>
   )
 }

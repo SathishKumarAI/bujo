@@ -60,7 +60,7 @@ import { Barbell, ChartBar, Clock, MagnifyingGlass, Person, Scales, Stack } from
  * zone 2 — the row you want afterwards is what the week now looks like.
  */
 export const GYM_PANELS = [
-  { id: 'week', label: 'Week', blurb: 'Right after a session · volume, sets per muscle, and where the week stands', icon: ChartBar, color: 'mauve' },
+  { id: 'week', label: 'Week', blurb: 'Right after a session · volume, sets per muscle, and where the week stands', icon: ChartBar, color: 'sec' },
   { id: 'sessions', label: 'Sessions', blurb: 'What you logged · every session, newest first, and one you can still correct', icon: Clock, color: 'green' },
   { id: 'strength', label: 'Strength', blurb: 'Am I getting stronger · records, big-three standards, effort trend', icon: Barbell, color: 'yellow' },
   { id: 'balance', label: 'Balance', blurb: 'Before you pick tomorrow’s split · push/pull/legs, what is rested, what has stalled', icon: Scales, color: 'teal' },

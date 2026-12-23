@@ -83,7 +83,7 @@ export function GoalsPhone({ goals, summary }: { goals: DerivedGoal[]; summary: 
                 <button type="button" className="round-btn" aria-label={`One more on ${g.label}`} onClick={() => updateCustomGoal(g.id, { value: g.value + 1 })}><Icon as={Plus} size="sm" /></button>
               </div>
               <div className="h-1.5 overflow-hidden rounded-pill bg-ink-2" aria-hidden>
-                <div className="h-full rounded-pill" style={{ width: `${Math.min(100, (g.value / g.target) * 100)}%`, background: cat(reached ? 'green' : 'mauve') }} />
+                <div className="h-full rounded-pill" style={{ width: `${Math.min(100, (g.value / g.target) * 100)}%`, background: cat(reached ? 'green' : 'sec') }} />
               </div>
             </div>
           )

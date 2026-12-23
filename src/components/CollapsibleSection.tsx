@@ -112,7 +112,7 @@ export function CollapsibleSection({
           type="button"
           onClick={() => setOpen(!open)}
           aria-expanded={open}
-          className="press-3d flex w-full items-center gap-2 rounded-control px-1 py-1 text-left hover:text-fg-1"
+          className="press-3d flex min-h-11 w-full items-center gap-2 rounded-control px-1 py-1 text-left hover:text-fg-1"
         >
           <span className="caret-turn caret-turn-quarter inline-flex text-fg-2" data-open={open}>
             <AppIcon as={CaretRight} size="md" />

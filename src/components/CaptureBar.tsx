@@ -163,7 +163,7 @@ export function CaptureBar({ date, onAdded, initial = '' }: { date: string; onAd
             <button
               type="button"
               onClick={() => setDraft((d) => d ?? parsed)}
-              className="inline-flex items-center gap-1 text-fg-2 hover:text-mauve"
+              className="inline-flex items-center gap-1 text-fg-2 hover:text-sec-text"
             >
               <AppIcon as={SlidersHorizontal} size="sm" /> edit fields
             </button>

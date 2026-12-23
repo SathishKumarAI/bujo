@@ -95,7 +95,7 @@ export function AddictionStreaksCard() {
                         clean" in a sentence made every tracked thing look the
                         same from a distance, which is the whole complaint. */}
                     <div className="flex flex-wrap items-baseline gap-x-2">
-                      <span className="num text-heading font-medium" style={{ color: onRaised(reset ? 'red' : 'mauve') }}>{st.current}</span>
+                      <span className="num text-heading font-medium" style={{ color: onRaised(reset ? 'red' : 'sec') }}>{st.current}</span>
                       <span className="text-label text-fg-2">day{st.current === 1 ? '' : 's'} clean</span>
                       <span className="text-label text-fg-2">{flat ? `best ${st.best} days` : `· best ${st.best}d`}</span>
                       {st.relapseCount > 0 && <span className="text-label text-fg-2">{flat ? '' : '· '}{st.relapseCount} reset{st.relapseCount === 1 ? '' : 's'}</span>}

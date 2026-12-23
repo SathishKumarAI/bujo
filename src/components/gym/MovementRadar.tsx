@@ -47,7 +47,7 @@ export function MovementRadar({ data, unit }: { data: CategoryVolume[]; unit: st
          there is no agreed one — 25/25/25/25 is not a training programme. The
          bar carries the comparison; inventing a verdict colour would be a scale
          the reader tries to read off and cannot. */
-      tone: 'mauve',
+      tone: 'sec',
       announce: `${c.category}: ${c.volume.toLocaleString()} ${unit}, ${share}% of this week's volume`,
     }
   })
@@ -56,7 +56,7 @@ export function MovementRadar({ data, unit }: { data: CategoryVolume[]; unit: st
     <Card
       band
       collapsible
-      title={<span className="inline-flex items-center gap-2"><Icon as={Scales} size="md" className="text-mauve" /> Movement balance</span>}
+      title={<span className="inline-flex items-center gap-2"><Icon as={Scales} size="md" className="text-sec-text" /> Movement balance</span>}
       /* The finding, not the title again. */
       subtitle={
         total === 0 ? 'Weekly volume by push / pull / legs / core'

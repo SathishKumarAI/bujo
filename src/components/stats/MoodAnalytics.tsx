@@ -93,7 +93,7 @@ function SplitCol({ label, habit, mood, days }: { label: string; habit: number |
     <div className="rounded-card bg-ink-2 p-3">
       <p className="mb-2 text-label font-medium text-fg-2">{label}</p>
       <p className="flex items-center gap-1.5 text-fg-1">
-        <AppIcon as={PersonSimpleRun} size="sm" style={{ color: onRaised('mauve') }} />
+        <AppIcon as={PersonSimpleRun} size="sm" style={{ color: onRaised('sec') }} />
         <strong className="tabular-nums">{habit == null ? '—' : Math.round(habit * 100) + '%'}</strong>
         <span className="text-label text-fg-2">habits</span>
       </p>

@@ -100,7 +100,7 @@ export function CloudStorage() {
           <p className="cell text-body text-fg-1">Needs Chrome / Edge</p>
         ) : (
           <>
-            <Cell icon={FolderOpen} tone="mauve" title={s.storageMode === 'folder' ? 'Change folder' : 'Connect folder'}
+            <Cell icon={FolderOpen} tone="sec" title={s.storageMode === 'folder' ? 'Change folder' : 'Connect folder'}
               subtitle={s.storageMode === 'folder' ? `Saving to ${s.folderName ?? folderName() ?? 'your folder'}` : 'Pick one inside your sync folder'}
               chevron={false} onPress={busy ? undefined : chooseFolder} />
             {s.storageMode === 'folder' && <Cell icon={ArrowsClockwise} tone="teal" title="Save now" chevron={false} onPress={busy ? undefined : syncFolderNow} />}

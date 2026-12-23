@@ -62,7 +62,7 @@ export function LifetimeCards() {
             <ReviewRow icon={FileText} color="sky" label="entries logged" value={data.entries.length} />
             <ReviewRow icon={Smiley} color="green" label={`average mood${avgMood != null ? ' / 10' : ''}`} value={avgMood ?? '—'} />
             <ReviewRow icon={Barbell} color="teal" label="workouts" value={workouts} />
-            <ReviewRow icon={Image} color="mauve" label="photos kept" value={photos} />
+            <ReviewRow icon={Image} color="sec" label="photos kept" value={photos} />
             <ReviewRow icon={Flame} color="peach" label="day longest streak" value={best} />
             <ReviewRow icon={Cake} color="pink" label="birthdays tracked" value={data.birthdays.length} />
           </ul>

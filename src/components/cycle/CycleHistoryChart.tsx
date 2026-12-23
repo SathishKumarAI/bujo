@@ -76,7 +76,7 @@ export function CycleHistoryChart({ history, average, unitLabel = 'days' }: {
             {average != null && (
               <ReferenceLine
                 y={average}
-                stroke={cat('mauve')}
+                stroke={cat('sec')}
                 strokeDasharray="4 3"
                 label={{ value: `avg ${average}`, position: 'right', fill: cat('subtext0'), fontSize: 13 }}
               />

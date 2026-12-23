@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Card, Input } from '../ui'
 import { Button } from '../ui/button'
 import { ChipPick } from '../ui/quickpick'
-import { MoreLink } from '../page/MoreLink'
+import { DisclosureRow } from '../page/DisclosureRow'
 import { URGE_PRESETS, HALT_STATES } from '../../lib/streak'
 import { LONELY_KINDS } from '../../lib/recoveryFeedback'
 import { INTENSITY_WORD, TECHNIQUES, useUrgeDraft } from './useUrgeDraft'
@@ -139,7 +139,7 @@ export function MomentCard() {
           {!outcome && !saved && <span className="text-body text-fg-2">Choose one of the two above first.</span>}
         </div>
 
-        <MoreLink label="Add strength or feelings" openLabel="Hide strength and feelings">
+        <DisclosureRow label="Add strength or feelings">
           <div>
             <p id="moment-strength" className="mb-1 text-body font-semibold text-fg-1">How strong was it?</p>
             <div role="radiogroup" aria-labelledby="moment-strength" className="flex flex-wrap gap-2">
@@ -174,7 +174,7 @@ export function MomentCard() {
               options={LONELY_KINDS.map((k) => ({ value: k.id, label: k.label, hint: k.why }))}
             />
           )}
-        </MoreLink>
+        </DisclosureRow>
       </div>
     </Card>
   )

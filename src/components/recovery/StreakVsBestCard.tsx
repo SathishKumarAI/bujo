@@ -35,10 +35,10 @@ export function StreakVsBestCard({
         <div className="absolute inset-0 rounded-pill" style={{ background: cat('peach') + '2e' }} />
         {/* solid = current run, proportional to best */}
         <div className="relative h-full rounded-pill transition-[width] duration-500"
-          style={{ width: `${vsBest.pct}%`, background: vsBest.isRecord ? cat('green') : cat('mauve') }} />
+          style={{ width: `${vsBest.pct}%`, background: vsBest.isRecord ? cat('green') : cat('sec') }} />
       </div>
       <div className="mt-2 flex items-center justify-between text-label">
-        <span style={{ color: vsBest.isRecord ? cat('green') : cat('mauve') }}><span className="font-medium">{vsBest.current}</span>d now</span>
+        <span style={{ color: vsBest.isRecord ? cat('green') : cat('sec') }}><span className="font-medium">{vsBest.current}</span>d now</span>
         <span className="text-fg-2 inline-flex items-center gap-1"><Icon as={Trophy} size="sm" style={{ color: onRaised('peach') }} /> best {vsBest.best}d</span>
       </div>
       {comeback.isComeback && (
@@ -49,9 +49,9 @@ export function StreakVsBestCard({
       )}
       {/* Pace-to-record projection (#298) · concrete calendar target */}
       {!pace.alreadyRecord && pace.matchDate && (
-        <div className="mt-3 inline-flex w-full items-center gap-2 rounded-card p-2.5 text-label" style={{ background: cat('mauve') + '12', border: `1px solid ${cat('mauve')}33` }}>
-          <Icon as={Target} size="sm" style={{ color: onRaised('mauve') }} className="shrink-0" />
-          <span className="text-fg-2">Stay clean and you’ll <strong style={{ color: onRaised('mauve') }}>match your best on {prettyDay(pace.matchDate)}</strong>{flat ? ', a new record the very next day (' : ' · a new record the very next day ('}{pace.beatDate && prettyDay(pace.beatDate)}). {pace.daysToMatch} day{pace.daysToMatch === 1 ? '' : 's'} away.</span>
+        <div className="mt-3 inline-flex w-full items-center gap-2 rounded-card p-2.5 text-label" style={{ background: cat('sec') + '12', border: `1px solid ${cat('sec')}33` }}>
+          <Icon as={Target} size="sm" style={{ color: onRaised('sec') }} className="shrink-0" />
+          <span className="text-fg-2">Stay clean and you’ll <strong style={{ color: onRaised('sec') }}>match your best on {prettyDay(pace.matchDate)}</strong>{flat ? ', a new record the very next day (' : ' · a new record the very next day ('}{pace.beatDate && prettyDay(pace.beatDate)}). {pace.daysToMatch} day{pace.daysToMatch === 1 ? '' : 's'} away.</span>
         </div>
       )}
       {/* Record-approach escalation (#321) · the cost of slipping rises near your best */}

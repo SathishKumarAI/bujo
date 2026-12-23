@@ -28,7 +28,7 @@ export function LockScreen({ onUnlock }: { onUnlock: (passcode: string) => Promi
     <div className="aurora flex min-h-screen items-center justify-center p-4">
       <form onSubmit={submit} className="card-3d w-full max-w-sm rounded-card border border-line-strong bg-ink-1 p-6 text-center">
         <div className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-pill bg-ink-2">
-          <Icon as={Lock} size="lg" className="text-mauve" />
+          <Icon as={Lock} size="lg" className="text-sec-text" />
         </div>
         <h1 className="font-display text-title font-medium text-fg-1">Journal locked</h1>
         <p className="mt-1 text-body text-fg-2">Enter your passcode to unlock.</p>

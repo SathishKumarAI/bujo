@@ -69,8 +69,8 @@ export function UrgeTrendCard({ urgeTrend, relapses = [] }: {
           <AreaChart data={urgeTrend.weeks} margin={{ top: 10, right: 8, bottom: 0, left: -8 }}>
             <defs>
               <linearGradient id="urgeTrendFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor={cat('mauve')} stopOpacity={0.35} />
-                <stop offset="100%" stopColor={cat('mauve')} stopOpacity={0} />
+                <stop offset="0%" stopColor={cat('sec')} stopOpacity={0.35} />
+                <stop offset="100%" stopColor={cat('sec')} stopOpacity={0} />
               </linearGradient>
             </defs>
             <CartesianGrid {...chartGrid()} />
@@ -85,7 +85,7 @@ export function UrgeTrendCard({ urgeTrend, relapses = [] }: {
             <Tooltip contentStyle={rechartsTooltip()} cursor={{ stroke: cat('surface1') }}
               labelFormatter={(d) => `Week of ${prettyDay(d as string)}`}
               formatter={(v) => [`${v} urge${v === 1 ? '' : 's'}`, 'Logged'] as [string, string]} />
-            <Area type="monotone" dataKey="count" stroke={cat('mauve')} strokeWidth={2} fill="url(#urgeTrendFill)" isAnimationActive={false} />
+            <Area type="monotone" dataKey="count" stroke={cat('sec')} strokeWidth={2} fill="url(#urgeTrendFill)" isAnimationActive={false} />
             {/* The resets, on the line. `r=4` with a ring, because a 2px dot
                 was the thing the old band got wrong — reviewed as "the red
                 reset dots are tiny". */}
@@ -105,7 +105,7 @@ export function UrgeTrendCard({ urgeTrend, relapses = [] }: {
         </ResponsiveContainer>
       </div>
       <p className="mt-1.5 text-label text-fg-2">
-        Averaging <span className="font-medium" style={{ color: onRaised('mauve') }}>{urgeTrend.avgPerWeek}/week</span>
+        Averaging <span className="font-medium" style={{ color: onRaised('sec') }}>{urgeTrend.avgPerWeek}/week</span>
         {urgeTrend.delta !== 0 && <> · {urgeTrend.delta < 0 ? 'down' : 'up'} {Math.abs(urgeTrend.delta)} vs. 8 weeks ago</>}.
         {resetWeeks.length > 0 && (
           <> A <span className="font-medium" style={{ color: onRaised('red') }}>red dot</span> marks a week with a reset.</>

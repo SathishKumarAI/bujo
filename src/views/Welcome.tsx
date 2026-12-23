@@ -55,7 +55,7 @@ export function Welcome() {
         <div className="mb-9 text-center">
           <div className="rise mb-3 flex items-baseline justify-center gap-2">
             <span className="font-display text-display font-medium tracking-tight text-fg-1">Cadence</span>
-            <span className="text-title text-mauve">✦</span>
+            <span className="text-title text-sec-text">✦</span>
           </div>
           <p className="rise text-fg-2" style={{ animationDelay: '90ms' }}>A private bullet journal. It lives on this device. Choose where it should be kept — you can change this in Settings later.</p>
         </div>
@@ -67,10 +67,10 @@ export function Welcome() {
           <button
             onClick={chooseFolder}
             disabled={!supported || busy}
-            className="card-3d rise group rounded-card border border-line bg-ink-1/80 p-5 text-left backdrop-blur transition-colors hover:border-mauve disabled:opacity-50"
+            className="card-3d rise group rounded-card border border-line bg-ink-1/80 p-5 text-left backdrop-blur transition-colors hover:border-sec-text disabled:opacity-50"
             style={{ animationDelay: '180ms' }}
           >
-            <Icon as={CloudCheck} size="lg" style={{ color: onRaised('mauve') }} />
+            <Icon as={CloudCheck} size="lg" style={{ color: onRaised('sec') }} />
             <h2 className="mt-3 font-display text-title text-fg-1">Use my own cloud</h2>
             <p className="mt-1 text-body text-fg-2">
               Point Cadence at a folder inside your Drive / Dropbox / OneDrive sync
@@ -81,7 +81,7 @@ export function Welcome() {
               <li className="flex items-center gap-1.5"><Icon as={Check} size="sm" style={{ color: onRaised('green') }} /> Works with any cloud you already use</li>
               <li className="flex items-center gap-1.5"><Icon as={Check} size="sm" style={{ color: onRaised('green') }} /> Your files, your control</li>
             </ul>
-            <span className="mt-4 inline-flex items-center gap-1.5 text-body font-medium text-mauve">
+            <span className="mt-4 inline-flex items-center gap-1.5 text-body font-medium text-sec-text">
               <Icon as={FolderOpen} size="sm" /> {busy ? 'Opening…' : 'Choose folder'}
             </span>
             {!supported && <p className="mt-2 text-label text-red">Requires Chrome or Edge. Choose “This device only” instead.</p>}
@@ -90,7 +90,7 @@ export function Welcome() {
           {/* Local only */}
           <button
             onClick={() => setSettings({ storageMode: 'local' })}
-            className="card-3d rise group rounded-card border border-line bg-ink-1/80 p-5 text-left backdrop-blur transition-colors hover:border-mauve"
+            className="card-3d rise group rounded-card border border-line bg-ink-1/80 p-5 text-left backdrop-blur transition-colors hover:border-sec-text"
             style={{ animationDelay: '260ms' }}
           >
             <Icon as={HardDrive} size="lg" style={{ color: onRaised('blue') }} />
@@ -113,7 +113,7 @@ export function Welcome() {
           <Button
             onClick={() => { replaceAll(generateDemoData()); setSettings({ storageMode: 'local', explore: true }) }}
             variant="secondary"
-            className="press-3d hover:text-mauve"
+            className="press-3d hover:text-sec-text"
           >
             Explore the demo →
           </Button>

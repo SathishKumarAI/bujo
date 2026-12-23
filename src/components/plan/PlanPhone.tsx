@@ -110,7 +110,7 @@ export function PlanPhone({ today, onImport, importNote, onSort }: {
           </Cells>
           <Cells title="Suggestions">
             {RULE_PRESETS.filter((p) => !data.recurrences.some((r) => r.text.toLowerCase() === p.toLowerCase())).map((p) => (
-              <Cell key={p} icon={Plus} tone="mauve" title={p} subtitle="Every day" chevron={false}
+              <Cell key={p} icon={Plus} tone="sec" title={p} subtitle="Every day" chevron={false}
                 onPress={() => addRecurrence({ text: p, type: 'task', important: false, freq: 'daily', weekdays: [], startedOn: today })} />
             ))}
           </Cells>
@@ -151,7 +151,7 @@ function EntrySheet({ e, today, onClose, onSave, onMove, onDelete }: {
           <div className="cell"><input value={text} onChange={(ev) => setText(ev.target.value)} aria-label="Text" className="cell-input cell-input-left" /></div>
         </Cells>
         <Cells>
-          {e.date !== today && <Cell icon={ArrowRight} tone="mauve" title="Move to today" chevron={false} onPress={() => { save(); onMove(today) }} />}
+          {e.date !== today && <Cell icon={ArrowRight} tone="sec" title="Move to today" chevron={false} onPress={() => { save(); onMove(today) }} />}
           <Cell icon={ArrowRight} tone="sky" title="Move to tomorrow" chevron={false} onPress={() => { save(); onMove(addDays(today, 1)) }} />
         </Cells>
         <button type="button" className="h-12 rounded-[0.875rem] bg-danger-wash text-body font-semibold text-danger-text"

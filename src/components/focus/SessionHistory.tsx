@@ -123,7 +123,7 @@ function SessionRow({ s, onSave, onDelete }: { s: DevSession; onSave: (patch: Pa
           <input value={d.project} onChange={(e) => setD((c) => ({ ...c, project: e.target.value }))} className={field} />
         </label>
       </div>
-      <SegmentScale label={flat ? 'Focus and flow' : 'Focus / flow'} value={d.focus} onChange={(v) => setD((c) => ({ ...c, focus: v }))} color="mauve" />
+      <SegmentScale label={flat ? 'Focus and flow' : 'Focus / flow'} value={d.focus} onChange={(v) => setD((c) => ({ ...c, focus: v }))} color="sec" />
       <SegmentScale label="Stress" value={d.stress} onChange={(v) => setD((c) => ({ ...c, stress: v }))} color="red" />
       <label className="text-label text-fg-2">
         Notes

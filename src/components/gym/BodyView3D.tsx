@@ -305,8 +305,8 @@ export function BodyView3D({ exercise }: { exercise: string }) {
                 const v = Number(e.target.value) / 100
                 setPhase(v); setPlaying(false); api.current?.setPhase(v)
               }}
-              className="min-w-0 flex-1 accent-mauve"
-              style={{ accentColor: cat('mauve') }}
+              className="min-w-0 flex-1 accent-sec-text"
+              style={{ accentColor: cat('sec') }}
             />
             <span className="w-16 shrink-0 text-right text-label tabular-nums text-fg-2">{stage}</span>
           </div>

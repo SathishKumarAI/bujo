@@ -217,13 +217,13 @@ export function MilestonesCard({ milestones }: { milestones: Milestone[] }) {
     pct: (m.current / m.next) * 100,
     value: `${m.current}/${m.next}`,
     note: m.unit === 'sessions' ? '' : m.unit,
-    tone: 'mauve',
+    tone: 'sec',
     announce: `${m.label}: ${m.current} of ${m.next} ${m.unit}`,
   }))
   return (
     <Card
       band
-      title={<span className="inline-flex items-center gap-2"><Icon as={Medal} size="md" className="text-mauve" /> Next milestones</span>}
+      title={<span className="inline-flex items-center gap-2"><Icon as={Medal} size="md" className="text-sec-text" /> Next milestones</span>}
       subtitle="Round numbers, not targets you were set"
       collapsible
     >

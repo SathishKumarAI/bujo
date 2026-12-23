@@ -69,7 +69,7 @@ function HabitGridCard({
         <span className="inline-flex shrink-0 items-center gap-0.5 text-label tabular-nums" style={{ color: streak > 0 ? (avoid ? cat('green') : cat('peach')) : cat('overlay0') }}>
           {streak > 0 ? <>{avoid ? <Icon as={ShieldCheck} size="sm" /> : <Icon as={Flame} size="sm" />}{streak}</> : '—'}
         </span>
-        <button onClick={() => onEdit(h.id)} aria-label={`View ${h.name} activity & stats`} title="View activity & stats" className="shrink-0 text-fg-2 hover:text-mauve"><Icon as={PersonSimpleRun} size="sm" /></button>
+        <button onClick={() => onEdit(h.id)} aria-label={`View ${h.name} activity & stats`} title="View activity & stats" className="shrink-0 text-fg-2 hover:text-sec-text"><Icon as={PersonSimpleRun} size="sm" /></button>
       </div>
       <div className="overflow-x-auto">
         <div

@@ -27,7 +27,7 @@ export function RecentFormCard({ form, streaks }: { form: RollingForm; streaks: 
       {(streaks.longest > 0 || streaks.current > 0) && (
         <div className="mt-3 flex flex-wrap gap-2 border-t border-line pt-3 text-label text-fg-2">
           {streaks.current > 0 && <Pill color="peach"><Icon as={Flame} size="sm" /> {streaks.current}-session win streak</Pill>}
-          <Pill color="mauve"><Icon as={Trophy} size="sm" /> Longest: {streaks.longest}</Pill>
+          <Pill color="sec"><Icon as={Trophy} size="sm" /> Longest: {streaks.longest}</Pill>
         </div>
       )}
     </Card>

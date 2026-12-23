@@ -73,7 +73,7 @@ export function MuscleVolumeBalance({ load, sets, unroled, setFocusEx }: {
     <Card
       band
       collapsible
-      title={<span className="inline-flex items-center gap-2"><Icon as={Target} size="md" className="text-mauve" /> Muscle balance</span>}
+      title={<span className="inline-flex items-center gap-2"><Icon as={Target} size="md" className="text-sec-text" /> Muscle balance</span>}
       subtitle={verdict}
     >
       {named.length === 0 ? (
@@ -84,7 +84,7 @@ export function MuscleVolumeBalance({ load, sets, unroled, setFocusEx }: {
             {[named.slice(0, Math.ceil(named.length / 2)), named.slice(Math.ceil(named.length / 2))]
               .filter((half) => half.length > 0)
               .map((half, i) => (
-                <ul key={i} className="grid grid-cols-[auto_1fr_auto] content-start gap-y-1.5">
+                <ul key={i} className="grid grid-cols-[auto_1fr_auto] content-start">
                   {half.map((c) => {
                     const low = c.load < min
                     const high = c.load > max
@@ -93,7 +93,7 @@ export function MuscleVolumeBalance({ load, sets, unroled, setFocusEx }: {
                       <li key={c.muscle} className="col-span-3 grid grid-cols-subgrid items-center gap-x-2 text-body">
                         <button
                           onClick={() => setFocusEx(c.name)}
-                          className="max-w-48 truncate text-left text-fg-1"
+                          className="min-h-11 max-w-48 truncate text-left text-fg-1"
                           title={`${c.name}: ${c.direct} direct and ${c.indirect} assisting ${c.indirect === 1 ? 'set' : 'sets'} this week · focus the muscle map`}
                         >
                           {c.name}
@@ -116,12 +116,12 @@ export function MuscleVolumeBalance({ load, sets, unroled, setFocusEx }: {
                               that gets a tone. */}
                           <div
                             className="absolute inset-y-0 left-0 rounded-pill"
-                            style={{ width: `${pct}%`, background: low ? cat('peach') : cat('mauve') }}
+                            style={{ width: `${pct}%`, background: low ? cat('peach') : cat('sec') }}
                           />
                           {/* Past the end of the scale: a cap, so the row does
                               not pretend the bar stops where the track does. */}
                           {high && c.load > scaleMax && (
-                            <div className="absolute inset-y-0 right-0 w-1" style={{ background: cat('mauve') }} />
+                            <div className="absolute inset-y-0 right-0 w-1" style={{ background: cat('sec') }} />
                           )}
                         </div>
                         <span
@@ -129,6 +129,9 @@ export function MuscleVolumeBalance({ load, sets, unroled, setFocusEx }: {
                           style={{ color: low ? onRaised('peach') : 'var(--color-fg-1)' }}
                         >
                           {c.load}
+                          {/* The word, so color is never the only sign
+                              (sub-screen review, Strength). */}
+                          {(low || high) && <span className="ml-1 font-normal text-fg-2">{low ? 'under' : 'over'}</span>}
                         </span>
                       </li>
                     )

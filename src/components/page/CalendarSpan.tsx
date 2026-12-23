@@ -56,7 +56,7 @@ const WEEKDAY = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
 export function CalendarSpan({
   days,
   mode,
-  color = 'mauve',
+  color = 'sec',
   emptyColor = 'surface0',
   label,
 }: {
