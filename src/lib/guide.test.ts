@@ -70,9 +70,17 @@ describe('guide entries', () => {
     }
   })
 
+  // The tutorials taught the same retired screens ("t buy milk" codes, glyph
+  // clicking, "no separate checkbox", "Trackers → add habit"), so they are
+  // held to the same list. "Export JSON" is allowed: Settings' button says so.
   it('names no control the screens no longer have (lib/guide.ts said "no checkbox" and an add bar)', () => {
-    const all = Object.values(ENTRIES).flatMap((e) => [e!.why, ...e!.how, ...e!.helps]).join(' ')
-    expect(all).not.toMatch(/checkbox|dot grid|glyph|Export JSON today|—|–/)
+    const banned = /checkbox|dot grid|glyph|Trackers|bullet grammar|"[ten] |\bt buy\b|Export JSON today|\u2014|\u2013/
+    const entries = Object.values(ENTRIES).flatMap((e) => [e!.why, ...e!.how, ...e!.helps]).join(' ')
+    const tutorials = TUTORIALS.flatMap((t) => [t.title, t.blurb, ...t.steps.flatMap((s) => [s.title, ...s.body])]).join(' ')
+    expect(banned.test('Click the · glyph. Type "t buy milk".'), 'the pattern still matches a known bad line').toBe(true)
+    expect(entries).not.toMatch(banned)
+    expect(tutorials).not.toMatch(banned)
+    expect(TUTORIALS.flatMap((t) => t.steps).filter((s) => s.to === 'trackers')).toEqual([])
   })
 
   it('titles and nav labels come from the app, not from this file', () => {

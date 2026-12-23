@@ -535,8 +535,9 @@ export interface Tutorial {
  * Three tutorials at three time-scales, because the failure mode of a journal
  * is not "I could not find the button" — it is abandonment in week two.
  *
- * The first-run tour (`components/Onboarding.tsx`) shows four cards once and is
- * dismissed forever. These stay, and can be picked up on day nine when the
+ * Every step names a control by the words on its button today, the same rule
+ * as `ENTRIES`. The first-run tour (`components/Onboarding.tsx`) shows four
+ * cards once and is dismissed forever. These stay, and can be picked up on day nine when the
  * question is no longer "what is this" but "what do I do with it now".
  */
 export const TUTORIALS: Tutorial[] = [
@@ -549,41 +550,39 @@ export const TUTORIALS: Tutorial[] = [
       {
         title: 'Load the demo and look around',
         body: [
-          'Settings → Demo & reset → Load demo data fills about thirty days, so every chart has something in it.',
+          'Settings, Data tab, Load demo data fills about thirty days, so every chart has something in it.',
           'Do this before you write anything of your own: it replaces the journal.',
         ],
         to: 'settings',
       },
       {
-        title: 'Write three lines in Today',
+        title: 'Mark a habit on Today',
         body: [
-          'One task, one event, one note.',
-          'Type "t buy milk", then "e dentist 3pm", then "n slept badly".',
-          'Enter after each.',
+          'On the Day tab, press a habit tile when you have done it.',
+          'Press it again if you pressed the wrong one.',
         ],
         to: 'today',
       },
       {
-        title: 'Close a task',
+        title: 'Add a task',
         body: [
-          'Click the · glyph beside a task and it becomes ✕.',
-          'Click again to cycle through migrated and dropped.',
-          'The status is the glyph — there is no separate checkbox anywhere in this app.',
+          'Open the Tasks tab on Today and press Add task.',
+          'Or use "Search or add" in the top bar from any page.',
         ],
         to: 'today',
       },
       {
         title: 'Rate the day',
         body: [
-          'Set mood, stress and sleep on the 0–10 scales. Three taps.',
-          'These are what every correlation and chart is built from, so a day without them is a blank in Stats.',
+          'Under "How are you?", set mood, stress and energy, then press Save check-in.',
+          'Add your hours slept. Insights builds its findings from these numbers, so a day without them is a blank there.',
         ],
         to: 'today',
       },
       {
-        title: 'Export a backup',
+        title: 'Save a backup copy',
         body: [
-          'Settings → Data → Export JSON.',
+          'Settings, Data tab: press Export JSON. That saves a copy of your journal as a file.',
           'Your journal exists only in this browser.',
           'Do it now, while it costs nothing, so the habit is in place before the journal is worth losing.',
         ],
@@ -600,10 +599,10 @@ export const TUTORIALS: Tutorial[] = [
       {
         title: 'Pick two habits. Two.',
         body: [
-          'Trackers → add habit.',
-          'Two is not a soft start, it is the right number — a grid with eleven rows is a grid you stop filling in on day four.',
+          'On Today, press Add a habit.',
+          'Two is not a soft start, it is the right number: eleven habits is a list you stop marking on day four.',
         ],
-        to: 'trackers', // redirects to Today → Habits
+        to: 'today',
       },
       {
         title: 'Anchor the log to something you already do',
@@ -613,25 +612,25 @@ export const TUTORIALS: Tutorial[] = [
         ],
       },
       {
-        title: 'Tick the grid and rate the day, every day',
+        title: 'Mark your habits and rate the day, every day',
         body: [
-          'Tap the habit cells, set mood/stress/sleep. Under a minute.',
-          'Skipping the written entries is fine; skipping the three numbers is what leaves holes in every chart later.',
+          'Press the habit tiles, then set mood, stress and energy. Under a minute.',
+          'Skipping the notes is fine; skipping the check-in is what leaves holes in every chart later.',
         ],
-        to: 'trackers', // redirects to Today → Habits
+        to: 'today',
       },
       {
         title: 'Log one session of whatever you train',
         body: [
-          'Fitness for anything timed, Strength for sets and reps.',
+          'Cardio for anything timed, Strength for sets and reps.',
           'One session is enough to make the week view mean something.',
         ],
         to: 'fitness',
       },
       {
-        title: 'On day seven, run the Weekly Review',
+        title: 'On day seven, run the weekly review',
         body: [
-          'Insights, Start weekly review: how the week went, one thing for next week, one line about what to change.',
+          'Insights: press Start weekly review. Say how the week went, one thing for next week, and one line about what to change.',
           'This is the step that turns a pile of entries into something you have actually read.',
         ],
         to: 'insights',
@@ -641,31 +640,31 @@ export const TUTORIALS: Tutorial[] = [
   {
     id: 'first-month',
     title: 'Your first month',
-    blurb: 'The migration ritual, the charts that finally have enough data, and a backup you trust.',
+    blurb: 'Old tasks decided, the charts that finally have enough data, and a backup you trust.',
     effort: 'twenty minutes at month end',
     steps: [
       {
-        title: 'Migrate, and drop things on purpose',
+        title: 'Decide on old tasks, and drop some on purpose',
         body: [
-          'Plan → work the overdue list.',
-          'Move each task to today or tomorrow, or drop it.',
+          'Plan, Week: under "Decide on overdue tasks", select tasks.',
+          'Press Move to today or Tomorrow, or Drop selected.',
           'Dropping is not failure: a task carried for five weeks was never going to happen, and was costing you attention every time you read past it.',
         ],
         to: 'plan',
       },
       {
-        title: 'Read the heatmap before anything else',
+        title: 'Look for the empty weeks first',
         body: [
-          'Insights → filter to Habits → activity heatmap.',
+          'Open Insights, then the Habits tab.',
           'The empty weeks are the finding.',
-          'Everything else on that page is detail about the weeks that were not empty.',
+          'Everything else on that tab is detail about the weeks that were not empty.',
         ],
         to: 'insights',
       },
       {
-        title: 'Check the sleep↔mood scatter',
+        title: 'Check sleep against mood',
         body: [
-          'Insights → filter to Mood & sleep.',
+          'Open Insights, then the Mood and sleep tab.',
           'Thirty days is roughly where this becomes readable.',
           'Most people are confidently wrong about their own answer, which is the reason to look rather than guess.',
         ],
@@ -674,16 +673,16 @@ export const TUTORIALS: Tutorial[] = [
       {
         title: 'Set the new month up',
         body: [
-          'Monthly → record where you are, what you want from the month, and the photo.',
+          'Month: under "About this month", write where you are and your goals, and add a photo.',
           'Two minutes, and it is what makes the month findable a year from now.',
         ],
         to: 'monthly',
       },
       {
-        title: 'Export again, and keep the file',
+        title: 'Save a copy again, and keep the file',
         body: [
-          'Settings → Export JSON, and Export Markdown if you want it readable in Obsidian or Logseq.',
-          'A monthly export is the entire backup strategy, and it is yours to run — no server is holding a copy.',
+          'Settings, Data tab: Export JSON, and Export Markdown if you want it readable in Obsidian or Logseq.',
+          'A monthly copy is the entire backup plan, and it is yours to run: no server is holding one.',
         ],
         to: 'settings',
       },
