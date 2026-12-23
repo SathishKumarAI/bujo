@@ -49,6 +49,16 @@ export function prettyDay(iso: string): string {
   return `${WEEKDAYS[d.getDay()]}, ${MONTHS[d.getMonth()].slice(0, 3)} ${d.getDate()}`
 }
 
+/**
+ * "21:00" as the locale writes a clock time ("9:00 PM", "21:00"), the way an
+ * `<input type="time">` beside it draws the same value. Not "HH:MM": returned as is.
+ */
+export function clockTime(hhmm: string, locale?: string): string {
+  const m = /^(\d{2}):(\d{2})$/.exec(hhmm)
+  if (!m) return hhmm
+  return new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit' }).format(new Date(2000, 0, 1, +m[1], +m[2]))
+}
+
 /** "June 2026" */
 export function prettyMonth(ym: string): string {
   const [y, m] = ym.split('-').map(Number)
