@@ -25,7 +25,7 @@ import type { ViewId } from './viewChrome'
 
 /** Phone pages drawn without the bottom tab bar: the workout days. */
 const NO_TAB_BAR: ViewId[] = ['program', 'pullups', 'homeworkout']
-import { setActiveSection } from '../../lib/colors'
+import { setActiveInkDay, setActiveSection } from '../../lib/colors'
 import { useFocusTimerRunner } from '../../lib/useFocusTimerRunner'
 
 /**
@@ -98,9 +98,12 @@ export function AppShell({
     const t = setTimeout(() => setToday(todayISO()), msToMidnight())
     return () => clearTimeout(t)
   }, [today])
+  const ink = inkDay(view === 'today' ? day : today)
+  // The JS half (`cat()` under Cadence), set before the page renders.
+  setActiveInkDay(ink)
   useEffect(() => {
-    document.documentElement.dataset.day = inkDay(view === 'today' ? day : today)
-  }, [view, day, today])
+    document.documentElement.dataset.day = ink
+  }, [ink])
 
   // Single-key shortcuts. ⌘K (palette) and ⌘Z (undo) are chords, so they stay
   // where they are — these are the bare keys, which need the typing/dialog
