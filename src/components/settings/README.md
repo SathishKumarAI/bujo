@@ -61,6 +61,9 @@ JSX.
 **Every calendar export lives in `BackupCard`'s one `.ics` sheet.** The
 events-and-birthdays file used to be a hero button while its three siblings
 were folded below it, so "does this export to my calendar" had two answers.
+One exception: the daily "Finish the day" reminder (`dailyReminderToICS`)
+sits beside the reminder switch in `AccountPhone.tsx`, because it is the
+answer to "the in-app reminder works only while Cadence is open" (Task 8).
 
 **A tab is not free, and only one rendering gate can see past the first one
 now.** `npm run a11y` visits `?view=settings&tab=feel|sync|data` directly, so
