@@ -32,8 +32,9 @@ import type {
   Weather,
   Workout,
 } from './lib/types'
-import { load, save, uid, emptyJournal, migrate, hasEncrypted, readEncryptedRaw, writeEncrypted, clearEncrypted } from './lib/storage'
-import { encryptString, decryptString } from './lib/crypto'
+import { useTabSync } from './lib/tabSync'
+import { load, uid, emptyJournal, migrate, hasEncrypted, readEncryptedRaw, clearEncrypted } from './lib/storage'
+import { decryptString } from './lib/crypto'
 import { setSyncPassphrase, resealForNewPasscode, unsealSyncPassphrase } from './lib/syncSecret'
 import { LockScreen } from './components/LockScreen'
 import { parseQuickCapture, parseTags } from './lib/bullets'
@@ -318,17 +319,10 @@ export function JournalProvider({ children }: { children: ReactNode }) {
   const [encrypted, setEncrypted] = useState(startsEncrypted)
   const passcodeRef = useRef<string | null>(null)
 
-  // Persist on every change — encrypted if a passcode is active, else plaintext.
-  // Never write while still locked (would clobber the encrypted blob with empty).
-  useEffect(() => {
-    if (!unlocked) return
-    const pc = passcodeRef.current
-    if (pc) {
-      encryptString(JSON.stringify(data), pc).then(writeEncrypted).catch((e) => console.error('bujo: encrypt failed', e))
-    } else {
-      save(data)
-    }
-  }, [data, unlocked])
+  // Persist on every change, and merge in what other open tabs wrote. Never
+  // writes while locked (would clobber the encrypted blob with empty).
+  const mergeIn = useCallback((fn: (d: JournalData) => JournalData) => dispatch({ type: 'silent', fn }), [])
+  const persist = useTabSync(data, unlocked, passcodeRef, mergeIn)
 
   // 'system' theme follows the live OS light/dark preference; the listener just
   // re-renders (setState in an event callback, not the effect body).
@@ -1173,12 +1167,8 @@ export function JournalProvider({ children }: { children: ReactNode }) {
         // setting. Setting a passcode has to re-seal it and clearing one has
         // to unseal it, or this fix only ever protects new users.
         void resealForNewPasscode(pc)
-        if (pc) {
-          encryptString(JSON.stringify(data), pc).then(writeEncrypted).catch((e) => console.error('bujo: encrypt failed', e))
-        } else {
-          clearEncrypted()
-          save(data)
-        }
+        if (!pc) clearEncrypted()
+        persist(data, true) // seals or unseals, and updates this tab's base and the revision
         setEncrypted(pc != null)
       },
 
@@ -1190,7 +1180,7 @@ export function JournalProvider({ children }: { children: ReactNode }) {
       canUndo: hist.past.length > 0,
       canRedo: hist.future.length > 0,
     }
-  }, [data, patch, removeWithUndo, patchWithUndo, hist.past.length, hist.future.length, encrypted])
+  }, [data, patch, removeWithUndo, patchWithUndo, hist.past.length, hist.future.length, encrypted, persist])
 
   // Decrypt + hydrate on unlock. Throws on a wrong passcode (data never wiped).
   async function unlock(pc: string) {

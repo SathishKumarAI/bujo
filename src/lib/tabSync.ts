@@ -1,0 +1,123 @@
+/**
+ * Keeps this tab's journal and the stored journal in step with other open tabs.
+ *
+ * Owns: persisting the journal, the revision check, the `storage` listener.
+ * Does not own: the merge rule (`merge3.ts`) or the reducer (`store.tsx`).
+ *
+ * Each tab keeps `base`: the journal as it last stood in storage. When another
+ * tab writes, this tab merges (base, mine, theirs) instead of overwriting.
+ * All state is per provider (refs), so two providers in one page act as two tabs.
+ */
+import { useCallback, useEffect, useRef, useState, type MutableRefObject } from 'react'
+import type { JournalData } from './types'
+import { STORAGE_KEY, STORAGE_ENC_KEY, save, migrate, readEncryptedRaw, writeEncrypted, hasEncrypted, readRev, bumpRev } from './storage'
+import { encryptString, decryptString } from './crypto'
+import { merge3, type MergeConflict } from './merge3'
+import { notify } from './notify'
+
+async function readStored(passcode: string | null): Promise<JournalData | null> {
+  try {
+    const blob = readEncryptedRaw()
+    if (blob) return passcode ? migrate(JSON.parse(await decryptString(blob, passcode))) : null
+    const raw = localStorage.getItem(STORAGE_KEY)
+    return raw ? migrate(JSON.parse(raw)) : null
+  } catch {
+    return null // unreadable: keep what this tab has, never replace memory with nothing
+  }
+}
+
+const noun = (cs: MergeConflict[]) => (cs.some((c) => c.path.startsWith('.entries')) ? 'task or note' : 'item')
+function conflictTitle(cs: MergeConflict[]): string {
+  if (cs.some((c) => c.kind === 'copy')) return `Two tabs changed the same ${noun(cs)}`
+  if (cs.some((c) => c.kind === 'revived')) return `One tab deleted a ${noun(cs)} that another tab changed`
+  return 'Two tabs changed the same setting'
+}
+function conflictHelp(cs: MergeConflict[]): string {
+  if (cs.some((c) => c.kind === 'copy')) return 'Both are kept. Delete the one you do not want.'
+  if (cs.some((c) => c.kind === 'revived')) return 'It was kept, with the change. Delete it again if you still want it gone.'
+  return 'This tab’s value was kept.'
+}
+
+export function useTabSync(
+  data: JournalData,
+  unlocked: boolean,
+  passcodeRef: MutableRefObject<string | null>,
+  mergeIn: (fn: (mine: JournalData) => JournalData) => void,
+) {
+  const base = useRef<JournalData | null>(null)
+  const seenRev = useRef(readRev())
+  const lastJson = useRef('')
+  const pending = useRef<MergeConflict[]>([])
+  const warnedSealed = useRef(false)
+  const sealing = useRef<Promise<void>>(Promise.resolve())
+  const alive = useRef(true)
+  // An unmounted provider must not finish a slow encrypt and write over what a newer one stored.
+  useEffect(() => { alive.current = true; return () => { alive.current = false } }, [])
+  const [tick, setTick] = useState(0)
+
+  const pull = useCallback(async () => {
+    const theirs = await readStored(passcodeRef.current)
+    seenRev.current = readRev()
+    if (!theirs || !base.current) { setTick((n) => n + 1); return }
+    const b = base.current
+    base.current = theirs
+    lastJson.current = JSON.stringify(theirs)
+    mergeIn((mine) => {
+      const r = merge3(b, mine, theirs)
+      pending.current = r.conflicts
+      return r.value
+    })
+    setTick((n) => n + 1) // run the save effect even when the merge changed nothing here
+  }, [passcodeRef, mergeIn])
+
+  // The one write path: the effect below and `setPasscode` both come through
+  // here, so base and the revision are updated no matter who wrote.
+  const persist = useCallback((d: JournalData, force = false) => {
+    const json = JSON.stringify(d)
+    if (!force && json === lastJson.current) return
+    const done = () => { lastJson.current = json; base.current = d; seenRev.current = bumpRev() }
+    const pc = passcodeRef.current
+    if (pc) {
+      // One at a time, in order: key derivation time varies, and an older
+      // journal finishing after a newer one would overwrite it in storage.
+      sealing.current = sealing.current
+        .then(() => encryptString(json, pc))
+        .then((blob) => {
+          // Encrypting takes time, and another tab may have written meanwhile.
+          // Writing now would put this older journal over the newer one, so
+          // merge first; the save effect runs again after the pull.
+          if (!alive.current) return
+          if (readRev() > seenRev.current) { void pull(); return }
+          writeEncrypted(blob)
+          done()
+        })
+        .catch((e) => console.error('bujo: encrypt failed', e))
+    } else if (hasEncrypted()) {
+      // Another tab turned on a passcode. A plaintext write here would sit
+      // beside the sealed copy and be ignored at the next start: silent loss.
+      if (!warnedSealed.current) {
+        warnedSealed.current = true
+        notify.error('Another tab turned on a passcode', 'Reload this tab and enter it. Changes made here are not saved until you do.')
+      }
+    } else if (save(d)) done()
+  }, [passcodeRef, pull])
+
+  useEffect(() => {
+    if (!unlocked) return
+    base.current ??= data
+    if (pending.current.length) {
+      notify.info(conflictTitle(pending.current), conflictHelp(pending.current))
+      pending.current = []
+    }
+    if (readRev() > seenRev.current) { void pull(); return }
+    persist(data)
+  }, [data, unlocked, tick, pull, persist])
+
+  useEffect(() => {
+    if (!unlocked) return
+    const on = (e: StorageEvent) => { if (e.key === STORAGE_KEY || e.key === STORAGE_ENC_KEY) void pull() }
+    window.addEventListener('storage', on)
+    return () => window.removeEventListener('storage', on)
+  }, [unlocked, pull])
+  return persist
+}

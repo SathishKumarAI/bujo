@@ -333,6 +333,28 @@ export function clearEncrypted(): void {
   localStorage.removeItem(STORAGE_ENC_KEY)
 }
 
+// ── Revision (two open tabs) ─────────────────────────────────────────────────
+// A counter in its OWN key, not inside the journal: the journal is exported,
+// imported and synced between devices, and a per-browser counter has no meaning
+// there. Missing or broken reads as 0, so old journals need no change.
+export const REV_KEY = 'bujo:rev'
+
+export function readRev(): number {
+  try {
+    const n = Number(localStorage.getItem(REV_KEY))
+    return Number.isFinite(n) && n > 0 ? n : 0
+  } catch {
+    return 0
+  }
+}
+
+/** Record that a write landed. Returns the new revision. */
+export function bumpRev(): number {
+  const next = readRev() + 1
+  try { localStorage.setItem(REV_KEY, String(next)) } catch { /* the journal write already reported failure */ }
+  return next
+}
+
 // ── Export / import ──────────────────────────────────────────────────────────
 
 export function exportJSON(data: JournalData): string {
