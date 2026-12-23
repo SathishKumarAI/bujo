@@ -19,7 +19,18 @@ each) and the backup ask moved into Today's header as a Next up suggestion
 ("Not now" snoozes it a week), so it adds no height; the classic layout keeps
 its row.
 
+Then #654 and #655 (live health import: Oura, Garmin and Google Health on
+one base; no keys yet, owner adds them in Vercel; Google waits on Q6), and
+the handoff v3 Insights review (`docs/cadence-redesign_v3.zip`, section
+"Insights pages"): Records, Habits, Training and Tasks each open on At a
+glance tiles, one section color, words for care, no future month in Browse
+by month, habit mood split into habits you do and limits you keep.
+
 **Open:**
+- Insights Habits: the old all-logging activity heatmap is gone (the new
+  grid counts habits only, per the brief). Training minutes now count
+  pickleball too. Both are agent decisions the owner has not seen.
+- Today's Trends tab still uses the old habit panels the v3 brief names.
 - fg-2 and fg-3 are under 4.5 on the hover ground (`ink-3`) in dark themes.
 - `?view=day&tab=tasks` (old alias) does not open Tasks; onboarding's
   "Capture in Today" opens Day.
