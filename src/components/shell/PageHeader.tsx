@@ -1,4 +1,5 @@
 import { DateNav } from './topbar/DateNav'
+import { PageHelp } from './PageHelp'
 import { setHeaderActionSlot, setHeaderSlot, useHeaderTitle } from './barSlot'
 import { SectionTabs } from './SectionTabs'
 import { TrainRow } from './TrainRow'
@@ -30,6 +31,8 @@ import { VIEW_CHROME, type ViewId } from './viewChrome'
  * On a Body training page the row of training buttons (`TrainRow`) sits
  * under it, unchanged; the header's one "Train" tab stands for all of them.
  *
+ * Beside the title, the page's "How this helps" button (`PageHelp.tsx`).
+ *
  * Today keeps its own day stepper (`DayMasthead`), so the cursor is not drawn
  * here for it, as before.
  */
@@ -48,7 +51,12 @@ export function PageHeader({ view, gates, onNavigate }: {
     <div className="hidden px-6 pt-6 md:block">
       <div className="page-banner shell-fluid mx-auto flex w-full flex-wrap items-center gap-x-6 gap-y-3 rounded-[1.25rem] px-6 py-4">
         <div className="min-w-0 flex-[1_1_16rem]">
-          <h1 className="text-[1.5rem] leading-tight font-bold tracking-tight">{title}</h1>
+          {/* "How this helps" beside the title, on every page with a guide
+              entry (`PageHelp`); it wraps under a long title, never over it. */}
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <h1 className="text-[1.5rem] leading-tight font-bold tracking-tight">{title}</h1>
+            <PageHelp view={view} onNavigate={onNavigate} />
+          </div>
           {/* No static subtitle: "where things stand" is the page's own
               status line (`PageHeaderSlot`). The subtitle text stays in
               `viewChrome` for search and help. */}

@@ -1118,16 +1118,38 @@ button.cell:active {
 
 /* THE DAY IN THE BAR (COD-537, now one pill, `BarDay` in `ui/dayStrip.tsx`):
    the slot takes whatever the title leaves, and the title shrinks to its own
-   width only while the slot holds something. */
+   width only while the slot holds something. The slot never shrinks below
+   its pill (`1 0 auto`): a `1 1 0` slot can go narrower than the pill, which
+   then draws over the page name (measured at 390 on Nutrition with 72px more
+   in the bar: pill 156 to 254, the name ending at 177). */
 .bar-days {
   display: flex;
   min-width: 0;
-  flex: 1 1 0;
+  flex: 1 0 auto;
   justify-content: flex-end;
 }
 
 .bar-days:empty {
   display: none;
+}
+
+/* "Help" (`PageHelp`) sits in the bar beside the page name, except where the
+   bar also holds the day pill: there the name would be cut ("Nutri…", and
+   "Home workout" at 390), so the bar's copy goes and the page's own copy at
+   the top of `.phone-frame` (`App.tsx` `ViewFrame`) shows instead. Phone
+   width only: a touch tablet at md and up has the desktop header's button. */
+.page-help-inline {
+  display: none;
+}
+@media (max-width: 47.99rem) {
+  .phone-bar:has(.bar-days:not(:empty)) .page-help-btn {
+    display: none;
+  }
+  body:has(.phone-bar .bar-days:not(:empty)) .page-help-inline {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 0.5rem;
+  }
 }
 
 .phone-bar:has(.bar-days:not(:empty)) .bar-title {

@@ -5,6 +5,7 @@ import { SHELL_SCOPE } from '../../lib/onePrimary'
 import { useJournal } from '../../store'
 import { useAuthUser } from '../../lib/authUser'
 import { Button } from '../ui/button'
+import { PageHelp } from './PageHelp'
 import { PhoneMenu } from './PhoneMenu'
 import { SectionSheet } from './SectionSheet'
 import { DateNav } from './topbar/DateNav'
@@ -169,6 +170,9 @@ export function PhoneTopBar({ view, gates, onNavigate, onQuickAdd }: {
         {/* The gap a day page fills with its few days (`DayStrip` portals in,
             COD-537); empty and hidden on every other page. */}
         <div ref={setBarSlot} className="bar-days" />
+
+        {/* The page's "How this helps", drawn short as "Help" (`PageHelp`). */}
+        <PageHelp view={view} onNavigate={onNavigate} compact />
 
         {/* `primaryScope`: mounts once for every view — see `lib/onePrimary.ts`. */}
         <Button variant="primary" primaryScope={SHELL_SCOPE} size="icon-lg" onClick={onQuickAdd} aria-label="Search or add" className="shrink-0">
