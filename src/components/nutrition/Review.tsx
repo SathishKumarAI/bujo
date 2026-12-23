@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Icon } from '@/components/Icon'
-import { SectionRail, StatGrid, SummaryStrip } from '../page'
+import { DisclosureRow, SectionRail, StatGrid, SummaryStrip } from '../page'
 import { onRaised } from '../../lib/colors'
 import { todayISO } from '../../lib/date'
 import {
@@ -14,7 +14,8 @@ import { BalanceCard, FortnightCard, RemainingCard, TargetsCard, TopFoodsCard, W
 import { CalorieCalendarCard, CalorieWaveCard } from './Charts'
 
 /**
- * ZONE 3 · the day and the fortnight, behind ONE bar.
+ * ZONE 3 · three cards, then the day and the fortnight behind ONE bar inside
+ * one disclosure row ("More trends and patterns").
  *
  * WHAT THIS FILE OWNS: which row is on screen and which cards it holds.
  * WHAT IT DOES NOT OWN: the arithmetic (`lib/nutritionReview.ts`), the act, or
@@ -92,6 +93,16 @@ export function NutritionReview({ panel: chosen, onPanel, date, onDate, targets,
 
   return (
     <section className="mt-2">
+      {/* THREE CARDS, then one row for the rest (sub-screen review: "Trends
+          and patterns" open was 104 controls and 1,000 words). The three are
+          the shape of the month, the weekday that goes wrong, and the targets
+          everything is judged against, which is the one card that edits. */}
+      <StatGrid>
+        <CalorieWaveCard series={series} targets={targets} />
+        <WeekdayCard rows={weekdays} targets={targets} />
+        <TargetsCard targets={targets} onChange={onTargets} />
+      </StatGrid>
+      <DisclosureRow className="mt-5" label="More trends and patterns" count="The day's split, the fortnight, the calendar, foods and training days">
       {/* `sr-only`: the bar under it names every row. */}
       <h2 className="sr-only">The record</h2>
       <div className="@container/page">
@@ -135,21 +146,16 @@ export function NutritionReview({ panel: chosen, onPanel, date, onDate, targets,
               ]} />
               <div className="mt-4">
                 <StatGrid>
-                  {/* THE SHAPE FIRST, then the ledger behind it. The wave says
-                      whether the fortnight was steady; `FortnightCard` says
-                      which day to open. A reader who only looks at the top of
-                      this row still leaves with the finding. */}
-                  <CalorieWaveCard series={series} targets={targets} />
+                  {/* The wave and the targets are the first three cards above. */}
                   <CalorieCalendarCard cells={cells} targets={targets} weeks={20} />
                   <FortnightCard days={days} averages={avg} targets={targets} onPick={onDate} />
-                  <TargetsCard targets={targets} onChange={onTargets} />
                 </StatGrid>
               </div>
             </>)}
 
             {panel === 'patterns' && (
               <StatGrid>
-                <WeekdayCard rows={weekdays} targets={targets} />
+                {/* The weekday card is one of the first three above. */}
                 <TopFoodsCard foods={foods} />
                 {/* MOVED OFF TREND. "Are trends and patterns the same? If so
                     combine them" — they are not, and this card is why the line
@@ -164,6 +170,7 @@ export function NutritionReview({ panel: chosen, onPanel, date, onDate, targets,
           </div>
         </div>
       </div>
+      </DisclosureRow>
     </section>
   )
 }

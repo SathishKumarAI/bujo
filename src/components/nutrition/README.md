@@ -17,7 +17,7 @@ owns the handlers; the arithmetic lives in `src/lib/` (`foods.ts`,
 | Searching Open Food Facts or USDA (off until switched on) | `FoodSearch.tsx` |
 | A food of your own, typed from a label | `CustomFood.tsx` |
 | A recipe built from foods, logged as one portion | `RecipeForm.tsx`; arithmetic in `src/lib/recipes.ts` |
-| The review bar's three rows | `panels.ts`, `Review.tsx` |
+| The three trend cards, then the review bar's three rows behind "More trends and patterns" | `panels.ts`, `Review.tsx` |
 | Read-only cards and the trend charts | `Cards.tsx`, `Charts.tsx` |
 
 ## Rules this folder keeps
