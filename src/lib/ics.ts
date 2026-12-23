@@ -98,12 +98,20 @@ function calendar(events: string[]): string {
   ].join('\r\n').split('\r\n').map(foldLine).join('\r\n') + '\r\n'
 }
 
-function vevent(uid: string, date: string, summary: string): string | null {
+/** "2026-12-23T08:05:09.123Z" → "20261223T080509Z" (UTC DATE-TIME, for DTSTAMP). */
+function utcStamp(d: Date): string {
+  return d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')
+}
+
+// `now` is the DTSTAMP (RFC 5545 §3.6.1 needs one per VEVENT). Callers pass it
+// so the builders stay pure; the call site supplies `new Date()`.
+function vevent(uid: string, date: string, summary: string, now: Date): string | null {
   const d = toIcsDate(date)
   if (!d) return null
   return [
     'BEGIN:VEVENT',
     `UID:${escText(uid)}`,
+    `DTSTAMP:${utcStamp(now)}`,
     `DTSTART;VALUE=DATE:${d}`,
     `SUMMARY:${escText(summary)}`,
     'END:VEVENT',
@@ -128,7 +136,7 @@ const ICS_DAYS = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'] as const
  * `startedOn`. Importable into Google/Apple Calendar so reminders fire on your
  * own calendar. Pure; returns a full VCALENDAR.
  */
-export function habitRemindersToICS(data: JournalData): string {
+export function habitRemindersToICS(data: JournalData, now: Date): string {
   const time = data.settings.reminderTime || '09:00'
   const events: string[] = []
   for (const h of data.habits) {
@@ -146,6 +154,7 @@ export function habitRemindersToICS(data: JournalData): string {
       [
         'BEGIN:VEVENT',
         `UID:${escText(`bujo-habit-${h.id}`)}`,
+        `DTSTAMP:${utcStamp(now)}`,
         `DTSTART:${dt}`,
         'DURATION:PT15M',
         rrule,
@@ -164,12 +173,12 @@ export function habitRemindersToICS(data: JournalData): string {
  * from plain events. Pure; returns a full VCALENDAR (header-only when nothing is
  * due).
  */
-export function tasksToICS(data: JournalData): string {
+export function tasksToICS(data: JournalData, now: Date): string {
   const events: string[] = []
   for (const e of data.entries) {
     if (e.type !== 'task' || !e.date) continue
     if (e.status === 'done' || e.status === 'dropped') continue
-    const v = vevent(`bujo-task-${e.id}`, e.date, `☐ ${e.text}${e.status === 'started' ? ' (started)' : ''}`)
+    const v = vevent(`bujo-task-${e.id}`, e.date, `☐ ${e.text}${e.status === 'started' ? ' (started)' : ''}`, now)
     if (v) events.push(v)
   }
   return calendar(events)
@@ -182,7 +191,7 @@ export function tasksToICS(data: JournalData): string {
  * day's logged value met the target. Each summary is prefixed "✓ ". Pure; returns
  * a full VCALENDAR (header-only when nothing has been completed).
  */
-export function completionsToICS(data: JournalData): string {
+export function completionsToICS(data: JournalData, now: Date): string {
   const events: string[] = []
   const byId = new Map(data.habits.map((h) => [h.id, h]))
   // Check-habit completions from the habitLog.
@@ -190,7 +199,7 @@ export function completionsToICS(data: JournalData): string {
     for (const id of ids) {
       const h = byId.get(id)
       const name = h ? `${h.emoji ? `${h.emoji} ` : ''}${h.name}` : id
-      const v = vevent(`bujo-done-${id}-${date}`, date, `✓ ${name}`)
+      const v = vevent(`bujo-done-${id}-${date}`, date, `✓ ${name}`, now)
       if (v) events.push(v)
     }
   }
@@ -212,14 +221,14 @@ export function completionsToICS(data: JournalData): string {
       const met = h.target == null ? value > 0 : value >= h.target
       if (!met) continue
       const name = `${h.emoji ? `${h.emoji} ` : ''}${h.name}`
-      const v = vevent(`bujo-done-${id}-${date}`, date, `✓ ${name}`)
+      const v = vevent(`bujo-done-${id}-${date}`, date, `✓ ${name}`, now)
       if (v) events.push(v)
     }
   }
   // Logged workouts.
   for (const w of data.workouts) {
     if (!w.date) continue
-    const v = vevent(`bujo-workout-${w.id}`, w.date, `✓ ${fullLabelOf(w.activity, w.subActivity)}${w.durationMin ? ` (${w.durationMin}m)` : ''}`)
+    const v = vevent(`bujo-workout-${w.id}`, w.date, `✓ ${fullLabelOf(w.activity, w.subActivity)}${w.durationMin ? ` (${w.durationMin}m)` : ''}`, now)
     if (v) events.push(v)
   }
   return calendar(events)
@@ -228,26 +237,22 @@ export function completionsToICS(data: JournalData): string {
 /**
  * Export dated journal items as an all-day iCalendar (.ics) feed importable into
  * Google/Apple Calendar: `event`-type entries, plus this year's birthdays.
- * Pure; pass `year` for deterministic birthday dates (defaults to current year).
+ * Pure; `now` is the DTSTAMP, and `year` (default: the year of `now`) dates the
+ * birthdays.
  */
-export function journalToICS(data: JournalData, year = new Date().getFullYear()): string {
+export function journalToICS(data: JournalData, now: Date, year = now.getFullYear()): string {
   const events: string[] = []
   for (const e of data.entries) {
     if (e.type !== 'event' || !e.date) continue
-    const v = vevent(`bujo-entry-${e.id}`, e.date, e.text)
+    const v = vevent(`bujo-entry-${e.id}`, e.date, e.text, now)
     if (v) events.push(v)
   }
   for (const b of data.birthdays) {
     const iso = `${year}-${String(b.month).padStart(2, '0')}-${String(b.day).padStart(2, '0')}`
-    const v = vevent(`bujo-bday-${b.id}-${year}`, iso, `🎂 ${b.name}`)
+    const v = vevent(`bujo-bday-${b.id}-${year}`, iso, `🎂 ${b.name}`, now)
     if (v) events.push(v)
   }
   return calendar(events)
-}
-
-/** "2026-12-23T08:05:09.123Z" → "20261223T080509Z" (UTC DATE-TIME, for DTSTAMP). */
-function utcStamp(d: Date): string {
-  return d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')
 }
 
 /**

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { dailyReminderToICS, foldLine, habitRemindersToICS } from './ics'
+import { completionsToICS, dailyReminderToICS, foldLine, habitRemindersToICS, journalToICS, tasksToICS } from './ics'
 import { emptyJournal } from './storage'
 
 /**
@@ -114,11 +114,43 @@ describe('foldLine', () => {
   })
 })
 
+/** One of each thing the exports write, with a comma and a long name to escape and fold. */
+function fullJournal() {
+  const d = emptyJournal()
+  const entry = { status: 'open' as const, important: false, memory: false, tags: [] as string[], createdAt: '2026-06-10' }
+  d.entries = [
+    { ...entry, id: 'e1', date: '2026-06-10', type: 'event' as const, text: 'Lunch, with Sam' },
+    { ...entry, id: 't1', date: '2026-06-11', type: 'task' as const, text: 'Pay rent; ' + 'x'.repeat(90) },
+  ]
+  d.birthdays = [{ id: 'b1', name: 'Amy; Lee', month: 3, day: 5 }]
+  d.habits.push({ id: 'h1', name: 'Read, 20 pages', emoji: '📚', startedOn: '2026-06-01' } as never)
+  d.habitLog = { '2026-06-10': ['h1'] }
+  d.workouts.push({ id: 'w1', date: '2026-06-10', activity: 'run', durationMin: 30 } as never)
+  return d
+}
+
+describe('every export passes the strict RFC 5545 check (COD-713)', () => {
+  const d = fullJournal()
+  const exports: [string, string][] = [
+    ['journalToICS', journalToICS(d, NOW, 2026)],
+    ['tasksToICS', tasksToICS(d, NOW)],
+    ['completionsToICS', completionsToICS(d, NOW)],
+    ['habitRemindersToICS', habitRemindersToICS(d, NOW)],
+    ['dailyReminderToICS', good()],
+  ]
+  it.each(exports)('%s', (_name, ics) => {
+    // A file with no VEVENT would pass trivially, so count them first.
+    expect(ics.match(/BEGIN:VEVENT/g)?.length ?? 0).toBeGreaterThan(0)
+    expect(validate(ics)).toEqual([])
+    expect(ics.replace(/\r\n /g, '')).toContain('DTSTAMP:20261223T080509Z\r\n')
+  })
+})
+
 describe('the other exports now fold and end in CRLF too', () => {
   it('a habit with a long name stays under 75 octets per line', () => {
     const d = emptyJournal()
     d.habits.push({ id: 'h', name: 'x'.repeat(120), emoji: '', startedOn: '2026-06-01' } as never)
-    const ics = habitRemindersToICS(d)
+    const ics = habitRemindersToICS(d, NOW)
     expect(ics.endsWith('\r\n')).toBe(true)
     expect(ics.split('\r\n').every((l) => new TextEncoder().encode(l).length <= 75)).toBe(true)
   })
