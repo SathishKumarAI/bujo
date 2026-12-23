@@ -150,8 +150,9 @@ Traps this table answers:
   file. `downloadBackup` (`settings/download.ts`) exports the journal; a token
   key outside `bujo:data` stays out.
 - "Erase everything" sweeps by prefix (`bujo:`), so `bujo:health:*` is erased
-  with it. Disconnect must also call the provider's revoke endpoint where one
-  exists.
+  with it. Before the sweep it revokes each grant at the provider
+  (`disconnectAll`, 4 second limit, never blocks the erase), and the summary
+  names any provider it could not reach (DATA-5).
 - Gitignore any local copy of a credential file in the same edit that creates
   it (global rule).
 

@@ -3,6 +3,7 @@ import { ArrowsClockwise, Heartbeat, Info, Link, X } from '@/components/icons'
 import { Cell, Cells, FieldCell } from '../ui/cells'
 import { InfoCell } from '../ui/infoCell'
 import { useConfirm } from '../ConfirmDialog'
+import { notify } from '../../lib/notify'
 import { syncedAgo } from '../../lib/account'
 import {
   authorizeUrl, connectWithPassphrase, disconnect, getConfig, loadConnection, subscribeConnections, type ProviderConfig,
@@ -107,7 +108,10 @@ function ProviderRows({ p }: { p: HealthProvider }) {
             confirmLabel: 'Disconnect',
             destructive: true,
           })
-          if (ok) await disconnect(p.id)
+          if (!ok) return
+          const r = await disconnect(p.id)
+          if (r.revoked) notify.success(`Disconnected ${p.label}`)
+          else notify.info(`${p.label} removed from this device`, r.manual)
         }} />
       </>
     )

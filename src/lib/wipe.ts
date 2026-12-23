@@ -56,6 +56,7 @@
 // re-download to achieve nothing, and on a bad connection would leave someone
 // staring at a blank app right after they pressed the scary red button.
 import { clearSyncPassphrase } from './syncSecret'
+import { disconnectAll, type RevokeOutcome } from './import/connect'
 
 /** Written so the UI can report what actually happened instead of asserting it. */
 export interface WipeReport {
@@ -65,6 +66,8 @@ export interface WipeReport {
   databases: string[]
   /** True when the Supabase session key was among the keys. */
   signedOut: boolean
+  /** One per health provider that had a token here: revoked at the provider, or where to do it by hand (DATA-5). */
+  health: RevokeOutcome[]
 }
 
 /** Survives the wipe. See the note above — this is a decision, not an oversight. */
@@ -117,8 +120,14 @@ export function wipeableKeys(): string[] {
  */
 export async function eraseDevice(now = Date.now()): Promise<WipeReport> {
   void now
-  const s = store()
+  // Listed before the revoke, which removes the `bujo:health:*` keys itself.
   const keys = wipeableKeys()
+  // Revoke health grants FIRST, while the tokens are still here: deleting a
+  // token on the device leaves a copied one working at the provider (DATA-5).
+  // `disconnectAll` never throws and gives up after a short timeout, so a
+  // provider that is down cannot block or fail the erase.
+  const health = await disconnectAll().catch((): RevokeOutcome[] => [])
+  const s = store()
   const signedOut = keys.some((k) => k.startsWith('sb-'))
 
   // Tell every tab first, so none of them writes its memory back after the sweep.
@@ -131,6 +140,11 @@ export async function eraseDevice(now = Date.now()): Promise<WipeReport> {
   // The in-memory copy of the passphrase outlives localStorage — it is a module
   // variable by design (`syncSecret.ts`), so removing the key is not enough.
   try { clearSyncPassphrase() } catch { /* already gone */ }
+  // The PKCE verifier of a sign-in that never came back (`bujo:health:pkce`).
+  try {
+    const ss = typeof sessionStorage === 'undefined' ? null : sessionStorage
+    for (const k of Object.keys(ss ?? {})) if (k.startsWith('bujo:')) ss?.removeItem(k)
+  } catch { /* blocked: it dies with the tab */ }
 
   const databases: string[] = []
   for (const name of DATABASES) {
@@ -154,7 +168,7 @@ export async function eraseDevice(now = Date.now()): Promise<WipeReport> {
   }
   try { s?.removeItem(WIPE_KEY) } catch { /* a stale marker is harmless: only its arrival is read */ }
 
-  return { keys, databases, signedOut }
+  return { keys, databases, signedOut, health }
 }
 
 /** One sentence naming what was actually removed. The UI must not invent this. */
@@ -165,5 +179,6 @@ export function wipeSummary(r: WipeReport): string {
   const tail = r.databases.length < DATABASES.length
     ? ' Close any other tab with this app open and press it again to finish.'
     : ''
-  return `Removed ${parts.join(', ')} from this device.${tail}`
+  const health = r.health.map((h) => h.revoked ? ` Disconnected ${h.label}.` : ` ${h.manual}.`).join('')
+  return `Removed ${parts.join(', ')} from this device.${health}${tail}`
 }

@@ -19,7 +19,7 @@
  * `sessionStorage` for the length of one redirect.
  */
 import { addDays } from '../date'
-import { providerById, type HealthProvider, type HealthProviderId } from './providers'
+import { HEALTH_PROVIDERS, providerById, type HealthProvider, type HealthProviderId } from './providers'
 import { RETURN_KEY } from './healthReturn'
 
 const ENDPOINT = '/api/health-token'
@@ -207,12 +207,59 @@ export async function connectWithPassphrase(p: HealthProvider, passphrase: strin
   saveConnection(p.id, { ...toConnection(r.body), refreshToken: passphrase })
 }
 
+/** How long a revoke may take before the app stops waiting for it. */
+export const REVOKE_TIMEOUT_MS = 4000
+
+/** What a disconnect did at the provider. Never holds a token: the UI shows it as is. */
+export interface RevokeOutcome {
+  id: HealthProviderId
+  label: string
+  revoked: boolean
+  /** Set when `revoked` is false: the sentence that tells the person where to finish by hand. */
+  manual?: string
+}
+
+/**
+ * Ask the provider to revoke the grant, through our function (it holds the
+ * client secret). A fresh access token first, so an expired one does not
+ * turn a good grant into a failed revoke. Resolves `false` on any error or
+ * after `timeoutMs`; never throws, so a caller can never be blocked by it.
+ */
+async function revokeAt(p: HealthProvider, c: Connection, timeoutMs: number): Promise<boolean> {
+  const attempt = (async () => {
+    // Not `freshToken`: it SAVES the new token, and a refresh that lands after
+    // the timeout would write a token back onto an erased device.
+    let token = c.accessToken
+    if (c.expiresAt - Date.now() <= 60_000 && c.refreshToken) {
+      const r = await post({ action: 'refresh', provider: p.id, refreshToken: c.refreshToken })
+      if (r.body.accessToken) token = r.body.accessToken
+    }
+    const r = await post({ action: 'revoke', provider: p.id, accessToken: token })
+    return r.ok && (r.body as { revoked?: unknown }).revoked === true
+  })().catch(() => false)
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const late = new Promise<boolean>((resolve) => { timer = setTimeout(() => resolve(false), timeoutMs) })
+  try { return await Promise.race([attempt, late]) } finally { clearTimeout(timer) }
+}
+
 /** Revoke at the provider (best effort), then forget the token. Imported days stay. */
-export async function disconnect(id: HealthProviderId) {
+export async function disconnect(id: HealthProviderId, timeoutMs = REVOKE_TIMEOUT_MS): Promise<RevokeOutcome> {
+  const p = providerById(id)!
   const c = loadConnection(id)
-  saveConnection(id, null)
   // A key provider has nothing to revoke: the owner deletes the key in Garmin Connect.
-  if (c && providerById(id)?.auth !== 'key') await post({ action: 'revoke', provider: id, accessToken: c.accessToken }).catch(() => {})
+  const revoked = !!c && p.auth !== 'key' && await revokeAt(p, c, timeoutMs)
+  saveConnection(id, null)
+  return revoked
+    ? { id, label: p.label, revoked }
+    : { id, label: p.label, revoked, manual: p.auth === 'key'
+        ? `${p.label} access stays until you delete the key in ${p.revokeHere}`
+        : `Could not reach ${p.label}: disconnect it in ${p.revokeHere}` }
+}
+
+/** Disconnect every provider with a token on this device, all at once. For "Erase everything". */
+export async function disconnectAll(timeoutMs = REVOKE_TIMEOUT_MS): Promise<RevokeOutcome[]> {
+  const ids = HEALTH_PROVIDERS.map((p) => p.id).filter((id) => loadConnection(id))
+  return Promise.all(ids.map((id) => disconnect(id, timeoutMs)))
 }
 
 // ── fetching ──────────────────────────────────────────────────────────────

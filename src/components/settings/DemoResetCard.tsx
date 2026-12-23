@@ -60,7 +60,7 @@ export function DemoResetCard() {
       // The count is named because it is the thing being destroyed,
       // and the three credentials are named because they are the
       // things a user assumes are gone and, until COD-299, were not.
-      description: `This deletes all ${data.entries.length} entries, ${data.habits.length} habits, ${data.workouts.length} workouts and every photo — and it signs you out, forgets your sync passphrase, and clears the ${wipeableKeys().length} items this app has stored in this browser. It cannot be undone.`,
+      description: `This deletes all ${data.entries.length} entries, ${data.habits.length} habits, ${data.workouts.length} workouts and every photo — and it signs you out, disconnects any health device, forgets your sync passphrase, and clears the ${wipeableKeys().length} items this app has stored in this browser. It cannot be undone.`,
       confirmLabel: 'Erase everything', destructive: true, onBackup: doExport,
     })) {
       // Order matters. `signOut` first, while the session token is
@@ -68,6 +68,8 @@ export function DemoResetCard() {
       // token that `eraseDevice` is about to delete, and a local-only
       // wipe would leave a live session on Supabase's side.
       try { await signOut() } catch { /* offline: the local key still goes below */ }
+      // `eraseDevice` revokes each health grant first (DATA-5), at most
+      // `REVOKE_TIMEOUT_MS`, and the summary names any it could not.
       const report = await eraseDevice()
       // `eraseDevice` froze this tab's saving, so this empties memory without
       // writing `bujo:data` back. The reload then starts from empty storage.
