@@ -3,7 +3,6 @@ import { useState } from 'react'
 import { Card, Input } from '../ui'
 import { Button } from '../ui/button'
 import { ChipPick } from '../ui/quickpick'
-import { DisclosureRow } from '../page/DisclosureRow'
 import { URGE_PRESETS, HALT_STATES } from '../../lib/streak'
 import { LONELY_KINDS } from '../../lib/recoveryFeedback'
 import { INTENSITY_WORD, TECHNIQUES, useUrgeDraft } from './useUrgeDraft'
@@ -48,8 +47,9 @@ const OTHER = '__other__'
 
 /**
  * LOG A MOMENT · the desktop's one logging card (round two brief, Body:
- * Recovery). Two large choices, what helped, what it was, Save; strength,
- * feelings and your own words open from one link.
+ * Recovery). Two large choices, what helped, what it was, strength and
+ * feelings, then Save. Strength and feelings were behind a link until the
+ * Day ink prompt (item 2): fields in the open.
  *
  * Owns: the drawing. Does NOT own the draft or the write: `useUrgeDraft`
  * writes the same `UrgeWin` the old form and the phone write, so the stored
@@ -167,31 +167,28 @@ export function MomentCard() {
           </p>
         )}
 
+        <StrengthPick id="moment-strength" value={intensity} onChange={setIntensity} />
+        <ChipPick
+          label="How were you feeling?"
+          multi
+          value={halt}
+          onChange={(id) => setHalt((cur) => cur.includes(id as typeof cur[number]) ? cur.filter((x) => x !== id) : [...cur, id as typeof cur[number]])}
+          options={HALT_STATES.map((h) => ({ value: h.id, label: h.label }))}
+        />
+        {halt.includes('lonely') && (
+          <ChipPick
+            label="What kind of lonely?"
+            value={lonelyKind}
+            onChange={(v) => setLonelyKind(lonelyKind === v ? '' : String(v))}
+            options={LONELY_KINDS.map((k) => ({ value: k.id, label: k.label, hint: k.why }))}
+          />
+        )}
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
           <Button variant="primary" size="lg" onClick={save} disabled={!outcome && !saved}>
             {saved ? 'Saved' : 'Save'}
           </Button>
           {!outcome && !saved && <span className="text-body text-fg-2">Choose one of the two above first.</span>}
         </div>
-
-        <DisclosureRow label="Add strength or feelings">
-          <StrengthPick id="moment-strength" value={intensity} onChange={setIntensity} />
-          <ChipPick
-            label="How were you feeling?"
-            multi
-            value={halt}
-            onChange={(id) => setHalt((cur) => cur.includes(id as typeof cur[number]) ? cur.filter((x) => x !== id) : [...cur, id as typeof cur[number]])}
-            options={HALT_STATES.map((h) => ({ value: h.id, label: h.label }))}
-          />
-          {halt.includes('lonely') && (
-            <ChipPick
-              label="What kind of lonely?"
-              value={lonelyKind}
-              onChange={(v) => setLonelyKind(lonelyKind === v ? '' : String(v))}
-              options={LONELY_KINDS.map((k) => ({ value: k.id, label: k.label, hint: k.why }))}
-            />
-          )}
-        </DisclosureRow>
       </div>
     </Card>
   )

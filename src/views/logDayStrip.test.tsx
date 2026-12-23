@@ -62,8 +62,9 @@ describe('Pickleball logs on the strip’s day', () => {
   it('desktop: no Today/Yesterday chips, and the session lands on the picked day', async () => {
     desktop()
     wrap(<Pickleball />)
-    // Round two: the day is behind the log's one "more" link.
-    await openAct(/^Add partner, place or notes/)
+    // Day ink prompt, item 2: the day, partner and notes are on the page, no link.
+    expect(screen.queryByRole('button', { name: /^Add partner, place or notes/ })).toBeNull()
+    expect(screen.getByLabelText('Notes')).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Yesterday' })).toBeNull()
     expect(screen.queryByLabelText('Another date')).toBeNull()
     await pickYesterday()
