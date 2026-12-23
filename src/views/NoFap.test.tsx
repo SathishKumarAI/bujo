@@ -114,6 +114,13 @@ describe('Recovery · the registry is the page', () => {
    * and landing on the first row for its own sake is a coin toss. Someone opens
    * Recovery to see where the streak stands.
    */
+  it('shows strength and feelings on the log card, with no link to open them', () => {
+    // Day ink prompt, item 2: fields in the open.
+    mount()
+    expect(screen.queryByRole('button', { name: /Add strength or feelings/ })).toBeNull()
+    expect(screen.getAllByRole('group', { name: 'How were you feeling?' }).length).toBeGreaterThan(0)
+  })
+
   it('opens on one real group, and it is the feedback ledger', () => {
     const { container } = mount()
     const groups = [...container.querySelectorAll('[data-domain]')]

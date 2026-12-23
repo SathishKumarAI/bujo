@@ -11,11 +11,11 @@ import { Seg } from '../ui/seg'
 
 /**
  * PICKLEBALL'S LOG, desktop, round two: format, games won, games lost and
- * minutes, then Save session. One link opens the rest in place: the day,
- * partner and place (recent names first), level, scoring, points, opponents,
- * how it went, effort and notes.
+ * minutes, then on the page (Day ink prompt, item 2): the day, partner and
+ * place (recent names first), effort and notes. Level, scoring, points and
+ * opponents open from one link. Then Save session.
  *
- * Owns: the order of the asks. Does NOT own the fields behind the link
+ * Owns: the order of the asks. Does NOT own the session fields
  * (`SessionFields`, the one form a session has, also used by the history
  * editor) or what saving does (`log` in the view).
  */
@@ -33,7 +33,8 @@ export function LogCard({ f, set, onLog, day, dayLabel, recentPartners, allPartn
   allVenues: string[]
   yesterday: string
 }) {
-  const filled = !!(f.partner || f.location || f.notes.trim() || f.rpe || f.opponent)
+  // Level, scoring and points stay one link away; what the prompt names is on the page.
+  const details = !!(f.opponent || f.pointsFor || f.pointsAgainst)
   const more = useReveal(false)
   return (
     <TrainCard title="Log a session" right={dayLabel}>
@@ -46,14 +47,8 @@ export function LogCard({ f, set, onLog, day, dayLabel, recentPartners, allPartn
         <PlusMinus label="Games lost" max={30} value={f.gamesLost} onChange={(gamesLost) => set({ gamesLost })} />
         <PlusMinus label="Minutes" step={5} max={600} value={f.durationMin} onChange={(durationMin) => set({ durationMin })} />
       </div>
-      <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
-        <StatefulButton variant="primary" size="lg" onClick={onLog} className="press-3d">Save session</StatefulButton>
-        <RevealLink {...more.button}>
-          Add partner, place or notes{filled && !more.open ? ' (some filled in)' : ''}
-        </RevealLink>
-      </div>
-      {more.open && (
-        <div {...more.panel} className="collapse-in mt-5 flex flex-col gap-4 border-t border-line pt-4 [&_button]:min-h-11 [&_input]:min-h-11">
+      {/* Partner, place and notes on the page, not behind a link (Day ink prompt, item 2). */}
+      <div className="mt-5 flex flex-col gap-4 border-t border-line pt-4 [&_button]:min-h-11 [&_input]:min-h-11">
           {day}
           <SessionFields
             f={f}
@@ -63,17 +58,24 @@ export function LogCard({ f, set, onLog, day, dayLabel, recentPartners, allPartn
             recentVenues={recentVenues}
             allVenues={allVenues}
             yesterday={yesterday}
-            sections={['who', 'details']}
+            sections={['who']}
             noDate
-            detailsOpen
           />
           <EffortChips value={f.rpe} onChange={(rpe) => set({ rpe })} />
           <label className="block text-body font-medium text-fg-1">
             Notes
             <Textarea value={f.notes} onChange={(e) => set({ notes: e.target.value })} placeholder="How did it go?" rows={2} className="mt-1 font-normal" />
           </label>
-        </div>
-      )}
+          <RevealLink {...more.button}>Add level, scoring or points{details && !more.open ? ' (some filled in)' : ''}</RevealLink>
+          {more.open && (
+            <div {...more.panel} className="collapse-in flex flex-col gap-4">
+              <SessionFields f={f} set={set} recentPartners={recentPartners} allPartners={allPartners} recentVenues={recentVenues} allVenues={allVenues} yesterday={yesterday} sections={['details']} noDate detailsOpen />
+            </div>
+          )}
+      </div>
+      <div className="mt-5">
+        <StatefulButton variant="primary" size="lg" onClick={onLog} className="press-3d">Save session</StatefulButton>
+      </div>
     </TrainCard>
   )
 }
