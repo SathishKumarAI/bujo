@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, render, screen, waitFor, configure } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { ReactNode } from 'react'
 import { JournalProvider } from '../../store'
@@ -42,7 +42,14 @@ async function doEverySet() {
 
 afterEach(() => { cleanup(); localStorage.clear(); vi.unstubAllGlobals() })
 
-describe('Pull-ups in workout mode', () => {
+// The lazy-loaded buttons can take more than Testing Library's 1s to appear
+// on a busy machine, so its find* calls wait up to 5s here.
+configure({ asyncUtilTimeout: 5_000 })
+
+// 20s, not vitest's 5s: each test mounts a whole page and walks a workout,
+// and on a busy machine (several suites at once) they timed out while
+// passing alone, 61 of 61. The assertions are unchanged.
+describe('Pull-ups in workout mode', { timeout: 20_000 }, () => {
   it('stores exactly the day that the phone Log day stores, and offers a clock rather than a rest', async () => {
     // The page's own way: every set ticked, the max written, Log day.
     phone()
@@ -82,7 +89,7 @@ describe('Pull-ups in workout mode', () => {
   })
 })
 
-describe('Home workout in workout mode', () => {
+describe('Home workout in workout mode', { timeout: 20_000 }, () => {
   it('stores exactly the session that Log workout stores', async () => {
     desktop()
     wrap(<HomeWorkout />)
@@ -109,7 +116,7 @@ describe('Home workout in workout mode', () => {
   })
 })
 
-describe('Resume workout', () => {
+describe('Resume workout', { timeout: 20_000 }, () => {
   it('comes back after the app closes, today only, with its set and its rest; Leave clears it', async () => {
     desktop()
     wrap(<Program />)
@@ -146,7 +153,7 @@ describe('Resume workout', () => {
   })
 })
 
-describe('Add 30 seconds', () => {
+describe('Add 30 seconds', { timeout: 20_000 }, () => {
   it('remembers the longer rest for that exercise, as Strength’s +30s does', async () => {
     desktop()
     wrap(<Program />)

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, render, screen, waitFor, configure } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { ReactNode } from 'react'
 import { JournalProvider } from '../../store'
@@ -39,7 +39,14 @@ const withoutId = (w: Record<string, unknown>) => { const c = { ...w }; delete c
 
 afterEach(() => { cleanup(); localStorage.clear(); vi.unstubAllGlobals(); toasts.length = 0 })
 
-describe('Strength in workout mode', () => {
+// The lazy-loaded buttons can take more than Testing Library's 1s to appear
+// on a busy machine, so its find* calls wait up to 5s here.
+configure({ asyncUtilTimeout: 5_000 })
+
+// 20s, not vitest's 5s: each test mounts a whole page and walks a workout,
+// and on a busy machine (several suites at once) they timed out while
+// passing alone, 61 of 61. The assertions are unchanged.
+describe('Strength in workout mode', { timeout: 20_000 }, () => {
   it('stores exactly the session that Save set and Finish session store', async () => {
     desktop()
     // The page's own way.
@@ -72,7 +79,7 @@ describe('Strength in workout mode', () => {
   })
 })
 
-describe('Program in workout mode', () => {
+describe('Program in workout mode', { timeout: 20_000 }, () => {
   const day = HYPERTROPHY_PROGRAM.weeks[0].days[0]
   const key = exerciseKey('hyper12', 1, 1, 0)
 
