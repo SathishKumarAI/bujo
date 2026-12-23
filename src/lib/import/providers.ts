@@ -50,6 +50,8 @@ export interface HealthProvider {
   reconnectHint?: string
   /** The owner's steps in the "not set up" sheet, when the generic ones do not fit. */
   setup?: readonly string[]
+  /** Where a person removes this app's access by hand when the app cannot (DATA-5). */
+  revokeHere: string
 }
 
 export const HEALTH_PROVIDERS: readonly HealthProvider[] = [
@@ -67,6 +69,7 @@ export const HEALTH_PROVIDERS: readonly HealthProvider[] = [
     noHome: ['HRV', 'Readiness score', 'Sleep score', 'Temperature deviation', 'SpO2', 'Heart-rate samples'],
     env: ['OURA_CLIENT_ID', 'OURA_CLIENT_SECRET'],
     toRecords: ouraToRecords,
+    revokeHere: 'the Oura app, Settings, App integrations',
   },
   {
     id: 'garmin',
@@ -84,6 +87,7 @@ export const HEALTH_PROVIDERS: readonly HealthProvider[] = [
     noHome: ['HRV', 'Body battery', 'Stress level', 'Sleep score', 'SpO2', 'Respiration', 'Heart-rate samples', "Women's health"],
     env: ['GARMIN_PERSONAL_API_KEY', 'GARMIN_OWNER_PASSPHRASE'],
     toRecords: garminToRecords,
+    revokeHere: 'Garmin Connect on the web, Settings, Personal API key',
   },
   {
     id: 'google-health',
@@ -115,6 +119,7 @@ export const HEALTH_PROVIDERS: readonly HealthProvider[] = [
     noHome: ['HRV', 'Sleep stages', 'SpO2', 'Respiratory rate', 'VO2 max', 'Heart-rate samples', 'Sleep temperature'],
     env: ['GOOGLE_HEALTH_CLIENT_ID', 'GOOGLE_HEALTH_CLIENT_SECRET'],
     toRecords: googleHealthToRecords,
+    revokeHere: 'myaccount.google.com/connections',
     // A refresh token only with offline access; consent every time so a
     // reconnect after the 7-day Testing expiry gets a new one.
     authParams: { access_type: 'offline', prompt: 'consent' },
