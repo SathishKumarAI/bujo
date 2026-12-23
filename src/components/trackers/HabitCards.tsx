@@ -131,7 +131,7 @@ export function HabitCards({ habits, data, today, onToggle, onSetValue }: {
                   : h.avoid ? (on ? 'Slipped' : future ? 'Not yet' : past ? 'Kept' : 'Kept so far')
                   : on ? (stampOn(data, h, today) ?? 'Done') : 'Tap when done'}
               </span>
-              {h.avoid && <span className="sr-only">, {on ? 'tap to remove the slip' : 'tap to log a slip'}</span>}
+              {h.avoid && <span className="sr-only">, {on ? 'tap to remove the slip' : 'tap if you had some'}</span>}
               {/* The visible words are the name (axe label-content-name-
                   mismatch: an aria-label that replaced them failed in every
                   theme); the day is said after them, never instead. */}

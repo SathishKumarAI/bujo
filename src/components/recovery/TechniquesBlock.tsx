@@ -21,7 +21,7 @@ import { RefBlock } from './RefBlock'
 export const TECHNIQUES: { term: string; how: ReactNode }[] = [
   { term: 'Surf it', how: 'name it (“this is an urge, it will pass”) and watch it rise and fall without acting.' },
   { term: 'Delay 10 min', how: 'set a timer; move, cold water, walk, push-ups. The peak passes.' },
-  { term: 'HALT check', how: 'Hungry? Angry? Lonely? Tired? Fix the real need instead.' },
+  { term: 'Hungry, angry, lonely or tired?', how: 'find the real need and fix it instead.' },
   { term: 'Play it forward', how: 'picture how you’ll feel 1 hour after giving in vs. resisting.' },
   { term: 'Remove the cue', how: 'leave the room, phone in another room, block the site.' },
   { term: 'Reach out', how: 'text someone; saying it out loud drains the urge’s power.' },

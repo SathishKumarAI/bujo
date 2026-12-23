@@ -111,7 +111,7 @@ const HALT_LABEL: Record<string, string> = {
 const TECHNIQUE_LABEL: Record<string, string> = {
   surf: 'urge surfing',
   delay: 'delaying it',
-  halt: 'a HALT check',
+  halt: 'checking if you were hungry, angry, lonely or tired',
   'reach-out': 'reaching out',
 }
 

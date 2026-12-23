@@ -27,7 +27,7 @@ export function CloudSyncCard() {
   async function push() {
     if (pass.length < 6) { setMsg('Use a passphrase of at least 6 characters.'); return }
     setBusy('push'); setMsg('')
-    try { await pushCloud(pass, data); setMsg('Pushed to cloud.') }
+    try { await pushCloud(pass, data); setMsg('Sent to your other devices.') }
     catch (e) { setMsg((e as Error).message) }
     finally { setBusy('') }
   }
@@ -49,7 +49,7 @@ export function CloudSyncCard() {
         // every single time this button was pressed, with nothing on screen
         // naming it and no way back (COD-265). Withheld is not deleted.
         replaceAll(mergePulled(data, migrate(remote)))
-        setMsg('Pulled from cloud.')
+        setMsg('Got the copy from your other devices.')
       }
     } catch (e) { setMsg(/wrong|decrypt|operation/i.test((e as Error).message) ? 'Wrong passphrase, or corrupt data.' : (e as Error).message) }
     finally { setBusy('') }
@@ -96,7 +96,7 @@ export function CloudSyncCard() {
         description:
           'This journal has a passcode, so the sync passphrase is stored encrypted under it. '
           + 'That means auto-sync can only run after you unlock — it will not sync in the '
-          + 'background from a locked device, which is the point. Push and Pull by hand are '
+          + 'background from a locked device, which is the point. Send and Get by hand are '
           + 'unchanged.',
         confirmLabel: 'Turn on auto-sync',
         cancelLabel: 'Keep syncing by hand',
@@ -109,9 +109,9 @@ export function CloudSyncCard() {
   return (
     <Cells title="Encrypted sync" aside="no server can read it">
       <FieldCell label="Passphrase" type="password" value={pass} onChange={setPass} placeholder="Sync passphrase" />
-      <Cell icon={Upload} tone="blue" title={busy === 'push' ? 'Pushing…' : 'Push to cloud'} chevron={false} onPress={busy ? undefined : push} />
-      <Cell icon={Download} tone="teal" title={busy === 'pull' ? 'Pulling…' : 'Pull from cloud'} subtitle="Replaces this device’s copy — asks first" chevron={false} onPress={busy ? undefined : pull} />
-      <ToggleCell title="Auto-sync on this device" subtitle="Pull on open · push on change" on={auto} onChange={toggleAuto} />
+      <Cell icon={Upload} tone="blue" title={busy === 'push' ? 'Sending…' : 'Send to my other devices'} chevron={false} onPress={busy ? undefined : push} />
+      <Cell icon={Download} tone="teal" title={busy === 'pull' ? 'Getting…' : 'Get from my other devices'} subtitle="Replaces this device’s copy — asks first" chevron={false} onPress={busy ? undefined : pull} />
+      <ToggleCell title="Auto-sync on this device" subtitle="Gets on open · sends on change" on={auto} onChange={toggleAuto} />
       {auto && encrypted && <p className="cell text-label text-fg-1" role="note">Auto-sync keeps this passphrase readable in this browser — switch it off to sync by hand.</p>}
       {msg && <p className="cell text-label text-fg-1" role="status">{msg}</p>}
       <InfoCell title="How encrypted sync works" points={[

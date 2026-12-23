@@ -72,7 +72,7 @@ export const GUIDES: Guide[] = [
   },
   {
     id: 'recovery', title: 'Recovery', blurb: 'Breathing, urge surfing, starting again',
-    keywords: ['coping', 'techniques', 'urge', 'reset', 'ladder', ...COPING.map((t) => t.title)],
+    keywords: ['coping', 'techniques', 'urge', 'reset', 'ladder', 'halt check', ...COPING.map((t) => t.title)],
     view: 'recovery', sticky: { key: 'recovery.group', value: 'reference' }, topics: ['recovery'], gate: 'nofap',
   },
   {

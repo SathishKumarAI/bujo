@@ -20,6 +20,8 @@ export interface Command {
   id: string
   label: string
   hint?: string
+  /** Other words that find this row, such as the label it had before. */
+  keywords?: string[]
   run: () => void
 }
 
@@ -112,7 +114,7 @@ export function CommandPalette({
       { id: 'hand', label: `${data.settings.handwriting ? 'Disable' : 'Enable'} handwriting font`, hint: 'action', run: () => setSettings({ handwriting: !data.settings.handwriting }) },
       // The one export path (`downloadBackup`): this used to hand-write its own
       // and skipped stripping sync secrets and inlining photos.
-      { id: 'export', label: 'Export JSON backup', hint: 'action', run: async () => { await downloadBackup(data); setSettings({ lastBackup: todayISO() }) } },
+      { id: 'export', label: 'Save a copy', hint: 'action', keywords: ['export json', 'backup'], run: async () => { await downloadBackup(data); setSettings({ lastBackup: todayISO() }) } },
       { id: 'demo', label: 'Load demo data', hint: 'action', run: async () => { if (data.entries.length === 0 || await confirm({
         title: 'Replace your journal with demo data?',
         description: 'Your current entries are overwritten by about 30 days of sample data.',
@@ -127,7 +129,8 @@ export function CommandPalette({
   const text = q.trim()
   const parsed: CaptureResult | null = text ? parseCapture(text, ctx) : null
   const hits = searchJournal(data, text)
-  const matching = commands.filter((c) => !text || c.label.toLowerCase().includes(text.toLowerCase()))
+  const lower = text.toLowerCase()
+  const matching = commands.filter((c) => !text || [c.label, ...(c.keywords ?? [])].some((w) => w.toLowerCase().includes(lower)))
   // "theme: mocha" runs the command and "push" finds; a sentence saves.
   const lead = parsed && !searching && !searchLeads(text, parsed.kind === 'bullet', hits.length, matching.length) ? parsed : null
   const problem = lead ? captureProblem(lead) : null

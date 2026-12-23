@@ -53,7 +53,7 @@ describe('HabitCards, today as tiles', () => {
     const sugar: Habit = { id: 'h3', name: 'Sugar', category: 'food', color: 'red', startedOn: '2020-01-01', avoid: true }
     const onToggle = vi.fn()
     const { container } = render(<HabitCards habits={[sugar]} data={{ ...emptyJournal(), habits: [sugar] }} today={today} onToggle={onToggle} onSetValue={() => {}} />)
-    const tile = screen.getByRole('button', { name: /^No sugar Kept so far, tap to log a slip, today$/ })
+    const tile = screen.getByRole('button', { name: /^No sugar Kept so far, tap if you had some, today$/ })
     // Not done yet: the counter leaves it out today, so the tile must too (Day ink, item 1).
     expect(tile.getAttribute('data-on')).toBeNull()
     await userEvent.click(tile)

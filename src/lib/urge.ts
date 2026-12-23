@@ -781,7 +781,7 @@ export function cleanRollup(
 export const TECH_LABEL: Record<'surf' | 'delay' | 'halt' | 'reach-out', string> = {
   surf: 'Surf it',
   delay: 'Delay 10 min',
-  halt: 'HALT check',
+  halt: 'Hungry, angry, lonely or tired?',
   'reach-out': 'Reach out',
 }
 

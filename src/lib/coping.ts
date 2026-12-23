@@ -113,7 +113,7 @@ export const TECHNIQUES: Technique[] = [
   },
   {
     id: 'halt',
-    title: 'HALT check',
+    title: 'Hungry, angry, lonely or tired?',
     summary: 'Ask whether the urge is actually hunger, anger, loneliness or tiredness wearing a costume.',
     steps: [
       'Hungry? Eat something before you decide anything.',

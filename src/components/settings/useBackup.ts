@@ -37,11 +37,11 @@ export function useBackup() {
     reader.onload = () => {
       const r = verifyChecksum(String(reader.result))
       if (!r.ok) {
-        notify.error('Integrity check failed', 'This backup looks truncated or corrupted. Do not rely on it — keep an older copy.')
+        notify.error('This copy does not work', 'The file is cut short or damaged. Do not rely on it. Keep an older copy.')
       } else if (!r.stamped) {
-        notify.info('No checksum in this file', 'An older or plain export. It looks readable, but can’t be verified.')
+        notify.info('This copy cannot be checked', 'An older or plain copy. It looks readable, but it has no check inside it.')
       } else {
-        notify.success('Integrity check passed', 'This backup is intact.')
+        notify.success('Your copy works', 'Nothing in this file is missing or damaged.')
       }
     }
     reader.readAsText(file)
