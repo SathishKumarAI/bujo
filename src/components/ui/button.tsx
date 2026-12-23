@@ -58,7 +58,7 @@ const buttonVariants = cva(
     // would be one more class in the font-size group for the size variants to
     // fight with.
     "rounded-control font-medium",
-    "transition-[background-color,border-color,transform] duration-[130ms]",
+    "transition-[background-color,border-color,transform] duration-(--dur-quick)",
     "active:scale-[0.97]",
     // Never removed. The global :focus-visible rule covers hand-rolled
     // controls; this keeps the ring identical on the button system itself.

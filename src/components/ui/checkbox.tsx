@@ -65,8 +65,11 @@ const TONE = {
 } as const
 
 /** The box itself, minus the Root — shared by `Checkbox` and `CheckRow`. */
+// The box sinks under the finger and the row's mark settles in as it lands:
+// the tick is the confirmation, so it is the one thing here that moves. Scale,
+// never opacity (a mid-fade colour is a contrast failure axe can measure).
 const BOX =
-  'inline-grid size-5 shrink-0 place-items-center rounded-control border border-line-strong bg-background text-fg-1 transition-colors'
+  'inline-grid size-5 shrink-0 place-items-center rounded-control border border-line-strong bg-background text-fg-1 transition-[color,background-color,border-color,scale]'
 
 function Checkbox({
   className,
@@ -92,7 +95,7 @@ function Checkbox({
       )}
       {...props}
     >
-      <span aria-hidden="true" className={cn(BOX, t.boxHover, t.boxOn)}>
+      <span aria-hidden="true" className={cn(BOX, 'group-active/cb:scale-90', t.boxHover, t.boxOn)}>
         <CheckboxPrimitive.Indicator data-slot="checkbox-indicator" className="num text-caption leading-none">
           {t.mark}
         </CheckboxPrimitive.Indicator>
@@ -145,9 +148,9 @@ function CheckRow({
         aria-hidden
         // The states are driven off the Root, so the box is a plain span and
         // cannot disagree with the control it belongs to.
-        className={cn(BOX, t.rowHover, t.rowOn)}
+        className={cn(BOX, 'group-active/row:scale-90', t.rowHover, t.rowOn)}
       >
-        <span className="num text-caption leading-none opacity-0 group-data-[state=checked]/row:opacity-100">{t.mark}</span>
+        <span className="num text-caption leading-none opacity-0 scale-50 transition-[scale] duration-(--dur-ui) ease-(--ease-overshoot) group-data-[state=checked]/row:opacity-100 group-data-[state=checked]/row:scale-100">{t.mark}</span>
       </span>
       <span className="min-w-0 flex-1 truncate">{children}</span>
       {right}

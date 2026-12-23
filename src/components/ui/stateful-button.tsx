@@ -59,7 +59,7 @@ export default function StatefulButtonImpl({
             initial={{ scale: 0, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0, opacity: 0 }}
-            transition={{ duration: 0.18 }}
+            transition={{ duration: 0.12 /* --dur-quick; motion takes seconds */ }}
           />
         )}
         {state === 'done' && (

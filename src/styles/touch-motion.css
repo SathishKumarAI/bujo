@@ -20,8 +20,8 @@
 @media (hover: none) and (pointer: coarse) {
   :is(button, a[href], [role='radio'], [role='checkbox'], [role='switch'], [role='tab'], summary, label:has(> input[type='checkbox'])) {
     transition-property: scale, background-color, color, box-shadow, border-color, opacity;
-    transition-duration: 160ms;
-    transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition-duration: var(--dur-quick);
+    transition-timing-function: var(--ease-standard);
   }
 
   /* The press: small things sink, a little. Rows are excluded — a 360px
@@ -29,14 +29,14 @@
      tint instead (below). */
   :is(button, a[href], [role='radio'], [role='checkbox'], [role='switch'], [role='tab']):not(:disabled, .cell, .lift-row *, [aria-disabled='true']):active {
     scale: 0.95;
-    transition-duration: 60ms;
+    transition-duration: var(--dur-instant);
   }
 
   /* A full-width row: the iOS list tint, on every row, not only `button.cell`. */
   :is(.cell, a.cell, label.cell, [role='button'].cell):active,
   .lift-row button:active {
     background-color: var(--color-ink-2);
-    transition-duration: 60ms;
+    transition-duration: var(--dur-instant);
   }
 
   /* WHAT A TAP REVEALS settles in instead of popping: the content right after
@@ -45,14 +45,14 @@
      toggle flips to open — so no component has to opt in. */
   #main [aria-expanded='true'] + *,
   #main :is(h2, h3, h4):has(> [aria-expanded='true']) + * {
-    animation: reveal-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+    animation: reveal-in var(--dur-ui) var(--ease-standard) backwards;
   }
 
   /* A choice that just became THE choice gives a small settle, so a one-tap
      row shows which tap it took. Plays on mount too, once, which is the same
      settle the page already does. */
   :is([role='radio'], [aria-pressed]):is([aria-checked='true'], [aria-pressed='true']) {
-    animation: pick-in 200ms cubic-bezier(0.3, 1.4, 0.5, 1);
+    animation: pick-in var(--dur-ui) var(--ease-overshoot);
   }
 }
 
