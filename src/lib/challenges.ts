@@ -133,8 +133,8 @@ export function daysCounted(data: JournalData, c: Challenge, today: string): num
 
 /** The setting's two answers, as the page says them. `true` is `Challenge.strict`. */
 export const MISS_RULES = [
-  { strict: true, label: 'Start again at day 1' },
-  { strict: false, label: 'Keep counting the days I did' },
+  { strict: true, label: 'Start again at day 1', short: 'Start again' },
+  { strict: false, label: 'Keep counting the days I did', short: 'Keep counting' },
 ] as const
 export const MISS_RULE_HINT = 'Starting again at day 1 is the 75 Hard rule. Keep counting suits a softer challenge.'
 

@@ -15,7 +15,8 @@ import { MISS_RULES, MISS_RULE_HINT } from '../../lib/challenges'
  */
 export function MissRule({ strict, onChange }: { strict: boolean; onChange: (strict: boolean) => void }) {
   const phone = useDevice() === 'mobile'
-  const options = MISS_RULES.map((r) => ({ value: r.strict ? 'restart' : 'keep', label: r.label }))
+  // A phone's 390px row holds the short words; the full answer is the name.
+  const options = MISS_RULES.map((r) => ({ value: r.strict ? 'restart' : 'keep', label: phone ? r.short : r.label, name: r.label }))
   const value = strict ? 'restart' : 'keep'
   const pick = (v: string | null) => { if (v) onChange(v === 'restart') }
   return (
