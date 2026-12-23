@@ -201,6 +201,75 @@ for (const cssFile of ['src/index.css', 'src/styles/tokens.css', 'src/styles/lay
   })
 }
 
+// 8 · Spacing on the 4px grid, motion on the tokens (COD-707).
+//
+// The design audit measured 7 of 17 spacing values off the grid in 32% of
+// uses (`gap-1.5` 6px, `py-0.5` 2px, `px-2.5` 10px…) and 11 durations where
+// the system has four. Both were page classes, typed one call site at a time,
+// so both come back one call site at a time unless a gate says no.
+//
+// Spacing: a half step (`-1.5`), `-px`, or an arbitrary px that is not a
+// multiple of 4. Motion: a numeric `duration-*`, an arbitrary duration or
+// curve, Tailwind's stock curves, or a seconds/ms literal inside an inline
+// `transition`/`animation`. Use `duration-(--dur-quick|ui|slow)` and
+// `ease-standard|emphasis|overshoot` (`index.css`, motion block).
+//
+// The exceptions are a list, not a pattern: each names the line it allows and
+// why. An entry that matches nothing fails too, so a fixed exception cannot
+// linger and quietly allow the next one.
+const SPACE_PROP = 'space-x|space-y|gap-x|gap-y|gap|px|py|pt|pb|pl|pr|ps|pe|p|mx|my|mt|mb|ml|mr|ms|me|m'
+const offGrid = new RegExp(
+  `(?<![\\w.\\-\\[])-?(?:${SPACE_PROP})-(?:\\d+\\.5|px)(?![\\w.\\-])` +
+  `|(?<![\\w.\\-\\[])-?(?:${SPACE_PROP})-\\[(\\d+)px\\]`,
+  'g',
+)
+const rawMotion = /(?<![\w-])(?:duration-(?:\d+|\[[^\]]*\])|ease-(?:linear|in-out|in|out|\[[^\]]*\]))(?![\w-])|(?:transition|animation)(?:Duration)?:\s*[`'"][^`'"]*?(?:\b\d+(?:\.\d+)?m?s\b|cubic-bezier\()/
+const GRID_EXCEPTIONS = [
+  ['src/components/trackers/HabitDetail.tsx', 'grid grid-flow-col grid-rows-7 gap-0.5', 'heatmap: 2px is the cell gap'],
+  ['src/components/trackers/HabitEditor.tsx', 'grid grid-flow-col grid-rows-7 gap-0.5', 'heatmap: 2px is the cell gap'],
+  ['src/components/trackers/HabitEditor.tsx', 'flex h-8 flex-1 items-end gap-0.5', 'sparkline bars'],
+  ['src/components/insights/StatsPanels.tsx', "gap-1.5 text-label' : 'gap-0.5 text-micro'", 'month calendar grid, two densities'],
+  ['src/components/insights/StatsPanels.tsx', "large ? 'gap-1.5' : 'gap-0.5'", 'month calendar grid, two densities'],
+  ['src/components/insights/StatsPanels.tsx', 'flex gap-[2px]', 'heatmap squares'],
+  ['src/components/cycle/CycleMonth.tsx', 'flex h-3.5 items-center justify-center gap-0.5', 'marker dots inside a day cell'],
+  ['src/components/CheckinTimesCard.tsx', 'items-end gap-px', '24-bar chart'],
+  ['src/views/Monthly.tsx', 'items-end gap-px', 'per-day bar chart'],
+  ['src/components/fields/SegmentScale.tsx', 'gap-[2px]', 'segments of one meter'],
+  ['src/components/focus/FocusCharts.tsx', 'grid w-max gap-[3px]', 'heatmap cells'],
+  ['src/components/ui/Stat.tsx', 'items-end gap-[2px]', 'sparkline bars'],
+  ['src/components/ui/Stat.tsx', 'flex w-full gap-[2px]', 'ramp segments'],
+  ['src/components/ui/tabs.tsx', 'p-[3px]', 'segmented track inset, the same 3px as phone.css .seg'],
+  ['src/components/ui/scroll-area.tsx', 'p-px', 'scrollbar track inside a hairline'],
+  ['src/components/shell/SectionNav.tsx', 'border-b-3 pt-[3px]', 'balances the 3px bottom border so the label centres'],
+  ['src/components/ui.tsx', '-my-2.5 place-items-center', 'cancels a 44px box down to the 24px header line exactly'],
+  ['src/components/ui.tsx', 'floor: `-my-2.5`', 'the comment explaining the line above'],
+  ['src/views/History.tsx', "SELECT = 'mt-1.5", 'not swept: another branch owned the file during COD-707'],
+  ['src/views/History.tsx', '<p className="mt-1.5 text-body', 'not swept: another branch owned the file during COD-707'],
+]
+const MOTION_EXCEPTIONS = [
+  ['src/components/focus/FocusTimer.tsx', 'motion-safe:duration-1000 motion-safe:ease-linear', 'the ring ticks once a second, linearly'],
+  ['src/components/recovery/BreathingCard.tsx', 'duration-[1200ms]', 'breathing pace, not UI motion'],
+  ['src/components/recovery/SosOverlay.tsx', 'ease-in-out`', 'breathing pace, its seconds come from the phase'],
+]
+const used = new Set()
+const allowed = (list, name, line) => list.find(([f, m]) => f === name && line.includes(m) && used.add(`${f}|${m}`))
+for (const file of files) {
+  const name = rel(file)
+  read(file).split('\n').forEach((line, i) => {
+    for (const m of line.matchAll(offGrid)) {
+      if (m[1] && +m[1] % 4 === 0) continue
+      if (allowed(GRID_EXCEPTIONS, name, line)) break
+      fail('spacing off the 4px grid — use whole steps (gap-1, gap-2, py-1…), or add a reasoned exception', file, i + 1, m[0])
+    }
+    if (rawMotion.test(line) && !allowed(MOTION_EXCEPTIONS, name, line)) {
+      fail('raw duration or curve — use duration-(--dur-quick|ui|slow) and ease-standard|emphasis|overshoot', file, i + 1, line.trim().slice(0, 90))
+    }
+  })
+}
+for (const [f, m, why] of [...GRID_EXCEPTIONS, ...MOTION_EXCEPTIONS]) {
+  if (!used.has(`${f}|${m}`)) fail('stale exception — it matches no line, delete it', join(root, f), null, `${m} (${why})`)
+}
+
 if (failures.length) {
   console.error(`\nDesign-system check failed — ${failures.length} issue(s):\n`)
   for (const f of failures) console.error(`  ${f}\n`)
