@@ -144,8 +144,9 @@ const MEMORIES = ['Saw a shooting star', 'Camp chased a lizard', 'First snow on 
 /* 24: the cycle seed logs an explicit "no period" day after each bleed, the
    Cycle calendar's ○ state.
    25: each seeded cycle runs for its own length, so no date is written twice
-   and the history chart's cycle lengths are the ones the seed names (COD-703). */
-export const DEMO_VERSION = 26
+   and the history chart's cycle lengths are the ones the seed names (COD-703).
+   27: habit check-in times, so Insights' "When you check in" has data. */
+export const DEMO_VERSION = 27
 
 /** Notes on a pull-up session, for the third of rows that carry one. */
 const PULL_NOTES = [
@@ -1333,6 +1334,24 @@ export function generateDemoData(today = todayISO()): JournalData {
     // Coffee against a limit of 2: mostly 0–2 (a win), sometimes 3–4 (over),
     // and ~1 day in 6 left out entirely so the "not logged" state is reachable.
     if (rand() > 0.17) vals[limitH.id] = rand() < 0.72 ? Math.round(rand() * 2) : 3 + Math.round(rand())
+  }
+
+  // Check-in times, for Insights' "When you check in", which is hidden until a
+  // check-in has a time. Derived from the day and the habit's part of day,
+  // never from `rand()`: a fresh draw moves every seeded number after it. A
+  // slip is not a check-in (the store skips `avoid` habits the same way).
+  const SLOT_HOUR = { morning: 7, afternoon: 13, evening: 20, anytime: 11 }
+  j.habitTimes = {}
+  for (const [d, ids] of Object.entries(j.habitLog)) {
+    if (d > today) continue
+    const times: Record<string, string> = {}
+    ids.forEach((id, k) => {
+      const h = j.habits.find((x) => x.id === id)
+      if (!h || h.avoid) return
+      const hour = SLOT_HOUR[h.timeOfDay ?? 'anytime'] + ((Number(d.slice(8)) + k) % 3)
+      times[id] = `${d}T${String(hour).padStart(2, '0')}:${String((k * 13) % 60).padStart(2, '0')}:00`
+    })
+    j.habitTimes[d] = times
   }
 
   j.settings.fitnessGoalMin = 150
