@@ -35,7 +35,7 @@ export const THEMES: ThemeOption[] = [
   { value: 'mocha', label: 'Mocha', hint: 'Dark · calm', swatch: ['#1e1e2e', '#313244', '#cba6f7'] },
   { value: 'vscode', label: 'VS Code', hint: 'Dark · editor', swatch: ['#1f1f1f', '#2a2a2e', '#c586c0'] },
   { value: 'neon', label: 'Neon', hint: 'Dark · vivid', swatch: ['#0a0a16', '#20203c', '#c77dff'] },
-  { value: 'cadence', label: 'Cadence', hint: 'Light · section colors · default', swatch: ['#f1f4f3', '#ffffff', '#1f3a8a'] },
+  { value: 'cadence', label: 'Cadence', hint: 'Light · section colors · default', swatch: ['#f1f4f3', '#ffffff', '#2a448d'] },
   { value: 'clay', label: 'Clay', hint: 'Light · warm ivory', swatch: ['#faf9f5', '#f0eee6', '#a8502c'] },
   { value: 'claydark', label: 'Clay Dark', hint: 'Dark · warm charcoal', swatch: ['#262624', '#302f2b', '#e08a68'] },
   { value: 'latte', label: 'Latte', hint: 'Light · crisp', swatch: ['#f8f9fa', '#e8eaed', '#6c4cf0'] },

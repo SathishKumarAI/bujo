@@ -244,9 +244,11 @@ body {
   line-height: var(--text-body--line-height);
 }
 
-/* The scale allows two weights, 400 and 500. `<b>`, `<strong>` and `<th>` still
-   arrive at 700 from the user-agent stylesheet, which a grep for Tailwind
-   classes never sees — they were the last nine elements above the ceiling. */
+/* `<b>`, `<strong>` and `<th>` arrive at 700 from the user-agent stylesheet,
+   which a grep for Tailwind classes never sees; this keeps them at 500.
+   NOT a two-weight scale any more: since the round two brief (titles and
+   numbers at 700) four weights render. Measured 2026-12-22 on nine cadence
+   pages at 1440, of 525 text nodes: 400 ×256, 500 ×132, 600 ×100, 700 ×37. */
 b,
 strong,
 th {
@@ -257,7 +259,11 @@ th {
    primitives had a visible ring; every hand-rolled button, link and input
    focused invisibly. :focus-visible keeps it off for mouse clicks. */
 :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-  outline: 2px solid var(--color-mauve);
+  /* `--ring`, not mauve: the same value in seven themes (`--ring` aliases
+     mauve), and in cadence the section's deep color, as the shadcn
+     primitives already drew it. Cadence's hand-rolled controls drew a
+     violet ring on a page whose accent is the section's blue or green. */
+  outline: 2px solid var(--color-ring);
   outline-offset: 2px;
   border-radius: 0.375rem;
 }
@@ -303,13 +309,68 @@ th {
    app moves like it belongs to the same app. The curve below was already the de
    facto standard — it was pasted as a literal in five places; naming it means a
    change to the app's feel happens here, once. */
+/* The motion system (2026-12-22, docs/redesign/design-audit.md). Measured
+   before: 11 durations (100 to 600ms) and 6 curves in use on nine pages.
+   Now four durations and three curves, and nothing a person waits on runs
+   past 200ms:
+
+   | Token | ms | For |
+   |---|---|---|
+   | `--dur-instant` | 60 | the press going DOWN (release is `quick`) |
+   | `--dur-quick` | 120 | hover, colour, press release, every Tailwind `transition` |
+   | `--dur-ui` | 200 | disclosure, sheet, toast, tab, caret, modal, page enter |
+   | `--dur-slow` | 320 | decoration that is not waited on: bar grow, celebration |
+
+   `--ease-standard` is for state changes, `--ease-emphasis` (a stronger
+   decelerate) for things that arrive, `--ease-overshoot` only for a
+   confirmation (a choice taken, a week ticked), never for decoration.
+   `--ease-rise`, `--dur-press`, `--dur-fast` and `--dur-base` are the old
+   names, kept as aliases so no call site moves. */
 :root {
-  --ease-emphasis: cubic-bezier(0.22, 1, 0.36, 1); /* entrances, sheets, celebrations */
-  --ease-rise: cubic-bezier(0.2, 0.7, 0.2, 1); /* softer, for long rises */
-  --dur-press: 0.1s;   /* button/press feedback — must feel instant */
-  --dur-fast: 0.18s;   /* hovers, sheets */
-  --dur-base: 0.28s;   /* page/content transitions */
-  --dur-slow: 0.4s;    /* staged entrances */
+  --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-emphasis: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-overshoot: cubic-bezier(0.3, 1.4, 0.5, 1);
+  --dur-instant: 60ms;
+  --dur-quick: 120ms;
+  --dur-ui: 200ms;
+  --dur-slow: 320ms;
+
+  --ease-rise: var(--ease-standard);
+  --dur-press: var(--dur-quick);
+  --dur-fast: var(--dur-quick);
+  --dur-base: var(--dur-ui);
+}
+
+/* Tailwind's own `transition`, `transition-colors` and friends were 150ms on
+   `cubic-bezier(0.4, 0, 0.2, 1)`, the most used of the six curves: 728 transitions on nine
+   pages. They take the system's defaults instead. */
+@theme {
+  --default-transition-duration: var(--dur-quick);
+  --default-transition-timing-function: var(--ease-standard);
+}
+
+/* Sonner's toast moves at 400ms on `ease`. Same 200ms as every other thing
+   that arrives; Sonner unmounts at 200ms (TIME_BEFORE_UNMOUNT), so the exit
+   now ends when the element goes. Sonner turns its own motion off under
+   reduced motion. `:root` lifts this over its injected `[data-sonner-toast]`. */
+:root [data-sonner-toast] {
+  transition-duration: var(--dur-ui), var(--dur-ui), var(--dur-ui), var(--dur-quick);
+  transition-timing-function: var(--ease-emphasis);
+}
+
+/* The safety net under the per-rule `prefers-reduced-motion` blocks (19 of
+   them, and the Tailwind transitions had none): every transition and
+   animation finishes at once. `0.01ms`, not `none`, so an `animationend`
+   listener still fires for any animation a rule below did not turn off. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* ── The bullet glyph ───────────────────────────────────────────────────────
@@ -378,7 +439,7 @@ th {
 }
 .press-3d {
   box-shadow: 0 3px 0 0 color-mix(in srgb, var(--color-crust) 80%, transparent);
-  transition: transform var(--dur-press) ease, box-shadow var(--dur-press) ease;
+  transition: transform var(--dur-quick) var(--ease-standard), box-shadow var(--dur-quick) var(--ease-standard);
 }
 .press-3d:active {
   transform: translateY(2px);
@@ -787,7 +848,7 @@ body.handwriting textarea {
   --color-lavender: #7053e6;
   --color-blue: #165fc1;    /* Google blue, darkened for AA as text */
   --color-sapphire: #1967d2;
-  --color-sky: #165fc1;
+  --color-sky: #006d91;     /* was blue's own #165fc1, so habit colours 8 and 9 were one colour (dE 0); a cyan-blue between teal and blue, 5.3:1 on the page */
   --color-teal: #006d62;
   --color-green: #187232;   /* success */
   --color-red: #b8291f;     /* destructive */
@@ -1137,6 +1198,10 @@ body.handwriting textarea {
   --fg-3: var(--color-subtext0);
   --brand-text: #9a4626;
   --danger-text: #ad1c1c;
+  /* White on the clay fill: crust (#ece9df) measured 4.49:1 on the phone's
+     Log workout and Add food buttons; white is 5.46. `npm run contrast`
+     checks this pair in every theme (section 5). */
+  --primary-foreground: #ffffff;
   /* Softer than the utility tier on every width: the Claude app's corners. */
   --radius-card: 0.875rem;
   --radius-control: 0.625rem;
@@ -1223,12 +1288,16 @@ body.handwriting textarea {
    the focus ring follow Today, Plan, Body, Mind or Insights.
    The other accents are latte's, which clear 4.5 on this page and card. */
 :root[data-theme='cadence'] {
+  /* Three text tiers with a real step between them (oklch L 0.233 / 0.44 /
+     0.512, on the card 16.7 / 7.7 / 5.7:1). subtext0 (fg-2) was #53605b,
+     L 0.476, only 0.036 from fg-3: two tiers that read as one. fg-3 cannot
+     go lighter, it is 4.61 on the hover ground already. */
   --color-text: #16201d;
   --color-subtext1: #33403b;
-  --color-subtext0: #53605b;
+  --color-subtext0: #495651;
   --color-overlay2: #8a9692;
   --color-overlay1: #5d6a65;
-  --color-overlay0: #53605b;
+  --color-overlay0: #495651;
   --color-surface2: #cfd8d4;
   --color-surface1: #e4e9e7;
   --color-surface0: #f1f4f3;
@@ -1239,7 +1308,7 @@ body.handwriting textarea {
   --color-lavender: #7053e6;
   --color-blue: #165fc1;
   --color-sapphire: #1967d2;
-  --color-sky: #165fc1;
+  --color-sky: #006d91; /* see latte: was identical to blue */
   --color-teal: #006d62;
   --color-green: #187232;
   --color-red: #b8291f;
@@ -1250,7 +1319,10 @@ body.handwriting textarea {
   --color-rosewater: #985f4b;
   --color-flamingo: #b54a58;
 
-  --border-hairline: #e4e9e7;
+  /* One step darker than the hover ground (#e4e9e7, oklch L 0.930), not equal
+     to it: a divider inside a hovered list row disappeared. L 0.91, 1.30:1 on
+     the card. */
+  --border-hairline: #dde3e0;
   --border: var(--border-hairline);
   /* The brief's field border: 3.9:1 on the white card, over the 3.0 floor. */
   --input: #76837e;
@@ -1293,6 +1365,16 @@ body.handwriting textarea {
   --text-body--line-height: 1.55;
   --text-heading: 1.1875rem;
   --text-heading--line-height: 1.35;
+  /* The brief's scale above body, a near-1.25 step at each rung:
+     13 / 15 / 19 / 24 / 30 / 36. Was 40 / 32 / 22 for answer / display /
+     title, so the header's 24px title sat between two steps. The tracking
+     for each step is in `styles/tokens.css`. */
+  --text-answer: 2.25rem;
+  --text-answer--line-height: 1.1;
+  --text-display: 1.875rem;
+  --text-display--line-height: 1.15;
+  --text-title: 1.5rem;
+  --text-title--line-height: 1.25;
   --text-caption: 0.8125rem;
   --text-caption--line-height: 1.45;
   --text-micro: 0.8125rem;
@@ -1511,21 +1593,21 @@ body.handwriting textarea {
     to { opacity: 1; transform: translateY(0); }
   }
   /* Staggered fade-rise for a page's top-level cards. */
-  .page-enter > * { animation: bujo-rise var(--dur-slow) var(--ease-emphasis) backwards; }
+  .page-enter > * { animation: bujo-rise var(--dur-ui) var(--ease-emphasis) backwards; }
   .page-enter > *:nth-child(1) { animation-delay: 0ms; }
-  .page-enter > *:nth-child(2) { animation-delay: 45ms; }
-  .page-enter > *:nth-child(3) { animation-delay: 90ms; }
-  .page-enter > *:nth-child(4) { animation-delay: 135ms; }
-  .page-enter > *:nth-child(5) { animation-delay: 180ms; }
-  .page-enter > *:nth-child(6) { animation-delay: 225ms; }
-  .page-enter > *:nth-child(n + 7) { animation-delay: 270ms; }
+  .page-enter > *:nth-child(2) { animation-delay: 30ms; }
+  .page-enter > *:nth-child(3) { animation-delay: 60ms; }
+  .page-enter > *:nth-child(4) { animation-delay: 90ms; }
+  /* 30ms steps, capped at 120ms (was 45ms to 270ms on a 400ms rise): the
+     last card of a page is still while the eye reaches it, 320ms in all. */
+  .page-enter > *:nth-child(n + 5) { animation-delay: 120ms; }
 
   /* Cards lift a touch toward the cursor — the "3D" feel without a library. */
-  .card-3d { transition: transform var(--dur-fast) ease, box-shadow var(--dur-fast) ease; }
+  .card-3d { transition: transform var(--dur-quick) var(--ease-standard), box-shadow var(--dur-quick) var(--ease-standard); }
   .card-3d:hover { transform: translateY(-2px); }
 
   /* Pressable controls dip when clicked. */
-  .press-3d { transition: transform var(--dur-press) ease; }
+  .press-3d { transition: transform var(--dur-quick) var(--ease-standard); }
   .press-3d:active { transform: translateY(1px) scale(0.985); }
 }
 
@@ -1542,13 +1624,19 @@ body.handwriting textarea {
   body { background: #fff !important; }
 }
 
-/* ── Mobile action sheet: slide + fade up ─────────────────────────────────── */
+/* ── A floating pill (`SyncIndicator`) rises 12px and fades in ─────────────
+   It shares the `.sheet-up` class with the bottom `Sheet`, and this block
+   used to redefine `@keyframes sheet-up` too. The last definition wins, so
+   every bottom sheet rose 12px at 180ms instead of sliding up from the edge
+   as `styles/phone.css` says (measured on Settings: `sheet-up 0.18s`, two
+   keyframe rules). The pill keeps its rise under its own name; a sheet is a
+   dialog and is left to phone.css. */
 @media (prefers-reduced-motion: no-preference) {
-  @keyframes sheet-up {
+  @keyframes pill-rise {
     from { opacity: 0; transform: translateY(12px); }
     to { opacity: 1; transform: translateY(0); }
   }
-  .sheet-up { animation: sheet-up 0.18s var(--ease-emphasis) backwards; }
+  .sheet-up:not([role='dialog']) { animation: pill-rise var(--dur-ui) var(--ease-emphasis) backwards; }
 }
 
 /* ── Native-app feel on touch / iOS ───────────────────────────────────────── */
@@ -1601,7 +1689,7 @@ button, a, [role='button'], label, input, select, textarea {
     55% { opacity: 1; transform: scale(1.05); }
     100% { opacity: 1; transform: scale(1); }
   }
-  .celebrate-pop { animation: celebrate-pop 0.34s var(--ease-emphasis) backwards; }
+  .celebrate-pop { animation: celebrate-pop var(--dur-slow) var(--ease-emphasis) backwards; }
   @keyframes celebrate-confetti {
     0% { transform: translateY(0) rotate(0); opacity: 1; }
     100% { transform: translateY(-24px) rotate(28deg); opacity: 0; }

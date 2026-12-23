@@ -143,6 +143,16 @@
   --text-title--line-height: 1.25;
   --text-heading: 1.0625rem; /* 17px */
   --text-heading--line-height: 1.4;
+  /* Tracking per step (2026-12-22, docs/redesign/design-audit.md): the
+     larger the step, the tighter, as Toss and Kakao set display type
+     (-0.02 to -0.03em at hero sizes). Measured before: one 22px title at
+     -0.55px and the next at normal, from call-site `tracking-*` classes,
+     which still win over these. Body and below stay at the face's own
+     spacing. */
+  --text-answer--letter-spacing: -0.025em;
+  --text-display--letter-spacing: -0.02em;
+  --text-title--letter-spacing: -0.015em;
+  --text-heading--letter-spacing: -0.01em;
   --text-body: 0.9375rem; /* 15px */
   --text-body--line-height: 1.55;
   --text-label: 0.8125rem; /* 13px */
@@ -303,4 +313,14 @@
   font-variant-numeric: tabular-nums;
   font-feature-settings: 'tnum' 1;
   letter-spacing: -0.02em;
+}
+
+/* The two figure steps are figures wherever they are drawn, `.num` or not,
+   so a count that ticks from 9 to 10 does not shift its neighbours. Layered,
+   so a call site can still ask for proportional figures. */
+@layer base {
+  .text-answer,
+  .text-display {
+    font-variant-numeric: tabular-nums;
+  }
 }

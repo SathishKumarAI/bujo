@@ -288,7 +288,7 @@ export function ChipPick<T extends string | number>({
                      `min-w-11` to hit it one dimension at a time. A segment
                      is as wide as a fifth of the column, so height is the one
                      that needs saying. */
-                  'num min-h-11 flex-1 py-2 text-center text-label duration-150',
+                  'num min-h-11 flex-1 py-2 text-center text-label duration-(--dur-quick)',
                   'transition-[color,background-color,box-shadow]',
                   // No `active:scale-95` here: a segment is part of a track,
                   // and shrinking one of five joined cells tears the row. The
@@ -384,7 +384,7 @@ export function ChipPick<T extends string | number>({
                 */
                 // `min-h-11` (2026-12-22, round two: no target under 44px). Height
                 // only, so a chip row never gets wider.
-                'min-h-11 rounded-pill border text-label duration-150',
+                'min-h-11 rounded-pill border text-label duration-(--dur-quick)',
                 'transition-[color,background-color,border-color,box-shadow,transform]',
                 dense ? 'px-2 py-1' : 'px-3 py-1.5',
                 // The press is the feedback. `active:scale-95` reads as the
