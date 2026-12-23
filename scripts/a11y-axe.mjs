@@ -936,8 +936,10 @@ async function scan(w, label) {
  *
  * `selector` widens it past `#main`: the page's "How this helps" button sits
  * in the header (`PageHelp.tsx`), so the walk opens it by its own hook.
+ * `escapes` is how many Escapes shut everything: 2 when the row itself is
+ * inside a sheet (the phone's title sheet, `SectionSheet`).
  */
-async function scanSheets(w, label, max = Infinity, selector = '#main [aria-haspopup="dialog"]') {
+async function scanSheets(w, label, max = Infinity, selector = '#main [aria-haspopup="dialog"]', escapes = 1) {
   const rows = w.page.locator(selector)
   const dialog = w.page.locator('[role="dialog"]')
   const n = await rows.count()
@@ -971,8 +973,10 @@ async function scanSheets(w, label, max = Infinity, selector = '#main [aria-hasp
       for (const node of v.nodes.slice(0, 3)) w.err(`  ${node.html.slice(0, 120)}
     DATA ${JSON.stringify(node.any?.[0]?.data)}`)
     }
-    await w.page.keyboard.press('Escape')
-    await dialog.first().waitFor({ state: 'hidden', timeout: 5000 }).catch(() => {})
+    for (let k = 0; k < escapes; k++) {
+      await w.page.keyboard.press('Escape')
+      await dialog.nth(escapes - 1 - k).waitFor({ state: 'hidden', timeout: 5000 }).catch(() => {})
+    }
     if (await dialog.count()) fail(`\n[${where}] the sheet did not close on Escape — the next row would be clicked under it.`)
     await settle(w)
     scanned++
@@ -1211,10 +1215,18 @@ async function runUnit(w, unit) {
     await goOrDie(w, section, 'no rail row with that name — the gate could not reach it.')
     for (const c of clicks) await goOrDie(w, c, `no tab with that name inside ${section}.`)
     await scan(w, label)
-    // "How this helps" (`PageHelp.tsx`): a dialog on a desktop, a sheet on a
-    // phone, outside `#main`. Opened once per shard, on the first page that
-    // draws it (Today), so every theme scans it at both viewports.
-    if (!pageHelp) pageHelp = await scanSheets(w, `${label} · How this helps`, 1, '[data-page-help]')
+    // "How this helps" (`PageHelp.tsx`), outside `#main`. Opened once per
+    // shard, on the first page that draws it (Today), so every theme scans it
+    // at both viewports. A desktop has a header button; a phone has the first
+    // row of the sheet its page title opens (`SectionSheet`), so open that
+    // sheet first and shut both after.
+    if (!pageHelp && w.viewport === 'phone') {
+      await w.page.locator('.phone-bar .bar-title, .phone-bar [aria-label="All pages"]').first().click().catch(() => {})
+      const row = '[role="dialog"] [data-page-help-row] button'
+      await w.page.locator(row).first().waitFor({ state: 'visible', timeout: 5000 }).catch(() => {})
+      pageHelp = await scanSheets(w, `${label} · How this page helps`, 1, row, 2)
+      if (!pageHelp) await w.page.keyboard.press('Escape')
+    } else if (!pageHelp) pageHelp = await scanSheets(w, `${label} · How this helps`, 1, '[data-page-help]')
     // COD-575: a phone page keeps its detail in bottom sheets (exercise Edit,
     // Coaching's shots and drills, Nutrition's add-food), portalled outside
     // `#main`, so `scan` never saw one. The first three per page: a page's
@@ -1231,8 +1243,8 @@ async function runUnit(w, unit) {
   }
   if (pageHelp === 0) {
     fail(`
-[${unit.label}] no page drew a visible "How this helps" button ([data-page-help]).`,
-      '  PageHelp is gone from PageHeader / PhoneTopBar, or its data hook moved; its dialog is unscanned.')
+[${unit.label}] no page drew a visible "How this helps" door ([data-page-help], or the phone title sheet's [data-page-help-row]).`,
+      '  PageHelp is gone from PageHeader / SectionSheet, or its data hook moved; its panel is unscanned.')
   }
   // Armed like the Settings count below: a hook that matches nothing passes.
   if (w.viewport === 'phone' && phoneSheets === 0) {
