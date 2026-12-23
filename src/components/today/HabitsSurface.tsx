@@ -25,7 +25,8 @@ import { Card, Empty, Segmented } from '../ui'
 import { Button } from '../ui/button'
 import { useCursor } from '../shell/Page'
 import { useNav } from '../shell/nav'
-import { PageLayout, StatBar } from '../page'
+import { PageLayout } from '../page'
+import { TrendsGlance } from '../trackers/TrendsGlance'
 import { SmartInput } from '../SmartInput'
 import { cat, HABIT_COLORS, onAccent, onRaised } from '../../lib/colors'
 import { habitStreak } from '../../lib/stats'
@@ -211,8 +212,8 @@ export function HabitsSurface({ slot }: { slot: 'capture' | 'review' }) {
   const hasHabits = visibleHabits.length > 0
   // The comment here used to say "same filter TodayStrip applies, so the header
   // count and the chips agree". That was true of each other and false of
-  // `trackerSummary` one line above, which is rendered as "today done N%" in
-  // the stat bar directly over this card — it uses `isScheduledOn` and build
+  // `trackerSummary` one line above, which is rendered as "Habits done today" in
+  // the glance card directly over this card — it uses `isScheduledOn` and build
   // habits, this used a weekday-only test over every habit. Two numbers about
   // today, 60px apart, from two definitions.
   //
@@ -237,15 +238,7 @@ export function HabitsSurface({ slot }: { slot: 'capture' | 'review' }) {
     <PageLayout
       tier={1180}
       stacked
-      zone1={slot === 'review' ? (hasHabits ? (
-        <StatBar
-          facts={[
-            { label: 'today done', value: `${sum.todayPct}%` },
-            { label: sum.topStreakHabit ?? 'top streak', value: `${sum.topStreak}d` },
-            { label: 'avg consistency', value: `${sum.avgConsistency}%` },
-          ]}
-        />
-      ) : undefined) : undefined}
+      zone1={slot === 'review' ? (hasHabits ? <TrendsGlance sum={sum} chartData={chartData} ym={ym} /> : undefined) : undefined}
       zone2={slot === 'capture' ? (
 
         // `contents`: an anchor for Today's "streak at risk" / "habits left"
@@ -414,7 +407,7 @@ export function HabitsSurface({ slot }: { slot: 'capture' | 'review' }) {
       <div className="grid items-start gap-5 lg:grid-cols-3">
         <Suspense fallback={<div className="min-h-72 lg:col-span-3" aria-busy="true" />}>
           <MetricsTrendCard chartData={chartData} ym={ym} just={justMetric ?? null} />
-          <CategoryConsistencyCard categories={CATEGORIES} habits={visibleHabits} data={data} />
+          <CategoryConsistencyCard categories={CATEGORIES} habits={visibleHabits} data={data} today={today} />
         </Suspense>
       </div>
 

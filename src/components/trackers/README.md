@@ -20,9 +20,10 @@ that draws a habit to this directory.
 | The read-first panel opened by tapping a habit | `HabitDetail.tsx` |
 | Every per-habit setting, and the modal's own stats | `HabitEditor.tsx` |
 | The old deep-analytics group (heatmap, leaderboard, monthly, weekday, perfect days) | gone; Insights, Habits draws them (`../insights/habitsTab.tsx`) |
-| The mood/stress/sleep lines, and the dot marking a just-captured reading | `MetricsTrendCard.tsx` |
+| The mood/stress/sleep 7-day lines in one colour, and the dot marking a just-captured reading | `MetricsTrendCard.tsx` |
 | **Which** record a capture just wrote, and the ring on it | `src/components/CaptureReceipt.tsx`, `src/lib/recordKeys.ts` |
-| The per-category radar | `CategoryConsistencyCard.tsx` |
+| The per-category ranked list (a limit counts days kept under) | `CategoryConsistencyCard.tsx` |
+| Today › Trends "At a glance" tiles | `TrendsGlance.tsx` |
 | Streaks, consistency, grades, comebacks | `src/lib/stats.ts`, `habitStats.ts`, `streak.ts` |
 | The category list and its order | `HABIT_CATEGORIES` in `src/lib/types.ts` |
 
