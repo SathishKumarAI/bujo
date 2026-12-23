@@ -7,6 +7,7 @@ import { Button } from '../ui/button'
 import { Checkbox } from '../ui/checkbox'
 import { addDays, dayDiff, prettyDay } from '../../lib/date'
 import { decideRow, groupByAge, overdueRows, type OverdueRow } from './overdue'
+import { TidyRepeatsOffer } from './TidyRepeatsOffer'
 
 /**
  * DECIDE ON N OVERDUE TASKS (round two, Plan: Week). Desktop and phone.
@@ -42,6 +43,7 @@ export function OverdueCard({ today, cardId, onSortOne }: { today: string; cardI
     return (
       <Card icon={ClockCounterClockwise} title="Old tasks" hideInfo>
         <div id={cardId} tabIndex={-1} className="outline-none">
+          <TidyRepeatsOffer />
           <p className="text-body text-fg-2">Nothing overdue. Tasks you leave open on a past day appear here.</p>
         </div>
       </Card>
@@ -77,6 +79,7 @@ export function OverdueCard({ today, cardId, onSortOne }: { today: string; cardI
       )}
     >
       <div id={cardId} tabIndex={-1} className="outline-none">
+        <TidyRepeatsOffer />
         {rows.length < total && (
           <p className="mb-2 text-body text-fg-2">{rows.length} different tasks. Copies of one task are one row.</p>
         )}
