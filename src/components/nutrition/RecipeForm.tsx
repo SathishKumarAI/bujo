@@ -56,7 +56,8 @@ export function RecipeForm({ mine, onAdd }: { mine: Food[]; onAdd: (food: Custom
 
   return (
     <DisclosureRow label="Build a recipe from foods">
-      <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Dal rice" aria-label="Recipe name" />
+      <label htmlFor="recipe-name" className="field-label">Recipe name</label>
+      <Input id="recipe-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Dal rice" aria-label="Recipe name" />
 
       {/* One ingredient at a time: the food, how many of its servings, Add. */}
       <div className="flex flex-wrap items-end gap-2">

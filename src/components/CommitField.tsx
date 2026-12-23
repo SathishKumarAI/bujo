@@ -37,6 +37,7 @@ export function CommitField({
   placeholder = 'actual',
   className,
   rows,
+  id,
 }: {
   value: string
   onCommit: (v: string) => void
@@ -46,6 +47,8 @@ export function CommitField({
   className?: string
   /** Given, renders a `Textarea` of this many rows instead of an `<input>`. */
   rows?: number
+  /** For a visible `<label htmlFor>` beside the field. */
+  id?: string
 }) {
   const [v, setV] = useState(value)
   // What the journal holds, as far as this field knows. Compared against rather
@@ -86,6 +89,7 @@ export function CommitField({
     },
     onBlur: () => commit(v),
     'aria-label': label,
+    id,
     placeholder,
   }
 

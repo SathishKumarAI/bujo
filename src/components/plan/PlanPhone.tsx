@@ -60,9 +60,10 @@ export function PlanPhone({ today, onImport, importNote, onSort }: {
 
       <section aria-label={dayName} className="ios-form flex flex-col gap-2">
         <h2 className="px-1 text-title font-bold text-fg-1">{dayName}</h2>
+        <label htmlFor="plan-phone-add" className="field-label px-1">Add a task</label>
         <div className="cells">
           <div className="cell gap-2">
-            <input value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') add() }}
+            <input id="plan-phone-add" value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') add() }}
               placeholder={`Add to ${dayName}`} aria-label={`Add to ${dayName}`} className="cell-input cell-input-left" enterKeyHint="done" />
             <button type="button" className="round-btn round-btn-primary" aria-label="Add" onClick={add}><Icon as={Plus} size="md" /></button>
           </div>

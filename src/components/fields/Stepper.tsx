@@ -26,6 +26,7 @@ export function Stepper({
   suffix,
   label,
   className,
+  id,
   'aria-label': ariaLabel,
 }: {
   value: number | undefined
@@ -36,6 +37,8 @@ export function Stepper({
   suffix?: string
   label?: string
   className?: string
+  /** For a visible `<label htmlFor>` beside the stepper. */
+  id?: string
   'aria-label'?: string
 }) {
   const timer = useRef<ReturnType<typeof setInterval> | null>(null)
@@ -83,6 +86,7 @@ export function Stepper({
           <Icon as={Minus} size="sm" />
         </Button>
         <input
+          id={id}
           type="number"
           value={value ?? ''}
           onChange={(e) => onChange(e.target.value === '' ? undefined : clamp(Number(e.target.value)))}

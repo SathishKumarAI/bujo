@@ -195,8 +195,10 @@ export function BookDetails({ book }: { book: Book }) {
             ))}
           </ul>
         )}
+        <label htmlFor={`learn-${book.id}`} className="field-label mt-2">Add a learning</label>
         <div className="mt-1 flex gap-2">
           <input
+            id={`learn-${book.id}`}
             value={learn}
             onChange={(e) => setLearn(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && addLearning()}

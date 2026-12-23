@@ -125,8 +125,8 @@ export function FastingCard({ date = todayISO() }: {
 
       {more === 'target' && (
         <div className={`collapse-in flex items-center justify-between gap-3 ${startRow ? 'mt-3' : ''}`}>
-          <span className="text-body text-fg-1">Target hours</span>
-          <Stepper aria-label="Target hours" value={target} onChange={(v) => setSettings({ fastTargetHours: v ?? DEFAULT_FAST_TARGET })} min={8} max={23} step={1} suffix="h" />
+          <label htmlFor="fast-target-hours" className="text-body text-fg-1">Target hours</label>
+          <Stepper id="fast-target-hours" aria-label="Target hours" value={target} onChange={(v) => setSettings({ fastTargetHours: v ?? DEFAULT_FAST_TARGET })} min={8} max={23} step={1} suffix="h" />
         </div>
       )}
 

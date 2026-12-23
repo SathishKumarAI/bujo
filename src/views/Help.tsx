@@ -90,7 +90,9 @@ export function Help() {
             subtitle="What it is, why it exists, and the first three things to do"
             hideInfo
             right={
-              <div className="relative w-full max-w-[16rem] sm:w-64">
+              <div className="w-full max-w-[16rem] sm:w-64">
+              <label htmlFor="help-search" className="field-label">Search the guide</label>
+              <div className="relative">
                 <span className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-fg-2">
                   <AppIcon as={MagnifyingGlass} size="sm" />
                 </span>
@@ -99,9 +101,11 @@ export function Help() {
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="backup · habit · macros…"
+                  id="help-search"
                   aria-label="Search the guide"
                   className="pl-8"
                 />
+              </div>
               </div>
             }
           >

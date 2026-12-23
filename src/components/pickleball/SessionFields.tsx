@@ -130,19 +130,27 @@ export function SessionFields({ f, set, recentPartners, allPartners, recentVenue
      desktop they stay in the Details fold where they have always been. */
   const opponents = (
           <div className={f.format !== 'doubles' ? undefined : phone ? 'grid grid-cols-2 gap-3' : 'grid gap-3 sm:grid-cols-2'}>
+            <div>
+            <label htmlFor="pb-opponent" className="field-label">{f.format === 'doubles' ? 'First opponent' : 'Opponent'}</label>
             <Input
+              id="pb-opponent"
               value={f.opponent}
               onChange={(e) => set({ opponent: e.target.value })}
               placeholder={f.format === 'doubles' ? 'Opponent 1' : 'Opponent (optional)'}
               aria-label={f.format === 'doubles' ? 'First opponent' : 'Opponent'}
             />
+            </div>
             {f.format === 'doubles' && (
+              <div>
+              <label htmlFor="pb-opponent2" className="field-label">Second opponent</label>
               <Input
+                id="pb-opponent2"
                 value={f.opponent2}
                 onChange={(e) => set({ opponent2: e.target.value })}
                 placeholder="Opponent 2"
                 aria-label="Second opponent"
               />
+              </div>
             )}
           </div>
   )
@@ -224,7 +232,9 @@ export function SessionFields({ f, set, recentPartners, allPartners, recentVenue
                  losing the ability to enter a new one. A `<select>` would
                  have taken the second half away. */
               <>
+                <label htmlFor="pb-partner" className="field-label basis-full">Partner's name</label>
                 <Input
+                  id="pb-partner"
                   value={f.partner}
                   onChange={(e) => set({ partner: e.target.value })}
                   placeholder="Pick or type"
@@ -248,7 +258,9 @@ export function SessionFields({ f, set, recentPartners, allPartners, recentVenue
           options={recentVenues.map((n) => ({ value: n, label: n }))}
           after={
             <>
+              <label htmlFor="pb-location" className="field-label basis-full">Court name</label>
               <Input
+                id="pb-location"
                 value={f.location}
                 onChange={(e) => set({ location: e.target.value })}
                 placeholder="Pick or type"
@@ -305,8 +317,8 @@ export function SessionFields({ f, set, recentPartners, allPartners, recentVenue
             ]}
           />
           <div className={phone ? 'grid grid-cols-2 gap-3' : 'grid gap-3 sm:grid-cols-2'}>
-            <Input type="number" value={f.pointsFor} onChange={(e) => set({ pointsFor: e.target.value })} placeholder="Pts for" aria-label="Points for" />
-            <Input type="number" value={f.pointsAgainst} onChange={(e) => set({ pointsAgainst: e.target.value })} placeholder="Pts against" aria-label="Points against" />
+            <div><label htmlFor="pb-points-for" className="field-label">Points for</label><Input id="pb-points-for" type="number" value={f.pointsFor} onChange={(e) => set({ pointsFor: e.target.value })} placeholder="Pts for" aria-label="Points for" /></div>
+            <div><label htmlFor="pb-points-against" className="field-label">Points against</label><Input id="pb-points-against" type="number" value={f.pointsAgainst} onChange={(e) => set({ pointsAgainst: e.target.value })} placeholder="Pts against" aria-label="Points against" /></div>
           </div>
           {/* TWO BOXES IN DOUBLES, because doubles is four people and this
               used to be one field whose placeholder said "Opponent(s)" — a
