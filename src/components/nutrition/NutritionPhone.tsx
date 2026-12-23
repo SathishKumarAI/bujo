@@ -229,7 +229,7 @@ function FoodRow({ food: f, n, to, onAdd, pinned, onPin }: {
   return (
     <div className="cell">
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-body font-medium text-fg-1">{f.name}{n > 0 && <span className="font-normal text-fg-2">, {n} logged</span>}</span>
+        <span className="block break-words text-body font-medium text-fg-1">{f.name}{n > 0 && <span className="font-normal text-fg-2">, {n} logged</span>}</span>
         <span className="block text-label text-fg-2">{f.kcal} kcal, {f.protein} g protein, {f.serving}</span>
       </span>
       {/* Icon-only at 44px: the row's own text already names the food (COD-479). */}
