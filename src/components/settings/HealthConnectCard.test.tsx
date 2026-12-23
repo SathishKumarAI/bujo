@@ -8,7 +8,7 @@ import { loadConnection, saveConnection } from '../../lib/import/connect'
 const answer = (body: unknown, status = 200) => vi.stubGlobal('fetch', vi.fn(async () =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })))
 
-afterEach(() => { cleanup(); vi.unstubAllGlobals(); saveConnection('oura', null); localStorage.clear() })
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); saveConnection('oura', null); saveConnection('garmin', null); localStorage.clear() })
 
 const mount = () => render(<ConfirmProvider><JournalProvider><HealthConnectCard /></JournalProvider></ConfirmProvider>)
 
@@ -25,7 +25,7 @@ describe('Connected devices', () => {
   it('a dev server with no function (HTML back) reads as Not set up, not as an error', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response('<!doctype html>', { headers: { 'content-type': 'text/html' } })))
     mount()
-    expect(await screen.findByRole('button', { name: /Not set up/ })).toBeTruthy()
+    expect(await screen.findAllByRole('button', { name: /Not set up/ })).toHaveLength(2) // Oura and Garmin
   })
 
   it('with keys, it offers Connect', async () => {
@@ -44,5 +44,42 @@ describe('Connected devices', () => {
     expect(loadConnection('oura')).not.toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Disconnect' }))
     await vi.waitFor(() => expect(loadConnection('oura')).toBeNull())
+  })
+})
+
+describe('Connected devices, Garmin (a key the owner holds)', () => {
+  it('not set up names the key and the passphrase env vars, and never asks for an authorize page', async () => {
+    answer({ configured: false, clientId: null })
+    mount()
+    fireEvent.click(await screen.findByRole('button', { name: /Garmin.*Not set up/ }))
+    expect(await screen.findByText(/GARMIN_PERSONAL_API_KEY, and a long passphrase of your own as GARMIN_OWNER_PASSPHRASE/)).toBeTruthy()
+  })
+
+  it('configured with no client id still offers Connect, and only once a passphrase is typed', async () => {
+    answer({ configured: true, clientId: null })
+    mount()
+    expect(await screen.findByText('Connect Garmin')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: /Connect Garmin/ })).toBeNull()
+    fireEvent.change(screen.getByLabelText('Passphrase'), { target: { value: 'pw' } })
+    expect(screen.getByRole('button', { name: /Connect Garmin/ })).toBeTruthy()
+  })
+
+  it('a wrong passphrase says so on the row and stores nothing', async () => {
+    answer({ configured: true, clientId: null })
+    mount()
+    fireEvent.change(await screen.findByLabelText('Passphrase'), { target: { value: 'wrong' } })
+    answer({ error: 'wrong passphrase' }, 401)
+    fireEvent.click(screen.getByRole('button', { name: /Connect Garmin/ }))
+    expect(await screen.findByText(/that passphrase is not the one set in Vercel/)).toBeTruthy()
+    expect(loadConnection('garmin')).toBeNull()
+  })
+
+  it('the right passphrase connects, and the passphrase is kept for the daily re-mint', async () => {
+    answer({ configured: true, clientId: null })
+    mount()
+    fireEvent.change(await screen.findByLabelText('Passphrase'), { target: { value: 'right' } })
+    answer({ accessToken: 'gm-at', expiresIn: 86400 })
+    fireEvent.click(screen.getByRole('button', { name: /Connect Garmin/ }))
+    await vi.waitFor(() => expect(loadConnection('garmin')).toMatchObject({ accessToken: 'gm-at', refreshToken: 'right' }))
   })
 })
