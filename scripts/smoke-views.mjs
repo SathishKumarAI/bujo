@@ -119,10 +119,10 @@ page.on('console', (m) => {
 })
 page.on('pageerror', (e) => failures.push(`[${current}] pageerror: ${String(e).slice(0, 200)}`))
 
-// Enter: dismiss the first-run gate ("This device only") if present.
+// Enter: answer the first-run question with no pick ("Start") if present.
 await page.goto(BASE, { waitUntil: 'load' })
 await page.waitForTimeout(2000)
-try { await page.locator('button', { hasText: 'This device only' }).first().click({ timeout: 6000 }) } catch { /* already in */ }
+try { await page.getByRole('button', { name: 'Start', exact: true }).click({ timeout: 6000 }) } catch { /* already in */ }
 await page.waitForTimeout(1500)
 
 /**

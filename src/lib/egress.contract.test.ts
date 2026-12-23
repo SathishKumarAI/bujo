@@ -90,7 +90,8 @@ const BOUNDARY = /^\.\/cyclePrivacy(\.test)?\.ts$/
  * path. A replace from a folder is a replace from a full copy, so `mergePulled`
  * would wrongly hold the local log over the one the user asked to restore.
  */
-const FOLDER_RESTORE = [/components\/CloudStorage\.tsx$/, /views\/Welcome\.tsx$/]
+// One since Task 4 (2026-12-23): the welcome no longer offers a folder.
+const FOLDER_RESTORE = [/components\/CloudStorage\.tsx$/]
 
 /** Transports that take an untyped journal — the rule can only live at the call site. */
 const TRANSPORTS = ['pushGist', 'pushData'] as const
@@ -269,14 +270,14 @@ describe('nothing arrives without a guard', () => {
   })
 
   it('still finds the folder restores, so the exemption cannot rot into a typo', () => {
-    // If a refactor renames or rewrites these two call sites, the exemption
-    // above stops describing anything and would quietly excuse both whole files.
+    // If a refactor renames or rewrites this call site, the exemption
+    // above stops describing anything and would quietly excuse the whole file.
     const found = scannable
       .filter(([p]) => FOLDER_RESTORE.some((re) => re.test(p)))
       .filter(([, src]) => code(src).some((l) => /replaceAll\(\s*migrate\(/.test(l)))
       .map(([p]) => p.replace(/^.*\//, ''))
       .sort()
-    expect(found).toEqual(['CloudStorage.tsx', 'Welcome.tsx'])
+    expect(found).toEqual(['CloudStorage.tsx'])
   })
 
   /** The four "replace this device's journal" buttons that read a remote. */

@@ -1,6 +1,11 @@
 # Welcome
 
-`src/views/Welcome.tsx` + `src/components/Onboarding.tsx` · first run
+`src/views/Welcome.tsx` · first run
+
+> **Replaced 2026-12-23 (Task 4, `docs/handoff/CADENCE-UPDATE.md`).** First
+> run is now one question, "What do you want to keep track of?", with six
+> choices, Start, and a small "Explore with sample data" link. There is no
+> storage choice and no tour. The review below describes the old page.
 
 ## What this page is
 

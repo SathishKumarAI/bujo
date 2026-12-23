@@ -31,7 +31,7 @@ export type NextUp = {
   key: string
   title: string
   reason: string
-  action: { label: string; to?: ViewId; does?: 'backup' | 'folder' | 'end-fast' | 'check-in' | 'sort-tasks' | 'show-log' | 'weekly-review' }
+  action: { label: string; to?: ViewId; does?: 'backup' | 'folder' | 'storage' | 'end-fast' | 'check-in' | 'sort-tasks' | 'show-log' | 'weekly-review' }
 }
 
 export const OLD_TASK_LIMIT = 10

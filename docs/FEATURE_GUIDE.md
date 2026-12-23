@@ -382,10 +382,11 @@ this single hub.
 
 ## Onboarding & reset (appended)
 
-**First run** offers, top to bottom: **Sync with an account** (guest or email
-login), **Use my own cloud** (folder), **This device only**, and a highlighted
-**"Try it with sample data"** box — load a demo month and learn by doing
-(press ⌘K to jump anywhere, tap the **?** on any page, or open **Help**).
+**First run** asks one question: "What do you want to keep track of?" Pick
+from Habits, Food, Exercise, Mood, Tasks and Reading, then press **Start**.
+Today opens with a starter habit to mark. The journal stays on this device.
+After a week, Today offers a cloud folder in one line. **Explore with sample
+data** is a small link under the question.
 
 **Resetting / opting out** — anytime in **Settings → Data & Cloud**:
 - **Back to start screen** — keeps your data, returns to the first-run gate so

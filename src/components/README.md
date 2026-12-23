@@ -64,7 +64,6 @@ their own README.
 | Offline, storage-refused, backup, reminder and sign-in-return bars | `OfflineBanner.tsx`, `StorageBanner.tsx`, `BackupNudge.tsx`, `ReminderBanner.tsx`, `AuthReturnReport.tsx` |
 | The sample-data banner and its state | `ExploreBanner.tsx`, `useSampleData.ts` |
 | The passcode gate | `LockScreen.tsx` |
-| The first-run tour | `Onboarding.tsx` |
 | Old import path for `Ring` and `CountUp` (now `ui/ring.tsx`) | `Counter.tsx` |
 
 ## What this folder owns

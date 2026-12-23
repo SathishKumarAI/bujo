@@ -3,6 +3,7 @@ import { Icon } from '@/components/Icon'
 import { SectionNav } from './SectionNav'
 import type { SectionGates } from './sections'
 import type { ViewId } from './viewChrome'
+import { SEARCH_KEY } from '../../lib/platform'
 
 /**
  * THE DESKTOP TOP BAR (round two redesign, step 3; 52px since the sub-screen
@@ -45,7 +46,7 @@ export function SectionBar({
       <button
         type="button"
         onClick={onCommand}
-        title="Search or add (Ctrl+K, or n)"
+        title={`Search or add (${SEARCH_KEY}, or n)`}
         className="group flex h-11 max-w-[22rem] min-w-11 flex-1 items-center self-center"
       >
         <span className="flex h-9 w-full items-center gap-2 rounded-control bg-ink-2 px-3 text-body text-fg-2 group-hover:text-fg-1">

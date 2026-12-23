@@ -2,8 +2,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from './ui/dialog'
 import { Kbd } from './Kbd'
 import { EXTRA_JUMPS, SECTIONS } from './shell/sections'
 import { VIEW_CHROME } from './shell/viewChrome'
+import { MOD } from '../lib/platform'
 
-const MOD = navigator.platform.toLowerCase().includes('mac') ? '⌘' : 'Ctrl'
 
 const GROUPS: { title: string; items: { keys: string[]; desc: string }[] }[] = [
   {

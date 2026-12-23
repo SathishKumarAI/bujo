@@ -7,6 +7,7 @@ import { CursorProvider } from '../components/shell/cursor'
 import { CaptureReceiptProvider } from '../components/CaptureReceipt'
 import { AsPhone } from '../components/shell/device'
 import { generateDemoData } from '../lib/demo'
+import { addDays, todayISO } from '../lib/date'
 import { Today, type TodayTab } from './Today'
 
 /**
@@ -113,6 +114,32 @@ describe('Today · a due backup is Next up', () => {
   })
 })
 
+
+// Task 4: the journal starts on this device, and other storage is offered
+// once, a week later, as Next up. The failure: an offer on day one, or one
+// that comes back after "Not now".
+describe('Today · other storage, offered once after a week', () => {
+  const local = (age: number) => (d: ReturnType<typeof generateDemoData>) => {
+    d.settings.lastBackup = todayISO()
+    delete d.settings.fastActiveStart
+    d.settings.demoSeeded = false
+    d.settings.storageMode = 'local'
+    d.settings.startedOn = addDays(todayISO(), -age)
+  }
+
+  it('is not offered before day seven', () => {
+    mount('day', 'focused', false, local(6))
+    expect(screen.queryByRole('button', { name: 'Choose a folder' })).toBeNull()
+  })
+
+  it('is offered on day seven, and "Not now" ends it on this device', () => {
+    mount('day', 'focused', false, local(7))
+    expect(screen.getByRole('button', { name: 'Choose a folder' })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Not now' }))
+    expect(localStorage.getItem('bujo.ui.today.storageOffer')).toBe('done')
+    expect(screen.queryByRole('button', { name: 'Choose a folder' })).toBeNull()
+  })
+})
 
 describe('Today · Add a habit', () => {
   // Day ink prompt, item 3: the form opens with the cursor in the name field,
