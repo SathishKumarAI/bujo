@@ -3,7 +3,7 @@ import { emptyJournal } from './storage'
 import type { Challenge, JournalData } from './types'
 import {
   CHALLENGE_PRESETS, isDayComplete, elapsedDay, completedDays, missedDays,
-  streakBeforeToday, percentComplete, isFinished, longestStreak, ruleCompletion, nextStep,
+  streakBeforeToday, percentComplete, isFinished, longestStreak, ruleCompletion, nextStep, daysCounted,
 } from './challenges'
 
 function withChallenge(c: Challenge, log: Record<string, number[]>): JournalData {
@@ -110,18 +110,16 @@ describe('strict progress (75-Hard reset rule)', () => {
     expect(isFinished(d, S, '2026-06-05')).toBe(true)
   })
 
-  it('BUJO-209: ring % agrees with the "X of N days done" text after a miss', () => {
-    // 3 complete days (01-03), a miss on 06-04. Viewed on 06-05 the streak is
-    // broken (0), but the card text shows completedDays (3). The ring must reflect
-    // that same count, not the broken streak — they must not contradict.
+  it('BUJO-209: ring % agrees with the "N of 75" count after a miss', () => {
+    // 3 complete days (01-03), a miss on 06-04. Viewed on 06-05, "start again
+    // at day 1" counts 0, and the ring must say the same count, not a second
+    // one. (Task 10 moved the count from completedDays to daysCounted.)
     const log = { '2026-06-01': [0, 1], '2026-06-02': [0, 1], '2026-06-03': [0, 1] }
     const d = withChallenge(S, log)
-    const done = completedDays(d, S, '2026-06-05')
-    expect(done).toBe(3) // the count the card text renders
-    expect(percentComplete(d, S, '2026-06-05')).toBe(Math.round((done / 5) * 100)) // 60
-    expect(percentComplete(d, S, '2026-06-05')).toBe(60)
-    // streak nuance is still surfaced separately and is allowed to differ
-    expect(streakBeforeToday(d, S, '2026-06-05')).toBe(0)
+    expect(completedDays(d, S, '2026-06-05')).toBe(3) // "days done" still says what was done
+    expect(daysCounted(d, S, '2026-06-05')).toBe(0)
+    expect(percentComplete(d, S, '2026-06-05')).toBe(0)
+    expect(percentComplete(withChallenge(C, log), C, '2026-06-05')).toBe(60) // forgiving: 3 of 5
   })
 })
 
@@ -250,5 +248,45 @@ describe('nextStep says what to do, in order of urgency', () => {
       const { text } = nextStep(withChallenge(C, {}), C, today)
       expect(text, today).toMatch(/^[A-Z0-9].*\.$/)
     }
+  })
+})
+
+/**
+ * Task 10 · "When I miss a day". The same log, read by both answers.
+ *
+ * Ten days in, two missed (days 3 and 7), today (day 10) still open:
+ * "Start again at day 1" counts the two complete days since the last miss,
+ * "Keep counting the days I did" counts all seven.
+ */
+describe('daysCounted: both rules on the same data', () => {
+  const start = '2026-06-01'
+  const long: Challenge = { ...C, durationDays: 75, startDate: start }
+  const log: Record<string, number[]> = {}
+  for (const n of [1, 2, 4, 5, 6, 8, 9]) log[`2026-06-${String(n).padStart(2, '0')}`] = [0, 1]
+  const today = '2026-06-10'
+
+  it('keep counting: every complete day', () => {
+    const d = withChallenge(long, log)
+    expect(daysCounted(d, long, today)).toBe(7)
+    expect(missedDays(d, long, today)).toBe(2)
+  })
+
+  it('start again at day 1: the run since the last miss, today once it is done', () => {
+    const hard = { ...long, strict: true }
+    const d = withChallenge(hard, log)
+    expect(daysCounted(d, hard, today)).toBe(2)
+    const done = withChallenge(hard, { ...log, [today]: [0, 1] })
+    expect(daysCounted(done, hard, today)).toBe(3)
+  })
+
+  it('is 0 before day 1 under both rules', () => {
+    const d = withChallenge(long, log)
+    expect(daysCounted(d, long, '2026-05-30')).toBe(0)
+    expect(daysCounted(d, { ...long, strict: true }, '2026-05-30')).toBe(0)
+  })
+
+  it('ignores ticks outside the window, which Goals used to count', () => {
+    const d = withChallenge(long, { ...log, '2026-05-20': [0, 1], '2026-07-01': [0, 1] })
+    expect(daysCounted(d, long, today)).toBe(7)
   })
 })

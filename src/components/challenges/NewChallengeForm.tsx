@@ -3,14 +3,14 @@ import { CaretDown, PlayCircle } from '@/components/icons'
 import { Icon } from '@/components/Icon'
 import { Input, Segmented } from '../ui'
 import { Button } from '../ui/button'
-import { Switch } from '../ui/switch'
+import { MissRule } from './MissRule'
 import { useDevice } from '../shell/device'
 import { todayISO } from '../../lib/date'
 import { notify } from '../../lib/notify'
 import { CHALLENGE_PRESETS } from '../../lib/challenges'
 import type { Challenge } from '../../lib/types'
 
-/** Start a challenge: a preset, then name, days, start, rules and strict. Desktop and phone (`views/Challenges.tsx`). */
+/** Start a challenge: a preset, then name, days, start, rules and "When I miss a day". Desktop and phone (`views/Challenges.tsx`). */
 export function NewChallengeForm({ onCreate }: { onCreate: (c: Omit<Challenge, 'id'>) => void }) {
   const [presetName, setPresetName] = useState(CHALLENGE_PRESETS[0].name)
   const preset = CHALLENGE_PRESETS.find((p) => p.name === presetName)!
@@ -74,10 +74,7 @@ export function NewChallengeForm({ onCreate }: { onCreate: (c: Omit<Challenge, '
           className="mt-1 w-full rounded-control border border-ctl-ring bg-ink-2 px-3 py-2 text-body text-fg-1 placeholder:text-fg-2 focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
         />
       </label>
-      <label className="flex cursor-pointer items-center justify-between text-body text-fg-1">
-        <span>Strict · missing a day resets to day 1 (the 75 Hard rule)</span>
-        <Switch checked={strict} onCheckedChange={setStrict} />
-      </label>
+      <MissRule strict={strict} onChange={setStrict} />
       <Button variant="primary" size="lg" onClick={submit} className="w-full"><Icon as={PlayCircle} size="md" /> Start challenge</Button>
     </div>
   )
