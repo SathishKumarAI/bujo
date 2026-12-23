@@ -1,5 +1,5 @@
 # Full self-host stack: `docker compose up -d`
-#   web     → http://localhost:8080   (the bujo app)
+#   web     → http://localhost:8080   (the bujo app, non-root nginx on 8080)
 #   adminer → http://localhost:8081   (browse the Postgres database)
 #   db      → localhost:5432          (Postgres, schema auto-loaded on first boot)
 services:
@@ -12,7 +12,13 @@ services:
     image: bujo:latest
     container_name: bujo-web
     ports:
-      - "8080:80"
+      - "8080:8080"
+    # DOCK-2: no root, no capabilities, nothing writable but nginx's temp dir
+    # (the unprivileged image keeps its pid and temp files under /tmp).
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
     restart: unless-stopped
     depends_on:
       - db
