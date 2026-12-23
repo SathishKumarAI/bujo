@@ -8,6 +8,13 @@ import { ConfirmProvider } from './components/ConfirmDialog.tsx'
 import { canonicalizeDeepLink } from './lib/deepLink.ts'
 import { shouldReloadForUpdate, RELOAD_FLAG } from './lib/swUpdate.ts'
 import { initAuth } from './lib/supabase.ts'
+import { captureReturn } from './lib/import/healthReturn.ts'
+
+// First of all: a health provider's OAuth return (`?health=oura&code=…`)
+// leaves the address bar before the deep-link rewrite, Supabase's
+// `detectSessionInUrl` (which would read its `code` as its own) or the update
+// reload can touch it. `lib/import/healthReturn.ts`.
+captureReturn()
 
 // Before the first render, so every reader — including the lazy view chunks that
 // mount long after the address bar has been rewritten — sees one canonical URL.

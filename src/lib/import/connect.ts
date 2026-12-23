@@ -1,0 +1,255 @@
+/**
+ * CONNECTED DEVICES · OAuth (PKCE), token storage and "fetch on open" for
+ * every provider in `providers.ts`.
+ *
+ * OWNS: the authorize redirect, finishing the return on `?health=<id>`, the
+ * token in `localStorage`, refresh, and the paged GETs through our proxy.
+ * DOES NOT OWN: the journal. It never sees one: planning and the fetch-on-open
+ * order are `sync.ts`, the write is the caller's `apply`, the drawing (`components/settings/HealthConnectCard.tsx`),
+ * field mapping (the provider parser), or any secret (`api/health-token.ts`).
+ *
+ * Every request here goes to `/api/health-token` on our own origin: Oura sends
+ * no CORS headers, so the browser cannot call it directly, and the client
+ * secret must stay on the server. That is why `vercel.json` gains no host.
+ *
+ * Where the token lives, and why: `localStorage['bujo:health:<id>']`. Outside
+ * `bujo:data`, so it never rides a sync or a backup file (`downloadBackup`
+ * exports the journal only); inside the `bujo:` prefix, so "Erase everything"
+ * (`lib/wipe.ts`) removes it. The PKCE verifier and the returned code live in
+ * `sessionStorage` for the length of one redirect.
+ */
+import { addDays } from '../date'
+import { providerById, type HealthProvider, type HealthProviderId } from './providers'
+import { RETURN_KEY } from './healthReturn'
+
+const ENDPOINT = '/api/health-token'
+const PKCE_KEY = 'bujo:health:pkce'
+const connKey = (id: string) => `bujo:health:${id}`
+
+/** Fetch on open only when the last one is older than this. */
+export const FETCH_EVERY_MIN = 30
+/** First fetch reaches back this far. */
+export const BACKFILL_DAYS = 30
+/** Rings rescore last night after the morning sync: re-read this many days every time. */
+export const REFETCH_DAYS = 2
+/** A runaway `next_token` loop stops here. */
+const MAX_PAGES = 20
+
+export interface Connection {
+  accessToken: string
+  refreshToken?: string
+  /** ms epoch. */
+  expiresAt: number
+  /** Last fetch that reached the provider. */
+  lastFetchAt?: number
+  /** Last attempt, failed or not: what "due" counts from, so an outage is not retried on every open. */
+  lastTryAt?: number
+  /** Newest day any fetch returned data for. */
+  lastDay?: string
+  /** One quiet line for the Settings row. */
+  status?: string
+  /** The token is gone or refused: the row offers Connect again. */
+  reconnect?: boolean
+}
+
+// ── storage ────────────────────────────────────────────────────────────────
+
+const listeners = new Set<() => void>()
+const cache = new Map<string, Connection | null>()
+
+function local(): Storage | null {
+  try { return typeof localStorage === 'undefined' ? null : localStorage } catch { return null }
+}
+function session(): Storage | null {
+  try { return typeof sessionStorage === 'undefined' ? null : sessionStorage } catch { return null }
+}
+
+export function loadConnection(id: HealthProviderId): Connection | null {
+  if (cache.has(id)) return cache.get(id)!
+  let c: Connection | null
+  try {
+    const raw = local()?.getItem(connKey(id))
+    const parsed = raw ? (JSON.parse(raw) as Connection) : null
+    c = parsed && typeof parsed.accessToken === 'string' ? parsed : null
+  } catch { c = null }
+  cache.set(id, c)
+  return c
+}
+
+export function saveConnection(id: HealthProviderId, c: Connection | null) {
+  cache.set(id, c)
+  try {
+    if (c) local()?.setItem(connKey(id), JSON.stringify(c))
+    else local()?.removeItem(connKey(id))
+  } catch { /* storage blocked: the connection lasts this tab */ }
+  listeners.forEach((l) => l())
+}
+
+export const patchConnection = (id: HealthProviderId, p: Partial<Connection>) => {
+  const c = loadConnection(id)
+  if (c) saveConnection(id, { ...c, ...p })
+}
+
+/** For `useSyncExternalStore`. A wipe in another tab arrives as a `storage` event. */
+export function subscribeConnections(l: () => void) {
+  listeners.add(l)
+  const onStorage = (e: StorageEvent) => { if (!e.key || e.key.startsWith('bujo:health:')) { cache.clear(); l() } }
+  window.addEventListener('storage', onStorage)
+  return () => { listeners.delete(l); window.removeEventListener('storage', onStorage) }
+}
+
+// ── the server ────────────────────────────────────────────────────────────
+
+export interface ProviderConfig { configured: boolean; clientId: string | null }
+
+/** Whether the owner has put the keys in Vercel. Anything but a clear yes is "not set up". */
+export async function getConfig(id: HealthProviderId): Promise<ProviderConfig> {
+  try {
+    const r = await fetch(`${ENDPOINT}?provider=${id}`, { headers: { Accept: 'application/json' } })
+    if (!r.ok || !(r.headers.get('content-type') ?? '').includes('json')) return { configured: false, clientId: null }
+    const b = (await r.json()) as Partial<ProviderConfig>
+    return { configured: b.configured === true && typeof b.clientId === 'string', clientId: typeof b.clientId === 'string' ? b.clientId : null }
+  } catch {
+    return { configured: false, clientId: null }
+  }
+}
+
+interface TokenReply { accessToken?: string; refreshToken?: string; expiresIn?: number; error?: string }
+
+async function post(body: Record<string, string>): Promise<{ ok: boolean; status: number; body: TokenReply }> {
+  const r = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+  const b = (await r.json().catch(() => ({}))) as TokenReply
+  return { ok: r.ok, status: r.status, body: b }
+}
+
+const toConnection = (b: TokenReply, prev?: Connection | null): Connection => ({
+  ...(prev ?? {}),
+  accessToken: b.accessToken!,
+  // Oura's refresh token is single use: always keep the newest one.
+  refreshToken: b.refreshToken ?? prev?.refreshToken,
+  expiresAt: Date.now() + (b.expiresIn ?? 3600) * 1000,
+  reconnect: false,
+})
+
+// ── PKCE and the redirect ─────────────────────────────────────────────────
+
+const b64url = (bytes: Uint8Array) =>
+  btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+
+export function randomVerifier(): string {
+  return b64url(crypto.getRandomValues(new Uint8Array(48))) // 64 chars, inside 43..128
+}
+
+export async function challengeOf(verifier: string): Promise<string> {
+  return b64url(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))))
+}
+
+/** Exact string registered at the provider. The owner registers this, per origin. */
+export const redirectUri = (id: HealthProviderId, origin = location.origin) => `${origin}/?health=${id}`
+
+/** Build the consent URL and remember `state` + verifier for the return. */
+export async function authorizeUrl(p: HealthProvider, clientId: string, origin = location.origin): Promise<string> {
+  const verifier = randomVerifier()
+  const state = randomVerifier()
+  session()?.setItem(PKCE_KEY, JSON.stringify({ id: p.id, state, verifier }))
+  const q = new URLSearchParams({
+    response_type: 'code',
+    client_id: clientId,
+    redirect_uri: redirectUri(p.id, origin),
+    scope: p.scopes.join(' '),
+    state,
+    code_challenge: await challengeOf(verifier),
+    code_challenge_method: 'S256',
+  })
+  return `${p.authorizeUrl}?${q}`
+}
+
+/**
+ * Finish a captured return: check `state`, exchange the code. Returns the
+ * provider id it connected, or null when there was no return to finish.
+ * Throws an Error whose message is written to be shown.
+ */
+export async function finishReturn(): Promise<HealthProviderId | null> {
+  const s = session()
+  const raw = s?.getItem(RETURN_KEY)
+  if (!raw) return null
+  s?.removeItem(RETURN_KEY)
+  const pkceRaw = s?.getItem(PKCE_KEY)
+  s?.removeItem(PKCE_KEY)
+  const ret = JSON.parse(raw) as { id: string; code: string | null; state: string | null; error: string | null }
+  const p = providerById(ret.id)
+  if (!p) return null
+  if (ret.error) throw new Error(ret.error === 'access_denied' ? `${p.label} was not connected: access was declined` : `${p.label} said: ${ret.error}`)
+  const pkce = pkceRaw ? (JSON.parse(pkceRaw) as { id: string; state: string; verifier: string }) : null
+  // A return this tab did not start, or a forged one: never exchange it.
+  if (!pkce || pkce.id !== p.id || !ret.state || pkce.state !== ret.state || !ret.code) {
+    throw new Error(`${p.label} was not connected: the sign-in did not start here. Try Connect again`)
+  }
+  const r = await post({ action: 'exchange', provider: p.id, code: ret.code, verifier: pkce.verifier, redirectUri: redirectUri(p.id) })
+  if (!r.ok || !r.body.accessToken) throw new Error(`${p.label} was not connected (${r.status}). Try Connect again`)
+  saveConnection(p.id, toConnection(r.body))
+  return p.id
+}
+
+/** Revoke at the provider (best effort), then forget the token. Imported days stay. */
+export async function disconnect(id: HealthProviderId) {
+  const c = loadConnection(id)
+  saveConnection(id, null)
+  if (c) await post({ action: 'revoke', provider: id, accessToken: c.accessToken }).catch(() => {})
+}
+
+// ── fetching ──────────────────────────────────────────────────────────────
+
+/** The token is gone or refused; the row offers Connect again. */
+export class Reconnect extends Error {}
+
+async function freshToken(p: HealthProvider): Promise<string> {
+  const c = loadConnection(p.id)
+  if (!c) throw new Reconnect()
+  if (c.expiresAt - Date.now() > 60_000) return c.accessToken
+  if (!c.refreshToken) throw new Reconnect()
+  const r = await post({ action: 'refresh', provider: p.id, refreshToken: c.refreshToken })
+  if (r.status === 400 || r.status === 401) throw new Reconnect()
+  if (!r.ok || !r.body.accessToken) throw new Error(`refresh ${r.status}`)
+  const next = toConnection(r.body, c)
+  saveConnection(p.id, next)
+  return next.accessToken
+}
+
+/** Every page of one collection between two days, through the proxy. */
+async function getAll(p: HealthProvider, path: string, from: string, to: string): Promise<unknown[]> {
+  const out: unknown[] = []
+  let next: string | null = null
+  for (let page = 0; page < MAX_PAGES; page++) {
+    const q = new URLSearchParams({ provider: p.id, path, start_date: from, end_date: to })
+    if (next) q.set('next_token', next)
+    const token = await freshToken(p)
+    const r = await fetch(`${ENDPOINT}?${q}`, { headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' } })
+    if (r.status === 401) throw new Reconnect()
+    if (!r.ok) throw new Error(`${path.split('/').pop()} ${r.status}`)
+    const b = (await r.json()) as { data?: unknown[]; next_token?: string | null }
+    out.push(...(b.data ?? []))
+    next = b.next_token ?? null
+    if (!next) break
+  }
+  return out
+}
+
+/** The window to ask for: back to two days before the newest one we have. */
+export function fetchWindow(c: Pick<Connection, 'lastDay'>, today: string): { from: string; to: string } {
+  const from = c.lastDay ? addDays(c.lastDay < today ? c.lastDay : today, -REFETCH_DAYS) : addDays(today, -BACKFILL_DAYS)
+  // Oura's end_date is exclusive on some collections: ask one past today.
+  return { from, to: addDays(today, 1) }
+}
+
+/** Should opening the app fetch now? */
+export const isDue = (c: Connection | null, now = Date.now()) =>
+  !!c && !c.reconnect && now - (c.lastTryAt ?? c.lastFetchAt ?? 0) > FETCH_EVERY_MIN * 60_000
+
+/** Every collection in the provider's `paths`, keyed by endpoint name, for its parser. */
+export async function fetchDocs(p: HealthProvider, c: Pick<Connection, 'lastDay'>, today: string) {
+  const { from, to } = fetchWindow(c, today)
+  const docs: Record<string, { data: unknown[] }> = {}
+  for (const path of p.paths) docs[path.split('/').pop()!] = { data: await getAll(p, path, from, to) }
+  return docs
+}
