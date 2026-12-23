@@ -104,6 +104,7 @@ export function History() {
         action={<Button className="min-h-11" onClick={() => nav(lastTrainView())}>Back to training</Button>}
       />
       <TrainGrid
+        wideAside
         main={
           <TrainCard title={log ? label : 'Sessions'} right={`${rows.length} ${noun}`}>
             <div className="mb-2 flex flex-wrap gap-3">
