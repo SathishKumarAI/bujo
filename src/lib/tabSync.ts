@@ -49,12 +49,16 @@ export function useTabSync(
   const lastJson = useRef('')
   const pending = useRef<MergeConflict[]>([])
   const warnedSealed = useRef(false)
+  const sealing = useRef<Promise<void>>(Promise.resolve())
+  const alive = useRef(true)
+  // An unmounted provider must not finish a slow encrypt and write over what a newer one stored.
+  useEffect(() => { alive.current = true; return () => { alive.current = false } }, [])
   const [tick, setTick] = useState(0)
 
   const pull = useCallback(async () => {
     const theirs = await readStored(passcodeRef.current)
     seenRev.current = readRev()
-    if (!theirs || !base.current) return
+    if (!theirs || !base.current) { setTick((n) => n + 1); return }
     const b = base.current
     base.current = theirs
     lastJson.current = JSON.stringify(theirs)
@@ -74,7 +78,20 @@ export function useTabSync(
     const done = () => { lastJson.current = json; base.current = d; seenRev.current = bumpRev() }
     const pc = passcodeRef.current
     if (pc) {
-      encryptString(json, pc).then(writeEncrypted).then(done).catch((e) => console.error('bujo: encrypt failed', e))
+      // One at a time, in order: key derivation time varies, and an older
+      // journal finishing after a newer one would overwrite it in storage.
+      sealing.current = sealing.current
+        .then(() => encryptString(json, pc))
+        .then((blob) => {
+          // Encrypting takes time, and another tab may have written meanwhile.
+          // Writing now would put this older journal over the newer one, so
+          // merge first; the save effect runs again after the pull.
+          if (!alive.current) return
+          if (readRev() > seenRev.current) { void pull(); return }
+          writeEncrypted(blob)
+          done()
+        })
+        .catch((e) => console.error('bujo: encrypt failed', e))
     } else if (hasEncrypted()) {
       // Another tab turned on a passcode. A plaintext write here would sit
       // beside the sealed copy and be ignored at the next start: silent loss.
@@ -83,7 +100,7 @@ export function useTabSync(
         notify.error('Another tab turned on a passcode', 'Reload this tab and enter it. Changes made here are not saved until you do.')
       }
     } else if (save(d)) done()
-  }, [passcodeRef])
+  }, [passcodeRef, pull])
 
   useEffect(() => {
     if (!unlocked) return

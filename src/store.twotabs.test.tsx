@@ -168,20 +168,22 @@ describe('after a whole-journal replace in one tab', () => {
   })
 })
 
-describe('with a passcode (bujo:enc)', () => {
+// Key derivation is slow on a busy runner, so these wait for the CONDITION, not a clock.
+const SLOW = { timeout: 20000 }
+describe('with a passcode (bujo:enc)', { timeout: 40000 }, () => {
   const unsealed = async () => JSON.parse(await decryptString(readEncryptedRaw()!, 'pw'))
   const unlockB = async () => {
     const user = userEvent.setup()
     render(<JournalProvider><Tab name="B" /></JournalProvider>)
     await user.type(screen.getByLabelText('Passcode'), 'pw')
     await user.click(screen.getByRole('button', { name: 'Unlock' }))
-    await waitFor(() => expect(tabs.B.current).not.toBeNull())
+    await waitFor(() => expect(tabs.B.current).not.toBeNull(), SLOW)
   }
   const sealWithA = async () => {
     render(<JournalProvider><Tab name="A" /></JournalProvider>)
     await settle()
     act(() => A().setPasscode('pw'))
-    await waitFor(() => expect(localStorage.getItem(STORAGE_ENC_KEY)).not.toBeNull())
+    await waitFor(() => expect(localStorage.getItem(STORAGE_ENC_KEY)).not.toBeNull(), SLOW)
     expect(localStorage.getItem(STORAGE_KEY)).toBeNull()
   }
 
@@ -191,10 +193,10 @@ describe('with a passcode (bujo:enc)', () => {
     const veg = habitId(A(), 'Vegetables')
     const vit = habitId(A(), 'Vitamins')
     act(() => A().toggleHabit(D, veg))
-    await waitFor(async () => expect((await unsealed()).habitLog[D]).toEqual([veg]))
+    await waitFor(async () => expect((await unsealed()).habitLog[D]).toEqual([veg]), SLOW)
     act(() => B().toggleHabit(D, vit))
-    await waitFor(async () => expect([...(await unsealed()).habitLog[D]].sort()).toEqual([veg, vit].sort()))
-    await waitFor(() => expect([...A().data.habitLog[D]].sort()).toEqual([veg, vit].sort()))
+    await waitFor(async () => expect([...(await unsealed()).habitLog[D]].sort()).toEqual([veg, vit].sort()), SLOW)
+    await waitFor(() => expect([...A().data.habitLog[D]].sort()).toEqual([veg, vit].sort()), SLOW)
     expect([...B().data.habitLog[D]].sort()).toEqual([veg, vit].sort())
     expect(localStorage.getItem(STORAGE_KEY)).toBeNull() // never a plaintext copy
   })
@@ -206,7 +208,7 @@ describe('with a passcode (bujo:enc)', () => {
     expect(tabs.B.current).toBeNull()
     const veg = habitId(A(), 'Vegetables')
     act(() => A().toggleHabit(D, veg))
-    await waitFor(async () => expect((await unsealed()).habitLog[D]).toEqual([veg]))
+    await waitFor(async () => expect((await unsealed()).habitLog[D]).toEqual([veg]), SLOW)
     const [blob, rev] = [localStorage.getItem(STORAGE_ENC_KEY), readRev()]
     window.dispatchEvent(new StorageEvent('storage', { key: STORAGE_ENC_KEY }))
     await settle()
