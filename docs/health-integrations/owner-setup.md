@@ -71,6 +71,53 @@ The Fitbit Web API is off since 2026-11-02. This replaces it.
 | 3.7 | Know the cost of Testing mode: the refresh token dies after **7 days**, so you reconnect weekly. Leaving Testing needs Google's restricted-scope review. Decide which you accept (open question in `README.md`) | |
 | 3.8 | Webhooks (c): register a subscriber endpoint `<app>/api/health-hook?provider=google` with an auth header secret `GOOGLE_HEALTH_HOOK_SECRET` | |
 
+### How to switch on Google Health
+
+Built on branch `feat/health-google` (code and fixture tests only). Do these
+in order. Each step is yours; Claude does not create the project or see the
+secret.
+
+1. Google Cloud console: create a new project, for example `bujo-health`.
+   Do not reuse the Drive sign-in project: Health scopes are Restricted and
+   would put the Drive consent screen under the same review.
+2. APIs and Services, Library: search "Google Health API" and enable it.
+3. OAuth consent screen (Google Auth Platform): User type **External**,
+   publishing status **Testing**. App name, your support email, and the
+   privacy page URL (0.2).
+4. Data access: add exactly these three scopes, all read only. Google marks
+   all three Restricted:
+   - `https://www.googleapis.com/auth/googlehealth.sleep.readonly`
+   - `https://www.googleapis.com/auth/googlehealth.activity_and_fitness.readonly`
+   - `https://www.googleapis.com/auth/googlehealth.health_metrics_and_measurements.readonly`
+
+   Do not add `reproductive_health`: menstrual data is write only in the API,
+   and the app never reads cycle data through a server.
+5. Audience, Test users: add yourself with a **personal** Google account
+   (gmail.com), the one your Fitbit or Pixel Watch syncs to. A Workspace
+   account is refused as a test user.
+6. Clients: create an OAuth client of type **Web application**. Authorized
+   redirect URIs, exact strings:
+   - `<app>/?health=google-health`
+   - for a Preview deploy, that deploy's origin plus `/?health=google-health`
+
+   Local dev cannot test it: `vite` serves no `api/` function. Leave
+   "Authorized JavaScript origins" empty; the browser only navigates.
+7. Copy the client id and secret into Vercel as `GOOGLE_HEALTH_CLIENT_ID`
+   and `GOOGLE_HEALTH_CLIENT_SECRET` (Production and Preview). These names do
+   not clash with Drive sync, which takes its client id in the app, not from
+   Vercel (`docs/GOOGLE_DRIVE.md`). Redeploy.
+8. Check: Settings, Data, Connected devices shows "Connect Google Health",
+   not "Not set up". Tap it, accept on Google's page (it warns that the app
+   is unverified; that is Testing mode), and the app fetches 30 days.
+9. Every 7 days the refresh token dies while the app is in Testing. The row
+   then says "Connect again (Google asks every 7 days while the app is in
+   testing)". Tap it. Leaving Testing needs Google's restricted-scope
+   security review (README Q2).
+
+After the first real fetch, tell the next session whether the row said
+"Nothing new" or a count, and any `skipped` number: three request shapes are
+unverified (see `providers.md`, Google Health API, "Built").
+
 ## 4. Garmin
 
 | # | Step | Done |

@@ -106,6 +106,28 @@ CORS results come from real requests sent with a foreign `Origin` header on
   collected (read from search snippets only, not the full text).
   <https://developers.google.com/health/policies/health-api-developer-user-data-policy?hl=en>
 - Cost: no price on any page read; **not verified**.
+- **Built** (`feat/health-google`, re-read 2026-12-23): authorize
+  `https://accounts.google.com/o/oauth2/v2/auth` with `access_type=offline`
+  and `prompt=consent`; token and revoke at `oauth2.googleapis.com`. Lists
+  (`GET /v4/users/me/dataTypes/<type>/dataPoints`, AIP-160 `filter`,
+  `pageToken`) for `sleep` (filtered on `civil_end_time`, page size 25),
+  `daily-resting-heart-rate`, `exercise`, `weight`, `body-fat`; daily
+  roll-ups (`POST …:dailyRollUp`, `range` of civil dates, `windowSizeDays: 1`)
+  for `steps` and `active-energy-burned`. The exercise type enum spells
+  pickleball `PICKELBALL`.
+  <https://developers.google.com/health/reference/rest/v4/users.dataTypes.dataPoints>,
+  <https://developers.google.com/health/reference/rest/v4/users.dataTypes.dataPoints/list>,
+  <https://developers.google.com/health/reference/rest/v4/users.dataTypes.dataPoints/dailyRollUp>,
+  <https://developers.google.com/health/aggregate-data>,
+  <https://developers.google.com/health/data-types/sleep>
+- **Unverified in the build**, marked `shortcut:` in code: the filter prefix
+  for `daily-resting-heart-rate` and `body-fat` (`dailyRestingHeartRate.date`,
+  `bodyFat.sample_time.civil_time`, copied from the camelCase
+  `dailyHeartRateVariability.date` example); the roll-up field
+  `activeEnergyBurned.kcalSum` (only `steps.countSum` has a sample); PKCE
+  (sent; Google ignores or honours it, the secret is sent either way); a
+  redirect URI with a query string (`/?health=google-health`) being accepted
+  by the Web client form.
 
 ### Oura API v2
 

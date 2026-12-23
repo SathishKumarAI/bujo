@@ -7,8 +7,10 @@ so a live source can never duplicate a day or overwrite a typed value.
 
 Researched 2026-12-23. Built so far: the Apple Health file import
 (`docs/import/apple-health.md`) and **Oura over OAuth** (branch
-`feat/health-oura`, code and fixture tests only). Oura switches on when the
-owner puts its keys in Vercel; see "How to switch on Oura" below.
+`feat/health-oura`, code and fixture tests only), and **Google Health
+over OAuth** (branch `feat/health-google`, the same function). Oura switches
+on when the owner puts its keys in Vercel; see "How to switch on Oura" below.
+Google Health: `owner-setup.md`, "How to switch on Google Health".
 
 ## Recommendation
 
@@ -46,6 +48,8 @@ live source and the existing `export.zip` import is the backfill.
 | Change | File |
 |---|---|
 | A provider payload to journal records | `src/lib/import/<provider>.ts` (pure); Oura is `oura.ts` |
+| Which Google Health field fills which journal field; the exercise type map | `src/lib/import/google-health.ts` |
+| Google Health's list filters and daily roll-up bodies (built server side) | `api/health-token.ts` `googleUpstream`, `GOOGLE_FILTER` |
 | The provider registry: name, scopes, authorize URL, API paths, env names, fields filled | `src/lib/import/providers.ts` |
 | PKCE, the OAuth return, token storage and refresh, the GETs | `src/lib/import/connect.ts`, `healthReturn.ts` |
 | Parse, validate, plan, fetch on open, the row's status line | `src/lib/import/sync.ts` |
