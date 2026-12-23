@@ -71,7 +71,11 @@ describe('Challenges and Goals show the same count', () => {
   it('the setting is on the page, with the 75 Hard hint', () => {
     mount(true, <Challenges />)
     expect(screen.getByText('When I miss a day')).toBeInTheDocument()
-    expect(screen.getByRole('radio', { name: 'Start again at day 1' })).toHaveAttribute('aria-checked', 'true')
+    // jsdom's name joins the painted and the screen-reader words without the
+    // space a browser keeps, so match the words and read the text.
+    const restart = screen.getByRole('radio', { name: /^Start again/ })
+    expect(restart).toHaveAttribute('aria-checked', 'true')
+    expect(restart.textContent).toBe('Start again at day 1')
     expect(screen.getByText(/the 75 Hard rule/)).toBeInTheDocument()
   })
 })
