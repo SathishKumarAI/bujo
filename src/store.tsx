@@ -32,6 +32,7 @@ import type {
   Weather,
   Workout,
 } from './lib/types'
+import { useTabSync } from './lib/tabSync'
 import { load, save, uid, emptyJournal, migrate, hasEncrypted, readEncryptedRaw, writeEncrypted, clearEncrypted } from './lib/storage'
 import { encryptString, decryptString } from './lib/crypto'
 import { setSyncPassphrase, resealForNewPasscode, unsealSyncPassphrase } from './lib/syncSecret'
@@ -318,17 +319,10 @@ export function JournalProvider({ children }: { children: ReactNode }) {
   const [encrypted, setEncrypted] = useState(startsEncrypted)
   const passcodeRef = useRef<string | null>(null)
 
-  // Persist on every change — encrypted if a passcode is active, else plaintext.
-  // Never write while still locked (would clobber the encrypted blob with empty).
-  useEffect(() => {
-    if (!unlocked) return
-    const pc = passcodeRef.current
-    if (pc) {
-      encryptString(JSON.stringify(data), pc).then(writeEncrypted).catch((e) => console.error('bujo: encrypt failed', e))
-    } else {
-      save(data)
-    }
-  }, [data, unlocked])
+  // Persist on every change, and merge in what other open tabs wrote. Never
+  // writes while locked (would clobber the encrypted blob with empty).
+  const mergeIn = useCallback((fn: (d: JournalData) => JournalData) => dispatch({ type: 'silent', fn }), [])
+  useTabSync(data, unlocked, passcodeRef, mergeIn)
 
   // 'system' theme follows the live OS light/dark preference; the listener just
   // re-renders (setState in an event callback, not the effect body).

@@ -1,0 +1,162 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { act, cleanup, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { useEffect, useState } from 'react'
+import { JournalProvider, useJournal } from './store'
+import { STORAGE_KEY, readRev } from './lib/storage'
+import { merge3 } from './lib/merge3'
+import { emptyJournal } from './lib/storage'
+
+/**
+ * Two open tabs = two providers sharing one localStorage. Browsers fire the
+ * `storage` event in the OTHER tabs only; here the event reaches both, which
+ * also proves a tab seeing its own write is harmless.
+ */
+type Store = ReturnType<typeof useJournal>
+const D = '2026-12-23'
+const tabs: Record<string, { current: Store | null }> = { A: { current: null }, B: { current: null } }
+
+function Tab({ name }: { name: string }) {
+  const s = useJournal()
+  useEffect(() => { tabs[name].current = s })
+  const [draft, setDraft] = useState('')
+  return <input aria-label={`draft ${name}`} value={draft} onChange={(e) => setDraft(e.target.value)} />
+}
+
+const realSet = Storage.prototype.setItem
+let mute = false
+beforeEach(() => {
+  localStorage.clear()
+  vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, k: string, v: string) {
+    realSet.call(this, k, v)
+    if (!mute) window.dispatchEvent(new StorageEvent('storage', { key: k, newValue: v }))
+  })
+})
+afterEach(() => { cleanup(); vi.restoreAllMocks() })
+
+const settle = () => act(async () => { await new Promise((r) => setTimeout(r, 20)) })
+const A = () => tabs.A.current!
+const B = () => tabs.B.current!
+
+async function openTwoTabs() {
+  render(<JournalProvider><Tab name="A" /></JournalProvider>)
+  render(<JournalProvider><Tab name="B" /></JournalProvider>)
+  await settle()
+}
+const stored = () => JSON.parse(localStorage.getItem(STORAGE_KEY)!)
+const habitId = (s: Store, name: string) => s.data.habits.find((h) => h.name === name)!.id
+
+describe('two tabs never erase each other', () => {
+  it('habit marks made in both tabs both survive (the tested problem)', async () => {
+    await openTwoTabs()
+    const veg = habitId(A(), 'Vegetables')
+    const vit = habitId(A(), 'Vitamins')
+    act(() => A().toggleHabit(D, veg))
+    await settle()
+    act(() => B().toggleHabit(D, vit))
+    await settle()
+    expect(stored().habitLog[D].sort()).toEqual([veg, vit].sort())
+    expect([...A().data.habitLog[D]].sort()).toEqual([veg, vit].sort())
+    expect([...B().data.habitLog[D]].sort()).toEqual([veg, vit].sort())
+    expect(readRev()).toBeGreaterThan(0)
+  })
+
+  it('a habit unmarked in one tab does not come back', async () => {
+    await openTwoTabs()
+    const veg = habitId(A(), 'Vegetables')
+    const ex = habitId(A(), 'Exercise')
+    act(() => A().toggleHabit(D, veg))
+    act(() => A().toggleHabit(D, ex))
+    await settle()
+    expect([...B().data.habitLog[D]].sort()).toEqual([veg, ex].sort())
+    act(() => B().toggleHabit(D, veg)) // unmark
+    await settle()
+    act(() => A().toggleHabit(D, habitId(A(), 'Vitamins'))) // other tab edits meanwhile
+    await settle()
+    for (const s of [A(), B()]) expect(s.data.habitLog[D].includes(veg)).toBe(false)
+    expect(stored().habitLog[D].includes(veg)).toBe(false)
+    expect(stored().habitLog[D]).toHaveLength(2)
+  })
+
+  it('tasks and notes: add in each tab, edit and remove across tabs', async () => {
+    await openTwoTabs()
+    act(() => A().addEntry(D, 't task from A'))
+    await settle()
+    act(() => B().addEntry(D, 'n note from B'))
+    await settle()
+    for (const s of [A(), B()]) expect(s.data.entries.map((e) => e.text).sort()).toEqual(['note from B', 'task from A'])
+    const task = A().data.entries.find((e) => e.text === 'task from A')!
+    const note = A().data.entries.find((e) => e.text === 'note from B')!
+    act(() => B().updateEntry(task.id, { text: 'task edited in B' }))
+    await settle()
+    act(() => A().deleteEntry(note.id))
+    await settle()
+    for (const s of [A(), B()]) expect(s.data.entries.map((e) => e.text)).toEqual(['task edited in B'])
+    expect(stored().entries).toHaveLength(1)
+  })
+
+  it('food: add in each tab, edit and remove across tabs', async () => {
+    await openTwoTabs()
+    const food = (id: string, name: string) => ({ id, name, kcal: 100, protein: 1, carbs: 1, fat: 1 })
+    act(() => A().setMetric(D, { foodLog: [food('f1', 'Rice')] }))
+    await settle()
+    act(() => B().setMetric(D, { foodLog: [...(B().data.metrics.find((m) => m.date === D)?.foodLog ?? []), food('f2', 'Dal')] }))
+    await settle()
+    const names = (s: Store) => (s.data.metrics.find((m) => m.date === D)?.foodLog ?? []).map((f) => f.name).sort()
+    expect(names(A())).toEqual(['Dal', 'Rice'])
+    expect(names(B())).toEqual(['Dal', 'Rice'])
+    act(() => B().setMetric(D, { foodLog: (B().data.metrics.find((m) => m.date === D)!.foodLog ?? []).filter((f) => f.id !== 'f1') }))
+    await settle()
+    act(() => A().setMetric(D, { foodLog: (A().data.metrics.find((m) => m.date === D)!.foodLog ?? []).map((f) => (f.id === 'f2' ? { ...f, kcal: 250 } : f)) }))
+    await settle()
+    for (const s of [A(), B()]) {
+      expect(names(s)).toEqual(['Dal'])
+      expect(s.data.metrics.find((m) => m.date === D)!.foodLog![0].kcal).toBe(250)
+    }
+  })
+
+  it('a draft being typed in a tab survives a change from the other tab', async () => {
+    const user = userEvent.setup()
+    await openTwoTabs()
+    await user.type(screen.getByLabelText('draft A'), 'half a sentence')
+    act(() => B().addEntry(D, 't from B'))
+    await settle()
+    expect(A().data.entries).toHaveLength(1)
+    expect((screen.getByLabelText('draft A') as HTMLInputElement).value).toBe('half a sentence')
+  })
+
+  it('an item edited differently in both tabs is kept twice', async () => {
+    await openTwoTabs()
+    act(() => A().addEntry(D, 'n shared'))
+    await settle()
+    const id = A().data.entries[0].id
+    // Events are muted, so each tab edits from the same old base.
+    mute = true
+    act(() => B().updateEntry(id, { text: 'from B' }))
+    await settle()
+    act(() => A().updateEntry(id, { text: 'from A' })) // rev check finds B's write and merges first
+    await settle()
+    mute = false
+    window.dispatchEvent(new StorageEvent('storage', { key: STORAGE_KEY }))
+    await settle()
+    const texts = (s: Store) => s.data.entries.map((e) => e.text).sort()
+    expect(texts(A())).toEqual(['from A', 'from B'])
+    expect(texts(B())).toEqual(['from A', 'from B'])
+    expect(stored().entries).toHaveLength(2)
+  })
+})
+
+describe('merge3 rules', () => {
+  const j = (patch: Record<string, unknown>) => ({ ...emptyJournal(), ...patch })
+  it('removed on one side, edited on the other: keeps the edit and reports it', () => {
+    const e = (text: string) => ({ id: 'e1', text })
+    const r = merge3(j({ entries: [e('a')] }), j({ entries: [] }), j({ entries: [e('b')] }))
+    expect(r.value.entries).toEqual([e('b')])
+    expect(r.conflicts).toHaveLength(1)
+  })
+  it('same field changed both sides: this tab wins and the other copy is kept', () => {
+    const e = (text: string) => ({ id: 'e1', text })
+    const r = merge3(j({ entries: [e('a')] }), j({ entries: [e('m')] }), j({ entries: [e('t')] }))
+    expect(r.value.entries).toEqual([e('m'), { id: 'e1~theirs', text: 't' }])
+  })
+})
