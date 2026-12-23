@@ -23,6 +23,8 @@ export function SmartInput({
   onGoToDuplicate,
   onMergeDuplicate,
   confirmOnDuplicate = false,
+  id,
+  autoFocus,
 }: {
   value: string
   onChange: (v: string) => void
@@ -35,6 +37,9 @@ export function SmartInput({
   onGoToDuplicate?: (id: string) => void
   onMergeDuplicate?: (id: string) => void
   confirmOnDuplicate?: boolean
+  /** For a visible `<label htmlFor>`. */
+  id?: string
+  autoFocus?: boolean
 }) {
   const confirm = useConfirm()
   const inputRef = useRef<HTMLInputElement>(null)
@@ -102,6 +107,8 @@ export function SmartInput({
     <div className="relative flex-1">
       <input
         ref={inputRef}
+        id={id}
+        autoFocus={autoFocus}
         value={value}
         onChange={(e) => { onChange(e.target.value); setOpen(true); setActive(0) }}
         onFocus={() => setOpen(true)}
