@@ -25,7 +25,7 @@ import {
   type ImportEnvelope, type ImportRecord, type ImportSource, type RecordKind,
 } from './envelope'
 
-const SOURCES: ImportSource[] = ['apple-health', 'claude', 'metrics-csv', 'ics', 'oura', 'garmin']
+const SOURCES: ImportSource[] = ['apple-health', 'claude', 'metrics-csv', 'ics', 'oura', 'garmin', 'google-health']
 
 /** Per-field bounds. Outside these a record is rejected — see the header. */
 export const RANGES: Record<string, [number, number]> = {

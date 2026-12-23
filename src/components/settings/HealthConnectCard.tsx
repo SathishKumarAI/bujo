@@ -31,14 +31,21 @@ export function HealthConnectCard() {
 }
 
 /** What the owner does, said in words, from `docs/health-integrations/owner-setup.md` §1. */
-const setupSteps = (p: HealthProvider) => [
-  `Only the app owner can do this: it needs a developer account at ${p.label}`,
-  `Create an API application in the ${p.label} developer portal`,
-  `Register this redirect address: ${location.origin}/?health=${p.id}`,
-  `Ask only for the scopes the app reads: ${p.scopes.join(', ')}`,
-  `Put the keys in Vercel as ${p.env[0]} and ${p.env[1]}, then redeploy`,
-  'Steps in full: docs/health-integrations/owner-setup.md, section 1',
-]
+const setupSteps = (p: HealthProvider) => {
+  const [first, ...rest] = p.setup ?? [
+    `Only the app owner can do this: it needs a developer account at ${p.label}`,
+    `Create an API application in the ${p.label} developer portal`,
+    'Steps in full: docs/health-integrations/owner-setup.md, section 1',
+  ]
+  const last = rest.pop()!
+  return [
+    first, ...rest,
+    `Register this redirect address: ${location.origin}/?health=${p.id}`,
+    `Ask only for the scopes the app reads: ${p.scopes.join(', ')}`,
+    `Put the keys in Vercel as ${p.env[0]} and ${p.env[1]}, then redeploy`,
+    last,
+  ]
+}
 
 /** A key provider (Garmin), from `owner-setup.md` §4. */
 const keySetupSteps = (p: HealthProvider) => [

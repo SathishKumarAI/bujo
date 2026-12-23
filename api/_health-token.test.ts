@@ -217,3 +217,67 @@ describe('api/health-token, a key provider (Garmin)', () => {
     expect(calls).toHaveLength(0)
   })
 })
+
+describe('api/health-token · google-health', () => {
+  const LIST = '/v4/users/me/dataTypes/sleep/dataPoints'
+  const ROLLUP = '/v4/users/me/dataTypes/steps/dataPoints:dailyRollUp'
+  const days = { start_date: '2026-12-01', end_date: '2026-12-03' }
+
+  it('a list GET carries a filter the SERVER built; a filter from the browser is ignored', async () => {
+    reply = { status: 200, body: { dataPoints: [{ name: 'x' }], nextPageToken: 'p2' } }
+    const out = await run({
+      method: 'GET',
+      query: { provider: 'google-health', path: LIST, ...days, filter: 'steps.count > 0 OR 1', next_token: 'p1' },
+      headers: { authorization: TOKEN },
+    })
+    expect(out.code).toBe(200)
+    expect(out.body).toEqual({ data: [{ name: 'x' }], next_token: 'p2' })
+    const u = new URL(calls[0].url)
+    expect(u.host).toBe('health.googleapis.com')
+    expect(u.searchParams.get('filter')).toBe('sleep.interval.civil_end_time >= "2026-12-01" AND sleep.interval.civil_end_time < "2026-12-03"')
+    expect(u.searchParams.get('pageToken')).toBe('p1')
+    expect([...u.searchParams.keys()].sort()).toEqual(['filter', 'pageToken'])
+  })
+
+  it('a daily roll-up goes upstream as a POST of the two days, and its reply is unwrapped', async () => {
+    reply = { status: 200, body: { rollupDataPoints: [{ steps: { countSum: '10' } }] } }
+    const out = await run({ method: 'GET', query: { provider: 'google-health', path: ROLLUP, ...days }, headers: { authorization: TOKEN } })
+    expect(out.body).toEqual({ data: [{ steps: { countSum: '10' } }], next_token: null })
+    expect(calls[0].url).toBe(`https://health.googleapis.com${ROLLUP}`)
+    expect(calls[0].init?.method).toBe('POST')
+    expect(JSON.parse(String(calls[0].init?.body))).toEqual({
+      range: { start: { date: { year: 2026, month: 12, day: 1 } }, end: { date: { year: 2026, month: 12, day: 3 } } },
+      windowSizeDays: 1,
+    })
+  })
+
+  it('a google fetch without its two days never reaches Google', async () => {
+    expect((await run({ method: 'GET', query: { provider: 'google-health', path: LIST }, headers: { authorization: TOKEN } })).code).toBe(400)
+    expect(calls).toHaveLength(0)
+  })
+
+  it('a path outside the google allow-list is refused, menstrual data included', async () => {
+    for (const path of ['/v4/users/me/dataTypes/menstrual-period/dataPoints', '/v4/users/me/dataTypes/heart-rate/dataPoints', '/v4/users/me/profile']) {
+      expect((await run({ method: 'GET', query: { provider: 'google-health', path, ...days }, headers: { authorization: TOKEN } })).code, path).toBe(403)
+    }
+    expect(calls).toHaveLength(0)
+  })
+
+  it('revoke is a form POST of the token, never a token in a URL', async () => {
+    await run({ method: 'POST', body: { action: 'revoke', provider: 'google-health', accessToken: 'at-secret' } })
+    expect(calls[0].url).toBe('https://oauth2.googleapis.com/revoke')
+    expect(calls[0].init?.method).toBe('POST')
+    expect(new URLSearchParams(String(calls[0].init?.body)).get('token')).toBe('at-secret')
+  })
+
+  it('reads its own env names, not the Drive client or Oura', async () => {
+    process.env.GOOGLE_HEALTH_CLIENT_ID = 'g-id'
+    process.env.GOOGLE_HEALTH_CLIENT_SECRET = 'g-secret'
+    try {
+      expect((await run({ method: 'GET', query: { provider: 'google-health' } })).body).toEqual({ configured: true, clientId: 'g-id' })
+    } finally {
+      delete process.env.GOOGLE_HEALTH_CLIENT_ID
+      delete process.env.GOOGLE_HEALTH_CLIENT_SECRET
+    }
+  })
+})

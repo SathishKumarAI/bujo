@@ -23,7 +23,7 @@ export const ENVELOPE_VERSION = 1
  */
 export const MAX_RECORDS = 50_000
 
-export type ImportSource = 'apple-health' | 'claude' | 'metrics-csv' | 'ics' | 'oura' | 'garmin'
+export type ImportSource = 'apple-health' | 'claude' | 'metrics-csv' | 'ics' | 'oura' | 'garmin' | 'google-health'
 
 /** Two-character prefix for a workout's provenance key. See `srcKey`. */
 export const SOURCE_CODE: Record<ImportSource, string> = {
@@ -33,6 +33,7 @@ export const SOURCE_CODE: Record<ImportSource, string> = {
   ics: 'ics',
   oura: 'ou',
   garmin: 'gm',
+  'google-health': 'gh',
 }
 
 export interface ImportEnvelope {
@@ -183,6 +184,7 @@ export function srcKey(source: ImportSource, r: WorkoutRecord): string {
   // Oura workout ids are API ids, not re-minted on export (`architecture.md`
   // §3), and keying on them keeps the browser's time zone out of the key: an
   // `at` is checked against the importing device's local day.
-  if ((source === 'oura' || source === 'garmin') && r.key) return `${SOURCE_CODE[source]}:${r.key}`
+  // Google Health exercise ids are API ids too (`users/…/dataPoints/<id>`).
+  if ((source === 'oura' || source === 'garmin' || source === 'google-health') && r.key) return `${SOURCE_CODE[source]}:${r.key}`
   return `${SOURCE_CODE[source]}:${r.at ?? r.date}`
 }

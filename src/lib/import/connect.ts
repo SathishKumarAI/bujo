@@ -162,6 +162,7 @@ export async function authorizeUrl(p: HealthProvider, clientId: string, origin =
     state,
     code_challenge: await challengeOf(verifier),
     code_challenge_method: 'S256',
+    ...p.authParams,
   })
   return `${p.authorizeUrl}?${q}`
 }
@@ -232,6 +233,9 @@ async function freshToken(p: HealthProvider): Promise<string> {
   return next.accessToken
 }
 
+/** The parser's key for a path: Google's data type (`…/dataTypes/steps/…`), else Oura's last segment. */
+export const docName = (path: string) => path.match(/\/dataTypes\/([a-z-]+)\//)?.[1] ?? path.split('/').pop()!
+
 /** Every page of one collection between two days, through the proxy. */
 async function getAll(p: HealthProvider, path: string, from: string, to: string): Promise<unknown[]> {
   const out: unknown[] = []
@@ -242,7 +246,7 @@ async function getAll(p: HealthProvider, path: string, from: string, to: string)
     const token = await freshToken(p)
     const r = await fetch(`${ENDPOINT}?${q}`, { headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' } })
     if (r.status === 401) throw new Reconnect()
-    if (!r.ok) throw new Error(`${path.split('/').pop()} ${r.status}`)
+    if (!r.ok) throw new Error(`${docName(path)} ${r.status}`)
     // Oura wraps a page as `{ data, next_token }`; Garmin answers a bare array.
     const b = (await r.json()) as { data?: unknown[]; next_token?: string | null } | unknown[]
     if (Array.isArray(b)) { out.push(...b); break }
@@ -268,6 +272,6 @@ export const isDue = (c: Connection | null, now = Date.now()) =>
 export async function fetchDocs(p: HealthProvider, c: Pick<Connection, 'lastDay'>, today: string) {
   const { from, to } = fetchWindow(c, today)
   const docs: Record<string, { data: unknown[] }> = {}
-  for (const path of p.paths) docs[path.split('/').pop()!] = { data: await getAll(p, path, from, to) }
+  for (const path of p.paths) docs[docName(path)] = { data: await getAll(p, path, from, to) }
   return docs
 }

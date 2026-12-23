@@ -21,7 +21,7 @@ export function captureReturn(
   const q = new URLSearchParams(loc.search)
   const id = q.get('health')
   // The registry check happens in `finishReturn`; here only the shape.
-  if (!id || !/^[a-z]{2,20}$/.test(id) || !(q.has('code') || q.has('error'))) return
+  if (!id || !/^[a-z][a-z-]{1,19}$/.test(id) || !(q.has('code') || q.has('error'))) return
   try {
     sessionStorage.setItem(RETURN_KEY, JSON.stringify({ id, code: q.get('code'), state: q.get('state'), error: q.get('error') }))
   } catch { /* storage blocked: the code is dropped, and Connect can be tried again */ }

@@ -4,7 +4,7 @@
 //
 // HEALTH PROVIDERS · one function for every OAuth health source.
 //
-//   GET  ?provider=oura                       -> { configured, clientId }
+//   GET  ?provider=oura|garmin|google-health  -> { configured, clientId }
 //   GET  ?provider=oura&path=/v2/...&start_date=..&end_date=..[&next_token=..]
 //        with `Authorization: Bearer <token>` -> the provider's JSON, forwarded
 //   POST { action: 'exchange', provider, code, verifier, redirectUri }
@@ -19,7 +19,9 @@
 // the bundle. Why one function: Vercel limits functions per project.
 //
 // The security boundary is PROVIDERS below. Only its hosts are ever called,
-// only its exact paths are forwarded, only GET, only the four query params.
+// only its exact paths are forwarded, only GET from the browser, only the four
+// query params. Google's daily roll-ups go upstream as a POST whose body this
+// file builds from the two checked days (`googleUpstream`).
 // No token, code or provider body is ever logged.
 //
 // PROVIDERS is a copy of the hosts, paths and env names in
@@ -53,6 +55,11 @@ interface ServerProvider {
   auth?: 'key'
   /** `epoch`: the provider takes the day window as epoch seconds, not as days. */
   range?: 'epoch'
+  /** Revoke as a form POST of `token=` (Google) instead of a GET with `access_token=` (Oura). */
+  revokePost?: boolean
+  /** Builds the upstream request from the two days and the page token, and unwraps the reply. Default: Oura's. */
+  upstream?: (path: string, q: { start_date?: string; end_date?: string; next_token?: string }) =>
+    { url: string; init: { method: string; body?: string; headers?: Record<string, string> }; unwrap: (b: Record<string, unknown>) => unknown } | null
 }
 
 export const PROVIDERS: Record<string, ServerProvider> = {
@@ -75,6 +82,64 @@ export const PROVIDERS: Record<string, ServerProvider> = {
     env: ['GARMIN_PERSONAL_API_KEY', 'GARMIN_OWNER_PASSPHRASE'],
     range: 'epoch',
   },
+  'google-health': {
+    tokenUrl: 'https://oauth2.googleapis.com/token',
+    revokeUrl: 'https://oauth2.googleapis.com/revoke',
+    revokePost: true,
+    apiBase: 'https://health.googleapis.com',
+    paths: [
+      '/v4/users/me/dataTypes/sleep/dataPoints',
+      '/v4/users/me/dataTypes/daily-resting-heart-rate/dataPoints',
+      '/v4/users/me/dataTypes/exercise/dataPoints',
+      '/v4/users/me/dataTypes/weight/dataPoints',
+      '/v4/users/me/dataTypes/body-fat/dataPoints',
+      '/v4/users/me/dataTypes/steps/dataPoints:dailyRollUp',
+      '/v4/users/me/dataTypes/active-energy-burned/dataPoints:dailyRollUp',
+    ],
+    env: ['GOOGLE_HEALTH_CLIENT_ID', 'GOOGLE_HEALTH_CLIENT_SECRET'],
+    upstream: googleUpstream,
+  },
+}
+
+/**
+ * The AIP-160 filter field per listed data type: a day field is filtered on
+ * the day, a sleep on its END (Google refuses a start filter on sleep).
+ * shortcut: the `dailyRestingHeartRate` and `bodyFat` prefixes follow the
+ * documented `dailyHeartRateVariability.date` example, not a sample of their
+ * own; a 400 on the first real fetch means the prefix is snake_case.
+ */
+const GOOGLE_FILTER: Record<string, string> = {
+  sleep: 'sleep.interval.civil_end_time',
+  exercise: 'exercise.interval.civil_start_time',
+  'daily-resting-heart-rate': 'dailyRestingHeartRate.date',
+  weight: 'weight.sample_time.civil_time',
+  'body-fat': 'bodyFat.sample_time.civil_time',
+}
+
+/**
+ * Google Health v4. The client sends only two days and a page token, exactly
+ * as for Oura; the filter string and the roll-up body are built HERE from
+ * values already checked against `DAY`, so nothing the browser sends reaches
+ * the filter. The reply is unwrapped to Oura's `{ data, next_token }`.
+ */
+function googleUpstream(path: string, q: { start_date?: string; end_date?: string; next_token?: string }) {
+  const type = path.match(/\/dataTypes\/([a-z-]+)\//)?.[1]
+  if (!type || !q.start_date || !q.end_date) return null
+  const unwrap = (b: Record<string, unknown>) => ({
+    data: (b.dataPoints ?? b.rollupDataPoints ?? []) as unknown[],
+    next_token: typeof b.nextPageToken === 'string' && b.nextPageToken ? b.nextPageToken : null,
+  })
+  if (path.endsWith(':dailyRollUp')) {
+    const date = (d: string) => { const [year, month, day] = d.split('-').map(Number); return { date: { year, month, day } } }
+    const body: Record<string, unknown> = { range: { start: date(q.start_date), end: date(q.end_date) }, windowSizeDays: 1 }
+    if (q.next_token) body.pageToken = q.next_token
+    return { url: `https://health.googleapis.com${path}`, init: { method: 'POST', body: JSON.stringify(body), headers: { 'Content-Type': 'application/json' } }, unwrap }
+  }
+  const field = GOOGLE_FILTER[type]
+  if (!field) return null
+  const params = new URLSearchParams({ filter: `${field} >= "${q.start_date}" AND ${field} < "${q.end_date}"` })
+  if (q.next_token) params.set('pageToken', q.next_token)
+  return { url: `https://health.googleapis.com${path}?${params}`, init: { method: 'GET' }, unwrap }
 }
 
 const UA = 'bujo-health/1.0' // Oura answers 403 to a request with no User-Agent
@@ -156,9 +221,12 @@ export default async function handler(req: Req, res: Res) {
         if (!/^[\w.~+/=-]{1,1024}$/.test(next)) { res.status(400).json({ error: 'bad next_token' }); return }
         q.set('next_token', next)
       }
-      const r = await fetch(`${p.apiBase}${path}?${q}`, { headers: { Authorization: auth, 'User-Agent': UA, Accept: 'application/json' } })
+      const up = p.upstream?.(path, Object.fromEntries(q))
+      if (p.upstream && !up) { res.status(400).json({ error: 'start_date and end_date are required' }); return }
+      const headers = { Authorization: auth, 'User-Agent': UA, Accept: 'application/json', ...up?.init.headers }
+      const r = await fetch(up?.url ?? `${p.apiBase}${path}?${q}`, { method: up?.init.method ?? 'GET', body: up?.init.body, headers })
       const body = await r.text()
-      res.status(r.status).json(r.ok ? JSON.parse(body) : { error: 'provider refused', status: r.status })
+      res.status(r.status).json(r.ok ? (up ? up.unwrap(JSON.parse(body)) : JSON.parse(body)) : { error: 'provider refused', status: r.status })
       return
     }
 
@@ -189,7 +257,9 @@ export default async function handler(req: Req, res: Res) {
       if (b.action === 'revoke') {
         const accessToken = text(b.accessToken, 4096)
         if (!accessToken || !p.revokeUrl) { res.status(400).json({ error: 'nothing to revoke' }); return }
-        const r = await fetch(`${p.revokeUrl}?${new URLSearchParams({ access_token: accessToken })}`, { headers: { 'User-Agent': UA } }) // shortcut: GET per the documented URL shape, method not stated; confirm with real keys
+        const r = p.revokePost
+          ? await fetch(p.revokeUrl, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': UA }, body: new URLSearchParams({ token: accessToken }).toString() })
+          : await fetch(`${p.revokeUrl}?${new URLSearchParams({ access_token: accessToken })}`, { headers: { 'User-Agent': UA } }) // shortcut: GET per the documented URL shape, method not stated; confirm with real keys
         res.status(200).json({ revoked: r.ok })
         return
       }
