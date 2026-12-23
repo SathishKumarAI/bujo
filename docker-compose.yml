@@ -28,7 +28,7 @@ services:
       - db
 
   db:
-    image: postgres:16-alpine
+    image: postgres:16-alpine@sha256:f4610795587492cd4fb887c2dc3de301b813278bb6f616992061141b5f15ac36
     container_name: bujo-db
     environment:
       POSTGRES_DB: bujo
@@ -62,7 +62,7 @@ services:
   # PGRST_JWT_SECRET MUST be set (32+ chars / HS256). See
   # docs/security/postgrest-hardening.md.
   api:
-    image: postgrest/postgrest:v12.2.3
+    image: postgrest/postgrest:v12.2.3@sha256:729bf65c733b73f5b52777f0e4b853f22ed73aa67a22d38269d289779b0a8401
     container_name: bujo-api
     environment:
       # A password with URI-reserved characters (@ : / ? #) must be URL-encoded here.
@@ -91,7 +91,7 @@ services:
   # speaks plain HTTP; this nginx adds HTTPS (self-signed for local, real cert
   # for prod) and forces HTTP→HTTPS. Clients hit https://localhost:8443.
   api-proxy:
-    image: nginx:alpine
+    image: nginx:1.30-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce
     container_name: bujo-api-proxy
     volumes:
       - ./docker/api-nginx.conf:/etc/nginx/conf.d/default.conf:ro
@@ -109,7 +109,7 @@ services:
   # unauthenticated path to the database. Bound to localhost here; remove the
   # service (or the ports block) entirely on a public host.
   adminer:
-    image: adminer:4
+    image: adminer:4@sha256:c1c24d89d06fcb8fc0fb5a049240dc292ff4a121ae05d7e74d64b58c421d2921
     container_name: bujo-adminer
     ports:
       - "127.0.0.1:8081:8080"

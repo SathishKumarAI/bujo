@@ -1,7 +1,9 @@
 # bujo — containerised self-host. Multi-stage: build the Vite SPA, serve via nginx.
 # Build:  docker build -t bujo .
 # Run:    docker run -p 127.0.0.1:8080:8080 bujo   →   http://localhost:8080
-FROM node:24-alpine AS build
+# DOCK-3: pinned by digest, so an upstream re-tag cannot change the image
+# without a commit. To update: docker pull <tag>, then copy its RepoDigests.
+FROM node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f AS build
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci
@@ -15,7 +17,7 @@ RUN npm run build
 
 # DOCK-2: nginx-unprivileged runs as uid 101 on port 8080, so the container
 # needs no root and no capabilities (compose also drops them all).
-FROM nginxinc/nginx-unprivileged:1.30-alpine
+FROM nginxinc/nginx-unprivileged:1.30-alpine@sha256:f5116ed4606f3eb015dd4a8e28cb9b351476dc0ad4bc6e9f93b19cec130cdf03
 COPY --from=build /app/dist /usr/share/nginx/html
 COPY docker/security-headers.conf /etc/nginx/security-headers.conf
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
