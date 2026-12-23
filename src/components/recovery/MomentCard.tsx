@@ -40,7 +40,12 @@ export function MomentCard() {
   const topics = addictions.length > 0
     ? addictions.map((a) => ({ value: a.id, label: label(a.name) }))
     : URGE_PRESETS.map((u) => ({ value: u, label: label(u) }))
-  const topicValue = other ? OTHER : addictions.length > 0 ? addictionId : urge
+  /* The longer list the detailed urge form used to hold (sub-screen review,
+     Recovery item 1): the common urges this person does not track yet, so one
+     form covers every urge. */
+  const tracked = new Set(addictions.map((a) => a.name.toLowerCase()))
+  const more = addictions.length > 0 ? URGE_PRESETS.filter((u) => !tracked.has(u.toLowerCase())) : []
+  const topicValue = other ? OTHER : addictionId || urge
 
   const save = () => {
     if (!outcome) return
@@ -105,6 +110,11 @@ export function MomentCard() {
           >
             <option value="">Choose from your list</option>
             {topics.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
+            {more.length > 0 && (
+              <optgroup label="Other urges">
+                {more.map((u) => <option key={u} value={u}>{label(u)}</option>)}
+              </optgroup>
+            )}
             <option value={OTHER}>Something else</option>
           </select>
         </label>

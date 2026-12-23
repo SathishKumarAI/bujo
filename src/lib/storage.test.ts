@@ -3,6 +3,16 @@ import { emptyJournal, exportJSON, exportMarkdown, importJSON, migrate, seedJour
 import { SCHEMA_VERSION } from './types'
 
 describe('migrate', () => {
+  it('turns private labels on for a new journal and leaves an older one as it was', () => {
+    // Owner, 2026-12-22: on by default. A journal that never stored the switch
+    // keeps showing names, so nobody's screen changes under them.
+    expect(migrate(null).settings.discreetRecovery).toBe(true)
+    expect(migrate({ entries: [] }).settings.discreetRecovery).toBe(true)
+    expect(migrate({ settings: { theme: 'clay' } }).settings.discreetRecovery).toBe(false)
+    expect(migrate({ settings: { discreetRecovery: true } }).settings.discreetRecovery).toBe(true)
+    expect(migrate({ settings: { discreetRecovery: false } }).settings.discreetRecovery).toBe(false)
+  })
+
   it('fills missing keys from an empty base', () => {
     const m = migrate({ entries: [{ id: 'x' }] })
     expect(m.version).toBeGreaterThan(0)

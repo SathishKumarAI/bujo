@@ -398,18 +398,31 @@ describe('Recovery on a phone · one select picks the panel', () => {
   })
 })
 
-describe('Recovery · the ring and the detailed log are on the page', () => {
-  // Owner, 2026-12-22: "use them". StreakRingCard, LogCard and
-  // UrgeSurfingCard had been left unmounted by the redesign; this fails if
-  // either goes unused again.
-  it('draws the days-clean ring, and "Log in detail" opens the three logs', async () => {
+describe('Recovery · one urge form; count and restart are a row each', () => {
+  // Owner, 2026-12-22: "drop the urge mode". The urge is logged in Log a
+  // moment only; the detailed log's other two jobs are their own rows.
+  it('draws the days-clean ring, and two rows open the count and the restart', async () => {
     mount()
     expect(screen.getAllByText(/^days clean$/i).length).toBeGreaterThan(0)
-    const more = screen.getByRole('button', { name: 'Log in detail: an urge, a count or a reset' })
-    expect(more).toHaveAttribute('aria-expanded', 'false')
-    await userEvent.click(more)
-    for (const tab of ['An urge', 'It happened', 'A reset']) {
-      expect(screen.getByRole('radio', { name: new RegExp(`^${tab}`) })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: /^Log in detail/ })).toBeNull()
+    expect(screen.queryByRole('radio', { name: /^An urge/ })).toBeNull()
+    for (const row of ['Count what happened', 'Restart my streak']) {
+      const btn = screen.getByRole('button', { name: row })
+      expect(btn).toHaveAttribute('aria-expanded', 'false')
+      await userEvent.click(btn)
+      expect(btn).toHaveAttribute('aria-expanded', 'true')
     }
   })
 })
+
+describe('Recovery · private labels from the page', () => {
+  it('turns private labels off and on from the page, and writes the setting', async () => {
+    mount()
+    const sw = screen.getByRole('switch', { name: 'Private labels' })
+    const before = sw.getAttribute('aria-checked') === 'true'
+    await userEvent.click(sw)
+    const saved = JSON.parse(localStorage.getItem('bujo:data')!).settings.discreetRecovery
+    expect(saved).toBe(!before)
+  })
+})
+
