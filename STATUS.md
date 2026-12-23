@@ -1,33 +1,32 @@
 # STATUS
 
-**Next session starts at `docs/SUB-SCREEN-BRIEF.md`**: the owner's newest
-handoff (`docs/cadence-redesign_v2.zip`, December 22, 17:22) reviews the
-built redesign. The sections that open inside each page are still the old
-design; it also asks for a smaller top bar, a one-row page header and one
-icon set. Two questions for the owner are at the top of that brief.
+**Stopped:** 2026-12-23. The redesign is complete through the owner's
+sub-screen review (handoff v2, `docs/SUB-SCREEN-BRIEF.md`, every step done)
+and a color, type and motion audit (`docs/redesign/design-audit.md`).
+Versions: **v1.0.0** is the app before the redesign, **v2.0.0** the redesign
+(#608 to #624). Merged since v2.0.0, all CI green: #625 to #644. Record:
+`docs/sessions/2026-12-22-round-two-redesign.md`.
 
-**Stopped:** 2026-12-22, phase 2 of the cadence redesign is shipped as
-**v2.0.0** (#608 to #624); **v1.0.0** marks the app before it. Every page is
-rebuilt to the round two brief, plus workout mode, sort old tasks, the
-weekly review, History and Guides. The Cycle fix (#625: log any day as
-Period, Spotting or No period; one period across a forgotten day) ships
-after v2.0.0. Record: `docs/sessions/2026-12-22-round-two-redesign.md`.
-
-**Next**, from the page agents' reports (each also in its PR):
-- Shared: Card's collapse and enlarge icons (24px), shared `Input` and
-  `SearchField` (39 to 41px), `dayStrip` marks (10px), `chartAxis()` ticks
-  (11px) on pages not yet moved to `CHART_FONT`; `Button` md is 36px.
-- Today: the h1 is "Today", not the date; avoid habits still mean "log a
-  slip" (needs a "kept" record: a data decision); task "Started" state.
-- Plan: bulk overdue decisions cap at 80 changes for one Undo (a
-  `migrateEntries` store action would make it one step).
-- Workout mode on Pull-ups and Home workout; resume a workout after closing.
-- Recovery's `StreakRingCard`, `LogCard` and `UrgeSurfingCard` are back on
-  the page (owner: "use them", #627).
-- Cycle: say "early estimate" in words with one finished cycle; map
-  HealthKit "no flow" to `no-period`.
+**Open** (all small; Plane has each):
+- COD-707: page files use spacing off the 4px grid and duration literals
+  outside the motion tokens.
+- Today's header is about 157px (its status is three lines), not the ~84px
+  of the mockup.
+- History's side panel is 352px (shared `TrainGrid` aside); the mockup is
+  about 470px.
+- fg-3 is under 4.5:1 on the inset (`ink-2`) ground in latte and the dark
+  themes; no fg-3 text sits there today.
+- The phone a11y walk does not count as mobile for `useDevice()`, so it never
+  opens History's phone sheet.
+- Recovery's demo seed still stores "Smoking" and "Alone, late" (shown
+  reconciled; the name join for the Nicotine breakdown is still exact).
 
 Traps from this session:
+- Several agents and gates at once slow vitest 2x: whole-page tests timed
+  out while passing alone. Run browser gates once on the combined tree
+  (owner's choice), not per branch; the workout tests now allow 20s.
+- A global `:where(...):focus-visible` rule is unlayered, so it beats any
+  Tailwind focus utility: change the rule, not the call site.
 - Agents in `.claude/worktrees/` run about half the suite: vitest excludes
   that path. Run the full gates from the main checkout before merging.
 - Gate desktop chrome on CSS `md`, never `useDevice()`: a touch tablet at
