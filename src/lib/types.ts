@@ -845,8 +845,8 @@ export interface Settings {
   /**
    * What the welcome's one question was answered with ("What do you want to
    * keep track of?"), as `lib/trackChoices.ts` ids. Absent on a journal made
-   * before the question existed, which means nothing is hidden. Read by no
-   * page yet: Task 5 hides the pages a track does not cover.
+   * before the question existed, which means nothing is hidden. A pick that
+   * is not here hides its pages (`isViewShown`); its data stays.
    */
   tracks?: ('habits' | 'food' | 'exercise' | 'mood' | 'tasks' | 'reading')[]
   /** Exploring sample data (the demo seed). The banner offers to clear it out. */

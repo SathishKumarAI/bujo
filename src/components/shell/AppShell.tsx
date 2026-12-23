@@ -20,7 +20,7 @@ import { inkDay, msToMidnight } from '../../lib/dayInk'
 import { todayISO } from '../../lib/date'
 import { useDevice } from './device'
 import { useHeaderHeight } from './useHeaderHeight'
-import { EXTRA_JUMPS, SECTIONS, landingOf, sectionOf, type SectionGates } from './sections'
+import { EXTRA_JUMPS, landingOf, sectionOf, sectionsShown, type SectionGates } from './sections'
 import type { ViewId } from './viewChrome'
 
 /** Phone pages drawn without the bottom tab bar: the workout days. */
@@ -138,8 +138,8 @@ export function AppShell({
   // key and the rail would advertise a chord that goes elsewhere — which is why
   // `sections.test.ts` asserts the two halves are disjoint.
   useLeaderKey('g', {
-    ...Object.fromEntries(SECTIONS.map((s) => [s.jump, () => onNavigate(landingOf(s.id, gates))])),
-    ...Object.fromEntries(Object.entries(EXTRA_JUMPS).map(([k, v]) => [k, () => onNavigate(v)])),
+    ...Object.fromEntries(sectionsShown(gates).map((s) => [s.jump, () => onNavigate(landingOf(s.id, gates))])),
+    ...Object.fromEntries(Object.entries(EXTRA_JUMPS).filter(([, v]) => gates.shown?.(v) ?? true).map(([k, v]) => [k, () => onNavigate(v)])),
   })
 
   return (
@@ -235,7 +235,7 @@ export function AppShell({
         </DialogContent>
       </Dialog>
       <VoiceAgent open={talkOpen} onClose={() => setTalkOpen(false)} date={day} />
-      <ShortcutHelp open={helpOpen} onClose={() => setHelpOpen(false)} />
+      <ShortcutHelp open={helpOpen} onClose={() => setHelpOpen(false)} gates={gates} />
       <MilestoneToast />
       <Toasts />
       <ServerSync />

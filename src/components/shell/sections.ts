@@ -2,6 +2,8 @@ import { Book, CalendarBlank, ChartBars, PersonSimpleRun, Sun } from '@/componen
 import type { Icon as IconGlyph } from '@/components/icons'
 import type { ViewId } from './viewChrome'
 import { lastTrainView } from './training'
+import { isViewShown } from '../../lib/trackChoices'
+import type { Settings } from '../../lib/types'
 
 /**
  * FIVE SECTIONS · the nav, and the only nav.
@@ -87,7 +89,19 @@ export interface SectionGates {
   nofap: boolean
   /** `settings.layout` is focused: Today's tabs. Classic is one page. */
   focused: boolean
+  /** `isViewShown` for this journal (`gatesOf`): a page whose pick is off
+   *  leaves every menu. Absent means every page is on (tests, old callers). */
+  shown?: (view: ViewId) => boolean
 }
+
+/** The gates of a journal's settings. Every menu takes these, so "What to
+ *  track" in Settings reaches all of them through one rule. */
+export const gatesOf = (s: Settings): SectionGates => ({
+  cycle: s.cycleTrackerEnabled,
+  nofap: s.nofapEnabled,
+  focused: (s.layout ?? 'focused') === 'focused',
+  shown: (v) => isViewShown(v, s),
+})
 
 export interface Section {
   id: SectionId
@@ -302,15 +316,21 @@ export const sectionOf = (view: ViewId): SectionId | undefined => MEMBERS[view]
 export function tabsOf(id: SectionId, gates: SectionGates, phone = false): SectionTab[] {
   const s = SECTIONS.find((x) => x.id === id)
   if (!s) return []
-  const tabs = s.tabs.filter((t) => !t.gate || gates[t.gate])
+  const tabs = s.tabs.filter((t) => (!t.gate || gates[t.gate]) && (gates.shown?.(t.view) ?? true))
   return phone ? tabs.filter((t) => !t.desktopOnly).map((t) => (t.phoneLabel ? { ...t, label: t.phoneLabel } : t)) : tabs.filter((t) => !t.phoneOnly)
 }
+
+/** The sections with at least one tab on: a section whose every page is
+ *  off leaves the top bar, the bottom bar and the All pages sheet. */
+export const sectionsShown = (gates: SectionGates, list: Section[] = SECTIONS, phone = false): Section[] =>
+  list.filter((s) => tabsOf(s.id, gates, phone).length > 0)
 
 /** Where a rail click lands: the section's first *visible* tab. */
 export function landingOf(id: SectionId, gates: SectionGates): ViewId {
   // Body opens on the training page chosen last (round two: "Remember the
-  // last choice"), Cardio before any.
-  if (id === 'body') return lastTrainView()
+  // last choice"), Cardio before any, if that page is on.
+  const train = id === 'body' ? lastTrainView() : undefined
+  if (train && (gates.shown?.(train) ?? true)) return train
   return tabsOf(id, gates)[0]?.view ?? 'today'
 }
 

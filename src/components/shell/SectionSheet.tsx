@@ -5,7 +5,7 @@ import { guideViewFor } from '../../lib/guide'
 import { Cell, Cells } from '../ui/cells'
 import { Sheet } from '../ui/sheet'
 import { PageHelpPanel } from './PageHelp'
-import { PHONE_SECTIONS, tabsOf, type SectionGates } from './sections'
+import { PHONE_SECTIONS, sectionsShown, tabsOf, type SectionGates } from './sections'
 import type { ViewId } from './viewChrome'
 
 /**
@@ -51,7 +51,7 @@ export function SectionSheet({ view, gates, open, onOpenChange, onNavigate }: {
           Groups keep the bottom bar's order rather than putting the current
           section first, so a page is always in the same place. */}
       <nav aria-label="All pages" className="flex flex-col gap-3">
-        {PHONE_SECTIONS.map((s) => (
+        {sectionsShown(gates, PHONE_SECTIONS, true).map((s) => (
           <section key={s.id} aria-label={s.label}>
             <h2 className="mb-2 flex items-center gap-2 text-label font-semibold text-fg-2">
               <Icon as={s.icon} size="sm" />{s.label}

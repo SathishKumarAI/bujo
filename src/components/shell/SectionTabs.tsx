@@ -98,7 +98,7 @@ export function SectionTabs({
     const ro = new ResizeObserver(centre)
     ro.observe(row)
     return () => { live = false; cancelAnimationFrame(id); ro.disconnect() }
-  }, [banner, view, gates.cycle, gates.nofap])
+  }, [banner, view, gates.cycle, gates.nofap, gates.shown])
 
   const section = sectionOf(view)
   if (!section) return null
