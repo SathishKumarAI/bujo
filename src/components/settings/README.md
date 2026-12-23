@@ -31,6 +31,8 @@ tab-shell rule below.
 | How the backup rows look | `BackupCard.tsx` |
 | The Apple Health import (stages, confirm, apply) | `useHealthImport.ts` |
 | How the Apple Health rows look; what it reads | `AppleHealthCard.tsx`; `appleHealthReads.tsx` |
+| Connected devices rows (Oura: not set up, Connect, Fetch now, Disconnect) | `HealthConnectCard.tsx` |
+| The one write for a device fetch, and the fetch on open | `useHealthConnect.ts` (OAuth, tokens and fetching are `lib/import/`) |
 | Demo data, erase, back to start screen | `DemoResetCard.tsx` |
 | `Disclosure` (the advanced fold) | `shared.tsx` |
 | Handing the browser a file; THE backup file (`downloadBackup`) | `download.ts` |

@@ -3,6 +3,7 @@ import { YourDataCard } from './YourDataCard'
 import { BackupCard } from './BackupCard'
 import { DemoResetCard } from './DemoResetCard'
 import { AppleHealthCard } from './AppleHealthCard'
+import { HealthConnectCard } from './HealthConnectCard'
 import { ProjectLinks } from '../account/ProjectLinks'
 
 /**
@@ -26,6 +27,7 @@ export function DataTab() {
             it sat behind a fold at the bottom of six. Between export and the
             danger zone is where data you edit in bulk belongs. */}
       <AppleHealthCard />
+      <HealthConnectCard />
       <TagManager />
         {/* From the retired Account page. There is no support inbox — the issue
             tracker is the whole channel — so it belongs on the tab people reach
