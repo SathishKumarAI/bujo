@@ -1,4 +1,4 @@
-import type { Icon as PhosphorGlyph } from './icons'
+import type { Icon as Glyph } from './icons'
 
 /**
  * ICON · the only place in the app that decides how an icon is drawn.
@@ -14,7 +14,8 @@ import type { Icon as PhosphorGlyph } from './icons'
  *    a px icon stays put while its own label grows around it. Charts opt out of
  *    that scaling deliberately via `.fig-fixed`; icons in the chrome do not.
  * 3. **Weight, not colour, signals state.** `regular` at rest, `duotone` when
- *    active or selected. This is what lets the accent stop competing with
+ *    active or selected (a heavier line since the set moved to Lucide,
+ *    2026-12-22; see `icons.tsx`). This is what lets the accent stop competing with
  *    itself: an active nav row no longer needs to be purple *and* bold *and*
  *    railed. `bold` and `fill` are not used in this app at all.
  *
@@ -43,7 +44,7 @@ export function Icon({
   style,
   title,
 }: {
-  as: PhosphorGlyph
+  as: Glyph
   size?: 'sm' | 'md' | 'lg'
   /** Selected / current / on. Renders duotone instead of regular. */
   active?: boolean

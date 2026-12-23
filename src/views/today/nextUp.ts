@@ -2,6 +2,7 @@ import { isOpenStatus } from '../../lib/bullets'
 import { weekDaysOf } from '../../lib/date'
 import { DEFAULT_FAST_TARGET, elapsedHours, fmtDuration } from '../../lib/fasting'
 import { PROGRAMS } from '../../lib/programs'
+import { recommendations } from '../../lib/recommend'
 import type { JournalData } from '../../lib/types'
 import type { ViewId } from '../../components/shell/viewChrome'
 
@@ -19,6 +20,8 @@ import type { ViewId } from '../../components/shell/viewChrome'
  * 4. The weekly review, on the last day of the week (`settings.weekStart`).
  * 5. Old tasks, when more than ten are still open.
  * 6. The evening check-in, after 6 p.m.
+ * 7. The journal's suggestions (`lib/recommend.ts`: a backup, a reminder, a
+ *    habit goal). They were the desktop corner menu's badge until 2026-12-22.
  *
  * Only on the calendar's today: a past day has nothing to do next.
  */
@@ -106,6 +109,18 @@ export function nextUps(data: JournalData, day: string, now: Date): NextUp[] {
       title: 'Evening check-in',
       reason: 'Mood, stress or energy is not set yet.',
       action: { label: 'Check in', does: 'check-in' },
+    })
+  }
+
+  // The journal's suggestions: the corner menu's badge until 2026-12-22.
+  for (const r of recommendations(data, day)) {
+    if (!r.action) continue
+    out.push({
+      key: `rec-${r.id}`,
+      // The header adds its own full stop after the title.
+      title: r.text.replace(/\.$/, ''),
+      reason: '',
+      action: { label: `Open ${r.action.label}`, to: r.action.view },
     })
   }
 

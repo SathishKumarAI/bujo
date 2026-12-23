@@ -1,4 +1,4 @@
-import { Trophy } from '@/components/icons'
+import { CheckSquare, TrendUp, Trophy } from '@/components/icons'
 import { Icon } from '@/components/Icon'
 import { useState } from 'react'
 import { useJournal } from '../store'
@@ -168,7 +168,7 @@ function TodayCard({ challenge: c, today, active, onFocus, notStarted, finished 
   const done = rulesDoneOn(data, c.id, today)
   const counts = ruleCompletion(data, c, today)
   return (
-    <Card title="Today" hideInfo right={
+    <Card icon={CheckSquare} title="Today" hideInfo right={
       <span className="flex flex-wrap items-center gap-3">
         {active.length > 1 && <Segmented value={c.id} onChange={onFocus} options={active.map((a) => ({ value: a.id, label: a.name }))} />}
         {!notStarted && !finished && <span className="text-body text-fg-2">{done.length} of {c.rules.length} done</span>}
@@ -215,7 +215,7 @@ function SoFar({ challenge: c, today, onNew }: { challenge: Challenge; today: st
     { n: longestStreak(data, c, today), label: 'best streak' },
   ]
   return (
-    <Card title="So far" hideInfo>
+    <Card icon={TrendUp} title="So far" hideInfo>
       <dl className="flex flex-wrap gap-x-8 gap-y-3">
         {facts.map((f) => (
           <div key={f.label} className="flex flex-col-reverse">

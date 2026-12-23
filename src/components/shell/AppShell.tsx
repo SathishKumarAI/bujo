@@ -170,7 +170,6 @@ export function AppShell({
             gates={gates}
             onNavigate={onNavigate}
             onQuickAdd={onCommand}
-            onCommand={onCommand}
           />
 
           {/* Under the header, above the page: what the last capture wrote, on

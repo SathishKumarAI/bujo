@@ -1,4 +1,4 @@
-import { ArrowsClockwise, Brain, PersonSimpleRun, Sparkle, Sun } from '@/components/icons'
+import { Book, CalendarBlank, ChartBars, PersonSimpleRun, Sun } from '@/components/icons'
 import type { Icon as IconGlyph } from '@/components/icons'
 import type { ViewId } from './viewChrome'
 import { lastTrainView } from './training'
@@ -129,7 +129,7 @@ export const SECTIONS: Section[] = [
     id: 'plan',
     label: 'Plan',
     jump: 'p',
-    icon: ArrowsClockwise,
+    icon: CalendarBlank,
     tabs: [
       { view: 'plan', label: 'Week', phoneLabel: 'Tasks' },
       { view: 'monthly', label: 'Month', desktopOnly: true },
@@ -215,7 +215,7 @@ export const SECTIONS: Section[] = [
     id: 'mind',
     label: 'Mind',
     jump: 'm',
-    icon: Brain,
+    icon: Book,
     tabs: [
       { view: 'mindset', label: 'Mindset' },
       { view: 'reading', label: 'Reading' },
@@ -227,7 +227,7 @@ export const SECTIONS: Section[] = [
     id: 'insights',
     label: 'Insights',
     jump: 'i',
-    icon: Sparkle,
+    icon: ChartBars,
     tabs: [
       /* Six categories, six tabs (round two redesign: "Insights, with its six
          categories as tabs"). They were a domain rail inside the page; a tab

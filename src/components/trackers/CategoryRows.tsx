@@ -14,14 +14,13 @@
  * Not the table, the header row or the day columns — `views/Trackers.tsx` owns
  * those, and decides the visible date range.
  */
-import { DotsSixVertical, Flame, Prohibit, ShieldCheck } from '@/components/icons'
+import { DotsSixVertical, Flag, Flame, Prohibit, ShieldCheck } from '@/components/icons'
 import { isScheduledOn } from '../../lib/schedule'
 import { Icon } from '@/components/Icon'
 import { useState } from 'react'
 import { cat, onAccent, onRaised } from '../../lib/colors'
 import { habitConsistency, habitTarget, isNumericHabit, nextHabitValue } from '../../lib/stats'
 import { goalTier } from '../../lib/streak'
-import { milestoneEmoji } from '../../lib/milestones'
 import { habitCellFill } from '../../lib/habitStats'
 import { habitRowChips, type HabitChip } from '../../lib/habitRowChips'
 import type { Habit, HabitCategory, JournalData } from '../../lib/types'
@@ -50,7 +49,7 @@ function RowChip({ chip: c }: { chip: HabitChip }) {
     case 'comeback':
       return <span title={`Back on track — ${c.days} days${c.count > 1 ? ` · ${c.count} comebacks` : ''}`} className={box} style={{ color: onRaised('green') }}>↺ {c.days}d</span>
     case 'milestone':
-      return <span title={`${c.daysToGo} ${c.daysToGo === 1 ? 'day' : 'days'} to your ${c.day}-day milestone`} className={box} style={{ color: onRaised('peach') }}>{milestoneEmoji(c.day)}{c.day}d</span>
+      return <span title={`${c.daysToGo} ${c.daysToGo === 1 ? 'day' : 'days'} to your ${c.day}-day milestone`} className={box} style={{ color: onRaised('peach') }}><Icon as={Flag} size="sm" />{c.day}d</span>
   }
 }
 

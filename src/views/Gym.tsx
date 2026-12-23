@@ -244,7 +244,7 @@ export function Gym() {
             <AppIcon as={Trophy} size="lg" style={{ color: onRaised('yellow') }} />
             <p className="text-body font-medium text-fg-1">
               New PR · <span style={{ color: onRaised('yellow') }}>{prParty.exercise}</span>{' '}
-              {prParty.weight}{unit}×{prParty.reps} 🎉
+              {prParty.weight}{unit}×{prParty.reps}
             </p>
           </div>
         </div>

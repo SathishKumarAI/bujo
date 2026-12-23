@@ -13,7 +13,8 @@ import { useSyncExternalStore } from 'react'
  * - `barSlot`: the phone bar's gap between title and Quick add (COD-537);
  *   `DayStrip` draws its day pill there.
  * - `headerSlot`: the desktop colored `PageHeader`'s status line and main
- *   action (round two: "where things stand, the next action"). Pages use
+ *   line (round two: "where things stand"), and `headerActionSlot` its one
+ *   action ("the next action"), now at the right of the same row. Pages use
  *   `PageHeaderSlot` (`shell/PageHeaderSlot.tsx`), never this directly.
  * - `headerTitle`: a page's own title for the h1, in place of `VIEW_CHROME`'s
  *   static one (Today's full date). Also set through `PageHeaderSlot`.
@@ -35,4 +36,6 @@ function slotStore<T = HTMLElement>() {
 
 export const [setBarSlot, useBarSlot] = slotStore()
 export const [setHeaderSlot, useHeaderSlot] = slotStore()
+// The header's one action, at the right of the same row since 2026-12-22.
+export const [setHeaderActionSlot, useHeaderActionSlot] = slotStore()
 export const [setHeaderTitle, useHeaderTitle] = slotStore<string>()

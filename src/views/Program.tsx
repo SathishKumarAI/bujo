@@ -1,3 +1,5 @@
+import { ListBullets } from '@/components/icons'
+import { Icon } from '@/components/Icon'
 import { useState } from 'react'
 import { Card } from '../components/ui'
 import { Button } from '../components/ui/button'
@@ -142,7 +144,8 @@ export function Program() {
             >
               <WeekTiles s={s} />
               <button type="button" aria-expanded={allDays} onClick={() => setAllDays((o) => !o)}
-                className="mt-3 min-h-11 text-body font-semibold text-sec-text underline-offset-2 hover:underline">
+                className="mt-3 inline-flex min-h-11 items-center gap-2 text-body font-semibold text-sec-text underline-offset-2 hover:underline">
+                <Icon as={ListBullets} size="md" />
                 {allDays ? 'Hide the full program' : `See all ${s.totalDays} days`}
               </button>
               {allDays && <div className="mt-3"><ProgramMap s={s} /></div>}

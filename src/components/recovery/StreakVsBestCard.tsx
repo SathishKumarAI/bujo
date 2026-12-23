@@ -1,6 +1,6 @@
 import { useContext } from 'react'
 import { FlatCards } from '../ui/flatCards'
-import { ArrowCounterClockwise, Target, Trophy, Warning } from '@/components/icons'
+import { ArrowCounterClockwise, Shield, Target, Trophy, Warning } from '@/components/icons'
 import { Icon } from '@/components/Icon'
 import { Card } from '../ui'
 import { cat, onRaised } from '../../lib/colors'
@@ -29,7 +29,7 @@ export function StreakVsBestCard({
 }) {
   const flat = useContext(FlatCards)
   return (
-    <Card band hideInfo title="Current vs your best" subtitle={vsBest.isRecord ? 'You’re writing a new record right now' : `${vsBest.daysToBeat} day${vsBest.daysToBeat === 1 ? '' : 's'} to match your best`}>
+    <Card icon={Shield} band hideInfo title="Current vs your best" subtitle={vsBest.isRecord ? 'You’re writing a new record right now' : `${vsBest.daysToBeat} day${vsBest.daysToBeat === 1 ? '' : 's'} to match your best`}>
       <div className="relative h-4 overflow-hidden rounded-pill" style={{ background: cat('surface0') }}>
         {/* ghost = personal best (full width reference) */}
         <div className="absolute inset-0 rounded-pill" style={{ background: cat('peach') + '2e' }} />

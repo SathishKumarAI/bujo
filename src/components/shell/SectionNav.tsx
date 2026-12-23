@@ -1,16 +1,17 @@
-import type { Icon as IconGlyph } from '@/components/icons'
+import { SlidersHorizontal, type Icon as IconGlyph } from '@/components/icons'
 import { Icon } from '@/components/Icon'
 import { hrefFor } from '../../lib/deepLink'
 import { SECTIONS, landingOf, sectionOf, type SectionGates } from './sections'
 import type { ViewId } from './viewChrome'
 
 /**
- * The five sections, one row, in the desktop top bar (`SectionBar`).
+ * The five sections and Settings, one row, at the right of the desktop top bar
+ * (`SectionBar`).
  *
- * The current section is filled with its own color (`sec-fill`, set by
- * `<html data-section>`), the round two redesign's "the selected one is filled
- * with its section color". It was the rail's stacked list until 2026-12-22;
- * that form went with `SideRail`, so there is one layout and one caller.
+ * Each is an icon above a 13px label in a 76px wide, 52px tall target; the
+ * selected one has a 3px line in its section color under it and no filled
+ * pill (sub-screen review, "Smaller top bars", 2026-12-22). The color is
+ * `sec-text`, set by `<html data-section>`, which is the current section's.
  *
  * Not rendered below `md`: `BottomNav` carries the same five within thumb
  * reach there. The `g` chords that jump here are listed in the `?` sheet.
@@ -28,32 +29,31 @@ export function SectionNav({
   onNavigate: (id: ViewId) => void
 }) {
   const current = sectionOf(view)
+  const items: { id: string; label: string; icon: IconGlyph; target: ViewId; active: boolean }[] = [
+    ...SECTIONS.map((s) => ({ id: s.id, label: s.label, icon: s.icon, target: landingOf(s.id, gates), active: current === s.id })),
+    { id: 'settings', label: 'Settings', icon: SlidersHorizontal, target: 'settings', active: view === 'settings' },
+  ]
 
   return (
-    <nav aria-label="Sections" className="flex min-w-0 items-center gap-1">
-      {SECTIONS.map((s) => {
-        const SectionIcon: IconGlyph = s.icon
-        const active = current === s.id
-        const target = landingOf(s.id, gates)
-        return (
-          <a
-            key={s.id}
-            href={hrefFor(target)}
-            onClick={(e) => {
-              if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return
-              e.preventDefault()
-              onNavigate(target)
-            }}
-            aria-current={active ? 'page' : undefined}
-            className={`inline-flex min-h-11 items-center gap-2 rounded-pill px-4 font-medium whitespace-nowrap transition-colors ${
-              active ? 'bg-sec-fill text-sec-on-fill' : 'text-fg-1 hover:bg-ink-2'
-            }`}
-          >
-            <Icon as={SectionIcon} size="md" active={active} />
-            {s.label}
-          </a>
-        )
-      })}
+    <nav aria-label="Sections" className="flex min-w-0 items-stretch">
+      {items.map((s) => (
+        <a
+          key={s.id}
+          href={hrefFor(s.target)}
+          onClick={(e) => {
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return
+            e.preventDefault()
+            onNavigate(s.target)
+          }}
+          aria-current={s.active ? 'page' : undefined}
+          className={`flex w-19 shrink-0 flex-col items-center justify-center gap-0.5 border-b-3 pt-[3px] text-label whitespace-nowrap transition-colors ${
+            s.active ? 'border-sec-text font-bold text-sec-text' : 'border-transparent font-medium text-fg-2 hover:text-fg-1'
+          }`}
+        >
+          <Icon as={s.icon} size="lg" active={s.active} />
+          {s.label}
+        </a>
+      ))}
     </nav>
   )
 }

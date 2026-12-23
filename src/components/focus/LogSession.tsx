@@ -1,3 +1,5 @@
+import { PencilSimple } from '@/components/icons'
+import { Icon } from '@/components/Icon'
 import { useState } from 'react'
 import { SegmentScale } from '../fields/SegmentScale'
 import { StatefulButton } from '../ui/stateful'
@@ -183,7 +185,7 @@ export function LogSession({
         {/* The page's one primary action. `lg` because it is the button a phone
             user aims at, and the only one on this screen that must be hit. */}
         <StatefulButton variant="secondary" size="lg" onClick={log} className="w-full">
-          Log session
+          <Icon as={PencilSimple} size="md" /> Log session
         </StatefulButton>
       </div>
     </>

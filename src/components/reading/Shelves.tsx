@@ -1,3 +1,4 @@
+import { Books } from '@/components/icons'
 import { Card } from '../ui'
 import { BookRow } from './BookRow'
 import { shelf } from '../../lib/reading'
@@ -15,7 +16,7 @@ import type { Book } from '../../lib/types'
 export function Shelves({ books, idle }: { books: Book[]; idle: Map<string, number> }) {
   const ordered = [...shelf(books, 'reading'), ...shelf(books, 'want'), ...shelf(books, 'finished')]
   return (
-    <Card title="Shelves" right={<span className="text-label text-fg-2">{books.length} {books.length === 1 ? 'book' : 'books'}</span>} hideInfo>
+    <Card icon={Books} title="Shelves" right={<span className="text-label text-fg-2">{books.length} {books.length === 1 ? 'book' : 'books'}</span>} hideInfo>
       {ordered.length === 0 ? (
         <p className="text-body text-fg-2">Your books show here. Add one with Add book at the top.</p>
       ) : (

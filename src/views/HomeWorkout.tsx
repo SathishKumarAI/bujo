@@ -1,3 +1,4 @@
+import { ClockCounterClockwise } from '@/components/icons'
 import { useMemo, useState } from 'react'
 import { useGuideArrival } from '../lib/useGuideArrival'
 import { useJournal } from '../store'
@@ -262,7 +263,7 @@ export function HomeWorkout() {
         zone1={<RoutineTiles value={routine} onPick={loadRoutine} onBrowse={() => openGuides('movements')} count={HOME_EXERCISES.length} />}
         zone2={
           <div className="flex flex-col gap-5">
-            <Card hideInfo title="Recent" right={<span className="text-body text-fg-2">{sessions.length} {sessions.length === 1 ? 'session' : 'sessions'}</span>}>
+            <Card icon={ClockCounterClockwise} hideInfo title="Recent" right={<span className="text-body text-fg-2">{sessions.length} {sessions.length === 1 ? 'session' : 'sessions'}</span>}>
               {sessions.length === 0
                 ? <p className="text-body text-fg-2">Your sessions show here. Pick a routine to start one.</p>
                 : (

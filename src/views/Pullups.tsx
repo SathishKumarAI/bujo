@@ -1,7 +1,7 @@
 import { useStickyState } from '../lib/useStickyState'
 import { useGuideArrival } from '../lib/useGuideArrival'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowCounterClockwise, Barbell } from '@/components/icons'
+import { ArrowCounterClockwise, Barbell, ListBullets } from '@/components/icons'
 import { Icon } from '@/components/Icon'
 import { useJournal } from '../store'
 import { Card, Input, Segmented, Textarea } from '../components/ui'
@@ -277,7 +277,8 @@ export function Pullups() {
             <Card hideInfo title={`Week ${prog.week} of ${prog.p.weeks.length}`} right={<span className="text-body text-fg-2">{prog.curWeek.days.length} days a week</span>}>
               <WeekTiles s={prog} />
               <button type="button" aria-expanded={allDays} onClick={() => setAllDays((o) => !o)}
-                className="mt-3 min-h-11 text-body font-semibold text-sec-text underline-offset-2 hover:underline">
+                className="mt-3 inline-flex min-h-11 items-center gap-2 text-body font-semibold text-sec-text underline-offset-2 hover:underline">
+                <Icon as={ListBullets} size="md" />
                 {allDays ? 'Hide the full program' : `See all ${prog.totalDays} days`}
               </button>
               {allDays && <div className="mt-3"><ProgramMap s={prog} /></div>}

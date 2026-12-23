@@ -1,3 +1,4 @@
+import { Bookmark } from '@/components/icons'
 import { useState } from 'react'
 import { useJournal } from '../../store'
 import { Card } from '../ui'
@@ -35,7 +36,7 @@ export function ReadLater() {
   }
 
   return (
-    <Card title="Read later" right={<span className="text-label text-fg-2">{links.filter((l) => !l.done).length} to read</span>} hideInfo>
+    <Card icon={Bookmark} title="Read later" right={<span className="text-label text-fg-2">{links.filter((l) => !l.done).length} to read</span>} hideInfo>
       <form className="flex flex-wrap items-end gap-3" onSubmit={(e) => { e.preventDefault(); add() }}>
         <label className="min-w-[12rem] flex-1 text-label text-fg-2">
           Link

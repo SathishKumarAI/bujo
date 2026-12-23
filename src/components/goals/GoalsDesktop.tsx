@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { CalendarDot } from '@/components/icons'
+import { CalendarDot, Flag, Target } from '@/components/icons'
 import { Icon } from '@/components/Icon'
 import { useJournal } from '../../store'
 import { useNav } from '../shell/nav'
@@ -49,7 +49,7 @@ export function GoalsDesktop({ goals, status }: { goals: Goal[]; status: string 
 
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
         {week.length > 0 && (
-          <Card title="Do more this week" hideInfo>
+          <Card icon={Target} title="Do more this week" hideInfo>
             <ul className="grid grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))] gap-3">
               {week.map((g) => (
                 <li key={g.label}>
@@ -67,13 +67,13 @@ export function GoalsDesktop({ goals, status }: { goals: Goal[]; status: string 
         {(limits.length > 0 || long.length > 0) && (
           <div className="grid gap-5">
             {limits.length > 0 && (
-              <Card title="Keep under this week" hideInfo>
+              <Card icon={Target} title="Keep under this week" hideInfo>
                 <ul className="space-y-1">{limits.map((g) => <BarRow key={g.label} g={g} onOpen={() => navigate(g.to)} />)}</ul>
                 <p className="mt-2 text-label text-fg-2">Zero is a good result here.</p>
               </Card>
             )}
             {long.length > 0 && (
-              <Card title="Longer goals" hideInfo>
+              <Card icon={Flag} title="Longer goals" hideInfo>
                 <ul className="space-y-1">{long.map((g) => <BarRow key={g.label} g={g} onOpen={() => navigate(g.to)} />)}</ul>
               </Card>
             )}

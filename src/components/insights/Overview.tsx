@@ -1,3 +1,4 @@
+import { ArrowRight, CalendarBlank, ChartBars } from '@/components/icons'
 import { useJournal } from '../../store'
 import { Card } from '../ui'
 import { Button } from '../ui/button'
@@ -30,7 +31,7 @@ export function FindingsRow() {
   const found = findings(data)
   if (found.length === 0) {
     return (
-      <Card band hideInfo title="What your data says">
+      <Card icon={ChartBars} band hideInfo title="What your data says">
         <p className="text-body text-fg-2">Rate mood, sleep and stress for a week and the links between them appear here.</p>
       </Card>
     )
@@ -71,7 +72,7 @@ export function ThisWeekCard() {
     rows.push([change.name, `${n} ${change.delta < 0 ? 'fewer' : 'more'}, ${change.good ? 'good' : 'worse'}`])
   }
   return (
-    <Card band hideInfo title="This week">
+    <Card icon={CalendarBlank} band hideInfo title="This week">
       {/* The week squares and streak from the old sidebar (brief: "Week
           squares and streak, Move, Insights, This week"). A table, so a
           screen reader gets the days rather than seven boxes. */}
@@ -123,7 +124,7 @@ export function DoNextCard() {
       ? { text: `${tip.title}. ${tip.detail}`, label: `Open ${VIEW_CHROME[tip.to as ViewId]?.title ?? 'it'}`, to: tip.to as ViewId }
       : null
   return (
-    <Card band hideInfo title="Do next">
+    <Card icon={ArrowRight} band hideInfo title="Do next">
       {say ? (
         <>
           <p className="text-body text-fg-1">{say.text}</p>

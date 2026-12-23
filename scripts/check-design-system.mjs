@@ -51,13 +51,12 @@ for (const file of files) {
   const name = rel(file)
   const lines = src.split('\n')
 
-  // 1 · One icon library, one importer.
-  if (/from ['"]lucide-react['"]/.test(src)) {
-    fail('lucide is retired — import from @/components/icons', file, null, 'lucide-react import')
+  // 1 · One icon library (Lucide, since 2026-12-22), one importer.
+  if (/from ['"]lucide-react['"]/.test(src) && !name.endsWith('src/components/icons.tsx')) {
+    fail('Lucide is imported only by the registry, import from @/components/icons', file, null, 'direct lucide-react import')
   }
-  // icon-paths.ts only *mentions* the package in its generated banner.
-  if (/from ['"]@phosphor-icons\/react['"]/.test(src) && !name.endsWith('src/components/icons.tsx')) {
-    fail('Phosphor is imported only by the generated registry', file, null, 'direct Phosphor import')
+  if (/from ['"]@phosphor-icons\/react['"]/.test(src)) {
+    fail('Phosphor is retired, import from @/components/icons', file, null, 'Phosphor import')
   }
 
   lines.forEach((line, i) => {

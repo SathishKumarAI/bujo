@@ -13,10 +13,3 @@ export function milestoneLabel(n: number): string {
   return `${n}-day streak`
 }
 
-/** A little burst of emoji for the celebration confetti. */
-export function milestoneEmoji(n: number): string {
-  if (n >= 365) return '🏆'
-  if (n >= 100) return '💎'
-  if (n >= 30) return '⭐'
-  return '🔥'
-}

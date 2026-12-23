@@ -1,3 +1,4 @@
+import { ArrowsClockwise } from '@/components/icons'
 import { useState } from 'react'
 import { useJournal } from '../../store'
 import { Card, Input } from '../ui'
@@ -43,7 +44,7 @@ export function RepeatsCard({ today, onImport, importNote }: { today: string; on
   const [building, setBuilding] = useState(false)
 
   return (
-    <Card title="Repeats" hideInfo>
+    <Card icon={ArrowsClockwise} title="Repeats" hideInfo>
       {data.recurrences.length === 0 ? (
         <p className="text-body text-fg-2">No repeats yet. A repeat adds a task to every day it applies.</p>
       ) : (

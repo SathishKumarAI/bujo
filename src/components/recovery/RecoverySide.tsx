@@ -1,3 +1,5 @@
+import { ClockCounterClockwise, Lightbulb, ListBullets } from '@/components/icons'
+import { Icon } from '@/components/Icon'
 import { Card } from '../ui'
 import { prettyDay } from '../../lib/date'
 import type { UrgeWin } from '../../lib/types'
@@ -29,7 +31,7 @@ export function WhatWorksCard({ log }: { log: UrgeWin[] }) {
   const top = topTied(ranked)
   const names = tiedLabel(top.map((r) => TECH_LABEL[r.technique]))
   return (
-    <Card hideInfo title="What works for you">
+    <Card icon={Lightbulb} hideInfo title="What works for you">
       <p className="text-body text-fg-1">
         {top.length === 0
           ? 'Note what helped when you log a moment, and this will say what works for you.'
@@ -45,7 +47,7 @@ export function WhatWorksCard({ log }: { log: UrgeWin[] }) {
 export function RecentCard({ log, onSeeAll }: { log: UrgeWin[]; onSeeAll: () => void }) {
   const rows = [...log].sort((a, b) => (b.at ?? b.date).localeCompare(a.at ?? a.date)).slice(0, 3)
   return (
-    <Card hideInfo title="Recent">
+    <Card icon={ClockCounterClockwise} hideInfo title="Recent">
       {rows.length === 0 ? (
         <p className="text-body text-fg-2">Moments you log show here.</p>
       ) : (
@@ -64,9 +66,9 @@ export function RecentCard({ log, onSeeAll }: { log: UrgeWin[]; onSeeAll: () => 
       <button
         type="button"
         onClick={onSeeAll}
-        className="mt-2 inline-flex min-h-11 items-center text-body font-semibold text-sec-text underline-offset-4 hover:underline"
+        className="mt-2 inline-flex min-h-11 items-center gap-2 text-body font-semibold text-sec-text underline-offset-4 hover:underline"
       >
-        See all and edit
+        <Icon as={ListBullets} size="md" /> See all and edit
       </button>
     </Card>
   )

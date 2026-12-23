@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { useJournal } from '../store'
 import { todayISO } from '../lib/date'
 import { habitStreak, cleanStreak } from '../lib/stats'
-import { isStreakMilestone, milestoneLabel, milestoneEmoji } from '../lib/milestones'
+import { Trophy } from '@/components/icons'
+import { Icon } from '@/components/Icon'
+import { isStreakMilestone, milestoneLabel } from '../lib/milestones'
 import { onRaised } from '../lib/colors'
 
 interface Celebration { habit: string; streak: number }
@@ -41,15 +43,13 @@ export function MilestoneToast() {
   }, [party])
 
   if (!party) return null
-  const emoji = milestoneEmoji(party.streak)
   return (
     <div className="pointer-events-none fixed inset-0 z-[100] grid place-items-center" role="status" aria-live="polite">
       <div className="celebrate-pop flex flex-col items-center gap-1 rounded-card border border-line-strong bg-ink-1/95 px-7 py-5 text-center shadow-2xl backdrop-blur">
-        <div className="flex gap-1 text-display">
-          <span className="celebrate-confetti" style={{ animationDelay: '0ms' }}>{emoji}</span>
-          <span className="text-display">{emoji}</span>
-          <span className="celebrate-confetti" style={{ animationDelay: '120ms' }}>{emoji}</span>
-        </div>
+        {/* An icon, not an emoji (sub-screen review: no emoji in the interface). */}
+        <span className="celebrate-confetti grid size-12 place-items-center rounded-control bg-sec-soft text-sec-text">
+          <Icon as={Trophy} size="lg" />
+        </span>
         <p className="font-display text-title text-fg-1">{milestoneLabel(party.streak)}!</p>
         <p className="text-body" style={{ color: onRaised('peach') }}>{party.habit} · keep it going</p>
       </div>

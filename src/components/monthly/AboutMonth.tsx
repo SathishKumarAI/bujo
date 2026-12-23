@@ -1,3 +1,4 @@
+import { CalendarBlank } from '@/components/icons'
 import { useState, type ReactNode } from 'react'
 import { useJournal } from '../../store'
 import { notify } from '../../lib/notify'
@@ -60,7 +61,7 @@ export function AboutMonth({ ym }: { ym: string }) {
   const add = (what: string) => <span className="font-medium text-sec-text">{what}</span>
 
   return (
-    <Card title="About this month" hideInfo>
+    <Card icon={CalendarBlank} title="About this month" hideInfo>
       <ul className="divide-y divide-line">
         {row('where', 'Where', meta?.location ? <span className="min-w-0 text-right text-fg-2">{meta.location}</span> : add('Add a place'), (
           <>

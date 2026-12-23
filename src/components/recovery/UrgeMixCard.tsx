@@ -1,3 +1,4 @@
+import { Lightning } from '@/components/icons'
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts'
 import { Card } from '../ui'
 import { cat, onRaised } from '../../lib/colors'
@@ -21,7 +22,7 @@ const URGE_COLORS = ['mauve', 'teal', 'peach', 'sky', 'green', 'pink', 'yellow',
 /** Urges by addiction · what you resist most, as a horizontal bar chart. */
 export function UrgeMixCard({ byType }: { byType: ByType }) {
   return (
-    <Card band hideInfo title="Urges by addiction" subtitle="What you resist most" enlargeable>
+    <Card icon={Lightning} band hideInfo title="Urges by addiction" subtitle="What you resist most" enlargeable>
       <div className="h-52 w-full" role="img" aria-label={`Bar chart of urges resisted by type: ${byType.map((b) => `${b.count} ${b.type}`).join(', ')}`}>
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={byType} layout="vertical" margin={{ top: 4, right: 12, bottom: 0, left: 4 }}>

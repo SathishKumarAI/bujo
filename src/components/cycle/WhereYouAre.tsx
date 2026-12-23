@@ -1,3 +1,4 @@
+import { Target } from '@/components/icons'
 import type { ReactNode } from 'react'
 import { Card } from '../ui'
 import type { PhaseBand } from '../../lib/cycleInsights'
@@ -33,7 +34,7 @@ export function WhereYouAre({ bands, day, untilNext, early, children }: {
   const now = i >= 0 ? bands[i] : null
   const next = i >= 0 ? bands[(i + 1) % bands.length] : null
   return (
-    <Card hideInfo title="Where you are">
+    <Card icon={Target} hideInfo title="Where you are">
       <ol className="flex w-full gap-1" aria-label="Your phases, by cycle day">
         {bands.map((b, k) => {
           const on = k === i
