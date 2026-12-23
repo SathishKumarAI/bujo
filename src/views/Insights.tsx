@@ -10,13 +10,13 @@ import { FlatCards } from '../components/ui/flatCards'
 import { insights, momentumIndicator, digestRangeLabel } from '../lib/correlations'
 import { loggedWeek } from '../lib/stats'
 import { DisclosureRow, PageLayout } from '../components/page'
-import { useNav } from '../components/shell/nav'
 import { PageHeaderSlot } from '../components/shell/PageHeaderSlot'
 import { todayISO } from '../lib/date'
 import { WeeklyReview } from '../components/WeeklyReview'
 import { takeReviewRequest } from '../components/insights/reviewRequest'
 import { useStatsCards } from '../components/insights/StatsPanels'
-import { CorrelationMatrixCard, HabitConsistencyCard, JournalVolumeCard, TaskTrendCard } from '../components/insights/NewCharts'
+import { CorrelationMatrixCard, HabitConsistencyCard, JournalVolumeCard } from '../components/insights/NewCharts'
+import { useBodyTasksCards } from '../components/insights/BodyTasks'
 import { LapseLagCard, MoodBandRiskCard, MoodReasonsCard, MoodSwingCard } from '../components/insights/MoodPatterns'
 import { DoNextCard, FindingsRow, ThisWeekCard } from '../components/insights/Overview'
 import { CARDS, DOMAIN_LABEL, GROUPS, forDevice, type CardMeta, type Domain } from '../lib/insightsFilter'
@@ -51,11 +51,11 @@ import { useDevice } from '../components/shell/device'
  */
 export function Insights({ tab = 'overview' }: { tab?: Domain }) {
   const { data } = useJournal()
-  const nav = useNav()
   const [reviewing, setReviewing] = useState(takeReviewRequest)
   const found = insights(data)
   const momentum = momentumIndicator(data)
   const stats = useStatsCards()
+  const bodyTasks = useBodyTasksCards()
   const phone = useDevice() === 'mobile'
 
   const week = loggedWeek(data, todayISO(), data.settings.weekStart ?? 0)
@@ -119,7 +119,7 @@ export function Insights({ tab = 'overview' }: { tab?: Domain }) {
     moodrisk: <MoodBandRiskCard />,
     entryvolume: <JournalVolumeCard />,
     consistency: <HabitConsistencyCard />,
-    taskstrend: <TaskTrendCard />,
+    ...bodyTasks,
     habitgrids: <TrackerVisuals data={data} today={todayISO()} />,
   }
   // On a phone, only the key chart per tab (COD-483) — filtered here, once.
@@ -191,15 +191,25 @@ export function Insights({ tab = 'overview' }: { tab?: Domain }) {
                   )
                 })}
               </div>
+            ) : tab === 'body' || tab === 'tasks' ? (
+              /* Training and Tasks (sub-screen review): registry order, a
+                 `wide` card on its own row, the cards between them sharing a
+                 row that auto-fit closes up, so a hidden card leaves no gap. */
+              <div className="grid gap-5">
+                {ids.reduce<CardMeta[][]>((rows, c) => {
+                  const last = rows[rows.length - 1]
+                  if (!c.wide && last && !last[0].wide) last.push(c)
+                  else rows.push([c])
+                  return rows
+                }, []).map((row) => row[0].wide ? card(row[0].id) : (
+                  <div key={row[0].id} className="grid items-start gap-5 grid-cols-[repeat(auto-fit,minmax(min(100%,22rem),1fr))]">
+                    {row.map((c) => card(c.id))}
+                  </div>
+                ))}
+              </div>
             ) : panels(ids)}
           </section>
           {stats.modal}
-          {tab === 'tasks' && (
-            <p className="mt-4 text-body text-fg-2">
-              Task migration and aging live in{' '}
-              <Button variant="ghost" onClick={() => nav('plan')} className="min-h-11 px-1 text-sec-text">Plan</Button>
-            </p>
-          )}
         </div>
       )}
     />
