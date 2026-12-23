@@ -66,22 +66,14 @@ export function groupByAge(rows: OverdueRow[], today: string) {
 }
 
 /**
- * One decision on one row, through the store's own actions. Moving moves the
- * NEWEST copy and drops the older ones, so a pile of nine lands once; `to`
- * null drops every copy (a status, never a delete). Returns the number of
- * store changes made, which is how many Undo steps take it back.
+ * One decision on one row, as the list the store's `applyDecisions` writes in
+ * one undo step. Moving moves the NEWEST copy and drops the older ones, so a
+ * pile of nine lands once; `to` null drops every copy (a status, never a
+ * delete).
  */
-export function decideRow(
-  row: OverdueRow,
-  to: string | null,
-  act: { migrateEntry: (id: string, toDate: string) => void; dropEntry: (id: string) => void },
-): number {
+export function decideRow(row: OverdueRow, to: string | null): { id: string; to: string | null }[] {
   const newest = row.ids[row.ids.length - 1]
-  for (const id of row.ids) {
-    if (to && id === newest) act.migrateEntry(id, to)
-    else act.dropEntry(id)
-  }
-  return row.ids.length
+  return row.ids.map((id) => ({ id, to: to && id === newest ? to : null }))
 }
 
 /**

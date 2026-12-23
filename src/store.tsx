@@ -105,6 +105,34 @@ function reducer(state: HState, action: Action): HState {
   }
 }
 
+// ── Entry moves, shared by the one-entry and the bulk actions ───────────────
+
+/** Real BuJo migration: mark the original ">" migrated and add a fresh open
+ * copy on the target date, threaded back via originId. */
+function migrateIn(d: JournalData, id: string, toDate: string): JournalData {
+  const orig = d.entries.find((e) => e.id === id)
+  if (!orig) return d
+  const copy: Entry = {
+    ...orig,
+    id: uid('e'),
+    date: toDate,
+    status: 'open',
+    originId: orig.originId ?? orig.id,
+    createdAt: todayISO(),
+  }
+  return {
+    ...d,
+    entries: [
+      ...d.entries.map((e) => (e.id === id ? { ...e, status: 'migrated' as const } : e)),
+      copy,
+    ],
+  }
+}
+
+function dropIn(d: JournalData, id: string): JournalData {
+  return { ...d, entries: d.entries.map((e) => (e.id === id ? { ...e, status: 'dropped' as const } : e)) }
+}
+
 // ── Context shape ─────────────────────────────────────────────────────────────
 
 interface Store {
@@ -119,6 +147,10 @@ interface Store {
   renameTag: (oldTag: string, newTag: string) => void
   migrateEntry: (id: string, toDate: string) => void
   dropEntry: (id: string) => void
+  /** Many moves (`to` a date) and drops (`to` null) as ONE undo step, each
+   * writing exactly what `migrateEntry` / `dropEntry` write. History keeps 80
+   * steps, so a bulk decision must not spend one a task. */
+  applyDecisions: (list: { id: string; to: string | null }[], message: string) => void
   bulkAddEvents: (events: { date: string; summary: string }[]) => number
   // daily metrics
   setMetric: (date: string, patch: Partial<DailyMetric>) => void
@@ -498,31 +530,13 @@ export function JournalProvider({ children }: { children: ReactNode }) {
       // Real BuJo migration: mark the original ">" migrated and create a fresh
       // open copy on the target date, threaded back via originId.
       migrateEntry: (id, toDate) =>
-        patchWithUndo(data.entries.some((e) => e.id === id) ? `Moved to ${prettyDay(toDate)}` : null, (d) => {
-          const orig = d.entries.find((e) => e.id === id)
-          if (!orig) return d
-          const copy: Entry = {
-            ...orig,
-            id: uid('e'),
-            date: toDate,
-            status: 'open',
-            originId: orig.originId ?? orig.id,
-            createdAt: todayISO(),
-          }
-          return {
-            ...d,
-            entries: [
-              ...d.entries.map((e) => (e.id === id ? { ...e, status: 'migrated' as const } : e)),
-              copy,
-            ],
-          }
-        }),
+        patchWithUndo(data.entries.some((e) => e.id === id) ? `Moved to ${prettyDay(toDate)}` : null, (d) => migrateIn(d, id, toDate)),
 
-      dropEntry: (id) =>
-        patchWithUndo('Task dropped', (d) => ({
-          ...d,
-          entries: d.entries.map((e) => (e.id === id ? { ...e, status: 'dropped' as const } : e)),
-        })),
+      dropEntry: (id) => patchWithUndo('Task dropped', (d) => dropIn(d, id)),
+
+      applyDecisions: (list, message) =>
+        patchWithUndo(list.length ? message : null, (d) =>
+          list.reduce((acc, x) => (x.to ? migrateIn(acc, x.id, x.to) : dropIn(acc, x.id)), d)),
 
       bulkAddEvents: (events) => {
         const existing = new Set(data.entries.map((e) => `${e.date}|${e.text}`))

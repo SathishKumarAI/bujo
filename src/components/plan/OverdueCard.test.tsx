@@ -42,17 +42,34 @@ describe('OverdueCard', () => {
     expect(['vit3', 'vit2'].map((id) => vit.find((e) => e.id === id)!.status)).toEqual(['dropped', 'dropped'])
   })
 
-  it('is undone in as many steps as it changed, so Undo restores the pile', async () => {
+  it('is undone in ONE step, so Undo restores the pile', async () => {
     const user = userEvent.setup()
     mount()
-    const before = journal().entries.length
+    const before = localStorage.getItem('bujo:data')
     await user.click(screen.getByRole('checkbox', { name: /Water the ferns/ }))
     await user.click(screen.getByRole('button', { name: 'Drop selected' }))
     expect(journal().entries.filter((e) => e.text === 'Water the ferns' && e.status === 'dropped')).toHaveLength(3)
-    // The toast's Undo steps back once per change; three changes here.
-    for (let i = 0; i < 3; i++) await user.click(screen.getByRole('button', { name: 'step back' }))
+    await user.click(screen.getByRole('button', { name: 'step back' }))
+    expect(localStorage.getItem('bujo:data')).toBe(before)
+  })
+
+  // History keeps 80 steps; one step a task would have lost the first 40.
+  it('moves 120 selected tasks and one Undo restores all 120 byte-identical', async () => {
+    const user = userEvent.setup()
+    const d = generateDemoData()
+    d.entries = d.entries.filter((e) => !(e.type === 'task' && e.status === 'open' && e.date < today))
+    for (let n = 0; n < 120; n++) {
+      d.entries.push({ id: `t${n}`, text: `Task number ${n}`, date: addDays(today, -1 - (n % 40)), type: 'task', status: 'open', important: false, tags: [], createdAt: today } as unknown as Entry)
+    }
+    localStorage.setItem('bujo:data', JSON.stringify(d))
+    render(<JournalProvider><OverdueCard today={today} /><Undo /></JournalProvider>)
+    const before = localStorage.getItem('bujo:data')
+    await user.click(screen.getByRole('checkbox', { name: 'Select all 120' }))
+    await user.click(screen.getByRole('button', { name: 'Move to today' }))
     const after = journal().entries
-    expect(after).toHaveLength(before)
-    expect(after.filter((e) => e.text === 'Water the ferns' && e.status === 'open')).toHaveLength(3)
+    expect(after.filter((e) => /^t\d+$/.test(e.id) && e.status === 'migrated')).toHaveLength(120)
+    expect(after.filter((e) => e.date === today && e.status === 'open' && e.text.startsWith('Task number'))).toHaveLength(120)
+    await user.click(screen.getByRole('button', { name: 'step back' }))
+    expect(localStorage.getItem('bujo:data')).toBe(before)
   })
 })
