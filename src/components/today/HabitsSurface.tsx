@@ -227,6 +227,73 @@ export function HabitsSurface({ slot }: { slot: 'capture' | 'review' }) {
   // came to disagree.
   const { due: dueToday, done: todayDone } = dayHabitSummary(data, day, { includeArchived: s.trackerShowArchived })
 
+  // Add a habit, drawn once for the phone sheet and the desktop fold. The
+  // name comes first and takes the cursor when the form opens; the quick-add
+  // suggestions sit under it (Day ink prompt, item 3).
+  const addForm = (
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-end gap-2">
+              <div className="w-full max-w-xs">
+                <label htmlFor="new-habit-name" className="mb-1 block text-body font-medium text-fg-1">Habit name</label>
+                <SmartInput
+                  id="new-habit-name"
+                  autoFocus
+                  value={newHabit}
+                  onChange={setNewHabit}
+                  onSubmit={() => add()}
+                  suggestCtx={{ tags: [], recents: [], habits: data.habits.map((h) => h.name) }}
+                  dupItems={data.habits.map((h) => ({ id: h.id, text: h.name }))}
+                  onGoToDuplicate={(id) => { setEditing(id); setNewHabit('') }}
+                  placeholder="For example, Walk after lunch"
+                  className="h-11"
+                />
+              </div>
+              {/* Named only by its options until COD-93 armed the a11y gate to
+                  open folds. It sits inside a DisclosureRow, so axe had never
+                  seen it — a screen reader announced "combo box" and nothing. */}
+              <select value={cat0} onChange={(e) => setCat0(e.target.value as HabitCategory)} aria-label="Category for the new habit" className="min-h-11 rounded-control border border-line-strong bg-ink-0 px-2 py-2 text-body text-fg-1">
+                {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+              </select>
+              {/* BUILD or CUT DOWN, asked at the moment it is decidable.
+
+                  A `<select>` and not a checkbox: "Habit to avoid" as a tick
+                  states one side and leaves the other implied, and the implied
+                  side is the one that was silently wrong for everybody. Two
+                  named options make the default visible, and the words say what
+                  happens rather than naming the flag — nobody adding "Vaping"
+                  is looking for a field called "avoid".
+
+                  The editor keeps its checkbox; this is the creation-time
+                  question, and `Habit.avoid` is still the one stored field. */}
+              <select
+                value={avoid0 ? 'cut' : 'build'}
+                onChange={(e) => setAvoid0(e.target.value === 'cut')}
+                aria-label="Is this a habit to build or to cut down on?"
+                className="min-h-11 rounded-control border border-line-strong bg-ink-0 px-2 py-2 text-body text-fg-1"
+              >
+                <option value="build">do more of</option>
+                <option value="cut">cut down on</option>
+              </select>
+              {/* Second style: the header holds the page's one primary. */}
+              <Button size="lg" onClick={add} className="press-3d inline-flex items-center gap-2"><Icon as={Plus} size="sm" /> Add habit</Button>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-body text-fg-2">Quick add:</span>
+              {HABIT_PRESETS.map((p) => (
+                <button
+                  key={p.name}
+                  disabled={habitExists(p.name)}
+                  title={habitExists(p.name) ? 'Already added' : undefined}
+                  onClick={() => { if (habitExists(p.name)) return; addHabit({ name: p.name, emoji: p.emoji, category: p.category, color: p.color, type: p.type, target: p.target, unit: p.unit, weeklyGoal: p.weeklyGoal, avoid: p.avoid }) }}
+                  className="min-h-11 rounded-control border border-line-strong bg-ink-0 px-3 py-1 text-body text-fg-1 hover:border-sec-text hover:text-fg-1 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-line-strong disabled:hover:text-fg-1"
+                >
+                  {p.emoji} {p.name}
+                </button>
+              ))}
+            </div>
+          </div>
+  )
+
   return (
     <>
     {/* ONE COMPONENT, TWO SLOTS.
@@ -264,62 +331,7 @@ export function HabitsSurface({ slot }: { slot: 'capture' | 'review' }) {
               </Cells>
               <Sheet open={adding} onOpenChange={setAdding} title="Add a habit">
                 <div>
-            <div className="mb-2 flex flex-wrap items-center gap-2">
-              <span className="text-body text-fg-2">Quick add:</span>
-              {HABIT_PRESETS.map((p) => (
-                <button
-                  key={p.name}
-                  disabled={habitExists(p.name)}
-                  title={habitExists(p.name) ? 'Already added' : undefined}
-                  onClick={() => { if (habitExists(p.name)) return; addHabit({ name: p.name, emoji: p.emoji, category: p.category, color: p.color, type: p.type, target: p.target, unit: p.unit, weeklyGoal: p.weeklyGoal, avoid: p.avoid }) }}
-                  className="min-h-11 rounded-control border border-line-strong bg-ink-0 px-3 py-1 text-body text-fg-1 hover:border-sec-text hover:text-fg-1 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-line-strong disabled:hover:text-fg-1"
-                >
-                  {p.emoji} {p.name}
-                </button>
-              ))}
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="w-full max-w-xs">
-                <SmartInput
-                  value={newHabit}
-                  onChange={setNewHabit}
-                  onSubmit={() => add()}
-                  suggestCtx={{ tags: [], recents: [], habits: data.habits.map((h) => h.name) }}
-                  dupItems={data.habits.map((h) => ({ id: h.id, text: h.name }))}
-                  onGoToDuplicate={(id) => { setEditing(id); setNewHabit('') }}
-                  placeholder="New habit / food / stimulant…"
-                  className="h-11"
-                />
-              </div>
-              {/* Named only by its options until COD-93 armed the a11y gate to
-                  open folds. It sits inside a DisclosureRow, so axe had never
-                  seen it — a screen reader announced "combo box" and nothing. */}
-              <select value={cat0} onChange={(e) => setCat0(e.target.value as HabitCategory)} aria-label="Category for the new habit" className="min-h-11 rounded-control border border-line-strong bg-ink-0 px-2 py-2 text-body text-fg-1">
-                {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
-              </select>
-              {/* BUILD or CUT DOWN, asked at the moment it is decidable.
-
-                  A `<select>` and not a checkbox: "Habit to avoid" as a tick
-                  states one side and leaves the other implied, and the implied
-                  side is the one that was silently wrong for everybody. Two
-                  named options make the default visible, and the words say what
-                  happens rather than naming the flag — nobody adding "Vaping"
-                  is looking for a field called "avoid".
-
-                  The editor keeps its checkbox; this is the creation-time
-                  question, and `Habit.avoid` is still the one stored field. */}
-              <select
-                value={avoid0 ? 'cut' : 'build'}
-                onChange={(e) => setAvoid0(e.target.value === 'cut')}
-                aria-label="Is this a habit to build or to cut down on?"
-                className="min-h-11 rounded-control border border-line-strong bg-ink-0 px-2 py-2 text-body text-fg-1"
-              >
-                <option value="build">do more of</option>
-                <option value="cut">cut down on</option>
-              </select>
-              {/* Second style: the header holds the page's one primary. */}
-              <Button size="lg" onClick={add} className="press-3d inline-flex items-center gap-2"><Icon as={Plus} size="sm" /> Add habit</Button>
-            </div>
+            {addForm}
 </div>
               </Sheet>
             </>
@@ -335,62 +347,7 @@ export function HabitsSurface({ slot }: { slot: 'capture' | 'review' }) {
             Add a habit
           </button>
           {adding && <div className="collapse-in space-y-3 pt-2">
-            <div className="mb-2 flex flex-wrap items-center gap-2">
-              <span className="text-body text-fg-2">Quick add:</span>
-              {HABIT_PRESETS.map((p) => (
-                <button
-                  key={p.name}
-                  disabled={habitExists(p.name)}
-                  title={habitExists(p.name) ? 'Already added' : undefined}
-                  onClick={() => { if (habitExists(p.name)) return; addHabit({ name: p.name, emoji: p.emoji, category: p.category, color: p.color, type: p.type, target: p.target, unit: p.unit, weeklyGoal: p.weeklyGoal, avoid: p.avoid }) }}
-                  className="min-h-11 rounded-control border border-line-strong bg-ink-0 px-3 py-1 text-body text-fg-1 hover:border-sec-text hover:text-fg-1 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-line-strong disabled:hover:text-fg-1"
-                >
-                  {p.emoji} {p.name}
-                </button>
-              ))}
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="w-full max-w-xs">
-                <SmartInput
-                  value={newHabit}
-                  onChange={setNewHabit}
-                  onSubmit={() => add()}
-                  suggestCtx={{ tags: [], recents: [], habits: data.habits.map((h) => h.name) }}
-                  dupItems={data.habits.map((h) => ({ id: h.id, text: h.name }))}
-                  onGoToDuplicate={(id) => { setEditing(id); setNewHabit('') }}
-                  placeholder="New habit / food / stimulant…"
-                  className="h-11"
-                />
-              </div>
-              {/* Named only by its options until COD-93 armed the a11y gate to
-                  open folds. It sits inside a DisclosureRow, so axe had never
-                  seen it — a screen reader announced "combo box" and nothing. */}
-              <select value={cat0} onChange={(e) => setCat0(e.target.value as HabitCategory)} aria-label="Category for the new habit" className="min-h-11 rounded-control border border-line-strong bg-ink-0 px-2 py-2 text-body text-fg-1">
-                {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
-              </select>
-              {/* BUILD or CUT DOWN, asked at the moment it is decidable.
-
-                  A `<select>` and not a checkbox: "Habit to avoid" as a tick
-                  states one side and leaves the other implied, and the implied
-                  side is the one that was silently wrong for everybody. Two
-                  named options make the default visible, and the words say what
-                  happens rather than naming the flag — nobody adding "Vaping"
-                  is looking for a field called "avoid".
-
-                  The editor keeps its checkbox; this is the creation-time
-                  question, and `Habit.avoid` is still the one stored field. */}
-              <select
-                value={avoid0 ? 'cut' : 'build'}
-                onChange={(e) => setAvoid0(e.target.value === 'cut')}
-                aria-label="Is this a habit to build or to cut down on?"
-                className="min-h-11 rounded-control border border-line-strong bg-ink-0 px-2 py-2 text-body text-fg-1"
-              >
-                <option value="build">do more of</option>
-                <option value="cut">cut down on</option>
-              </select>
-              {/* Second style: the header holds the page's one primary. */}
-              <Button size="lg" onClick={add} className="press-3d inline-flex items-center gap-2"><Icon as={Plus} size="sm" /> Add habit</Button>
-            </div>
+            {addForm}
           </div>}
           </>)}
         </Card>

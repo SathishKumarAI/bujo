@@ -103,3 +103,16 @@ describe('Today · a due backup is Next up', () => {
   })
 })
 
+
+describe('Today · Add a habit', () => {
+  // Day ink prompt, item 3: the form opens with the cursor in the name field,
+  // and the name comes before the suggestions.
+  it('puts the cursor in the name field, above the quick-add suggestions', () => {
+    mount('day')
+    fireEvent.click(screen.getByRole('button', { name: 'Add a habit' }))
+    const name = screen.getByLabelText('Habit name')
+    expect(document.activeElement).toBe(name)
+    const quick = screen.getByText('Quick add:')
+    expect(name.compareDocumentPosition(quick) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+})
