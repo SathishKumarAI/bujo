@@ -3,7 +3,7 @@ import { useNav } from '../shell/nav'
 import { X } from '@/components/icons'
 import { Icon } from '@/components/Icon'
 import {
-  Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, PolarAngleAxis, PolarGrid,
+  Area, AreaChart, CartesianGrid, PolarAngleAxis, PolarGrid,
   Radar, RadarChart, ResponsiveContainer, Scatter, ScatterChart, Tooltip,
   XAxis, YAxis, ZAxis,
 } from 'recharts'
@@ -16,15 +16,13 @@ import { Button } from '../ui/button'
 import { MoodAnalytics } from '../stats/MoodAnalytics'
 import { cat, onAccent, onRaised, rechartsTooltip } from '../../lib/colors'
 import {
-  moodByDay, sleepMoodScatter, taskBreakdown,
-  weeklyRadar, weeklyWorkoutMinutes,
+  moodByDay, sleepMoodScatter, weeklyRadar,
 } from '../../lib/viz'
 import { monthDays, prettyMonth, todayISO, ymOf, fromISODay, WEEKDAYS, MONTHS } from '../../lib/date'
-import { workoutSplitCounts } from '../../lib/stats'
 import { sleepDebt, focusSleepCorrelation } from '../../lib/correlations'
 import { lapseDays } from '../../lib/moodPatterns'
 import { useFocusTrap } from '../../lib/useFocusTrap'
-import { CHART_FONT, MAX_BAR } from '../page/chartStyle'
+import { CHART_FONT } from '../page/chartStyle'
 
 const tip = rechartsTooltip
 
@@ -76,11 +74,7 @@ export function useStatsCards(): StatsCards {
 
   const radar = weeklyRadar(data)
   const scatter = sleepMoodScatter(data)
-  const workout = weeklyWorkoutMinutes(data)
-  const tasks = taskBreakdown(data)
   const moods = moodByDay(data)
-  const splits = workoutSplitCounts(data)
-  const SPLIT_COLORS = ['sec', 'blue', 'green', 'peach', 'teal', 'pink', 'yellow', 'sky']
   const debt = sleepDebt(data)
   const hasSleep = debt.some((d) => d.sleep != null)
   const peakDebt = debt.reduce((m, d) => Math.max(m, d.debt), 0)
@@ -327,61 +321,6 @@ export function useStatsCards(): StatsCards {
 </Card>
 )),
     moodanalytics: <MoodAnalytics />,
-    workoutmin: (<Card band title="Workout minutes" subtitle="Per week, last 8 weeks" enlargeable>
-  {workout.every((w) => !w.minutes) ? (
-    <Empty>No workout minutes logged yet · log a session to see your weekly trend.</Empty>
-  ) : (
-    <div className="h-56" role="img" aria-label="Bar chart of total workout minutes per week over the last 8 weeks">
-      <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={workout} margin={{ top: 8, right: 8, bottom: 0, left: -20 }}>
-          <CartesianGrid stroke={cat('surface0')} vertical={false} />
-          <XAxis dataKey="week" stroke={cat('overlay0')} fontSize={CHART_FONT} />
-          <YAxis stroke={cat('overlay0')} fontSize={CHART_FONT} />
-          <Tooltip contentStyle={tip()} cursor={{ fill: cat('surface0') }} />
-          <Bar maxBarSize={MAX_BAR} dataKey="minutes" fill={cat('teal')} radius={[4, 4, 0, 0]} />
-        </BarChart>
-      </ResponsiveContainer>
-    </div>
-  )}
-</Card>),
-    workoutsplit: (<Card band title="Workout split" subtitle="Distribution of your logged sessions" enlargeable>
-  {splits.length === 0 ? (
-    <Empty>Log a workout to see which splits you actually train.</Empty>
-  ) : (
-    <div className="h-56" role="img" aria-label={`Donut chart of workouts by type: ${splits.map((s) => `${s.count} ${s.split}`).join(', ')}`}>
-      <ResponsiveContainer width="100%" height="100%">
-        <PieChart>
-          <Pie data={splits} dataKey="count" nameKey="split" innerRadius="55%" outerRadius="80%" paddingAngle={2}>
-            {splits.map((s, i) => <Cell key={s.split} fill={cat(SPLIT_COLORS[i % SPLIT_COLORS.length])} />)}
-          </Pie>
-          <Tooltip contentStyle={tip()} />
-        </PieChart>
-      </ResponsiveContainer>
-      <div className="flex flex-wrap justify-center gap-2 text-label">
-        {splits.map((s, i) => <span key={s.split} style={{ color: onRaised(SPLIT_COLORS[i % SPLIT_COLORS.length]) }}>● {s.split} {s.count}</span>)}
-      </div>
-    </div>
-  )}
-</Card>),
-    tasks: (<Card band title="Task breakdown" subtitle="Where your tasks land" enlargeable>
-  {tasks.length === 0 ? (
-    <Empty>Add a task on Today to see how your week breaks down.</Empty>
-  ) : (
-    <div className="h-56" role="img" aria-label={`Donut chart of task outcomes: ${tasks.map((t) => `${t.value} ${t.name}`).join(', ')}`}>
-      <ResponsiveContainer width="100%" height="100%">
-        <PieChart>
-          <Pie data={tasks} dataKey="value" nameKey="name" innerRadius="55%" outerRadius="80%" paddingAngle={2}>
-            {tasks.map((t) => <Cell key={t.name} fill={cat(t.color)} />)}
-          </Pie>
-          <Tooltip contentStyle={tip()} />
-        </PieChart>
-      </ResponsiveContainer>
-      <div className="flex justify-center gap-3 text-label">
-        {tasks.map((t) => <span key={t.name} style={{ color: onRaised(t.color) }}>● {t.name} {t.value}</span>)}
-      </div>
-    </div>
-  )}
-</Card>),
   }
 
   /* Click-to-enlarge modal · portalled to <body> so it centres on the

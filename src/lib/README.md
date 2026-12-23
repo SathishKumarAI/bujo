@@ -53,7 +53,7 @@ names the one to open first.
 | Daily targets and day counts for charts | `stats.ts`, `viz.ts` |
 | Achievements; penalties; the coach's prompts | `achievements.ts`, `penalties.ts`, `coach.ts` |
 | Challenges; goal pace; fasting; weather | `challenges.ts`, `goals.ts`, `fasting.ts`, `weather.ts` |
-| Insights: what it shows, the overview sentences, mood patterns | `insightsFilter.ts`, `insightsWeek.ts`, `moodPatterns.ts` |
+| Insights: what it shows, the overview sentences, mood patterns, Training and Tasks arithmetic | `insightsFilter.ts`, `insightsWeek.ts`, `moodPatterns.ts`, `insightsBodyTasks.ts` |
 | Insights Habits: Steady / Okay / Low, one consistency score, the grid's four steps | `insightsHabits.ts` (mood split: `correlations.ts` `moodImpactSplit`) |
 | Insights Records: which months Browse by month lists | `insightsRecords.ts` |
 | **Training** | |

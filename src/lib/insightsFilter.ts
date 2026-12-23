@@ -1,4 +1,5 @@
 import type { JournalData } from './types'
+import { addDays, fromISODay } from './date'
 
 /**
  * WHAT INSIGHTS SHOWS, AND WHAT IT HIDES.
@@ -155,11 +156,16 @@ export const CARDS: CardMeta[] = [
   // Hidden until a check-in has a time (`habitTimes`).
   { id: 'checkin', title: 'When you check in', domain: 'habits', chart: true },
 
-  { id: 'workoutmin', title: 'Workout minutes', domain: 'body', chart: true, phone: true },
-  { id: 'workoutsplit', title: 'Workout split', domain: 'body', chart: true },
+  // Training and Tasks (sub-screen review): At a glance first, then cards
+  // that fill the row, in this order (`components/insights/BodyTasks.tsx`).
+  { id: 'trainglance', title: 'At a glance', domain: 'body', wide: true },
+  { id: 'workoutmin', title: 'Workout minutes each week', domain: 'body', chart: true, phone: true },
+  { id: 'workoutsplit', title: 'What you do', domain: 'body', chart: true },
 
-  { id: 'tasks', title: 'Task breakdown', domain: 'tasks', chart: true },
-  { id: 'taskstrend', title: 'Task completion trend', domain: 'tasks', chart: true, phone: true },
+  { id: 'taskglance', title: 'At a glance', domain: 'tasks', wide: true },
+  { id: 'tasks', title: 'Where your tasks stand', domain: 'tasks', chart: true },
+  { id: 'taskstrend', title: 'Tasks closed each week', domain: 'tasks', chart: true, phone: true },
+  { id: 'sortold', title: 'Overdue tasks', domain: 'tasks', wide: true },
 
   // Records (sub-screen review): bests across the top, then Achievements
   // beside Time left, the year and the months (`components/insights/recordsTab.tsx`).
@@ -173,14 +179,11 @@ export const CARDS: CardMeta[] = [
 /** Entries written per ISO week, for the journal-volume bar chart. */
 export function entriesPerWeek(data: JournalData, weeks = 12, today: string): { week: string; entries: number }[] {
   const out: { week: string; entries: number }[] = []
-  const end = new Date(today + 'T00:00')
+  // Local days, not `toISOString()`: that is the UTC day, one early east of Greenwich.
+  const sunday = addDays(today, -fromISODay(today).getDay())
   for (let w = weeks - 1; w >= 0; w--) {
-    const start = new Date(end)
-    start.setDate(start.getDate() - end.getDay() - w * 7)
-    const stop = new Date(start)
-    stop.setDate(stop.getDate() + 7)
-    const a = start.toISOString().slice(0, 10)
-    const b = stop.toISOString().slice(0, 10)
+    const a = addDays(sunday, -w * 7)
+    const b = addDays(a, 7)
     out.push({
       week: a.slice(5),
       entries: data.entries.filter((e) => e.date && e.date >= a && e.date < b).length,

@@ -1,10 +1,9 @@
-import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { useJournal } from '../../store'
 import { Card, Empty } from '../ui'
 import { cat, onAccent, over, rechartsTooltip } from '../../lib/colors'
 import { MATRIX_KEYS, MATRIX_LABEL, metricMatrix, type MatrixKey } from '../../lib/correlations'
 import { entriesPerWeek } from '../../lib/insightsFilter'
-import { taskCompletionByWeek } from '../../lib/viz'
 import { MONTHS, todayISO } from '../../lib/date'
 import { CHART_FONT, MAX_BAR } from '../page/chartStyle'
 
@@ -13,7 +12,7 @@ import { CHART_FONT, MAX_BAR } from '../page/chartStyle'
  *
  * The page called *Insights* rendered **zero charts** — six headings, fifty
  * lines of text, and every plot in the app sitting on a sibling tab behind
- * folds that shipped closed. These three are the measures that had a number
+ * folds that shipped closed. These two are the measures that had a number
  * somewhere and no picture anywhere.
  *
  * Forms are picked from the data's job, not from variety:
@@ -22,7 +21,6 @@ import { CHART_FONT, MAX_BAR } from '../page/chartStyle'
  * |---|---|---|
  * | Correlation matrix | polarity across a grid of pairs | diverging heatmap |
  * | Journal volume | change over time, one series | bars |
- * | Task completion | change over time, one rate | line |
  *
  * Single series throughout, so none of them carries a legend — the title names
  * the series. The matrix is the one exception and carries a scale key, because
@@ -210,33 +208,6 @@ export function JournalVolumeCard() {
               {weeks.map((w) => <Cell key={w.week} style={{ fill: w === best ? 'var(--sec-text)' : 'var(--sec-mid)' }} />)}
             </Bar>
           </BarChart>
-        </ResponsiveContainer>
-      </div>
-    </Card>
-  )
-}
-
-/** TASK COMPLETION · the rate per week, not the raw counts. */
-export function TaskTrendCard() {
-  const { data } = useJournal()
-  const weeks = taskCompletionByWeek(data, 12, todayISO())
-  const real = weeks.filter((w) => w.pct != null)
-  if (real.length < 2) return null
-  const latest = real[real.length - 1]
-  return (
-    <Card enlargeable band title="Task completion trend" subtitle={`Share of that week's tasks closed · latest ${latest.pct}%`}>
-      <div className="h-48" role="img" aria-label={`Line chart of the percentage of tasks completed per week over the last 12 weeks, most recently ${latest.pct} percent`}>
-        <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={weeks} margin={{ top: 8, right: 8, bottom: 0, left: -24 }}>
-            <CartesianGrid stroke={cat('surface0')} vertical={false} />
-            <XAxis dataKey="week" stroke={cat('overlay0')} fontSize={CHART_FONT} />
-            <YAxis domain={[0, 100]} stroke={cat('overlay0')} fontSize={CHART_FONT} />
-            <Tooltip contentStyle={tip()} formatter={(v) => [`${v}%`, 'done'] as [string, string]} />
-            {/* `connectNulls` is deliberately OFF: a week with no tasks at all
-                is a gap in the record, and bridging it would draw a trend
-                through a week that never happened. */}
-            <Line type="monotone" dataKey="pct" stroke={cat('green')} strokeWidth={2} dot={{ r: 3 }} />
-          </LineChart>
         </ResponsiveContainer>
       </div>
     </Card>

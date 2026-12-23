@@ -136,35 +136,6 @@ export function sleepMoodScatter(data: JournalData): { sleep: number; mood: numb
     .map((m) => ({ sleep: m.sleep as number, mood: m.mood as number }))
 }
 
-// ── Weekly workout minutes ───────────────────────────────────────────────────
-
-export function weeklyWorkoutMinutes(data: JournalData, weeks = 8, today = todayISO()): { week: string; minutes: number }[] {
-  const out: { week: string; minutes: number }[] = []
-  for (let w = weeks - 1; w >= 0; w--) {
-    const end = addDays(today, -w * 7)
-    const start = addDays(end, -6)
-    const minutes = data.workouts
-      .filter((x) => x.date >= start && x.date <= end)
-      .reduce((s, x) => s + (x.durationMin ?? 0), 0)
-    out.push({ week: end.slice(5), minutes })
-  }
-  return out
-}
-
-// ── Task status breakdown ────────────────────────────────────────────────────
-
-export function taskBreakdown(data: JournalData): { name: string; value: number; color: string }[] {
-  const tasks = data.entries.filter((e) => e.type === 'task')
-  const by = (s: string) => tasks.filter((t) => t.status === s).length
-  return [
-    { name: 'Done', value: by('done'), color: 'green' },
-    { name: 'Open', value: by('open'), color: 'blue' },
-    { name: 'Started', value: by('started'), color: 'yellow' },
-    { name: 'Migrated', value: by('migrated'), color: 'peach' },
-    { name: 'Dropped', value: by('dropped'), color: 'overlay0' },
-  ].filter((d) => d.value > 0)
-}
-
 // ── Tag frequency ────────────────────────────────────────────────────────────
 
 /**
@@ -187,20 +158,19 @@ export function taskCompletionByWeek(
   data: JournalData,
   weeks = 12,
   today = todayISO(),
-): { week: string; pct: number | null; done: number; total: number }[] {
-  const out: { week: string; pct: number | null; done: number; total: number }[] = []
-  const end = new Date(today + 'T00:00')
+): { week: string; start: string; pct: number | null; done: number; total: number }[] {
+  const out: { week: string; start: string; pct: number | null; done: number; total: number }[] = []
+  // Local days through `addDays`: `toISOString()` on a local midnight is the
+  // UTC day, one day early east of Greenwich, which shifted every bucket.
+  const sunday = addDays(today, -fromISODay(today).getDay())
   for (let w = weeks - 1; w >= 0; w--) {
-    const start = new Date(end)
-    start.setDate(start.getDate() - end.getDay() - w * 7)
-    const stop = new Date(start)
-    stop.setDate(stop.getDate() + 7)
-    const a = start.toISOString().slice(0, 10)
-    const b = stop.toISOString().slice(0, 10)
+    const a = addDays(sunday, -w * 7)
+    const b = addDays(a, 7)
     const tasks = data.entries.filter((e) => e.type === 'task' && e.date && e.date >= a && e.date < b)
     const done = tasks.filter((e) => e.status === 'done').length
     out.push({
       week: a.slice(5),
+      start: a,
       done,
       total: tasks.length,
       pct: tasks.length ? Math.round((done / tasks.length) * 100) : null,
