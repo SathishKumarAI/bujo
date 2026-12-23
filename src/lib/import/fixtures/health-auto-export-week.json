@@ -1,0 +1,123 @@
+{
+  "_source": "Shaped from the Health Auto Export JSON format pages (https://help.healthyapps.dev/en/health-auto-export/export-format, /health-metrics and /workouts, read 2026-12-23). Invented values, no personal data. The real file has no _source key; it is kept to prove an unknown key is ignored.",
+  "data": {
+    "metrics": [
+      {
+        "name": "step_count",
+        "units": "count",
+        "data": [
+          { "qty": 9120, "date": "2026-12-18 00:00:00 -0800", "source": "Apple Watch" },
+          { "qty": 9800, "date": "2026-12-18 00:00:00 -0800", "source": "iPhone" },
+          { "qty": 4000, "date": "2026-12-19 00:00:00 -0800", "source": "iPhone" }
+        ]
+      },
+      {
+        "name": "active_energy",
+        "units": "kcal",
+        "data": [
+          { "qty": 412.4, "date": "2026-12-18 00:00:00 -0800", "source": "Apple Watch" },
+          { "qty": 538, "date": "2026-12-19 00:00:00 -0800", "source": "Apple Watch" }
+        ]
+      },
+      {
+        "name": "resting_heart_rate",
+        "units": "count/min",
+        "data": [
+          { "qty": 58, "date": "2026-12-18 00:00:00 -0800", "source": "Apple Watch" },
+          { "qty": 56, "date": "2026-12-19 00:00:00 -0800", "source": "Apple Watch" }
+        ]
+      },
+      {
+        "name": "heart_rate",
+        "units": "count/min",
+        "data": [
+          { "date": "2026-12-18 00:00:00 -0800", "Min": 49, "Avg": 72, "Max": 151, "source": "Apple Watch" }
+        ]
+      },
+      {
+        "name": "sleep_analysis",
+        "units": "hr",
+        "data": [
+          {
+            "date": "2026-12-19 00:00:00 -0800", "totalSleep": 7.46, "asleep": 0.5, "core": 3.5, "deep": 1.5, "rem": 1.96,
+            "sleepStart": "2026-12-18 23:10:00 -0800", "sleepEnd": "2026-12-19 06:50:00 -0800",
+            "inBed": 8.1, "inBedStart": "2026-12-18 22:55:00 -0800", "inBedEnd": "2026-12-19 07:01:00 -0800", "awake": 0.3, "source": "Apple Watch"
+          }
+        ]
+      },
+      {
+        "name": "weight_body_mass",
+        "units": "lb",
+        "data": [
+          { "qty": 176.4, "date": "2026-12-18 07:00:00 -0800", "source": "Health" },
+          { "qty": 175.8, "date": "2026-12-18 21:00:00 -0800", "source": "Health" }
+        ]
+      },
+      {
+        "name": "body_fat_percentage",
+        "units": "%",
+        "data": [{ "qty": 18.5, "date": "2026-12-18 07:00:00 -0800", "source": "Health" }]
+      },
+      {
+        "name": "basal_body_temperature",
+        "units": "degF",
+        "data": [
+          { "qty": 97.7, "date": "2026-12-19 06:55:00 -0800", "source": "Health" },
+          { "qty": 98.9, "date": "2026-12-19 15:00:00 -0800", "source": "Health" }
+        ]
+      },
+      {
+        "name": "dietary_energy",
+        "units": "kcal",
+        "data": [{ "qty": 2150, "date": "2026-12-18 00:00:00 -0800", "source": "Food App" }]
+      },
+      {
+        "name": "blood_pressure",
+        "units": "mmHg",
+        "data": [{ "date": "2026-12-18 08:00:00 -0800", "systolic": 118, "diastolic": 76, "source": "Health" }]
+      }
+    ],
+    "workouts": [
+      {
+        "id": "7B1C2D3E-0001-4000-8000-000000000001",
+        "name": "Running",
+        "start": "2026-12-19 07:00:00 -0800",
+        "end": "2026-12-19 07:32:00 -0800",
+        "duration": 1920,
+        "source": { "name": "Apple Watch", "identifier": "com.apple.health" },
+        "location": "Outdoor",
+        "isIndoor": false,
+        "activeEnergyBurned": { "qty": 330, "units": "kcal" },
+        "totalEnergy": { "qty": 380, "units": "kcal" },
+        "distance": { "qty": 3.1, "units": "mi" },
+        "heartRate": { "min": { "qty": 120, "units": "count/min" }, "avg": { "qty": 150, "units": "count/min" }, "max": { "qty": 175, "units": "count/min" } },
+        "route": [{ "latitude": 0, "longitude": 0, "altitude": 1, "timestamp": "2026-12-19 07:00:00 -0800" }]
+      },
+      {
+        "id": "7B1C2D3E-0002-4000-8000-000000000002",
+        "name": "Traditional Strength Training",
+        "start": "2026-12-20 18:00:00 -0800",
+        "end": "2026-12-20 18:50:00 -0800",
+        "duration": 3000,
+        "totalEnergy": { "qty": 1255.2, "units": "kJ" }
+      },
+      {
+        "id": "7B1C2D3E-0003-4000-8000-000000000003",
+        "name": "Surfing",
+        "start": "2026-12-20 09:00:00 -0800",
+        "end": "2026-12-20 10:00:00 -0800",
+        "duration": 3600
+      },
+      {
+        "name": "Walking",
+        "start": "2026-12-21 12:00:00 -0800",
+        "end": "2026-12-21 12:45:00 -0800",
+        "totalEnergy": { "qty": 190, "units": "kcal" },
+        "activeEnergy": { "qty": 150, "units": "kcal" },
+        "distance": { "qty": 4.2, "units": "km" }
+      }
+    ],
+    "symptoms": [{ "name": "Headache", "start": "2026-12-19 10:00:00 -0800", "end": "2026-12-19 11:00:00 -0800", "severity": "Mild" }],
+    "cycleTracking": [{ "name": "Menstrual Flow", "date": "2026-12-19 00:00:00 -0800", "value": "Light" }]
+  }
+}

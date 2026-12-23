@@ -247,7 +247,8 @@ CORS results come from real requests sent with a foreign `Origin` header on
 | Option | How | Live? | Server? | Status in bujo |
 |---|---|---|---|---|
 | `export.zip` | Health app, Export All Health Data | no | no | **ships**: Settings › Data › Apple Health (`docs/import/apple-health.md`) |
-| Health Auto Export | app POSTs JSON to a URL with your header | background, no stated interval | yes, a hook function | not built |
+| Health Auto Export, JSON file | export a JSON file, pick it in Settings › Data | no | no | **ships**: Settings › Data › Health Auto Export |
+| Health Auto Export, REST push | app POSTs JSON to a URL with your header | background, no stated interval | yes, a hook function | not built |
 | Shortcuts | a personal automation reads samples and calls Get Contents of URL | on a schedule the phone allows | yes | not built; not verified from a source |
 | Companion iOS app | native HealthKit reader | yes | yes | out of scope |
 
@@ -256,6 +257,38 @@ CORS results come from real requests sent with a foreign `Origin` header on
   month, $6.99 a year or $24.99 lifetime); custom headers; one automation per
   data type. <https://apps.apple.com/us/app/health-auto-export-json-csv/id1115567069>,
   <https://github.com/Lybron/health-auto-export/wiki>
+- Health Auto Export JSON file import (read 2026-12-23, pages updated 2026-10-31 and 2026-12-21):
+  <https://help.healthyapps.dev/en/health-auto-export/export-format>,
+  `/export-format/health-metrics`, `/export-format/workouts`,
+  `/automations/rest-api`. The file is `{ "data": { "metrics": [], "workouts": [], ... } }`.
+  A metric is `{ name (snake_case), units, data: [{ qty, date, source }] }`; dates are
+  `yyyy-MM-dd HH:mm:ss Z`. Workouts have a v2 shape (`id`, `name`, `start`, `end`,
+  `duration` in seconds, `distance`/`activeEnergyBurned`/`totalEnergy` as `{ qty, units }`)
+  and a v1 shape with no `id`. Parser: `src/lib/import/healthAutoExport.ts`.
+  Mapping, one row each: `step_count` to steps; `active_energy` to activeKcal;
+  `resting_heart_rate` to restingHR; `dietary_energy`, `protein`, `carbohydrates`,
+  `total_fat` to the food totals; `sleep_analysis` (Summarize Data on, `totalSleep`) to
+  sleep on the wake day; `weight_body_mass`, `body_fat_percentage` to the body row;
+  `basal_body_temperature` (earliest reading of the day) to the cycle temperature;
+  workouts to workouts, keyed `hae:<id>`, or `hae:<start string>` for v1.
+  Counted and not kept: `heart_rate` Min/Avg/Max (not a resting rate), HRV, blood
+  pressure, every other metric, symptoms, cycle tracking, state of mind, medications,
+  ECG, heart rate notifications, routes. Sleep rows that are single segments
+  (Summarize Data off) are counted and not read. A phone and a watch that both count
+  steps are never added: the watch wins, else the source with most samples.
+  Not verified against a real file: only the public pages above. The metric names
+  `resting_heart_rate`, `active_energy`, `weight_body_mass`, `body_fat_percentage`,
+  `basal_body_temperature`, `dietary_energy`, `total_fat` come from the snake_case
+  rule on the metrics page and the supported-data list, not from a sample file.
+- **Push mode, not built.** The REST automation POSTs the same JSON to a URL with your
+  own headers (`Authorization: Bearer ...`), and `Batch Requests` splits a large JSON
+  body over many requests. It needs a public endpoint (`api/health-hook.ts`) that
+  checks a secret in constant time, caps the body size, and puts the payload in a
+  per-user inbox the browser drains on open through this same parser and planner (the
+  function never writes a journal). That needs a Supabase sign-in, a server-side token
+  table and a `data-engineer` review (see `architecture.md` transport (c)). It must not
+  take cycle or temperature data, because `cyclePrivacy.ts` promises that data is never
+  sent to a server. Until the owner decides on a server, use the file.
 - An open-source receiver exists. <https://github.com/irvinlim/apple-health-ingester>
 
 ### Strava API v3

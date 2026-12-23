@@ -11,12 +11,13 @@ lands as one `replaceAll`. Nothing here writes to the store.
 | Which Garmin field fills which journal field; the activity map | `garmin.ts` |
 | Connecting a key provider (Garmin): the passphrase, re-minting as refresh | `connect.ts` `connectWithPassphrase`; the server check is `mint` in `api/health-token.ts` |
 | Which Google Health field fills which journal field; the exercise type map | `google-health.ts` |
+| Health Auto Export (iPhone app) JSON FILE: the mapping, the workout name map, the size cap, the refusal messages | `healthAutoExport.ts` (no network; the row is `components/settings/HealthAutoExportCard.tsx`, the write is `useHaeImport.ts`) |
 | PKCE, finishing the OAuth return, token storage and refresh, the GETs through the proxy | `connect.ts` |
 | Catching `?health=<id>&code=…` at boot, before anything else reads the URL | `healthReturn.ts` (called from `main.tsx`) |
 | Parse, validate, plan; fetch on open; the row's status line | `sync.ts` |
 | Token exchange, refresh, revoke, and the allow-listed GET proxy | `../../../api/health-token.ts` |
 | The Settings rows; the one write | `components/settings/HealthConnectCard.tsx`; `useHealthConnect.ts` |
-| Tests | `oura.test.ts`, `garmin.test.ts`, `google-health.test.ts` (mapping, dedupe, never overwrite), `connect.test.ts` (OAuth, fetch on open), `api/_health-token.test.ts` (proxy, secrets) |
+| Tests | `oura.test.ts`, `garmin.test.ts`, `google-health.test.ts`, `healthAutoExport.test.ts` (mapping, dedupe, never overwrite; the HAE test also covers the size cap and prototype keys), `connect.test.ts` (OAuth, fetch on open), `api/_health-token.test.ts` (proxy, secrets) |
 
 ```
 Connect row -> authorize page (PKCE S256, state in sessionStorage)
@@ -44,3 +45,10 @@ App open (after first paint, every 30 min at most):
 2. An entry in `providers.ts` and the same hosts, paths and env names in `api/health-token.ts` PROVIDERS (the test fails if they differ).
 3. The id in `ImportSource`, `SOURCE_CODE` and `SOURCES` (`lib/ingest/envelope.ts`, `validate.ts`).
 4. The env vars and steps in `docs/health-integrations/owner-setup.md`.
+
+## File-only providers
+
+Health Auto Export is a file import, not a connection: it has no entry in
+`providers.ts`, no env vars and no `api/` code, so it needs no keys and shows on
+every deployment. Its fixture is `fixtures/health-auto-export-week.json`, shaped from
+the public format pages (see `docs/health-integrations/providers.md`).
