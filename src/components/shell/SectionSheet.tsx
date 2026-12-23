@@ -1,6 +1,10 @@
-import { Check } from '@/components/icons'
+import { useState } from 'react'
+import { Check, Info } from '@/components/icons'
 import { Icon } from '@/components/Icon'
+import { guideViewFor } from '../../lib/guide'
+import { Cell, Cells } from '../ui/cells'
 import { Sheet } from '../ui/sheet'
+import { PageHelpPanel } from './PageHelp'
 import { PHONE_SECTIONS, tabsOf, type SectionGates } from './sections'
 import type { ViewId } from './viewChrome'
 
@@ -17,6 +21,11 @@ import type { ViewId } from './viewChrome'
  * three taps: Mind, then a strip whose third tab is cut to "C…", then the
  * page. Now every page is one tap from anywhere, grouped under the same
  * section names the bottom bar uses.
+ *
+ * Its first row is "How this page helps" (`PageHelpPanel`), the phone's door
+ * to the page's help: the bar has no room for a button beside the name, and a
+ * row on the page itself would cost the one-screen log its height. The help
+ * sheet opens over this one, so Escape lands back on the row.
  */
 export function SectionSheet({ view, gates, open, onOpenChange, onNavigate }: {
   view: ViewId
@@ -25,8 +34,17 @@ export function SectionSheet({ view, gates, open, onOpenChange, onNavigate }: {
   onOpenChange: (open: boolean) => void
   onNavigate: (id: ViewId) => void
 }) {
+  const [help, setHelp] = useState(false)
   return (
     <Sheet open={open} onOpenChange={onOpenChange} title="All pages">
+      {guideViewFor(view) && (
+        <div data-page-help-row="" className="mb-3">
+          <Cells>
+            <Cell icon={Info} title="How this page helps" opensSheet onPress={() => setHelp(true)} />
+          </Cells>
+          <PageHelpPanel view={view} open={help} onOpenChange={setHelp} onNavigate={(id) => { onOpenChange(false); onNavigate(id) }} />
+        </div>
+      )}
       {/* A GRID, not a list of rows. As rows, Body's eleven filled the sheet
           and Mind started below the fold — the scroll this sheet exists to
           remove. Three across, all sixteen phone pages fit one 844px screen.

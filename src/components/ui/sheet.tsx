@@ -15,10 +15,12 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from './dialog'
  * session has, and everything you answer only sometimes lives here, one tap
  * away, instead of below the fold.
  */
-export function Sheet({ open, onOpenChange, title, description, children }: {
+export function Sheet({ open, onOpenChange, title, icon, description, children }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   title: string
+  /** Drawn before the title, decorative (the page's section icon in `PageHelp`). */
+  icon?: ReactNode
   /** A line, or several (one fact each, drawn one per line, said with commas). */
   description?: string | string[]
   children: ReactNode
@@ -40,7 +42,7 @@ export function Sheet({ open, onOpenChange, title, description, children }: {
         <span aria-hidden className="sheet-grabber" />
         <div className="flex items-center justify-between gap-3 border-b border-line px-4 pt-1 pb-3">
           <div className="min-w-0">
-            <DialogTitle className="text-heading font-semibold">{title}</DialogTitle>
+            <DialogTitle className="flex items-center gap-2 text-heading font-semibold">{icon}{title}</DialogTitle>
             {description && <DialogDescription className="mt-1 text-label text-fg-2">{typeof description === 'string' ? description
               : description.map((l, k) => <span key={l} className="block">{k > 0 && <><span className="sr-only">,</span>{' '}</>}{l}</span>)}</DialogDescription>}
           </div>

@@ -121,3 +121,39 @@
   background: transparent;
   color: #ffffff;
 }
+
+/* "How this helps" (`shell/PageHelp.tsx`), beside the page title. On the
+   colored banner the title row is full (mocha Today at 1440: title 433px,
+   tabs and actions 675px, gap 24px, of 1132px), so there it says "Help" and
+   is a quiet ghost in the banner's white, underlined, no fill: the
+   white-on-deep pair the contrast gate checks. Its -8px block margin keeps
+   the 44px target inside the 30px title line, so the banner keeps its
+   height. Cadence's title row has the width and draws the long words
+   (`cadence-day-ink.css`). */
+.page-help-short {
+  display: none;
+}
+.page-banner .page-help-btn {
+  margin-block: -0.5rem;
+  background: transparent;
+  color: #ffffff;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.page-banner .page-help-btn:hover {
+  background: color-mix(in oklab, #ffffff 14%, var(--sec-deep));
+}
+:root:not([data-theme='cadence']) .page-banner .page-help-long {
+  display: none;
+}
+:root:not([data-theme='cadence']) .page-banner .page-help-short {
+  display: inline;
+}
+/* The panel's three headings: a rule above each, so the lists read as parts. */
+.page-help-head {
+  margin-bottom: 0.5rem;
+  border-top: 1px solid var(--color-line);
+  padding-top: 0.75rem;
+  font-size: var(--text-label);
+  font-weight: 700;
+}

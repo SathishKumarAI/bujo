@@ -13,6 +13,7 @@ The header's individual controls live one level down in
 | Page frame, `<main>`, quick-add dialog, global hotkeys | `AppShell.tsx` |
 | The desktop top bar (52px): Cadence, the Search or add field, the five sections and Settings | `SectionBar.tsx` |
 | The desktop colored page header, one row of about 84px: title and status left, tabs and action right | `PageHeader.tsx` (colors: `.page-banner`, `.banner-tab` in `styles/sections.css`) |
+| "How this helps" and the panel it opens: beside the title (Cadence) or among the header actions (banner themes) on a desktop; the first row of the title's all-pages sheet on a phone | `PageHelp.tsx` (`PageHelp`, `PageHelpPanel`), the phone row in `SectionSheet.tsx`; words: `lib/guide.ts` `ENTRIES`; look: `.page-help-*` in `styles/sections.css` and `cadence-day-ink.css` |
 | Body's row of training buttons, the remembered choice, Body's landing | `training.ts` (data), `TrainRow.tsx` (drawing); a training tab is `train: true` in `sections.ts` |
 | Which section color a page uses | `AppShell.tsx` sets `<html data-section>` from `sectionOf(view)` |
 | The five section links, active treatment, where a section click lands | `SectionNav.tsx` (icon over label, 3px line under the selected one) |

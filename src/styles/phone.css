@@ -1118,11 +1118,14 @@ button.cell:active {
 
 /* THE DAY IN THE BAR (COD-537, now one pill, `BarDay` in `ui/dayStrip.tsx`):
    the slot takes whatever the title leaves, and the title shrinks to its own
-   width only while the slot holds something. */
+   width only while the slot holds something. The slot never shrinks below
+   its pill (`1 0 auto`): a `1 1 0` slot can go narrower than the pill, which
+   then draws over the page name (measured at 390 on Nutrition with 72px more
+   in the bar: pill 156 to 254, the name ending at 177). */
 .bar-days {
   display: flex;
   min-width: 0;
-  flex: 1 1 0;
+  flex: 1 0 auto;
   justify-content: flex-end;
 }
 
