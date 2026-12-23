@@ -108,6 +108,32 @@ describe('History', () => {
     expect(ask.textContent).toMatch(/Not enough data yet: \d+ games scored, 20 needed\./)
   })
 
+  it('opens one row at a time, in a panel beside the list, so the list does not grow', async () => {
+    setup()
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'When' }), 'all')
+    const before = list().querySelectorAll('*').length
+    await userEvent.click(rowButtons()[0])
+    await userEvent.click(rowButtons()[1])
+    expect(rowButtons().filter((b) => b.getAttribute('aria-expanded') === 'true')).toEqual([rowButtons()[1]])
+    expect(list().querySelectorAll('*').length).toBe(before)
+    const panel = screen.getByRole('region', { name: 'Edit session' })
+    expect(within(panel).getByRole('button', { name: /^Delete session/ })).toBeTruthy()
+    // Tapping the open row again shuts it.
+    await userEvent.click(rowButtons()[1])
+    expect(screen.queryByRole('region', { name: 'Edit session' })).toBeNull()
+  })
+
+  it('with Cardio picked, names Cardio’s other record panels, each opened where it lives', async () => {
+    const { nav } = setup()
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Show' }), 'cardio')
+    const more = screen.getByRole('heading', { name: 'More on Cardio' }).closest('section') as HTMLElement
+    expect(within(more).getAllByRole('button').map((b) => b.textContent)).toEqual(['Volume', 'Bests', 'Mix'])
+    await userEvent.click(within(more).getByRole('button', { name: 'Bests' }))
+    expect(nav).toHaveBeenLastCalledWith('fitness')
+    expect(localStorage.getItem('bujo.ui.fitness.group')).toBe('bests')
+    expect(new URLSearchParams(window.location.search).get('guide')).toBe('1')
+  })
+
   it('arrives filtered from ?kind=', () => {
     window.history.replaceState(null, '', '/?view=history&kind=pullups')
     setup()
