@@ -1,7 +1,7 @@
 import type { Habit, JournalData, Relapse, AddictionStreak } from './types'
 import { addDays, dayDiff, fromISODay, todayISO } from './date'
 import { STREAK_MILESTONES as MILESTONE_DAYS } from './milestones'
-import { habitDoneOn, habitStreak, weeklyHabitCount } from './stats'
+import { habitDoneOn, habitSkippedOn, habitStreak, weeklyHabitCount } from './stats'
 import { habitsDueOn, isScheduledOn } from './schedule'
 import { urgeDisplay } from './urge'
 
@@ -507,7 +507,8 @@ export function dayHabitSummary(
   opts: { includeArchived?: boolean } = {},
 ): DayHabitSummary {
   const over = day < todayISO()
-  const due = habitsDueOn(data, day, { includeArchived: opts.includeArchived }).filter((h) => over || !h.avoid)
+  // A skipped day is neither done nor missed, so it is not due (`habitSkippedOn`).
+  const due = habitsDueOn(data, day, { includeArchived: opts.includeArchived }).filter((h) => (over || !h.avoid) && !habitSkippedOn(data, h, day))
   const done = due.filter((h) => (h.avoid ? limitKeptOn(data, h, day) : habitDoneOn(data, h, day))).length
   return {
     due: due.length,
