@@ -8,7 +8,7 @@ import { cn } from '../../lib/cn'
  * (sub-screen review, shared fix 3). Owns the row, the open state, and moving
  * focus into what it opened. Does NOT own what it opens, or where it sits.
  *
- * Full width of its column, white, 56px tall, 16px corners; the label on the
+ * Full width of its column, white, 56px tall, card corners; the label on the
  * left, an optional quiet count under it ("26 panels"), and "Show" or "Hide"
  * with a chevron on the right. It replaced two components: `MoreLink` (plain
  * section-color text on the gray page, which the review found "easy to miss")
@@ -53,7 +53,7 @@ export function DisclosureRow({ label, count, children, className, open: openPro
         aria-expanded={open}
         aria-controls={id}
         onClick={toggle}
-        className="flex min-h-14 w-full items-center gap-3 rounded-2xl bg-card px-5 py-2 text-left transition-colors hover:bg-ink-1"
+        className="flex min-h-14 w-full items-center gap-3 rounded-card bg-card px-5 py-2 text-left transition-colors hover:bg-ink-1"
       >
         <span className="min-w-0 flex-1">
           <span className="block text-body font-semibold text-fg-1">{label}</span>
