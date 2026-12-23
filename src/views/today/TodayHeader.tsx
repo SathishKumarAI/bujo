@@ -64,8 +64,9 @@ export function TodayHeader() {
     if (next.action.does === 'end-fast') endFast()
     else if (next.action.does === 'check-in') {
       const card = document.getElementById('today-checkin')
-      // On another tab the card is not drawn: open the Day tab, which holds it.
-      if (!card) navigate('today')
+      // On another tab the card is not drawn: open the tab that holds it,
+      // Day on a desktop and Check-in on a phone (`Today.tsx`).
+      if (!card) navigate(phone ? 'today-checkin' : 'today')
       card?.scrollIntoView({ behavior: 'smooth', block: 'center' })
       card?.querySelector<HTMLElement>('input, button')?.focus({ preventScroll: true })
     } else if (next.action.does === 'show-log') {
@@ -98,12 +99,12 @@ export function TodayHeader() {
 
   // One line on a desktop (sub-screen review: the header is one ~84px row):
   // where the day stands, then what Next up is. The reason is the button's
-  // description, and a phone, which has the room, also shows it.
+  // description (`aria-describedby`, `title`). A phone does not draw it as a
+  // line either: each Today tab is one screen at 390x844 (owner, 2026-12-22).
   const status = (
     <>
       {standing}
       {next ? <> · <span className="font-semibold">Next up: {next.title}</span></> : isToday && <> · You are up to date</>}
-      {phone && next?.reason && <span className="mt-1 block">{next.reason}</span>}
     </>
   )
   const action = (
@@ -139,7 +140,8 @@ export function TodayHeader() {
         </span>
   )
 
-  return <PageHeaderSlot title={dateLabel} status={status} action={action} />
+  // `mb-0` inline (a phone): the page's own gap is the space under it.
+  return <PageHeaderSlot title={dateLabel} status={status} action={action} className="mb-0" />
 }
 
 /** "3 of 8 habits" as a ring on the header. The words are the figure; the

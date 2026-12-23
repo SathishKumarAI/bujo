@@ -39,7 +39,7 @@ import { useDevice } from '../components/shell/device'
  * `useCursor().day`, seeded from `?day=` and written back on every change, so a
  * day can be linked, bookmarked and walked with the back button.
  */
-export type TodayTab = 'day' | 'tasks' | 'notes' | 'trends'
+export type TodayTab = 'day' | 'checkin' | 'tasks' | 'notes' | 'trends'
 
 export function Today({ tab = 'day' }: { tab?: TodayTab }) {
   const { data } = useJournal()
@@ -52,6 +52,7 @@ export function Today({ tab = 'day' }: { tab?: TodayTab }) {
  * | Tab | Fluid column | 380px column |
  * |---|---|---|
  * | Day | Habits | How are you? |
+ * | Check-in (phone) | How are you? (a phone's Day is Habits only) | |
  * | Tasks | Today's log (`#today-log`) | Today's plan |
  * | Notes | One line | Fasting |
  * | Trends (desktop) | the habit review: stat bar, trend charts, month grid and archive | |
@@ -71,9 +72,10 @@ function TodayFocused({ tab }: { tab: TodayTab }) {
   const { day: date } = useCursor()
   const future = isFutureDay(date)
   // A phone draws no charts (CLAUDE.md), so it has no Trends tab; an address
-  // that still says Trends draws the Day tab.
+  // that still says Trends draws the Day tab. A phone splits Day in two so
+  // neither half scrolls; a desktop's Day holds both, so Check-in draws Day.
   const phone = useDevice() === 'mobile'
-  const shown = phone && tab === 'trends' ? 'day' : tab
+  const shown = phone ? (tab === 'trends' ? 'day' : tab) : tab === 'checkin' ? 'day' : tab
 
   return (
     <Page width="wide">
@@ -82,9 +84,10 @@ function TodayFocused({ tab }: { tab: TodayTab }) {
       {shown === 'day' && (
         <TwoColumns
           left={<HabitsSurface slot="capture" />}
-          right={<CheckInCard key={`w-${date}`} date={date} />}
+          right={!phone && <CheckInCard key={`w-${date}`} date={date} />}
         />
       )}
+      {shown === 'checkin' && <CheckInCard key={`w-${date}`} date={date} />}
       {shown === 'tasks' && (
         <TwoColumns
           // `#today-log`: Next up's "See the log" opens this tab.
@@ -104,12 +107,14 @@ function TodayFocused({ tab }: { tab: TodayTab }) {
   )
 }
 
+// `gap-4` below `sm` (a phone) so each tab fits 390x844; a right column
+// with nothing in it draws no box, or the grid gap stays behind it.
 function TwoColumns({ left, right }: { left: ReactNode; right: ReactNode }) {
   return (
     <div className="@container/today">
-      <div className="grid grid-cols-1 items-start gap-5 @min-[52rem]/today:grid-cols-[minmax(0,1fr)_380px]">
-        <div className="flex min-w-0 flex-col gap-5">{left}</div>
-        <div className="flex min-w-0 flex-col gap-5">{right}</div>
+      <div className="grid grid-cols-1 items-start gap-4 sm:gap-5 @min-[52rem]/today:grid-cols-[minmax(0,1fr)_380px]">
+        <div className="flex min-w-0 flex-col gap-4 sm:gap-5">{left}</div>
+        {right && <div className="flex min-w-0 flex-col gap-4 sm:gap-5">{right}</div>}
       </div>
     </div>
   )

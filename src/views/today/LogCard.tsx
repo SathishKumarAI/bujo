@@ -63,7 +63,7 @@ export function LogCard({ date }: { date: string }) {
         </ul>
       )}
       {others.length > 0 && (
-        <ul className={tasks.length > 0 ? 'mt-3 border-t border-line pt-3' : ''}>
+        <ul className={tasks.length > 0 ? 'mt-2 border-t border-line pt-2 sm:mt-3 sm:pt-3' : ''}>
           {others.map((e) => <EntryRow key={e.id} entry={e} {...openProps(e.id)} />)}
         </ul>
       )}
@@ -71,7 +71,8 @@ export function LogCard({ date }: { date: string }) {
       {adding && !future && <div className="mt-4"><CaptureBar date={date} /></div>}
 
       {!future && (
-        <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
+        // `mt-3` on a phone: the Log tab is one screen at 390x844.
+        <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 sm:mt-4">
           {!adding && <Button size="lg" onClick={startAdding}>Add task</Button>}
           {carryover.length > 0 && (
             <button

@@ -1,5 +1,5 @@
 export type ViewId =
-  | 'today' | 'today-tasks' | 'today-notes' | 'today-trends' | 'monthly' | 'trackers' | 'fitness' | 'nutrition' | 'gym' | 'program' | 'pullups' | 'pickleball' | 'homeworkout' | 'challenges' | 'focus'
+  | 'today' | 'today-checkin' | 'today-tasks' | 'today-notes' | 'today-trends' | 'monthly' | 'trackers' | 'fitness' | 'nutrition' | 'gym' | 'program' | 'pullups' | 'pickleball' | 'homeworkout' | 'challenges' | 'focus'
   | 'plan' | 'collections' | 'reading' | 'goals' | 'insights' | 'insights-mood' | 'insights-habits' | 'insights-body' | 'insights-tasks' | 'insights-records' | 'cycle' | 'recovery' | 'coaching' | 'mindset' | 'history' | 'guides' | 'help' | 'settings' | 'kitchen-sink'
 
 export interface ViewChrome {
@@ -15,6 +15,7 @@ export const VIEW_CHROME: Record<ViewId, ViewChrome> = {
   today: { title: 'Today', subtitle: 'Your daily log', dateNav: 'day', help: 'Your daily log. Add tasks/events/notes with the bullet grammar (t/e/n · * important · ^ memory · #tag), rate mood/stress/sleep, and write a gratitude line and a daily memory. The top cards summarise what you covered yesterday and any make-up work left over.' },
   /* Today's tabs (`sections.ts`). One component, `tab` prop (`App.tsx`); the
      day stepper lives in `TodayHeader`, so no `dateNav` here either. */
+  'today-checkin': { title: 'Today', subtitle: 'How are you today' },
   'today-tasks': { title: 'Today', subtitle: 'The day’s log and plan' },
   'today-notes': { title: 'Today', subtitle: 'One line and the fast' },
   'today-trends': { title: 'Today', subtitle: 'Habit history, wellbeing and the month grid' },

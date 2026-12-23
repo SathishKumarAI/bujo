@@ -23,6 +23,15 @@ describe('the five sections', () => {
     expect(tabsOf('body', off).map((t) => t.view)).not.toContain('cycle')
   })
 
+  it('gives a phone Today Habits, Check-in, Log and Notes, and a desktop Day, Tasks, Notes and Trends', () => {
+    // `phoneOnly` is `desktopOnly` mirrored: Check-in is half of a desktop's Day.
+    expect(tabsOf('today', ALL, true).map((t) => t.label)).toEqual(['Habits', 'Check-in', 'Log', 'Notes'])
+    expect(tabsOf('today', ALL).map((t) => t.label)).toEqual(['Day', 'Tasks', 'Notes', 'Trends'])
+    expect(sectionOf('today-checkin')).toBe('today')
+    // The classic layout is one page: no tab row, so no phone tab either.
+    expect(tabsOf('today', { ...ALL, focused: false }, true).map((t) => t.view)).toEqual(['today'])
+  })
+
   it('matches on the section, not the landing view', () => {
     // This is what keeps Body lit on ?view=nutrition.
     expect(sectionOf('nutrition')).toBe('body')

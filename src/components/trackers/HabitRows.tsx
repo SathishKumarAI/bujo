@@ -28,7 +28,10 @@ export function HabitRows({
   today,
   onToggle,
   onSetValue,
+  first = FIRST,
 }: {
+  /** Tiles before "Show N more"; Today's phone Habits tab shows six. */
+  first?: number
   habits: Habit[]
   data: JournalData
   today: string
@@ -39,11 +42,11 @@ export function HabitRows({
   const todays = habits.filter((h) => isScheduledOn(h, today))
   // Empty state: one sentence; the action is "Add a habit" right under it.
   if (todays.length === 0) return <p className="text-body text-fg-2">No habits for this day yet. Add one to start ticking it off.</p>
-  const rest = todays.length - FIRST
+  const rest = todays.length - first
 
   return (
     <div className="@container/habits">
-      <HabitCards habits={all ? todays : todays.slice(0, FIRST)} data={data} today={today} onToggle={onToggle} onSetValue={onSetValue} />
+      <HabitCards habits={all ? todays : todays.slice(0, first)} data={data} today={today} onToggle={onToggle} onSetValue={onSetValue} />
       {rest > 0 && (
         <button
           type="button"

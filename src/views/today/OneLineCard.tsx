@@ -3,6 +3,7 @@ import { Card, Input } from '../../components/ui'
 import { Field } from '../../components/fields/Field'
 import { ImageUpload } from '../../components/ImageUpload'
 import { promptForDay } from '../../lib/prompts'
+import { useDevice } from '../../components/shell/device'
 
 /**
  * ONE LINE · the day's prompt as the label, saved as you type.
@@ -22,6 +23,8 @@ export function OneLineCard({ date }: { date: string }) {
   const gratitude = data.gratitude.find((g) => g.date === date)?.text ?? ''
   const memory = data.memories.find((m) => m.date === date)
   const more = !!(memory?.text || memory?.photo || gratitude)
+  // Two rows on a phone, so the Notes tab is one screen at 390x844.
+  const phone = useDevice() === 'mobile'
 
   return (
     <Card title="One line" hideInfo>
@@ -30,12 +33,12 @@ export function OneLineCard({ date }: { date: string }) {
           value={memory?.text ?? ''}
           onChange={(e) => setMemory(date, { text: e.target.value })}
           placeholder="A few honest lines"
-          rows={3}
+          rows={phone ? 2 : 3}
           className="w-full rounded-control border border-line-strong bg-card px-3 py-2 text-body text-fg-1 placeholder:text-fg-2 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         />
       </Field>
       {more && (
-        <div className="collapse-in mt-4 flex flex-col gap-4">
+        <div className="collapse-in mt-3 flex flex-col gap-3 sm:mt-4 sm:gap-4">
           <Field label="Grateful for">
             <Input value={gratitude} onChange={(e) => setGratitude(date, e.target.value)} placeholder="One thing, however small" />
           </Field>

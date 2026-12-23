@@ -100,7 +100,9 @@ const BASE = process.env.BUJO_URL ?? 'http://localhost:4173'
 // still names every page.
 const VIEWS = [
   ['Today', null],
-  // Today's tabs (2026-12-22). `null` on a side skips it: Trends is desktop-only.
+  // Today's tabs (2026-12-22). `null` on a side skips it: Trends is
+  // desktop-only, Check-in phone-only (on a desktop it is part of Day).
+  ['Today', { desktop: null, phone: 'Check-in' }],
   ['Today', { desktop: 'Tasks', phone: 'Log' }],
   ['Today', 'Notes'],
   ['Today', { desktop: 'Trends', phone: null }],

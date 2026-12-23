@@ -62,6 +62,9 @@ export interface SectionTab {
   gate?: keyof SectionGates
   /** Not on a phone: no week or month views there (owner, 2026-11-14, COD-590). */
   desktopOnly?: true
+  /** Only on a phone, where one screen holds less: on a desktop its cards sit
+   *  in another tab, and the view draws that tab (Today's Check-in). */
+  phoneOnly?: true
   /** The name on a phone, where the page is not the week it is on a desktop. */
   phoneLabel?: string
   /** A training page: on a desktop it is one "Train" tab plus the training
@@ -127,9 +130,11 @@ export const SECTIONS: Section[] = [
     // Four tabs so no tab scrolls (owner, 2026-12-22: "i dont want to scroll
     // in the today page"). One component, a `tab` prop (`App.tsx`), the day
     // cursor shared by all four. The classic layout is one page, so the gate
-    // `focused` hides the row there. A phone gets no Trends: no charts.
+    // `focused` hides the row there. A phone gets no Trends (no charts) and
+    // splits Day in two, Habits and Check-in, so neither scrolls at 390x844.
     tabs: [
-      { view: 'today', label: 'Day' },
+      { view: 'today', label: 'Day', phoneLabel: 'Habits' },
+      { view: 'today-checkin', label: 'Check-in', gate: 'focused', phoneOnly: true },
       // `Log` on a phone, where Plan's first tab is already called Tasks.
       { view: 'today-tasks', label: 'Tasks', phoneLabel: 'Log', gate: 'focused' },
       { view: 'today-notes', label: 'Notes', gate: 'focused' },
@@ -294,7 +299,7 @@ export function tabsOf(id: SectionId, gates: SectionGates, phone = false): Secti
   const s = SECTIONS.find((x) => x.id === id)
   if (!s) return []
   const tabs = s.tabs.filter((t) => !t.gate || gates[t.gate])
-  return phone ? tabs.filter((t) => !t.desktopOnly).map((t) => (t.phoneLabel ? { ...t, label: t.phoneLabel } : t)) : tabs
+  return phone ? tabs.filter((t) => !t.desktopOnly).map((t) => (t.phoneLabel ? { ...t, label: t.phoneLabel } : t)) : tabs.filter((t) => !t.phoneOnly)
 }
 
 /** Where a rail click lands: the section's first *visible* tab. */

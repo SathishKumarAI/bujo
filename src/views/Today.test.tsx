@@ -5,6 +5,7 @@ import { ConfirmProvider } from '../components/ConfirmDialog'
 import { NavProvider } from '../components/shell/nav'
 import { CursorProvider } from '../components/shell/cursor'
 import { CaptureReceiptProvider } from '../components/CaptureReceipt'
+import { AsPhone } from '../components/shell/device'
 import { generateDemoData } from '../lib/demo'
 import { Today, type TodayTab } from './Today'
 
@@ -15,19 +16,21 @@ import { Today, type TodayTab } from './Today'
  */
 afterEach(() => { cleanup(); localStorage.clear() })
 
-function mount(tab: TodayTab, layout: 'focused' | 'classic' = 'focused') {
+function mount(tab: TodayTab, layout: 'focused' | 'classic' = 'focused', phone = false) {
   const d = generateDemoData()
   d.settings.layout = layout
   localStorage.setItem('bujo:data', JSON.stringify(d))
   localStorage.setItem('bujo:onboarded', '1')
+  const page = <Today tab={tab} />
   render(
     <NavProvider navigate={() => {}}><CursorProvider><ConfirmProvider><JournalProvider><CaptureReceiptProvider>
-      <Today tab={tab} />
+      {phone ? <AsPhone>{page}</AsPhone> : page}
     </CaptureReceiptProvider></JournalProvider></ConfirmProvider></CursorProvider></NavProvider>,
   )
 }
 
-const CARDS: Record<TodayTab, string[]> = {
+// The desktop tabs. Check-in is a phone's tab (below); a desktop draws Day.
+const CARDS: Record<Exclude<TodayTab, 'checkin'>, string[]> = {
   day: ['Habits', 'How are you?'],
   tasks: ['Today’s log', 'Today’s plan'],
   notes: ['One line', 'Fasting'],
@@ -36,7 +39,7 @@ const CARDS: Record<TodayTab, string[]> = {
 const has = (title: string) => screen.queryAllByText(title).length > 0
 
 describe('Today · one tab, its own cards', () => {
-  for (const [tab, mine] of Object.entries(CARDS) as [TodayTab, string[]][]) {
+  for (const [tab, mine] of Object.entries(CARDS) as [keyof typeof CARDS, string[]][]) {
     it(`the ${tab} tab draws ${mine.join(', ')} and no other tab's card`, () => {
       mount(tab)
       for (const t of mine) expect(has(t), t).toBe(true)
@@ -50,6 +53,22 @@ describe('Today · one tab, its own cards', () => {
   it('keeps #today-log on the Tasks tab, for Next up\'s "See the log"', () => {
     mount('tasks')
     expect(document.getElementById('today-log')).not.toBeNull()
+  })
+
+  it('on a desktop, the Check-in address draws the Day tab', () => {
+    mount('checkin')
+    expect(has('Habits')).toBe(true)
+    expect(has('How are you?')).toBe(true)
+  })
+
+  it('on a phone, Day is Habits only and Check-in is How are you? only', () => {
+    mount('day', 'focused', true)
+    expect(has('Habits')).toBe(true)
+    expect(has('How are you?')).toBe(false)
+    cleanup()
+    mount('checkin', 'focused', true)
+    expect(has('How are you?')).toBe(true)
+    expect(has('Habits')).toBe(false)
   })
 
   it('draws the classic page whatever the tab says', () => {
