@@ -9,17 +9,19 @@ import { CaptureBar } from '../../components/CaptureBar'
 import { EntryRow } from '../../components/EntryRow'
 import { justCapturedProps, useJustCaptured } from '../../components/CaptureReceipt'
 import { ENTRY_KEY } from '../../lib/recordKeys'
-import { Sheet } from '../../components/ui/sheet'
 
 /**
  * TODAY'S LOG · the day's tasks as checkbox rows, its events and notes below.
  *
- * Owns: the checkbox, the task's own detail sheet (edit, important, move to
+ * Owns: the checkbox, the task's inline edit form (edit, important, move to
  * tomorrow, drop, delete), "Add task" and "Carry forward". Does NOT own how a
  * line is parsed (`CaptureBar`) or a non-task row (`EntryRow`).
  *
  * Redesign brief, Today: delete lives INSIDE the task, so a stray tap on the
- * list cannot erase one; the store's `deleteEntry` raises the Undo toast.
+ * list cannot erase one; the store's `deleteEntry` raises the Undo message,
+ * which is the safety, so Delete is not drawn red. Sub-screen review: ONE line
+ * open at a time, tasks and notes alike (`openId`); opening one shuts the
+ * other, and its typed text is kept on the way (commit on blur).
  * The capture box opens in place under "Add task" and takes focus, the
  * shared "More" rule. Everything `EntryRow`'s status dot cycled through
  * (done, moved, dropped) is still one tap inside the sheet.
@@ -36,7 +38,7 @@ export function LogCard({ date }: { date: string }) {
   const carryover = data.entries.filter(
     (e) => e.date === addDays(date, -1) && e.type === 'task' && isOpenStatus(e.status) && !e.collection,
   )
-  const opened = tasks.find((e) => e.id === openId)
+  const openProps = (id: string) => ({ open: openId === id, onOpenChange: (o: boolean) => setOpenId(o ? id : null) })
 
   const startAdding = () => {
     setAdding(true)
@@ -57,12 +59,12 @@ export function LogCard({ date }: { date: string }) {
       )}
       {tasks.length > 0 && (
         <ul className="divide-y divide-line">
-          {tasks.map((e) => <TaskRow key={e.id} entry={e} onOpen={() => setOpenId(e.id)} />)}
+          {tasks.map((e) => <TaskRow key={e.id} entry={e} date={date} {...openProps(e.id)} />)}
         </ul>
       )}
       {others.length > 0 && (
         <ul className={tasks.length > 0 ? 'mt-3 border-t border-line pt-3' : ''}>
-          {others.map((e) => <EntryRow key={e.id} entry={e} />)}
+          {others.map((e) => <EntryRow key={e.id} entry={e} {...openProps(e.id)} />)}
         </ul>
       )}
 
@@ -82,16 +84,14 @@ export function LogCard({ date }: { date: string }) {
           )}
         </div>
       )}
-
-      {opened && <TaskSheet entry={opened} date={date} onClose={() => setOpenId(null)} />}
     </Card>
   )
 }
 
 const STATUS_WORD: Partial<Record<Entry['status'], string>> = { started: 'Started', migrated: 'Moved', dropped: 'Dropped', scheduled: 'Scheduled' }
 
-/** One task: a real checkbox (done or open), and its text, which opens the task. */
-function TaskRow({ entry, onOpen }: { entry: Entry; onOpen: () => void }) {
+/** One task: a real checkbox (done or open), and its text, which opens the task in place. */
+function TaskRow({ entry, date, open, onOpenChange }: { entry: Entry; date: string; open: boolean; onOpenChange: (open: boolean) => void }) {
   const justNew = useJustCaptured().has(ENTRY_KEY(entry.id))
   const { updateEntry } = useJournal()
   const done = entry.status === 'done'
@@ -100,7 +100,8 @@ function TaskRow({ entry, onOpen }: { entry: Entry; onOpen: () => void }) {
   return (
     // Ringed like `EntryRow` when Search or add just wrote it: the receipt's
     // other half, and what the a11y gate's receipt scan looks for.
-    <li {...justCapturedProps(justNew)} className={`flex min-h-14 items-center gap-3 ${justNew ? 'just-captured' : ''}`}>
+    <li {...justCapturedProps(justNew)} className={justNew ? 'just-captured' : undefined}>
+    <div className="flex min-h-14 items-center gap-3">
       <label className="grid size-11 shrink-0 cursor-pointer place-items-center">
         <input
           type="checkbox"
@@ -112,53 +113,60 @@ function TaskRow({ entry, onOpen }: { entry: Entry; onOpen: () => void }) {
       </label>
       <button
         type="button"
-        onClick={onOpen}
-        aria-haspopup="dialog"
+        onClick={() => onOpenChange(!open)}
+        aria-expanded={open}
         className={`min-h-11 min-w-0 flex-1 text-left text-body ${closed ? 'text-fg-2 line-through' : 'text-fg-1'}`}
       >
         {entry.important && <span className="mr-1 font-semibold no-underline">Important:</span>}
         {entry.text}
       </button>
       {word && <span className="shrink-0 text-body text-fg-2">{word}</span>}
+    </div>
+    {open && <TaskForm key={entry.id} entry={entry} date={date} onClose={() => onOpenChange(false)} />}
     </li>
   )
 }
 
-/** The task's own view: everything that changes or removes it. */
-function TaskSheet({ entry, date, onClose }: { entry: Entry; date: string; onClose: () => void }) {
+/** The task's own form, under its row: everything that changes or removes it. */
+function TaskForm({ entry, date, onClose }: { entry: Entry; date: string; onClose: () => void }) {
   const { updateEntry, toggleImportant, migrateEntry, deleteEntry } = useJournal()
   const [text, setText] = useState(entry.text)
   const commit = () => { const t = text.trim(); if (t && t !== entry.text) updateEntry(entry.id, { text: t }) }
   return (
-    <Sheet open onOpenChange={(o) => { if (!o) { commit(); onClose() } }} title="Task">
-      <div className="flex flex-col gap-4">
-        <label className="flex flex-col gap-1 text-body text-fg-1">
-          What to do
-          <Input value={text} onChange={(e) => setText(e.target.value)} onBlur={commit} />
-        </label>
-        <label className="flex min-h-11 items-center gap-3 text-body text-fg-1">
-          <input type="checkbox" checked={entry.important} onChange={() => toggleImportant(entry.id)} className="size-5 accent-sec-fill" />
-          Important
-        </label>
-        <div className="flex flex-wrap gap-2">
-          {/* Started is a step on the way, so it is undone in its own words;
-              Reopen is for a task that was closed (done, dropped, moved). */}
-          {entry.status === 'open' && (
-            <Button size="lg" onClick={() => updateEntry(entry.id, { status: 'started' })}>Mark started</Button>
-          )}
-          {entry.status === 'started' && (
-            <Button size="lg" onClick={() => updateEntry(entry.id, { status: 'open' })}>Not started</Button>
-          )}
-          {!isOpenStatus(entry.status) && (
-            <Button size="lg" onClick={() => updateEntry(entry.id, { status: 'open' })}>Reopen</Button>
-          )}
-          <Button size="lg" onClick={() => { commit(); migrateEntry(entry.id, addDays(date, 1)); onClose() }}>Move to tomorrow</Button>
-          {entry.status !== 'dropped' && (
-            <Button size="lg" onClick={() => updateEntry(entry.id, { status: 'dropped' })}>Drop</Button>
-          )}
-          <Button size="lg" variant="danger" onClick={() => { deleteEntry(entry.id); onClose() }}>Delete</Button>
-        </div>
+    <div className="collapse-in mb-3 ml-14 flex flex-col gap-3">
+      <Input
+        autoFocus
+        aria-label="What to do"
+        className="h-11"
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        onBlur={commit}
+        onKeyDown={(e) => { if (e.key === 'Enter') { commit(); onClose() } if (e.key === 'Escape') { setText(entry.text); onClose() } }}
+      />
+      <label className="flex min-h-11 items-center gap-3 text-body text-fg-1">
+        <input type="checkbox" checked={entry.important} onChange={() => toggleImportant(entry.id)} className="size-5 accent-sec-fill" />
+        Important
+      </label>
+      <div className="flex flex-wrap gap-2">
+        <Button size="lg" onClick={() => { commit(); onClose() }}>Done</Button>
+        {/* Started is a step on the way, so it is undone in its own words;
+            Reopen is for a task that was closed (done, dropped, moved). */}
+        {entry.status === 'open' && (
+          <Button size="lg" onClick={() => updateEntry(entry.id, { status: 'started' })}>Mark started</Button>
+        )}
+        {entry.status === 'started' && (
+          <Button size="lg" onClick={() => updateEntry(entry.id, { status: 'open' })}>Not started</Button>
+        )}
+        {!isOpenStatus(entry.status) && (
+          <Button size="lg" onClick={() => updateEntry(entry.id, { status: 'open' })}>Reopen</Button>
+        )}
+        <Button size="lg" onClick={() => { commit(); migrateEntry(entry.id, addDays(date, 1)); onClose() }}>Move to tomorrow</Button>
+        {entry.status !== 'dropped' && (
+          <Button size="lg" onClick={() => updateEntry(entry.id, { status: 'dropped' })}>Drop</Button>
+        )}
+        {/* Not red: the store raises the Undo message, which is the safety. */}
+        <Button size="lg" variant="ghost" onClick={() => { deleteEntry(entry.id); onClose() }}>Delete</Button>
       </div>
-    </Sheet>
+    </div>
   )
 }

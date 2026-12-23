@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { JournalProvider } from '../../store'
 import { ConfirmProvider } from '../../components/ConfirmDialog'
@@ -17,10 +17,12 @@ afterEach(() => { cleanup(); localStorage.clear() })
 
 const stored = () => (JSON.parse(localStorage.getItem('bujo:data')!) as { entries: Entry[] }).entries[0].status
 
-function mount(status: Entry['status']) {
+function mount(status: Entry['status'], more: string[] = []) {
   const day = todayISO()
   const j = emptyJournal()
-  j.entries.push({ id: 't1', date: day, type: 'task', text: 'Write the report', status, important: false, memory: false, tags: [], createdAt: day })
+  for (const [i, text] of ['Write the report', ...more].entries()) {
+    j.entries.push({ id: `t${i + 1}`, date: day, type: 'task', text, status, important: false, memory: false, tags: [], createdAt: day })
+  }
   localStorage.setItem('bujo:data', JSON.stringify(j))
   localStorage.setItem('bujo:onboarded', '1')
   render(
@@ -30,20 +32,19 @@ function mount(status: Entry['status']) {
   )
 }
 
-describe("Today's task sheet: Started", () => {
+describe("Today's task form: Started", () => {
   it('Mark started writes started, the row says it in words, and Not started undoes it', async () => {
     mount('open')
     expect(screen.queryByText('Started')).toBeNull()
     await userEvent.click(screen.getByRole('button', { name: /Write the report/ }))
-    await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Mark started' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Mark started' }))
     expect(stored()).toBe('started')
-    // Words beside the checkbox, not a colour: the row stays unticked. (The open
-    // sheet hides the list from the accessibility tree, hence `hidden`.)
+    // Words beside the checkbox, not a colour: the row stays unticked.
     expect(screen.getByText('Started')).toBeTruthy()
-    expect((screen.getByRole('checkbox', { name: 'Done: Write the report', hidden: true }) as HTMLInputElement).checked).toBe(false)
+    expect((screen.getByRole('checkbox', { name: 'Done: Write the report' }) as HTMLInputElement).checked).toBe(false)
     // Still counted as open.
     expect(screen.getByText('1 open')).toBeTruthy()
-    await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Not started' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Not started' }))
     expect(stored()).toBe('open')
   })
 
@@ -51,5 +52,23 @@ describe("Today's task sheet: Started", () => {
     mount('started')
     await userEvent.click(screen.getByRole('checkbox', { name: 'Done: Write the report' }))
     expect(stored()).toBe('done')
+  })
+})
+
+describe("Today's task form: one at a time", () => {
+  it('opening a second task shuts the first, and Delete is not a red control', async () => {
+    mount('open', ['Call the bank'])
+    const first = screen.getByRole('button', { name: /Write the report/ })
+    const second = screen.getByRole('button', { name: /Call the bank/ })
+    await userEvent.click(first)
+    expect(first.getAttribute('aria-expanded')).toBe('true')
+    await userEvent.click(second)
+    expect(first.getAttribute('aria-expanded')).toBe('false')
+    expect(second.getAttribute('aria-expanded')).toBe('true')
+    expect(screen.getAllByRole('button', { name: 'Delete' })).toHaveLength(1)
+    expect(screen.getByRole('button', { name: 'Delete' }).className).not.toMatch(/danger/)
+    await userEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    const left = (JSON.parse(localStorage.getItem('bujo:data')!) as { entries: Entry[] }).entries.map((e) => e.text)
+    expect(left).toEqual(['Write the report'])
   })
 })
