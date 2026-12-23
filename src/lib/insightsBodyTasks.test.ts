@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  bestWeeks, changeWord, doneSentence, fromFirstData, kindName, minutesByWeek, rankKinds, shortDate, taskParts,
+  bestWeeks, changeWord, closedShare, doneSentence, fromFirstData, kindName, minutesByWeek, rankKinds, shortDate, taskParts,
 } from './insightsBodyTasks'
 import type { JournalData } from './types'
 
@@ -101,5 +101,13 @@ describe('taskParts and the words beside them', () => {
     expect(changeWord(40, 50)).toEqual({ word: 'Down', pct: 20 })
     expect(changeWord(50, 50)).toEqual({ word: 'Same', pct: 0 })
     expect(changeWord(50, 0)).toBeNull()
+  })
+})
+
+describe('closedShare', () => {
+  it('reads this week last and the week before it, null for a week with no tasks', () => {
+    expect(closedShare([{ pct: 43 }, { pct: 33 }])).toEqual({ now: 33, prev: 43 })
+    expect(closedShare([{ pct: null }, { pct: 50 }])).toEqual({ now: 50, prev: null })
+    expect(closedShare([])).toEqual({ now: null, prev: null })
   })
 })

@@ -1,18 +1,15 @@
 import type { Icon as IconGlyph } from '@/components/icons'
 import { Barbell, CalendarBlank, CaretRight, Check, ClockCounterClockwise, Clock, ListBullets, TrendDown, TrendUp } from '@/components/icons'
 import { Icon } from '@/components/Icon'
-import type { ReactNode } from 'react'
-import { useJournal } from '../../store'
 import type { JournalData } from '../../lib/types'
 import { Card } from '../ui'
 import { Button } from '../ui/button'
 import { useNav } from '../shell/nav'
-import { overdueRows, requestSort } from '../plan/overdue'
-import { workoutSplitCounts } from '../../lib/stats'
+import { requestSort } from '../plan/overdue'
 import { taskCompletionByWeek } from '../../lib/viz'
-import { MONTHS, fromISODay, todayISO } from '../../lib/date'
+import { MONTHS, fromISODay } from '../../lib/date'
 import {
-  bestWeeks, changeWord, doneSentence, fromFirstData, minutesByWeek, rankKinds, shortDate, taskParts,
+  bestWeeks, changeWord, doneSentence, type closedShare, type minutesByWeek, type rankKinds, shortDate, type taskParts,
 } from '../../lib/insightsBodyTasks'
 
 /**
@@ -29,31 +26,10 @@ import {
  * The six rules: At a glance first; cards fill the row; one color (the
  * section's fill, mid and soft steps) and amber with a word for care; names
  * and dates in words; icons, no emoji; a card with no data is null in the
- * map `useBodyTasksCards` returns, so the page draws no wrapper for it and
+ * map `useBodyTasksCards.tsx` returns, so the page draws no wrapper for it and
  * the row's auto-fit grid closes up (a component returning null still left
  * an empty grid cell).
  */
-export function useBodyTasksCards(): Record<string, ReactNode> {
-  const { data } = useJournal()
-  const today = todayISO()
-  const weeks = minutesByWeek(data, today)
-  const kinds = rankKinds(workoutSplitCounts(data))
-  const parts = taskParts(data)
-  const trend = fromFirstData(taskCompletionByWeek(data, 12, today), (w) => w.pct != null)
-  const overdue = overdueRows(data.entries, today, 'date').length
-  const trained = kinds.length > 0
-  const hasTasks = parts.total > 0
-  return {
-    trainglance: trained ? <TrainingGlance data={data} today={today} weeks={weeks} kinds={kinds} /> : null,
-    workoutmin: weeks.some((w) => w.minutes > 0) ? <WorkoutMinutesCard weeks={weeks} /> : null,
-    workoutsplit: trained ? <WorkoutKindsCard kinds={kinds} /> : null,
-    taskglance: hasTasks ? <TasksGlance parts={parts} share={closedShare(taskCompletionByWeek(data, 2, today))} /> : null,
-    tasks: hasTasks ? <TaskStandCard p={parts} /> : null,
-    taskstrend: trend.filter((w) => w.pct != null).length >= 2 ? <TaskTrendCard weeks={trend} /> : null,
-    sortold: overdue > 0 ? <SortOldTasksCard n={overdue} /> : null,
-  }
-}
-
 type Tile = { icon: IconGlyph; value: string; label: string; sub?: string; care?: boolean }
 
 /** Three to five number tiles that answer the tab's question first. */
@@ -111,7 +87,7 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 type Weeks = ReturnType<typeof minutesByWeek>
 type Kinds = ReturnType<typeof rankKinds>
 
-function TrainingGlance({ data, today, weeks, kinds }: { data: JournalData; today: string; weeks: Weeks; kinds: Kinds }) {
+export function TrainingGlance({ data, today, weeks, kinds }: { data: JournalData; today: string; weeks: Weeks; kinds: Kinds }) {
   const sessions = kinds.reduce((n, s) => n + s.count, 0)
   const now = weeks[weeks.length - 1].minutes
   const before = weeks[weeks.length - 2].minutes
@@ -136,7 +112,7 @@ function TrainingGlance({ data, today, weeks, kinds }: { data: JournalData; toda
   return <Glance icon={Barbell} tiles={tiles} />
 }
 
-function WorkoutMinutesCard({ weeks }: { weeks: Weeks }) {
+export function WorkoutMinutesCard({ weeks }: { weeks: Weeks }) {
   const best = bestWeeks(weeks.map((w) => w.minutes))
   const top = weeks[best[0]].minutes
   const names = best.map((i) => shortDate(weeks[i].start))
@@ -153,7 +129,7 @@ function WorkoutMinutesCard({ weeks }: { weeks: Weeks }) {
   )
 }
 
-function WorkoutKindsCard({ kinds: rows }: { kinds: Kinds }) {
+export function WorkoutKindsCard({ kinds: rows }: { kinds: Kinds }) {
   const nav = useNav()
   const total = rows.reduce((n, r) => n + r.count, 0)
   const max = Math.max(...rows.map((r) => r.count))
@@ -179,13 +155,7 @@ function WorkoutKindsCard({ kinds: rows }: { kinds: Kinds }) {
 
 // ── Tasks ───────────────────────────────────────────────────────────────────
 
-/** The last two calendar weeks of `taskCompletionByWeek`, this one last. */
-function closedShare(weeks: ReturnType<typeof taskCompletionByWeek>) {
-  const [prev, now] = weeks.slice(-2)
-  return { now: now?.pct ?? null, prev: prev?.pct ?? null }
-}
-
-function TasksGlance({ parts: p, share }: { parts: ReturnType<typeof taskParts>; share: ReturnType<typeof closedShare> }) {
+export function TasksGlance({ parts: p, share }: { parts: ReturnType<typeof taskParts>; share: ReturnType<typeof closedShare> }) {
   const tiles: Tile[] = [
     { icon: Check, value: String(p.done), label: 'Done' },
     { icon: ListBullets, value: String(p.open), label: 'Open' },
@@ -205,7 +175,7 @@ function TasksGlance({ parts: p, share }: { parts: ReturnType<typeof taskParts>;
 }
 
 /** The ring as one bar in three parts, with a key in words and counts. */
-function TaskStandCard({ p }: { p: ReturnType<typeof taskParts> }) {
+export function TaskStandCard({ p }: { p: ReturnType<typeof taskParts> }) {
   const parts = [
     { name: 'Done', n: p.done, fill: 'bg-sec-fill' },
     { name: 'Open', n: p.open, fill: 'bg-sec-mid' },
@@ -234,7 +204,7 @@ function TaskStandCard({ p }: { p: ReturnType<typeof taskParts> }) {
 }
 
 /** From the first week with tasks: no row of empty weeks before it. */
-function TaskTrendCard({ weeks }: { weeks: ReturnType<typeof taskCompletionByWeek> }) {
+export function TaskTrendCard({ weeks }: { weeks: ReturnType<typeof taskCompletionByWeek> }) {
   const best = bestWeeks(weeks.map((w) => w.pct))
   return (
     <Card icon={TrendUp} band hideInfo title="Tasks closed each week" right={<span className="text-label text-fg-2">Share of that week's tasks</span>}>
@@ -247,7 +217,7 @@ function TaskTrendCard({ weeks }: { weeks: ReturnType<typeof taskCompletionByWee
 }
 
 /** The one action that helps: opens Plan's Sort old tasks flow. */
-function SortOldTasksCard({ n }: { n: number }) {
+export function SortOldTasksCard({ n }: { n: number }) {
   const nav = useNav()
   return (
     <Card icon={CalendarBlank} band hideInfo title={`${plural(n, 'task is', 'tasks are')} overdue`}>

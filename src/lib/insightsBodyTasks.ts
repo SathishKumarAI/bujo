@@ -125,3 +125,9 @@ export function changeWord(now: number, before: number): { word: 'Up' | 'Down' |
   const pct = Math.round(((now - before) / before) * 100)
   return { word: pct > 0 ? 'Up' : pct < 0 ? 'Down' : 'Same', pct: Math.abs(pct) }
 }
+
+/** This calendar week's closed share and the week before's, from `taskCompletionByWeek`. */
+export function closedShare(weeks: { pct: number | null }[]): { now: number | null; prev: number | null } {
+  const [prev, now] = weeks.slice(-2)
+  return { now: now?.pct ?? null, prev: prev?.pct ?? null }
+}
