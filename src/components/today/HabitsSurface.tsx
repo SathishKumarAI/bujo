@@ -20,7 +20,7 @@ import { Icon } from '@/components/Icon'
 import { Suspense, lazy, useState } from 'react'
 import { useJournal } from '../../store'
 import { dayHabitSummary } from '../../lib/streak'
-import { addDays, monthDays, prettyMonth, todayISO, weekColumn } from '../../lib/date'
+import { addDays, monthDays, prettyDay, prettyMonth, todayISO, weekColumn } from '../../lib/date'
 import { Card, Empty, Segmented } from '../ui'
 import { Button } from '../ui/button'
 import { useCursor } from '../shell/Page'
@@ -133,7 +133,7 @@ export function HabitsSurface({ slot }: { slot: 'capture' | 'review' }) {
   // to. The tick list used to read `todayISO()` instead, so stepping the top
   // bar to yesterday moved mood and notes to yesterday and left a habit tap
   // landing on today. The month grid below keeps its own month (`ym`).
-  const { month: ym, day } = useCursor()
+  const { month: ym, day, setDay } = useCursor()
   const [newHabit, setNewHabit] = useState('')
   const [cat0, setCat0] = useState<HabitCategory>('custom')
   // Polarity for the habit about to be added. The PRESETS below have carried
@@ -443,12 +443,16 @@ export function HabitsSurface({ slot }: { slot: 'capture' | 'review' }) {
             It listed every habit name a second time, directly under the rows
             that already name them — the duplication reported on
             `?day=2026-09-22` (Caffeine twice, Water 2L three times). But it is
-            the only way to backfill a Tuesday you missed, so deleting it would
-            trade a cosmetic complaint for a real loss. Folded, the page names
-            each habit once by default and the month is one click away. */}
+            where you see the Tuesday you missed, so deleting it would trade a
+            cosmetic complaint for a real loss. Folded, the page names each
+            habit once by default and the month is one click away.
+
+            Its cells are marks since the sub-screen review (31 16px buttons a
+            row). "Open a day" is the one control: it moves Today to that day
+            and scrolls to the habit tiles, which tick it, numbers included. */}
       <Card band
         title="Habit & intake tracker"
-        subtitle={`${prettyMonth(ym)}, tap a cell to mark the day`}
+        subtitle={`${prettyMonth(ym)}, open a day to mark it`}
         right={
           /* `flex-wrap`, because `Card` cannot wrap a cluster it does not own:
              its `right` slot arrives as a single flex item, so capping the
@@ -457,6 +461,17 @@ export function HabitsSurface({ slot }: { slot: 'capture' | 'review' }) {
              off the right edge to off the left one. Seven controls do not fit
              on a 390px row and the row has to say so itself. */
           <div className="flex flex-wrap items-center justify-end gap-1.5">
+            {!radial && layout === 'classic' && (
+              <select
+                aria-label="Open a day to mark it"
+                value=""
+                onChange={(e) => { if (!e.target.value) return; setDay(e.target.value); document.querySelector('#today-habits > *')?.scrollIntoView({ block: 'start' }) }}
+                className="h-11 rounded-control border border-line-strong bg-ink-0 px-3 text-body text-fg-1"
+              >
+                <option value="">Open a day</option>
+                {days.filter((d) => d <= today).reverse().map((d) => <option key={d} value={d}>{prettyDay(d)}</option>)}
+              </select>
+            )}
             {!radial && layout === 'classic' && <Segmented value={viewMode} onChange={setViewMode} options={[{ value: 'day', label: 'Day' }, { value: 'week', label: 'Week' }, { value: 'month', label: 'Month' }]} />}
             {!radial && (
               <div className="inline-flex overflow-hidden rounded-card border border-line-strong">
@@ -556,8 +571,6 @@ export function HabitsSurface({ slot }: { slot: 'capture' | 'review' }) {
                     weekStart={weekStart}
                     cell={cell}
                     data={data}
-                    onToggle={toggleHabit}
-                    onSetValue={setHabitValue}
                     onEdit={setViewing}
                     onReorder={reorderHabits}
                     collapsed={collapsedCats.has(category)}
@@ -603,12 +616,12 @@ function ArchivedHabits() {
           <li key={h.id} className="inline-flex items-center gap-2 rounded-pill bg-ink-2 px-2.5 py-1 text-body">
             <span style={{ color: onRaised(h.color) }}>●</span>
             <span className="text-fg-1">{h.emoji ? `${h.emoji} ` : ''}{h.name}</span>
-            <Button variant="ghost" onClick={() => updateHabit(h.id, { archived: false })} className="h-auto p-0 text-label text-green">restore</Button>
-            <Button variant="ghost" size="icon-sm" onClick={async () => { if (await confirm({
+            <Button variant="ghost" onClick={() => updateHabit(h.id, { archived: false })} className="min-h-11 px-2 text-label text-green">restore</Button>
+            <Button variant="ghost" size="icon" onClick={async () => { if (await confirm({
               title: `Delete “${h.name}”?`,
               description: 'The habit and its entire tracked history are deleted. This cannot be undone.',
               confirmLabel: 'Delete habit', destructive: true,
-            })) removeHabit(h.id) }} aria-label={`Delete ${h.name}`} className="text-fg-2 hover:text-red">×</Button>
+            })) removeHabit(h.id) }} aria-label={`Delete ${h.name}`} className="size-11 text-fg-2 hover:text-red">×</Button>
           </li>
         ))}
       </ul>
@@ -623,7 +636,7 @@ function Seg({ label, options, value, onChange }: { label: string; options: [str
       <p className="mb-1 text-label text-fg-2">{label}</p>
       <div className="flex gap-1">
         {options.map(([v, l]) => (
-          <button key={v} onClick={() => onChange(v)} className="rounded px-2 py-1 text-label" style={{ background: value === v ? cat('sec') : cat('surface0'), color: value === v ? onAccent(cat('sec')) : cat('subtext1') }}>{l}</button>
+          <button key={v} onClick={() => onChange(v)} aria-pressed={value === v} className="min-h-11 rounded px-3 py-1 text-label" style={{ background: value === v ? cat('sec') : cat('surface0'), color: value === v ? onAccent(cat('sec')) : cat('subtext1') }}>{l}</button>
         ))}
       </div>
     </div>
@@ -631,7 +644,7 @@ function Seg({ label, options, value, onChange }: { label: string; options: [str
 }
 function Check({ label, on, onClick }: { label: string; on: boolean; onClick: () => void }) {
   return (
-    <button onClick={onClick} className="flex items-end gap-2 text-body text-fg-1">
+    <button onClick={onClick} aria-pressed={on} className="flex min-h-11 items-center gap-2 text-body text-fg-1">
       <span className={`relative h-5 w-9 rounded-control transition-colors ${on ? 'bg-sec-fill' : 'bg-ink-3'}`}>
         <span className={`absolute top-0.5 h-4 w-4 rounded-control bg-crust transition-all ${on ? 'left-[18px]' : 'left-0.5'}`} />
       </span>

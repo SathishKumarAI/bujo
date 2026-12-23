@@ -20,7 +20,8 @@ import { LogCard } from './today/LogCard'
 import { CheckInCard } from './today/CheckInCard'
 import { OneLineCard } from './today/OneLineCard'
 import { HabitsSurface } from '../components/today/HabitsSurface'
-import { CollapsibleSection } from '../components/CollapsibleSection'
+import { DisclosureRow } from '../components/page'
+import { useStickyState } from '../lib/useStickyState'
 import { useDevice } from '../components/shell/device'
 
 /**
@@ -65,12 +66,16 @@ export function Today() {
  * an implicit `auto` track sizes to the widest item's min-content and drags
  * every sibling with it (CLAUDE.md).
  */
+const OPEN_SHUT = ['open', 'shut'] as const
+
 function TodayFocused() {
   const { day: date } = useCursor()
   const future = isFutureDay(date)
   // A phone logs (CLAUDE.md, COD-468): the review fold's trend cards are
   // charts, so a phone draws only the plan.
   const phone = useDevice() === 'mobile'
+  const [plan, setPlan] = useStickyState('today.plan', 'shut', OPEN_SHUT)
+  const [trends, setTrends] = useStickyState('today.trends', 'shut', OPEN_SHUT)
 
   return (
     <Page width="wide">
@@ -93,29 +98,27 @@ function TodayFocused() {
         </div>
       </div>
 
-      {/* EVERYTHING THAT REPORTS, behind one fold: the plan, the habit month
-          grid (where each habit's history now lives) and the trends. The brief
-          moves this to Insights; until Insights carries the plan and the month
-          grid, it stays here so nothing is lost.
+      {/* EVERYTHING THAT REPORTS, behind two disclosure rows (sub-screen
+          review: "How the day adds up" was one fold that grew the page by
+          half again). "Today's plan" is the plan card; "Trends" is the habit
+          review: stat bar, trend charts, the month grid and the archive. The
+          brief moves this to Insights; until Insights carries the plan and
+          the month grid, it stays here so nothing is lost.
 
-          `CollapsibleSection`, not a `SectionRail`: a rail has no
-          `aria-expanded`, so the a11y gate's `openFolds()` could not reach
-          inside (COD-237). Shut on a first visit, remembered after. */}
+          `DisclosureRow` carries `aria-expanded`, so the a11y gate's
+          `openFolds()` opens both before a scan. Shut on a first visit,
+          remembered after (`bujo.ui.today.plan`, `bujo.ui.today.trends`). */}
       {phone ? (
         <div className="mt-5"><TodayPlanCard date={date} /></div>
       ) : (
-        <CollapsibleSection
-          title="How the day adds up"
-          subtitle="Plan, habit history and trends"
-          defaultOpen={false}
-          stickyKey="today.review"
-          className="mt-5"
-        >
-          <div className="flex flex-col gap-4 sm:gap-5">
+        <div className="mt-5 grid gap-3">
+          <DisclosureRow label="Today’s plan" count="The day, the week and what is due" open={plan === 'open'} onOpenChange={(o) => setPlan(o ? 'open' : 'shut')}>
             <TodayPlanCard date={date} />
+          </DisclosureRow>
+          <DisclosureRow label="Trends" count="Habit history, wellbeing and the month grid" open={trends === 'open'} onOpenChange={(o) => setTrends(o ? 'open' : 'shut')}>
             <HabitsSurface slot="review" />
-          </div>
-        </CollapsibleSection>
+          </DisclosureRow>
+        </div>
       )}
     </Page>
   )

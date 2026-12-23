@@ -15,7 +15,7 @@ const FIRST = 8
  *
  * It was one row per habit with a seven-day strip beside it. The brief moved
  * the week off the daily checklist ("the history makes a daily checklist read
- * like a report"); the month grid in Today's "How the day adds up" fold still
+ * like a report"); the month grid in Today's "Trends" row still
  * holds every day, so no history is lost.
  *
  * The wrapper is the `habits` container: the tiles go to four columns when
