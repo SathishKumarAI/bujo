@@ -137,18 +137,3 @@ export function formatDuration(minutes: number): string {
   const rest = m % 60
   return rest === 0 ? `${h}h` : `${h}h ${rest}m`
 }
-
-/**
- * A compact label for a quick-add button: `15m`, `2h`, `20`.
- *
- * Duration units collapse into hours past 60 minutes, because "120m" is a
- * number you have to convert and "2h" is one you read. Count units are bare
- * numerals — the unit is already stated once above the row, and repeating it on
- * five adjacent buttons is noise.
- */
-export function quickLabel(amount: number, unitId?: string): string {
-  const u = unitOf(unitId)
-  if (u.kind !== 'duration') return String(amount)
-  const mins = amount * (u.minutes ?? 1)
-  return mins >= 60 && mins % 60 === 0 ? `${mins / 60}h` : `${mins}m`
-}

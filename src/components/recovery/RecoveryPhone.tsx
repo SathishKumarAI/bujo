@@ -14,6 +14,8 @@ import { formatAmount, unitOf } from '../../lib/addictionUnits'
 import { frequentUrges, type FrequentUrge } from '../../lib/frequentUrges'
 import { TECHNIQUES, useUrgeDraft } from './useUrgeDraft'
 import type { DayTallyRow } from './DayTallyCard'
+import { UrgeHistoryCard } from './UrgeHistoryCard'
+import { DisclosureRow } from '../page/DisclosureRow'
 
 /**
  * RECOVERY ON A PHONE — Nutrition's "Your usual", for urges.
@@ -124,6 +126,12 @@ export function RecoveryPhone({ current, best, tally, onStep, resetForm, review 
       <Cells>
         <Cell icon={ArrowCounterClockwise} tone="red" title="Log a reset" subtitle="Restarts the count, keeps your best" onPress={() => setResetting(true)} />
       </Cells>
+
+      {/* The one full list, with Edit per row (sub-screen review, Recovery
+          item 6). The Win or loss panel in the review keeps its summary. */}
+      <DisclosureRow label="All moments you logged" count={`${(data.nofap.urgeLog ?? []).length} logged`}>
+        <UrgeHistoryCard part="list" />
+      </DisclosureRow>
 
       {review}
 

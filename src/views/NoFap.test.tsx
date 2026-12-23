@@ -9,6 +9,7 @@ import { DeviceProvider } from '../components/shell/device'
 import { NoFap } from './NoFap'
 import { CARDS, GROUPS, GROUP_LABEL, DEFAULT_GROUP } from '../lib/recoveryCards'
 import { generateDemoData } from '../lib/demo'
+import { todayISO } from '../lib/date'
 import { LONELY_KINDS } from '../lib/recoveryFeedback'
 import { TECHNIQUES } from '../components/recovery/TechniquesBlock'
 
@@ -379,7 +380,9 @@ describe('Recovery on a phone · one select picks the panel', () => {
 
   it('opens an urge for editing in a sheet, not in place, and asks before deleting it', async () => {
     phone()
-    await userEvent.selectOptions(within(screen.getByRole('navigation', { name: 'Recovery panels' })).getByRole('combobox'), 'urgehistory')
+    // The one full list (sub-screen review, Recovery item 6): its own row,
+    // not the Win or loss panel.
+    await userEvent.click(screen.getByRole('button', { name: /^All moments you logged/ }))
     const card = screen.getAllByRole('button', { name: /^Edit/ })[0].closest('ul')!
     const row = within(card).getAllByRole('button', { name: /^Edit/ })[0]
     // Nothing on a phone opens in place (COD-590): the row opens a sheet.
@@ -412,6 +415,39 @@ describe('Recovery · one urge form; count and restart are a row each', () => {
       await userEvent.click(btn)
       expect(btn).toHaveAttribute('aria-expanded', 'true')
     }
+  })
+})
+
+describe('Recovery · review items 3, 4 and 6', () => {
+  const journal = () => JSON.parse(localStorage.getItem('bujo:data')!)
+  const todayCount = (rs: { date: string; count?: number }[]) => rs.filter((r) => r.date === todayISO()).reduce((n, r) => n + (r.count ?? 1), 0)
+
+  it('a + on a count row adds one step to today, in the journal', async () => {
+    mount()
+    await userEvent.click(screen.getByRole('button', { name: 'Count what happened' }))
+    const before = todayCount(journal().nofap.relapses)
+    await userEvent.click(screen.getByRole('button', { name: /^More Main streak today/ }))
+    expect(todayCount(journal().nofap.relapses)).toBe(before + 1)
+    expect(screen.queryByRole('button', { name: /add .* to .* today/ })).toBeNull()
+  })
+
+  it('restarting asks once with the numbers, and Cancel writes nothing', async () => {
+    mount()
+    await userEvent.click(screen.getByRole('button', { name: 'Restart my streak' }))
+    await userEvent.type(screen.getByPlaceholderText('What led to it? (required)'), 'tired')
+    const before = journal().nofap.relapses.length
+    await userEvent.click(screen.getByRole('button', { name: 'Restart the counter' }))
+    const dialog = await screen.findByRole('alertdialog', { name: /^Restart your/ })
+    expect(dialog).toHaveTextContent(/Your best \(\d+ days?\) and total \(\d+ days?\) are kept\./)
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+    expect(journal().nofap.relapses.length).toBe(before)
+  })
+
+  it('the Win or loss panel keeps the summary and draws no list rows', () => {
+    const { container } = mount()
+    const panel = container.querySelector('[data-card="urgehistory"]') as HTMLElement
+    expect(panel).not.toBeNull()
+    expect(within(panel).queryAllByRole('button', { name: /^Edit the urge/ })).toHaveLength(0)
   })
 })
 

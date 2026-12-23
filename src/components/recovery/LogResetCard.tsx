@@ -2,26 +2,43 @@ import { useState } from 'react'
 import { useJournal } from '../../store'
 import { Card, Input, Textarea } from '../ui'
 import { Button } from '../ui/button'
+import { useConfirm } from '../ConfirmDialog'
+import { notify } from '../../lib/notify'
 import { todayISO } from '../../lib/date'
 
+const days = (n: number) => `${n} ${n === 1 ? 'day' : 'days'}`
+
 /**
- * Log a reset · the second of zone 2's two acts.
+ * "Restart my streak" · the second of zone 2's two acts.
  *
  * The reason IS required here, unlike the urge logger one card up, and the
  * asymmetry is the point: an urge is logged mid-craving when a question is the
  * last thing you need, a reset is logged afterwards and the reason is the only
  * part of it that is any use later.
+ *
+ * It asks once, in plain words with the numbers, then offers Undo (sub-screen
+ * review, Recovery item 4). `logRelapse` is one store step, so Undo is one
+ * `undo()`. Not `destructive`: never red on this page, a reset is information.
  */
-export function LogResetCard({ best, totalClean, bare = false }: { best: number; totalClean: number; bare?: boolean }) {
-  const { logRelapse } = useJournal()
+export function LogResetCard({ current, best, totalClean, bare = false }: {
+  current: number; best: number; totalClean: number; bare?: boolean
+}) {
+  const { logRelapse, undo } = useJournal()
+  const confirm = useConfirm()
   const [trigger, setTrigger] = useState('')
   const [note, setNote] = useState('')
   const [err, setErr] = useState('')
 
-  function relapse() {
+  async function relapse() {
     if (!trigger.trim()) { setErr('Add the reason first. It is what makes the patterns useful later.'); return }
+    if (!(await confirm({
+      title: current > 0 ? `Restart your ${current}-day streak?` : 'Restart your streak?',
+      description: `Your best (${days(Math.max(best, current))}) and total (${days(totalClean)}) are kept.`,
+      confirmLabel: 'Restart',
+    }))) return
     logRelapse({ date: todayISO(), trigger: trigger.trim(), note: note.trim() })
     setTrigger(''); setNote(''); setErr('')
+    notify.undo('Streak restarted', undo)
   }
 
   const body = (<>
@@ -38,10 +55,9 @@ export function LogResetCard({ best, totalClean, bare = false }: { best: number;
             not a failure. The error is said in words, next to the field. */}
         {err && <p role="alert" className="text-body font-semibold text-fg-1">{err}</p>}
         <Button variant="secondary" size="lg" onClick={relapse} className="w-full">Restart the counter</Button>
-        <p className="text-label text-fg-2">Records the reason today, then restarts the days-clean counter. Your best ({best}d) and total ({totalClean}d) are kept.</p>
       </div>
 </>)
   return bare ? body : (
-    <Card hideInfo title="Log a reset" subtitle="Reflect, learn, restart the counter">{body}    </Card>
+    <Card hideInfo title="Restart my streak" subtitle="Reflect, learn, restart the counter">{body}    </Card>
   )
 }

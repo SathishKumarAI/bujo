@@ -64,7 +64,9 @@ export function bumpLapseDay<T extends StreakLike>(
     // The streak's length just before the reset becomes a candidate for "best",
     // the same rule `logRelapse` uses — a one-tap log must not cost a record.
     best: Math.max(streak.best, Math.max(0, dayDiff(streak.startedOn, date))),
-    relapses: [...streak.relapses, { id: newId(), date, trigger: '', note: '', count: 1 }],
+    // `step`, not 1: the first + on a minutes row is 15 minutes, and a fixed
+    // 1 logged "1 minute" for it.
+    relapses: [...streak.relapses, { id: newId(), date, trigger: '', note: '', count: Math.max(1, step) }],
   }
 }
 

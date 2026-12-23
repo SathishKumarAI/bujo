@@ -47,8 +47,9 @@ const DIRECTION = {
  * lapse.** The clock is built from the *urge* log, which is a different record:
  * `UrgeWin` has an `at` timestamp but **no addiction field**, so the only join
  * available is its free-text `trigger` naming this addiction (`urgesLabelled`).
- * That join can be empty — `ADDICTION_PRESETS` offers "Nicotine" while
- * `URGE_PRESETS` offers "Smoking" — and when it is, the card says so and says
+ * That join can be empty (rows stored under the old "Smoking" preset do not
+ * match "Nicotine"; `urgeDisplay` reconciles the name on screen only), and
+ * when it is, the card says so and says
  * what to do about it rather than drawing an empty grid that reads as "no urges
  * at any hour". Both branches are seeded in `lib/demo.ts` on purpose.
  *
