@@ -22,7 +22,7 @@ describe('Guides', () => {
   it('lists every guide this journal has turned on', () => {
     setup()
     // A fresh journal has both opt-in pages on (`storage.ts` defaults).
-    const want = guidesFor({ cycle: true, nofap: true })
+    const want = guidesFor({ cycle: true, nofap: true, focused: true })
     expect(want).toHaveLength(GUIDES.length)
     expect(tiles().map((t) => t.textContent)).toEqual(want.map((g) => `${g.title}${g.blurb}`))
   })

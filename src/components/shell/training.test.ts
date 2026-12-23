@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { TRAIN, isTrainView, lastTrainView, rememberTrain } from './training'
 import { SECTIONS, landingOf } from './sections'
 
-const gates = { cycle: true, nofap: true }
+const gates = { cycle: true, nofap: true, focused: true }
 
 describe('Body opens on the training page chosen last', () => {
   beforeEach(() => localStorage.clear())

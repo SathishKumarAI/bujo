@@ -24,6 +24,7 @@ import { addDays, monthDays, prettyDay, prettyMonth, todayISO, weekColumn } from
 import { Card, Empty, Segmented } from '../ui'
 import { Button } from '../ui/button'
 import { useCursor } from '../shell/Page'
+import { useNav } from '../shell/nav'
 import { PageLayout, StatBar } from '../page'
 import { SmartInput } from '../SmartInput'
 import { cat, HABIT_COLORS, onAccent, onRaised } from '../../lib/colors'
@@ -134,6 +135,7 @@ export function HabitsSurface({ slot }: { slot: 'capture' | 'review' }) {
   // bar to yesterday moved mood and notes to yesterday and left a habit tap
   // landing on today. The month grid below keeps its own month (`ym`).
   const { month: ym, day, setDay } = useCursor()
+  const navigate = useNav()
   const [newHabit, setNewHabit] = useState('')
   const [cat0, setCat0] = useState<HabitCategory>('custom')
   // Polarity for the habit about to be added. The PRESETS below have carried
@@ -449,7 +451,7 @@ export function HabitsSurface({ slot }: { slot: 'capture' | 'review' }) {
 
             Its cells are marks since the sub-screen review (31 16px buttons a
             row). "Open a day" is the one control: it moves Today to that day
-            and scrolls to the habit tiles, which tick it, numbers included. */}
+            and opens the Day tab, whose habit tiles tick it, numbers included. */}
       <Card band
         title="Habit & intake tracker"
         subtitle={`${prettyMonth(ym)}, open a day to mark it`}
@@ -465,7 +467,7 @@ export function HabitsSurface({ slot }: { slot: 'capture' | 'review' }) {
               <select
                 aria-label="Open a day to mark it"
                 value=""
-                onChange={(e) => { if (!e.target.value) return; setDay(e.target.value); document.querySelector('#today-habits > *')?.scrollIntoView({ block: 'start' }) }}
+                onChange={(e) => { if (!e.target.value) return; setDay(e.target.value); navigate('today') }}
                 className="h-11 rounded-control border border-line-strong bg-ink-0 px-3 text-body text-fg-1"
               >
                 <option value="">Open a day</option>

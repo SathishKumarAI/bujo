@@ -40,6 +40,13 @@ describe('readDeepLink — retired destinations', () => {
     expect(readDeepLink('?view=settings&tab=mood').view).toBe('settings')
   })
 
+  it('opens the tabs of Today from a &tab= the same way', () => {
+    expect(readDeepLink('?view=today&tab=tasks').view).toBe('today-tasks')
+    expect(readDeepLink('?view=today&tab=trends').view).toBe('today-trends')
+    expect(readDeepLink('?view=today&tab=nope').view).toBe('today')
+    expect(readDeepLink('?view=today-notes').view).toBe('today-notes')
+  })
+
   it('preserves the rest of the query string across the rewrite', () => {
     // The day cursor is the reason this matters: a link to a specific day on a
     // retired spelling must still land on that day.

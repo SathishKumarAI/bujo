@@ -23,7 +23,7 @@ const { PHONE_SECTIONS, tabsOf } = await import('./sections')
 const { lastPageOf, rememberPage } = await import('./lastPage')
 const { CursorProvider } = await import('./cursor')
 
-const gates = { cycle: true, nofap: true }
+const gates = { cycle: true, nofap: true, focused: true }
 afterEach(() => { cleanup(); localStorage.clear() })
 
 describe('every page is one tap from anywhere on a phone', () => {
@@ -91,7 +91,7 @@ describe('the bottom bar keeps each section’s place', () => {
 
   it('never lands on a page that has since been switched off', () => {
     rememberPage('cycle')
-    expect(lastPageOf('body', { cycle: true, nofap: true })).toBe('cycle')
-    expect(lastPageOf('body', { cycle: false, nofap: true })).toBe('fitness')
+    expect(lastPageOf('body', { cycle: true, nofap: true, focused: true })).toBe('cycle')
+    expect(lastPageOf('body', { cycle: false, nofap: true, focused: true })).toBe('fitness')
   })
 })

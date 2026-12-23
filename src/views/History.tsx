@@ -82,7 +82,7 @@ export function History() {
     return [...KINDS, ...LOG_KINDS].find((k) => k.id === asked)?.id ?? 'all'
   })
   /* A log kind whose page is switched off in Settings is not offered, as its tab is not. */
-  const gates = { cycle: data.settings.cycleTrackerEnabled, nofap: data.settings.nofapEnabled }
+  const gates = { cycle: data.settings.cycleTrackerEnabled, nofap: data.settings.nofapEnabled, focused: (data.settings.layout ?? 'focused') === 'focused' }
   const logKinds = LOG_KINDS.filter((k) => !k.gate || gates[k.gate])
   const today = todayISO()
   const [when, setWhen] = useState<When>('30')

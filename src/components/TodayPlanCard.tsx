@@ -53,11 +53,12 @@ export function TodayPlanCard({ date: day = todayISO() }: { date?: string }) {
   // not yet a streak worth interrupting someone over.
   const atRisk = atRiskHabits(data, day).filter((r) => r.streak >= 3)
   // `trackers` redirects to Today, so navigating there only jumped to the top
-  // (COD-500). The habits are on THIS page: bring their card into view.
+  // (COD-500). The habits are on Today's Day tab: bring their card into
+  // view there, or open the tab (this card sits on Tasks, 2026-12-22).
   const toHabits = () => {
     const card = document.querySelector('#today-habits > *')
     if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' })
-    else navigate('trackers')
+    else navigate('today')
   }
   const tasksDue = data.entries.filter((e) => e.type === 'task' && isOpenStatus(e.status) && e.date && e.date <= day).length
   const workedOut = data.workouts.some((w) => w.date === day) || (data.pickleball ?? []).some((p) => p.date === day)

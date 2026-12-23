@@ -19,7 +19,7 @@ describe('searchJournal', () => {
     const sessions = hits.filter((h) => h.id.startsWith('w-'))
     expect(sessions.map((h) => h.day)).toEqual(['2026-12-11', '2026-12-05', '2026-12-20'])
     expect(sessions[0].label).toBe('Push day, 13 sets')
-    expect(hits.at(-1)).toMatchObject({ label: 'push harder on sleep', view: 'today', day: '2026-12-01' })
+    expect(hits.at(-1)).toMatchObject({ label: 'push harder on sleep', view: 'today-tasks', day: '2026-12-01' })
   })
 
   it('finds nothing for one character, and nothing for a miss', () => {

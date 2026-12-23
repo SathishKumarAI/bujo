@@ -71,6 +71,6 @@ describe('landingForCapture', () => {
     expect(landingForCapture({ kind: 'cardio', raw: '', confidence: 1, activity: 'run', distanceKm: 5 }).view).toBe('fitness')
     expect(landingForCapture({ kind: 'metric', raw: '', confidence: 1, mood: 7 }).view).toBe('trackers')
     expect(landingForCapture({ kind: 'habit', raw: '', confidence: 1, habit: 'Water', value: 6 }).view).toBe('trackers')
-    expect(landingForCapture({ kind: 'bullet', raw: 'called mum', confidence: 1 }).view).toBe('today')
+    expect(landingForCapture({ kind: 'bullet', raw: 'called mum', confidence: 1 }).view).toBe('today-tasks')
   })
 })

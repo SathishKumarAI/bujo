@@ -176,7 +176,9 @@ export function PhoneTopBar({ view, gates, onNavigate, onQuickAdd }: {
         </Button>
       </div>
 
-      {hasTabs && chrome.dateNav && (
+      {/* Not Today: a phone's Today logs today and has no day picker
+          (CLAUDE.md), tabs or not. */}
+      {hasTabs && chrome.dateNav && current !== 'today' && (
         <div className="flex justify-center border-t border-line px-2">
           <DateNav view={view} mode={chrome.dateNav} />
         </div>
