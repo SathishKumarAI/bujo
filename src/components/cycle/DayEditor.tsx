@@ -198,7 +198,10 @@ export function DayEditor({ date, entry, unit, cycleDay, onTemp, onToggleFlag, o
            full one, which contains it; the stored value is still the key. */
         <ChipPick className="mt-3" label="Other signs" multi value={others.filter((f) => flags.includes(f))}
           onChange={onToggleFlag}
-          options={others.map((f) => ({ value: f, label: FLAG_SHORT[f] ?? FLAG_NAME[f], name: FLAG_NAME[f], tone: FLAG_COLOR[f] }))} />
+          // The name leads with the painted short label (axe label-content-name-
+          // mismatch: "Premenstrual symptoms (PMS)" did not count as containing
+          // "PMS"), then says the full name.
+          options={others.map((f) => ({ value: f, label: FLAG_SHORT[f] ?? FLAG_NAME[f], name: FLAG_SHORT[f] ? `${FLAG_SHORT[f]}, ${FLAG_NAME[f]}` : FLAG_NAME[f], tone: FLAG_COLOR[f] }))} />
       )}
 
       {/* DRIVE · the same segmented track as Mood and Energy. A phone keeps
