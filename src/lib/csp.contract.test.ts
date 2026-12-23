@@ -36,6 +36,7 @@ import { describe, expect, it } from 'vitest'
  */
 import vercel from '../../vercel.json'
 import nginxHeaders from '../../docker/security-headers.conf.template?raw'
+import tauri from '../../src-tauri/tauri.conf.json'
 
 type Header = { key: string; value: string }
 type Rule = { source: string; headers: Header[] }
@@ -152,14 +153,15 @@ function parsePolicy(policy: string): Record<string, string[]> {
   return out
 }
 
+const deployed = parsePolicy(((vercel as { headers?: Rule[] }).headers ?? [])
+  .flatMap((r) => r.headers)
+  .find((h) => h.key.toLowerCase() === 'content-security-policy')?.value ?? '')
+
 describe('the self-host CSP is the vercel.json CSP (WEB-1)', () => {
   // The self-host build had drifted: no Google in frame-src (sign-in failed)
   // and `connect-src 'self' https:` (any host). The only allowed difference
   // is the self-host API origin, filled in by nginx envsubst at start-up.
   const API = '${BUJO_API_ORIGIN}'
-  const rules = (vercel as { headers?: Rule[] }).headers ?? []
-  const deployed = parsePolicy(rules.flatMap((r) => r.headers)
-    .find((h) => h.key.toLowerCase() === 'content-security-policy')!.value)
   const line = nginxHeaders.match(/add_header\s+Content-Security-Policy\s+"([^"]+)"/)
   const selfHost = parsePolicy(line?.[1] ?? '')
 
@@ -171,5 +173,26 @@ describe('the self-host CSP is the vercel.json CSP (WEB-1)', () => {
   it('has the same directives with the same sources, except the API origin', () => {
     const expected = { ...deployed, 'connect-src': [...deployed['connect-src'], API] }
     expect(selfHost, 'edit vercel.json and docker/security-headers.conf.template together').toEqual(expected)
+  })
+})
+
+describe('the Tauri CSP is the vercel.json CSP (WEB-7)', () => {
+  // Desktop extras only: Tauri's asset and IPC schemes, and the default
+  // self-host API. upgrade-insecure-requests is left out because the Windows
+  // webview serves the app itself from http://tauri.localhost.
+  const csp = (tauri as { app: { security: { csp: unknown } } }).app.security.csp
+
+  it('sets a CSP at all', () => {
+    expect(typeof csp, 'src-tauri/tauri.conf.json app.security.csp must be a policy string, not null').toBe('string')
+  })
+
+  it('has the same directives with the same sources, plus the desktop extras', () => {
+    const expected: Record<string, string[]> = {
+      ...deployed,
+      'img-src': [...deployed['img-src'], 'asset:', 'http://asset.localhost'],
+      'connect-src': [...deployed['connect-src'], 'https://localhost:8443', 'ipc:', 'http://ipc.localhost'],
+    }
+    delete expected['upgrade-insecure-requests']
+    expect(parsePolicy(String(csp)), 'edit vercel.json and src-tauri/tauri.conf.json together').toEqual(expected)
   })
 })
