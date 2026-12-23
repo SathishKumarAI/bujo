@@ -7,19 +7,21 @@ Versions: **v1.0.0** is the app before the redesign, **v2.0.0** the redesign
 (#608 to #624). Merged since v2.0.0, all CI green: #625 to #644. Record:
 `docs/sessions/2026-12-22-round-two-redesign.md`.
 
-**Open** (all small; Plane has each):
-- COD-707: page files use spacing off the 4px grid and duration literals
-  outside the motion tokens.
-- Today's header is about 157px (its status is three lines), not the ~84px
-  of the mockup.
-- History's side panel is 352px (shared `TrainGrid` aside); the mockup is
-  about 470px.
-- fg-3 is under 4.5:1 on the inset (`ink-2`) ground in latte and the dark
-  themes; no fg-3 text sits there today.
-- The phone a11y walk does not count as mobile for `useDevice()`, so it never
-  opens History's phone sheet.
-- Recovery's demo seed still stores "Smoking" and "Alone, late" (shown
-  reconciled; the name join for the Nicotine breakdown is still exact).
+Since then, all merged: #646 (dark themes: a selected tile is the deep
+section color with white text, not the light button tint), #647 (COD-707:
+spacing on the 4px grid, motion on the tokens, design rule 8), #648 (Today
+header one row at 85px, History panel 480px, fg-3 at 4.5 in all 8 themes,
+one name per urge, the phone walk opens History's sheets), #649 (Today as
+Day, Tasks, Notes and Trends tabs; each fits one desktop screen).
+
+**Open:**
+- Phone Today still scrolls: Day +644px (Habits and How are you stack),
+  Tasks +17, Notes +122. Asked the owner whether to split Day on a phone.
+- The backup reminder is about 250px; when shown, Day scrolls +170 at
+  1440x900.
+- fg-2 and fg-3 are under 4.5 on the hover ground (`ink-3`) in dark themes.
+- `?view=day&tab=tasks` (old alias) does not open Tasks; onboarding's
+  "Capture in Today" opens Day.
 
 Traps from this session:
 - Several agents and gates at once slow vitest 2x: whole-page tests timed
