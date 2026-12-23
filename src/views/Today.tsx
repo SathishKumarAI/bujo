@@ -79,8 +79,8 @@ function TodayFocused({ tab }: { tab: TodayTab }) {
 
   return (
     <Page width="wide">
+      {/* The backup ask is TodayHeader's Next up here, not a row. */}
       <TodayHeader />
-      <BackupNudge />
       {shown === 'day' && (
         <TwoColumns
           left={<HabitsSurface slot="capture" />}

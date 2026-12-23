@@ -13,7 +13,8 @@ import { useNav } from '../../components/shell/nav'
 import { requestSort } from '../../components/plan/overdue'
 import { requestReview } from '../../components/insights/reviewRequest'
 import { useDevice } from '../../components/shell/device'
-import { nextUps } from './nextUp'
+import { nextUps, type NextUp } from './nextUp'
+import { useBackupNudge } from '../../components/useBackupNudge'
 
 /**
  * TODAY'S PART OF THE COLORED HEADER (redesign brief, Today and 8.2).
@@ -57,11 +58,26 @@ export function TodayHeader() {
 
   const [hiddenDay, hiddenKeys = ''] = hidden.split('|')
   const dismissed = hiddenDay === todayISO() ? hiddenKeys.split(',') : []
-  const next = isToday ? nextUps(data, day, new Date()).find((n) => !dismissed.includes(n.key)) : undefined
+  // A due backup is Next up, after a running fast: it costs the page no
+  // height, and "Not now" snoozes it a week (the old row's "Later"). It
+  // replaces the generic "export a copy" suggestion from `recommend.ts`.
+  const backup = useBackupNudge()
+  const ups: NextUp[] = isToday ? nextUps(data, day, new Date()) : []
+  if (isToday && backup.due) {
+    const at = ups[0]?.key === 'fast' ? 1 : 0
+    ups.splice(at, 0, {
+      key: 'backup',
+      title: 'Save a copy of your journal',
+      reason: `${backup.said}. ${backup.records.toLocaleString()} records live only in this browser.`,
+      action: { label: 'Save a copy', does: 'backup' },
+    })
+  }
+  const next = ups.find((n) => n.key !== 'rec-backup' && !dismissed.includes(n.key))
 
   const act = () => {
     if (!next) return
-    if (next.action.does === 'end-fast') endFast()
+    if (next.action.does === 'backup') void backup.save()
+    else if (next.action.does === 'end-fast') endFast()
     else if (next.action.does === 'check-in') {
       const card = document.getElementById('today-checkin')
       // On another tab the card is not drawn: open the tab that holds it,
@@ -80,7 +96,7 @@ export function TodayHeader() {
       navigate('plan')
     } else if (next.action.to) navigate(next.action.to)
   }
-  const notNow = () => next && setHidden(`${todayISO()}|${[...dismissed, next.key].filter(Boolean).join(',')}`)
+  const notNow = () => next && (next.key === 'backup' ? backup.later() : setHidden(`${todayISO()}|${[...dismissed, next.key].filter(Boolean).join(',')}`))
 
   const step = (delta: number, label: string, glyph: typeof CaretLeft) => (
     <a
