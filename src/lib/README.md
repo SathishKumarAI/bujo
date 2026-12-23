@@ -53,7 +53,7 @@ names the one to open first.
 | Daily targets and day counts for charts | `stats.ts`, `viz.ts` |
 | Achievements; penalties; the coach's prompts | `achievements.ts`, `penalties.ts`, `coach.ts` |
 | Challenges; goal pace; fasting; weather | `challenges.ts`, `goals.ts`, `fasting.ts`, `weather.ts` |
-| Insights: what it shows, the overview sentences, mood patterns | `insightsFilter.ts`, `insightsWeek.ts`, `moodPatterns.ts` |
+| Insights: what it shows, the overview sentences, mood patterns, Training and Tasks arithmetic | `insightsFilter.ts`, `insightsWeek.ts`, `moodPatterns.ts`, `insightsBodyTasks.ts` |
 | **Training** | |
 | Muscles by exercise name; wger client and ids | `fitness.ts`, `exerciseMuscles.ts`, `muscleMap.ts`, `muscles.ts`, `wger.ts` |
 | Lift cues; the rep over time; rest between sets; hold seconds | `exerciseInfo.ts`, `movement.ts`, `rest.ts`, `holdTime.ts` |
