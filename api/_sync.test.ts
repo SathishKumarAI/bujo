@@ -47,7 +47,13 @@ vi.mock('@vercel/blob', () => ({
 }))
 
 const { default: handler, SYNC_LIMITS, MAX_PAYLOAD } = await import('./sync')
-const { BLOB_SYNC_BUDGET } = await import('../src/lib/bujocloud')
+// Read from the source, not imported: `bujocloud.ts` is browser code and this
+// project typechecks with node types only.
+const { readFileSync } = await import('node:fs')
+const BLOB_SYNC_BUDGET = Number(
+  readFileSync(`${process.cwd()}/src/lib/bujocloud.ts`, 'utf8')
+    .match(/export const BLOB_SYNC_BUDGET = ([\d_]+)/)?.[1].replace(/_/g, ''),
+)
 
 const CODE = 'a'.repeat(40)
 const live = `sync/${CODE}.json`
