@@ -170,12 +170,20 @@ export function RecoveryReview({ group, onGroup, q, onQ, cards, signature }: {
           <SectionRail
             railAt="never"
             label="Recovery groups"
-            groups={GROUPS.map((g) => ({ id: g, label: GROUP_LABEL[g], count: countOf(g) }))}
+            /* No count at rest: a tab is its name (sub-screen review, "Win or
+               loss 2" becomes "Win or loss"). Under a filter it says how many
+               panels match. */
+            groups={GROUPS.map((g) => ({ id: g, label: GROUP_LABEL[g], count: filtering ? countOf(g) : undefined }))}
             value={filtering ? null : group}
             onChange={(g) => { onGroup((g as Group | null) ?? DEFAULT_GROUP); onQ(''); setFacet(null) }}
             filtering={filtering}
             onClear={() => onQ('')}
           />
+          {/* The tab's one-line purpose, said once under the tabs (sub-screen
+              review, Recovery item 5), not beside a heading that repeats the
+              tab's name. Under a filter several groups show, so each keeps
+              its heading below instead. */}
+          {!filtering && <p className="text-body text-fg-2">{GROUP_BLURB[group]}</p>}
           <div className="min-w-0">
             {/* The panel filter. Twenty panels over four groups, and the query
                 someone types is the measure ("money", "hour", "HALT") rather
@@ -201,11 +209,12 @@ export function RecoveryReview({ group, onGroup, q, onQ, cards, signature }: {
                      uses, so one probe can read both pages. The registry's noun
                      is `group`; this is the shared attribute. */
                   <section key={g} data-domain={g} className="mb-6 last:mb-0">
-                    <div className="mb-3 flex flex-wrap items-baseline gap-x-3 border-b border-line pb-1.5">
-                      <h2 className="text-heading font-medium text-fg-1">{GROUP_LABEL[g]}</h2>
-                      <p className="text-label text-fg-2">{GROUP_BLURB[g]}</p>
-                      <span className="num ml-auto text-label text-fg-3">{ids.length}</span>
-                    </div>
+                    {filtering && (
+                      <div className="mb-3 flex flex-wrap items-baseline gap-x-3">
+                        <h2 className="text-heading font-bold text-fg-1">{GROUP_LABEL[g]}</h2>
+                        <p className="text-body text-fg-2">{GROUP_BLURB[g]}</p>
+                      </div>
+                    )}
                     {/* Two columns is the ceiling here, and it is a correction
                         rather than a preference — the same one #288 made on
                         Cycle. `CardGrid` asks the *viewport*, so at 1600 its

@@ -345,3 +345,12 @@
   padding-inline: 0;
   padding-block: 1rem;
 }
+
+/* A panel in a tab's grid (`CardDeck`) that does not render a card of its
+   own gets the panel card's box, so every panel in the grid reads as one
+   card. One that renders a `Card` keeps that box and gets no second one. */
+.deck-item:not(:has(.card-band, .card-3d)) {
+  background: var(--card);
+  border-radius: var(--radius-card);
+  padding: 1.5rem;
+}
