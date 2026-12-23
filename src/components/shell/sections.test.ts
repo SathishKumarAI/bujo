@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { EXTRA_JUMPS, SECTIONS, MEMBERS, landingOf, sectionOf, tabsOf } from './sections'
 import { VIEW_CHROME, type ViewId } from './viewChrome'
 
-const ALL: SectionGatesish = { cycle: true, nofap: true }
-type SectionGatesish = { cycle: boolean; nofap: boolean }
+const ALL: SectionGatesish = { cycle: true, nofap: true, focused: true }
+type SectionGatesish = { cycle: boolean; nofap: boolean; focused: boolean }
 
 describe('the five sections', () => {
   it('is exactly five — the count the phone tab bar is built around', () => {
@@ -18,7 +18,7 @@ describe('the five sections', () => {
   it('skips a gated first tab when the gate is off', () => {
     // Recovery is not first, but the principle has to hold for whichever tab
     // is: a landing view that the settings have hidden is a dead rail row.
-    const off = { cycle: false, nofap: false }
+    const off = { cycle: false, nofap: false, focused: false }
     expect(tabsOf('body', off).map((t) => t.view)).not.toContain('recovery')
     expect(tabsOf('body', off).map((t) => t.view)).not.toContain('cycle')
   })

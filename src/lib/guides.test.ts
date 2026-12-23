@@ -33,8 +33,8 @@ describe('the guides shelf', () => {
   })
 
   it('drops a turned-off page’s guide with its tab', () => {
-    expect(guidesFor({ cycle: false, nofap: true }).map((g) => g.id)).not.toContain('cycle')
-    expect(guidesFor({ cycle: true, nofap: true })).toHaveLength(GUIDES.length)
+    expect(guidesFor({ cycle: false, nofap: true, focused: true }).map((g) => g.id)).not.toContain('cycle')
+    expect(guidesFor({ cycle: true, nofap: true, focused: true })).toHaveLength(GUIDES.length)
   })
 
   it('finds a guide by a word only its keywords hold', () => {

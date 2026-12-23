@@ -34,7 +34,7 @@ export function Guides() {
     const t = readDeepLink().topic
     return t && t in VIEW_CHROME ? (t as ViewId) : null
   })
-  const all = guidesFor({ cycle: data.settings.cycleTrackerEnabled, nofap: data.settings.nofapEnabled })
+  const all = guidesFor({ cycle: data.settings.cycleTrackerEnabled, nofap: data.settings.nofapEnabled, focused: (data.settings.layout ?? 'focused') === 'focused' })
   const lead = guideFor(topic)
   /* "For today": today's planned workout's guides come next, after the page
      that asked for help (`todaysGuides`). */

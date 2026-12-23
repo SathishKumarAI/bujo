@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Flame } from '@/components/icons'
 import { BackupNudge } from '../components/BackupNudge'
 import { Icon } from '@/components/Icon'
@@ -20,8 +21,6 @@ import { LogCard } from './today/LogCard'
 import { CheckInCard } from './today/CheckInCard'
 import { OneLineCard } from './today/OneLineCard'
 import { HabitsSurface } from '../components/today/HabitsSurface'
-import { DisclosureRow } from '../components/page'
-import { useStickyState } from '../lib/useStickyState'
 import { useDevice } from '../components/shell/device'
 
 /**
@@ -29,98 +28,90 @@ import { useDevice } from '../components/shell/device'
  *
  * `settings.layout` picks between them; both are maintained.
  *
- * - **focused** — the day split by time of day into Morning / Day / Evening.
- *   Ten cards were never needed simultaneously: at 6am seven of them are empty,
- *   and at 10pm the capture box is the only one that matters. Each surface is a
- *   *filter over the same day record* — no surface owns state, and a card that
- *   appears on two of them is the same component both times.
- * - **classic** — every card on one page, the way it was.
+ * - **focused** — four header tabs (`sections.ts`), each one screen with no
+ *   scroll at a desktop window (owner, 2026-12-22: "i dont want to scroll in
+ *   the today page"). One component; `tab` comes from the view id
+ *   (`App.tsx`), the day from the cursor, so a tab switch keeps the date.
+ * - **classic** — every card on one page, the way it was. Its tab row is
+ *   hidden (the `focused` gate), and a tab address draws the same page.
  *
  * The date comes from the route in both. No card keeps a copy of it: the day is
  * `useCursor().day`, seeded from `?day=` and written back on every change, so a
  * day can be linked, bookmarked and walked with the back button.
  */
-export function Today() {
+export type TodayTab = 'day' | 'tasks' | 'notes' | 'trends'
+
+export function Today({ tab = 'day' }: { tab?: TodayTab }) {
   const { data } = useJournal()
-  return (data.settings.layout ?? 'focused') === 'focused' ? <TodayFocused /> : <TodayClassic />
+  return (data.settings.layout ?? 'focused') === 'focused' ? <TodayFocused tab={tab} /> : <TodayClassic />
 }
 
 /**
- * THE FOCUSED SHAPE · two jobs, check off on the left, check in on the right
- * (redesign brief, Today).
+ * THE FOCUSED SHAPE · one tab, two columns where two fit.
  *
- * | Column | Holds | Why |
+ * | Tab | Fluid column | 380px column |
  * |---|---|---|
- * | fluid | Habits, then Today's log | What you tick, in the order you tick it |
- * | 380px | How are you?, One line, Fasting | What you answer, then the timer |
+ * | Day | Habits | How are you? |
+ * | Tasks | Today's log (`#today-log`) | Today's plan |
+ * | Notes | One line | Fasting |
+ * | Trends (desktop) | the habit review: stat bar, trend charts, month grid and archive | |
  *
  * The colored header above (`today/TodayHeader`) says the date, where the
- * day stands and the one next step, so no card repeats them.
+ * day stands and the one next step, on every tab, so no card repeats them.
  *
- * **DOM order is the phone order**: the left column first, so the action is
- * always above the answers. The columns are a container query on a wrapper
- * (an element cannot query itself), because the page column, not the
- * window, decides whether 380px fits beside the habits.
+ * **DOM order is the phone order**: the fluid column first. The columns are a
+ * container query on a wrapper (an element cannot query itself), because the
+ * page column, not the window, decides whether 380px fits beside it.
  *
  * The phone column is spelled out (`grid-cols-1`) rather than left implicit:
  * an implicit `auto` track sizes to the widest item's min-content and drags
  * every sibling with it (CLAUDE.md).
  */
-const OPEN_SHUT = ['open', 'shut'] as const
-
-function TodayFocused() {
+function TodayFocused({ tab }: { tab: TodayTab }) {
   const { day: date } = useCursor()
   const future = isFutureDay(date)
-  // A phone logs (CLAUDE.md, COD-468): the review fold's trend cards are
-  // charts, so a phone draws only the plan.
+  // A phone draws no charts (CLAUDE.md), so it has no Trends tab; an address
+  // that still says Trends draws the Day tab.
   const phone = useDevice() === 'mobile'
-  const [plan, setPlan] = useStickyState('today.plan', 'shut', OPEN_SHUT)
-  const [trends, setTrends] = useStickyState('today.trends', 'shut', OPEN_SHUT)
+  const shown = phone && tab === 'trends' ? 'day' : tab
 
   return (
     <Page width="wide">
       <TodayHeader />
       <BackupNudge />
-
-      <div className="@container/today">
-        <div className="grid grid-cols-1 items-start gap-5 @min-[52rem]/today:grid-cols-[minmax(0,1fr)_380px]">
-          <div className="flex min-w-0 flex-col gap-5">
-            <HabitsSurface slot="capture" />
-            {/* `#today-log`: Next up's "See the log" scrolls to it. */}
-            <div id="today-log" className="contents"><LogCard date={date} /></div>
-          </div>
-          <div className="flex min-w-0 flex-col gap-5">
-            <CheckInCard key={`w-${date}`} date={date} />
-            <OneLineCard date={date} />
-            {/* A future day has no fast to run. */}
-            {!future && <FastingCard date={date} />}
-          </div>
-        </div>
-      </div>
-
-      {/* EVERYTHING THAT REPORTS, behind two disclosure rows (sub-screen
-          review: "How the day adds up" was one fold that grew the page by
-          half again). "Today's plan" is the plan card; "Trends" is the habit
-          review: stat bar, trend charts, the month grid and the archive. The
-          brief moves this to Insights; until Insights carries the plan and
-          the month grid, it stays here so nothing is lost.
-
-          `DisclosureRow` carries `aria-expanded`, so the a11y gate's
-          `openFolds()` opens both before a scan. Shut on a first visit,
-          remembered after (`bujo.ui.today.plan`, `bujo.ui.today.trends`). */}
-      {phone ? (
-        <div className="mt-5"><TodayPlanCard date={date} /></div>
-      ) : (
-        <div className="mt-5 grid gap-3">
-          <DisclosureRow label="Today’s plan" count="The day, the week and what is due" open={plan === 'open'} onOpenChange={(o) => setPlan(o ? 'open' : 'shut')}>
-            <TodayPlanCard date={date} />
-          </DisclosureRow>
-          <DisclosureRow label="Trends" count="Habit history, wellbeing and the month grid" open={trends === 'open'} onOpenChange={(o) => setTrends(o ? 'open' : 'shut')}>
-            <HabitsSurface slot="review" />
-          </DisclosureRow>
-        </div>
+      {shown === 'day' && (
+        <TwoColumns
+          left={<HabitsSurface slot="capture" />}
+          right={<CheckInCard key={`w-${date}`} date={date} />}
+        />
       )}
+      {shown === 'tasks' && (
+        <TwoColumns
+          // `#today-log`: Next up's "See the log" opens this tab.
+          left={<div id="today-log" className="contents"><LogCard date={date} /></div>}
+          right={<TodayPlanCard date={date} />}
+        />
+      )}
+      {shown === 'notes' && (
+        <TwoColumns
+          left={<OneLineCard date={date} />}
+          // A future day has no fast to run.
+          right={!future && <FastingCard date={date} />}
+        />
+      )}
+      {shown === 'trends' && <HabitsSurface slot="review" />}
     </Page>
+  )
+}
+
+function TwoColumns({ left, right }: { left: ReactNode; right: ReactNode }) {
+  return (
+    <div className="@container/today">
+      <div className="grid grid-cols-1 items-start gap-5 @min-[52rem]/today:grid-cols-[minmax(0,1fr)_380px]">
+        <div className="flex min-w-0 flex-col gap-5">{left}</div>
+        <div className="flex min-w-0 flex-col gap-5">{right}</div>
+      </div>
+    </div>
   )
 }
 

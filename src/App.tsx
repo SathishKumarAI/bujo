@@ -60,8 +60,14 @@ const Help = lazy(() => import('./views/Help').then((m) => ({ default: m.Help })
 const KitchenSink = lazy(() => import('./views/KitchenSink').then((m) => ({ default: m.KitchenSink })))
 const Settings = lazy(() => import('./views/Settings').then((m) => ({ default: m.Settings })))
 
+// Today's tabs: one component, one view id per tab (`sections.ts`), eager
+// like Today itself because it is the landing view.
+const TodayTasks = () => <Today tab="tasks" />
+const TodayNotes = () => <Today tab="notes" />
+const TodayTrends = () => <Today tab="trends" />
+
 const VIEWS: Record<ViewId, React.ComponentType> = {
-  today: Today, monthly: Monthly, trackers: Trackers,
+  today: Today, 'today-tasks': TodayTasks, 'today-notes': TodayNotes, 'today-trends': TodayTrends, monthly: Monthly, trackers: Trackers,
   fitness: Fitness, nutrition: Nutrition, gym: Gym, program: Program, pullups: Pullups, pickleball: Pickleball, homeworkout: HomeWorkout, challenges: Challenges, focus: Focus, plan: Plan, collections: Collections, reading: Reading, goals: Goals,
   insights: Insights,
   'insights-mood': insightsTab('mood'), 'insights-habits': insightsTab('habits'), 'insights-body': insightsTab('body'),
@@ -154,7 +160,7 @@ export default function App() {
   const [showTour, setShowTour] = useState(() => !onboarded())
   // Names the current screen in the dev-only one-primary-per-screen warning.
   setPrimaryScope(view)
-  const gated: SectionGates = { cycle: data.settings.cycleTrackerEnabled, nofap: data.settings.nofapEnabled }
+  const gated: SectionGates = { cycle: data.settings.cycleTrackerEnabled, nofap: data.settings.nofapEnabled, focused: (data.settings.layout ?? 'focused') === 'focused' }
   // Every tab of every section, not the five section landings. The palette is
   // the one surface with room for all of them, and when the rail went it became
   // the only way to reach Nutrition or Goals without going via their section.

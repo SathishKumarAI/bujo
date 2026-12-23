@@ -113,6 +113,10 @@ const SECTION_ALIASES: Record<string, string> = {
  */
 const INSIGHTS_TABS = new Set(['mood', 'habits', 'body', 'tasks', 'records'])
 
+/** Today's tabs the same way: `?view=today&tab=tasks` is `?view=today-tasks`.
+ *  `day` is absent on purpose: the Day tab is plain `?view=today`. */
+const TODAY_TABS = new Set(['tasks', 'notes', 'trends'])
+
 /** The three surfaces `/day` splits into. Anything else falls back to the clock. */
 /**
  * `habits` is the fourth surface and the only one the clock never picks.
@@ -146,7 +150,7 @@ export function readDeepLink(search = typeof window === 'undefined' ? '' : windo
   const tab = params.get('tab')
   const view = alias ?? (raw ? (SECTION_ALIASES[raw] ?? raw) : null)
   return {
-    view: view === 'insights' && tab && INSIGHTS_TABS.has(tab) ? `insights-${tab}` : view,
+    view: tab && ((view === 'insights' && INSIGHTS_TABS.has(tab)) || (view === 'today' && TODAY_TABS.has(tab))) ? `${view}-${tab}` : view,
     day: day && ISO_DAY.test(day) ? day : null,
     /** Preselect this activity on arrival, and set the mode from `modeOf()`. */
     activity: params.get('activity') || null,
@@ -215,10 +219,11 @@ export function canonicalizeDeepLink() {
   // `?view=insights&tab=mood` becomes `?view=insights-mood`, and the `tab`
   // goes: left behind, a later click on Overview would write
   // `?view=insights&tab=mood`, and a reload would open Mood instead.
-  const insightsTab = (alias ?? raw) === 'insights' && tab && INSIGHTS_TABS.has(tab)
-  if (!alias && !insightsTab) return
-  params.set('view', insightsTab ? `insights-${tab}` : alias!)
-  if (insightsTab) params.delete('tab')
+  const base = alias ?? raw
+  const tabbed = tab && ((base === 'insights' && INSIGHTS_TABS.has(tab)) || (base === 'today' && TODAY_TABS.has(tab)))
+  if (!alias && !tabbed) return
+  params.set('view', tabbed ? `${base}-${tab}` : alias!)
+  if (tabbed) params.delete('tab')
   window.history.replaceState(null, '', `${window.location.pathname}?${params}${window.location.hash}`)
 }
 

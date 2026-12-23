@@ -110,7 +110,7 @@ export function landingForRecord(r: ImportRecord): Landing {
     }
 
     case 'entry':
-      return { view: 'today', where: 'Today', what: r.text }
+      return { view: 'today-tasks', where: 'Today', what: r.text }
   }
   // Exhaustive above. Kept so a new kind is a typecheck failure, not a surprise.
   const never: never = r
@@ -135,7 +135,7 @@ export function landingForCapture(r: CaptureResult): Landing {
     case 'task':
       return { view: 'plan', where: 'Plan', what: r.text }
     case 'bullet':
-      return { view: 'today', where: 'Today', what: r.raw }
+      return { view: 'today-tasks', where: 'Today', what: r.raw }
   }
   const never: never = r
   return never

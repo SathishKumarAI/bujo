@@ -15,7 +15,7 @@
  * state at once and is a development surface, not a shipped view.
  */
 export const VIEW_IDS = [
-  'today', 'plan', 'trackers', 'fitness', 'nutrition', 'gym', 'program',
+  'today', 'today-tasks', 'today-notes', 'today-trends', 'plan', 'trackers', 'fitness', 'nutrition', 'gym', 'program',
   'pullups', 'pickleball', 'coaching', 'homeworkout', 'challenges', 'focus',
   'cycle', 'recovery', 'monthly', 'collections', 'reading', 'goals', 'mindset',
   'insights', 'insights-mood', 'insights-habits', 'insights-body',

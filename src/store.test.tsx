@@ -144,7 +144,7 @@ describe('a capture moves the app to the page that now holds it', () => {
 
     await user.type(screen.getByLabelText('Smart capture'), 'called mum')
     await user.click(screen.getByRole('button', { name: 'Add' }))
-    expect(navigate).toHaveBeenLastCalledWith('today')
+    expect(navigate).toHaveBeenLastCalledWith('today-tasks')
   })
 
   it('names what was written, and undoes it', async () => {

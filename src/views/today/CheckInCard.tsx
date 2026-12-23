@@ -69,7 +69,9 @@ export function CheckInCard({ date }: { date: string }) {
   return (
     <div id="today-checkin">
       <Card icon={Smiley} title="How are you?" hideInfo>
-        <div className="flex flex-col gap-5">
+        {/* Tight on purpose: the Day tab is one screen at 1707x826 (2026-12-22),
+            and this is its taller column. The 44px slider box stays. */}
+        <div className="flex flex-col gap-3">
           {SCALES.map(({ key, label, low, high }) => {
             const v = valueOf(key)
             const set = (n: number) => setDraft((d) => ({ ...d, [key]: n }))
@@ -89,9 +91,9 @@ export function CheckInCard({ date }: { date: string }) {
                   aria-valuetext={v == null ? 'Not set' : `${v} of 10`}
                   onChange={(e) => set(Number(e.target.value))}
                   onPointerUp={(e) => { if (v == null) set(Number(e.currentTarget.value)) }}
-                  className={`mt-2 h-11 w-full cursor-pointer accent-sec-fill`}
+                  className={`h-11 w-full cursor-pointer accent-sec-fill`}
                 />
-                <div className="flex justify-between text-label text-fg-2" aria-hidden>
+                <div className="-mt-1 flex justify-between text-label text-fg-2" aria-hidden>
                   <span>{low}</span><span>{high}</span>
                 </div>
               </div>

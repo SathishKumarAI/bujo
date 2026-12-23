@@ -24,7 +24,7 @@ const { CursorProvider } = await import('./cursor')
 function mount(onNavigate = vi.fn()) {
   render(
     <JournalProvider>
-      <PhoneTopBar view="fitness" gates={{ cycle: true, nofap: true }} onNavigate={onNavigate} onQuickAdd={() => {}} />
+      <PhoneTopBar view="fitness" gates={{ cycle: true, nofap: true, focused: true }} onNavigate={onNavigate} onQuickAdd={() => {}} />
     </JournalProvider>,
   )
   return onNavigate
@@ -98,7 +98,7 @@ describe('PhoneTopBar date picker', () => {
   // A month view keeps its stepper: nothing below it picks the month.
   const at = (view: 'today' | 'monthly') => render(
     <JournalProvider><CursorProvider>
-      <PhoneTopBar view={view} gates={{ cycle: true, nofap: true }} onNavigate={() => {}} onQuickAdd={() => {}} />
+      <PhoneTopBar view={view} gates={{ cycle: true, nofap: true, focused: true }} onNavigate={() => {}} onQuickAdd={() => {}} />
     </CursorProvider></JournalProvider>,
   )
 

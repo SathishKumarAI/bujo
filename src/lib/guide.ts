@@ -56,6 +56,8 @@ export const UNGUIDED: ViewId[] = [
      addresses: the `insights` entry documents all six, and a guide card per
      tab would say "Insights" six times. */
   'insights-mood', 'insights-habits', 'insights-body', 'insights-tasks', 'insights-records',
+  /* Today's tabs (2026-12-22), the same way: the `today` entry documents all four. */
+  'today-tasks', 'today-notes', 'today-trends',
 ]
 
 export const ENTRIES: Partial<Record<ViewId, GuideEntry>> = {

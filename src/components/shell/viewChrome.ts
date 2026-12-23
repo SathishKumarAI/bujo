@@ -1,5 +1,5 @@
 export type ViewId =
-  | 'today' | 'monthly' | 'trackers' | 'fitness' | 'nutrition' | 'gym' | 'program' | 'pullups' | 'pickleball' | 'homeworkout' | 'challenges' | 'focus'
+  | 'today' | 'today-tasks' | 'today-notes' | 'today-trends' | 'monthly' | 'trackers' | 'fitness' | 'nutrition' | 'gym' | 'program' | 'pullups' | 'pickleball' | 'homeworkout' | 'challenges' | 'focus'
   | 'plan' | 'collections' | 'reading' | 'goals' | 'insights' | 'insights-mood' | 'insights-habits' | 'insights-body' | 'insights-tasks' | 'insights-records' | 'cycle' | 'recovery' | 'coaching' | 'mindset' | 'history' | 'guides' | 'help' | 'settings' | 'kitchen-sink'
 
 export interface ViewChrome {
@@ -13,6 +13,11 @@ export interface ViewChrome {
 
 export const VIEW_CHROME: Record<ViewId, ViewChrome> = {
   today: { title: 'Today', subtitle: 'Your daily log', dateNav: 'day', help: 'Your daily log. Add tasks/events/notes with the bullet grammar (t/e/n · * important · ^ memory · #tag), rate mood/stress/sleep, and write a gratitude line and a daily memory. The top cards summarise what you covered yesterday and any make-up work left over.' },
+  /* Today's tabs (`sections.ts`). One component, `tab` prop (`App.tsx`); the
+     day stepper lives in `TodayHeader`, so no `dateNav` here either. */
+  'today-tasks': { title: 'Today', subtitle: 'The day’s log and plan' },
+  'today-notes': { title: 'Today', subtitle: 'One line and the fast' },
+  'today-trends': { title: 'Today', subtitle: 'Habit history, wellbeing and the month grid' },
   monthly: { title: 'Month', subtitle: 'Events show as dots', dateNav: 'month', help: 'A calendar of the month. Events appear as dots; a ribbon shows each day’s habit completion and mood tints the cell. Tap any day to open it. Below: this month’s location, goals, and photo.' },
   trackers: { title: 'Trackers', subtitle: 'Tap a cell to mark the day', dateNav: 'month', help: 'A habit dot-grid · tap a cell to mark a day (count habits increment toward a target). Drag the grip to reorder, open a habit for its streak/consistency detail. Below are charts: completion heatmap, streak board, weekday consistency, monthly trend.' },
   fitness: { title: 'Cardio', subtitle: 'Log a session, see the week', help: 'Record today’s session and see whether the week is on track. The mode toggle filters everything: cardio asks for duration and distance, sport asks for how long you played, and the sentence, the facts and the record all follow it. Anything with a logger of its own is logged there instead — Strength, Pull-ups, Home workout and Pickleball are their own Body tabs. The record is one bar: Volume (eight weeks, cadence, the calendar), Sessions, Bests and Mix.' },

@@ -55,7 +55,7 @@ export function searchJournal(data: JournalData, query: string, limit = 8): Hit[
   }
 
   const lines = data.entries.filter((e) => has(e.text)).sort((a, b) => b.date.localeCompare(a.date))
-  for (const e of lines) hits.push({ id: `e-${e.id}`, label: e.text, hint: prettyDay(e.date), view: 'today', day: e.date })
+  for (const e of lines) hits.push({ id: `e-${e.id}`, label: e.text, hint: prettyDay(e.date), view: 'today-tasks', day: e.date })
 
   return hits.slice(0, limit)
 }

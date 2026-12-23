@@ -78,6 +78,8 @@ export interface SectionTab {
 export interface SectionGates {
   cycle: boolean
   nofap: boolean
+  /** `settings.layout` is focused: Today's tabs. Classic is one page. */
+  focused: boolean
 }
 
 export interface Section {
@@ -122,8 +124,17 @@ export const SECTIONS: Section[] = [
     label: 'Today',
     jump: 't',
     icon: Sun,
-    // One surface, no tab row: Today does its own splitting by time of day.
-    tabs: [{ view: 'today', label: 'Today' }],
+    // Four tabs so no tab scrolls (owner, 2026-12-22: "i dont want to scroll
+    // in the today page"). One component, a `tab` prop (`App.tsx`), the day
+    // cursor shared by all four. The classic layout is one page, so the gate
+    // `focused` hides the row there. A phone gets no Trends: no charts.
+    tabs: [
+      { view: 'today', label: 'Day' },
+      // `Log` on a phone, where Plan's first tab is already called Tasks.
+      { view: 'today-tasks', label: 'Tasks', phoneLabel: 'Log', gate: 'focused' },
+      { view: 'today-notes', label: 'Notes', gate: 'focused' },
+      { view: 'today-trends', label: 'Trends', gate: 'focused', desktopOnly: true },
+    ],
   },
   {
     id: 'plan',

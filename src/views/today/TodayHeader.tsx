@@ -64,10 +64,13 @@ export function TodayHeader() {
     if (next.action.does === 'end-fast') endFast()
     else if (next.action.does === 'check-in') {
       const card = document.getElementById('today-checkin')
+      // On another tab the card is not drawn: open the Day tab, which holds it.
+      if (!card) navigate('today')
       card?.scrollIntoView({ behavior: 'smooth', block: 'center' })
       card?.querySelector<HTMLElement>('input, button')?.focus({ preventScroll: true })
     } else if (next.action.does === 'show-log') {
-      document.querySelector('#today-log > *')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      // The log is the Tasks tab (`Today.tsx`), first on it, so no scroll.
+      navigate('today-tasks')
     } else if (next.action.does === 'weekly-review') {
       requestReview()
       navigate('insights')
