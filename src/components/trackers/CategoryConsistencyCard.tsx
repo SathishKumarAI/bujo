@@ -3,12 +3,7 @@ import { Card } from '../ui'
 import { onRaised } from '../../lib/colors'
 import { completionRate30 } from '../../lib/habitStats'
 import { habitWord } from '../../lib/insightsHabits'
-import type { Habit, HabitCategory, JournalData } from '../../lib/types'
-
-/** Real names for the stored category codes (sub-screen review, rule 4). */
-const NAMES: Record<HabitCategory, string> = {
-  stimulant: 'Stimulants', food: 'Food', movement: 'Movement', wellness: 'Wellness', custom: 'Other',
-}
+import { HABIT_CATEGORY_LABEL as NAMES, type Habit, type HabitCategory, type JournalData } from '../../lib/types'
 
 /**
  * Each category's 30-day consistency as a ranked list in one colour, with the

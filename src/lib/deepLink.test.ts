@@ -138,6 +138,25 @@ describe('canonicalizeDeepLink', () => {
     expect(window.location.search).toBe('?view=insights-mood&day=2026-01-02')
   })
 
+  it('sends the old Today aliases to the tab they name and drops the tab', () => {
+    at('?view=day&tab=tasks')
+    canonicalizeDeepLink()
+    expect(window.location.search).toBe('?view=today-tasks')
+    expect(readDeepLink().view).toBe('today-tasks')
+    for (const t of ['checkin', 'notes', 'trends']) {
+      at(`?view=day&tab=${t}&day=2026-01-02`)
+      canonicalizeDeepLink()
+      expect(window.location.search).toBe(`?view=today-${t}&day=2026-01-02`)
+    }
+    at('?view=day')
+    canonicalizeDeepLink()
+    expect(window.location.search).toBe('?view=today')
+    // A tab Today does not have stays a raw param, as on `?view=today`.
+    at('?view=day&tab=nope')
+    canonicalizeDeepLink()
+    expect(window.location.search).toBe('?view=today&tab=nope')
+  })
+
   it('survives the sync rewrite that follows it', () => {
     // End to end: land on the retired spelling, canonicalise, then let the sync
     // effect write the URL and read as the lazy chunk does on mount.

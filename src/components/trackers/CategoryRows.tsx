@@ -27,7 +27,7 @@ import { habitConsistency, habitTarget, isNumericHabit } from '../../lib/stats'
 import { goalTier } from '../../lib/streak'
 import { habitCellFill } from '../../lib/habitStats'
 import { habitRowChips, type HabitChip } from '../../lib/habitRowChips'
-import type { Habit, HabitCategory, JournalData } from '../../lib/types'
+import { HABIT_CATEGORY_LABEL, type Habit, type HabitCategory, type JournalData } from '../../lib/types'
 import { justCapturedProps, useJustCaptured } from '../CaptureReceipt'
 import { HABIT_KEY } from '../../lib/recordKeys'
 
@@ -61,7 +61,7 @@ function RowChip({ chip: c }: { chip: HabitChip }) {
 export function CategoryRows({
   category, habits, days, today, cell, data, onEdit, onReorder, collapsed, onToggleCollapse,
 }: {
-  category: string
+  category: HabitCategory
   habits: Habit[]
   days: string[]
   today: string
@@ -87,7 +87,7 @@ export function CategoryRows({
           {/* No enter animation here: the body is table rows, which cannot be
               wrapped in an animating element without breaking the grid. */}
           <button onClick={onToggleCollapse} aria-expanded={!collapsed} className="min-h-11 text-micro tracking-wide text-fg-2 uppercase hover:text-fg-1">
-            <span className="caret-turn caret-turn-quarter inline-block" data-open={!collapsed}>▸</span> {category} {collapsed && <span className="text-fg-2">({habits.length})</span>}
+            <span className="caret-turn caret-turn-quarter inline-block" data-open={!collapsed}>▸</span> {HABIT_CATEGORY_LABEL[category]} {collapsed && <span className="text-fg-2">({habits.length})</span>}
           </button>
         </td>
       </tr>
@@ -107,7 +107,7 @@ export function CategoryRows({
             key={h.id}
             className={`group ${overId === h.id && dragId !== h.id ? 'outline-dashed outline-1 outline-sec-text' : ''} ${dragId === h.id ? 'opacity-40' : ''}`}
             onDragOver={(e) => { if (dragId) { e.preventDefault(); setOverId(h.id) } }}
-            onDrop={(e) => { e.preventDefault(); if (dragId) onReorder(category as HabitCategory, dragId, h.id); setDragId(null); setOverId(null) }}
+            onDrop={(e) => { e.preventDefault(); if (dragId) onReorder(category, dragId, h.id); setDragId(null); setOverId(null) }}
           >
             <td className="sticky left-0 z-10 bg-ink-1 py-1 pr-2 text-left text-fg-1">
               {/* Cap the sticky name column so long habit names truncate instead

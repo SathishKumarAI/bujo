@@ -33,7 +33,7 @@ import { habitStreak } from '../../lib/stats'
 import { trackerSummary } from '../../lib/habitStats'
 import { rollingAverage } from '../../lib/correlations'
 import { RadialTracker } from '../RadialTracker'
-import { HABIT_CATEGORIES as CATEGORIES, type HabitCategory, type HabitType } from '../../lib/types'
+import { HABIT_CATEGORIES as CATEGORIES, HABIT_CATEGORY_LABEL, type HabitCategory, type HabitType } from '../../lib/types'
 import { ActivityLayout } from '../ActivityLayout'
 import { GridCardsLayout } from '../GridCardsLayout'
 import { HabitDetail } from '../trackers/HabitDetail'
@@ -252,7 +252,7 @@ export function HabitsSurface({ slot }: { slot: 'capture' | 'review' }) {
                   open folds. It sits inside a DisclosureRow, so axe had never
                   seen it — a screen reader announced "combo box" and nothing. */}
               <select value={cat0} onChange={(e) => setCat0(e.target.value as HabitCategory)} aria-label="Category for the new habit" className="min-h-11 rounded-control border border-line-strong bg-ink-0 px-2 py-2 text-body text-fg-1">
-                {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+                {CATEGORIES.map((c) => <option key={c} value={c}>{HABIT_CATEGORY_LABEL[c]}</option>)}
               </select>
               {/* BUILD or CUT DOWN, asked at the moment it is decidable.
 
