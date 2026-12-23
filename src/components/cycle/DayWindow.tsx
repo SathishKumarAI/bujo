@@ -81,7 +81,7 @@ export function DayWindow({ date, entry, unit, cycleDay, fertilityFirst, onClose
               onPatch={onPatch}
               onClear={onClear}
             />
-            <DayMore entry={entry} onPatch={onPatch} fertilityFirst={fertilityFirst} />
+            <DayMore entry={entry} onPatch={onPatch} onDrive={onDrive} fertilityFirst={fertilityFirst} />
           </div>
         )}
       </DialogContent>

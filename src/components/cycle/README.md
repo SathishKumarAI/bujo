@@ -10,7 +10,7 @@ renders it. None of them reads the store, which is what keeps
 | A guide card's title, subtitle or width | `Guide.tsx` |
 | The phase list, the temperature rules, the logging tips | `../../lib/cycleGuide.ts` |
 | The desktop's phase bar and the Now / Next rows (Where you are) | `WhereYouAre.tsx` |
-| A flag, its colour, its full name (`FLAG_NAME`, the desktop checkboxes) or what the mark means | `flags.ts` |
+| A flag, its colour, its full name (`FLAG_NAME`, the name a desktop chip announces) or what the mark means | `flags.ts` |
 | The hue and mark key, under Your log in Cycle details, and whether the meanings fold | `FlagLegend.tsx` |
 | The ring, phase arcs, the "you are here" marker | `CycleWheel.tsx` |
 | The ovulation / fertile-window timeline | `FertileWindow.tsx` |

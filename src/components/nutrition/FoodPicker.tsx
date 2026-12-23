@@ -34,8 +34,8 @@ import { FOODS, foodMatches, type Food } from '../../lib/foods'
  * **The cuisines are a filter, not two rows.** Asked for as "if I click on
  * American, show all the American; if I click on Indian, show me all Indian;
  * if not, I'll search for it" — so they are two buttons side by side carrying
- * their counts, and opening one shows that library in full. Nothing is capped
- * inside a group you asked for; the cap is for rows you did not.
+ * their counts, and opening one shows its first eight foods and "Show all"
+ * (sub-screen review: a group open in full was 40 or 64 chips).
  *
  * **"Your usual" is the first row when there is one** — built from what you
  * have actually logged, not from what the library thinks is popular, which is
@@ -57,8 +57,7 @@ export function FoodPicker({ usual, mine, onAdd }: {
    * columns … if I click on American, show all the American; if I click on
    * Indian, show me all Indian; if not, I'll search for it"*. So the cuisines
    * are a FILTER rather than two stacked rows: two buttons side by side, and
-   * picking one shows that whole library uncapped — which is also what makes
-   * the "Show all" cap unnecessary inside a group.
+   * picking one shows that library, eight at a time behind "Show all".
    *
    * Not sticky: it is a narrowing you do while logging lunch, not a place you
    * return to — the same rule the review's sub-section chips follow.
@@ -130,10 +129,10 @@ export function FoodPicker({ usual, mine, onAdd }: {
             ))}
           </div>
 
-          {/* Uncapped on purpose: you asked for this group, so this is the
-              group. The cap exists to keep a row you did NOT ask for short. */}
-          {group === 'indian' && <ChipRow label="Indian" tone="peach" foods={indian} cap={indian.length} onAdd={onAdd} />}
-          {group === 'american' && <ChipRow label="American" tone="teal" foods={american} cap={american.length} onAdd={onAdd} />}
+          {/* Eight, then "Show all (40)" (sub-screen review: the two groups
+              open were 104 controls). Search still reaches any food. */}
+          {group === 'indian' && <ChipRow label="Indian" tone="peach" foods={indian} cap={8} onAdd={onAdd} />}
+          {group === 'american' && <ChipRow label="American" tone="teal" foods={american} cap={8} onAdd={onAdd} />}
         </>
       )}
 

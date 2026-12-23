@@ -33,17 +33,17 @@ export function BookCover({ book, size = 'sm' }: { book: Book; size?: 'sm' | 'lg
 
 /**
  * One book on the Shelves list: the book on the left, its shelf on the right
- * (round two, "Mind: Reading"). A tap opens `BookDetails` under it.
+ * (round two, "Mind: Reading"). A tap opens `BookDetails` under it. Which book
+ * is open is the list's (`Shelves`): one at a time (sub-screen review).
  */
-export function BookRow({ book, idleDays }: { book: Book; idleDays?: number }) {
-  const [open, setOpen] = useState(false)
+export function BookRow({ book, idleDays, open, onToggle }: { book: Book; idleDays?: number; open: boolean; onToggle: () => void }) {
   const notes = (book.learnings?.length ?? 0) + (book.notes ? 1 : 0)
   return (
     <li className="py-3">
       <button
         type="button"
         aria-expanded={open}
-        onClick={() => setOpen((v) => !v)}
+        onClick={onToggle}
         className="flex w-full items-center gap-4 rounded-control text-left hover:bg-ink-2"
       >
         <BookCover book={book} />

@@ -47,15 +47,16 @@ function demoChallenge() {
 afterEach(() => localStorage.clear())
 
 describe('Challenges · a day opens the day', () => {
-  it('draws every day of the challenge as a control, not an inert cell', () => {
+  it('opens any day of the challenge through ONE control, not 75 buttons', () => {
     const { container } = mount()
     const c = demoChallenge()
-    // Anchored on structure: the grid is the only `ul` of buttons in the
-    // review, and the count is the challenge's own duration. A test keyed to
-    // the heading would break on the next rewording and say nothing about the
-    // behaviour.
-    const cells = container.querySelectorAll('[data-challenge-days] button[aria-pressed]')
-    expect(cells).toHaveLength(c.durationDays)
+    // Anchored on structure. The marks are a picture (sub-screen review: 75
+    // buttons made a 90-control first view); the select names every day.
+    expect(container.querySelectorAll('[data-challenge-days] li')).toHaveLength(c.durationDays)
+    expect(container.querySelectorAll('[data-challenge-days] button')).toHaveLength(0)
+    const pick = container.querySelector<HTMLSelectElement>('select[data-challenge-day-pick]')!
+    expect(pick.options).toHaveLength(c.durationDays + 1)
+    expect(pick.options[1].textContent).toMatch(/^Day 1, .+: (done|missed|today|to come)$/)
   })
 
   it('gives each of today’s rules its own count, in one list (round two merged the two)', () => {
@@ -83,14 +84,13 @@ describe('Challenges · a day opens the day', () => {
     const saved = d.challengeNotes[challengeRuleKey(c.id, day, 0)]
     expect(saved, 'the demo seeds a note on this day').toBeTruthy()
 
-    const cells = [...container.querySelectorAll<HTMLButtonElement>('[data-challenge-days] button[aria-pressed]')]
-    // Find the cell by the date in its accessible name rather than by index:
-    // the index is arithmetic this test should not be repeating.
-    const cell = cells.find((b) => (b.textContent ?? '').includes(day))!
-    expect(cell, `no day cell for ${day}`).toBeTruthy()
-    await user.click(cell)
+    // Pick by date value rather than by index: the index is arithmetic this
+    // test should not be repeating.
+    const pick = container.querySelector<HTMLSelectElement>('select[data-challenge-day-pick]')!
+    await user.selectOptions(pick, day)
 
-    expect(cell).toHaveAttribute('aria-pressed', 'true')
+    expect(pick.value).toBe(day)
+    expect(container.querySelector(`[data-challenge-days] [data-day="${day}"]`)).toHaveClass('ring-2')
     // The note is in an input, so it is editable as well as visible — add
     // without edit is the bug docs/USER-CONTROL.md exists for.
     expect(screen.getAllByDisplayValue(saved).length).toBeGreaterThan(0)
@@ -103,9 +103,7 @@ describe('Challenges · a day opens the day', () => {
     const day = addDays(todayISO(), -3)
     const before = JSON.parse(localStorage.getItem('bujo:data')!).challengeLog[c.id]
 
-    const cell = [...container.querySelectorAll<HTMLButtonElement>('[data-challenge-days] button[aria-pressed]')]
-      .find((b) => (b.textContent ?? '').includes(day))!
-    await user.click(cell)
+    await user.selectOptions(container.querySelector<HTMLSelectElement>('select[data-challenge-day-pick]')!, day)
 
     const panel = container.querySelector('[data-day-panel]:not([data-day-panel="rules"]) [role="checkbox"]')!.closest('ul')!
     const boxes = within(panel as HTMLElement).getAllByRole('checkbox')
@@ -122,9 +120,7 @@ describe('Challenges · a day opens the day', () => {
     const user = userEvent.setup()
     const { container } = mount()
     const ahead = addDays(todayISO(), 5)
-    const cell = [...container.querySelectorAll<HTMLButtonElement>('[data-challenge-days] button[aria-pressed]')]
-      .find((b) => (b.textContent ?? '').includes(ahead))!
-    await user.click(cell)
+    await user.selectOptions(container.querySelector<HTMLSelectElement>('select[data-challenge-day-pick]')!, ahead)
     // "Not done yet" and "missed" are different claims, and a tickable box on
     // a day that has not happened invites the first to be recorded as the
     // second.

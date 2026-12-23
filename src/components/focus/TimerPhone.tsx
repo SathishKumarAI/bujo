@@ -17,8 +17,8 @@ const pad = (n: number) => String(n).padStart(2, '0')
  * one row with Start / Skip / Reset, a progress line in the timer's colour,
  * and the work/break length as a segmented row.
  * DOES NOT OWN: any timer state (`lib/focusTimer.ts`), the auto-log of a
- * finished block (`useFocusTimerRunner`, in the shell) or the colour picker —
- * that stays on the desktop's `FocusTimer`, and the tone it sets shows here.
+ * finished block (`useFocusTimerRunner`, in the shell). There is no colour
+ * picker any more: the bar is the Mind color, as the desktop ring is.
  */
 export function TimerPhone() {
   const t = useFocusTimer()
@@ -52,7 +52,7 @@ export function TimerPhone() {
         <button type="button" className="round-btn" onClick={() => reset()} aria-label="Reset timer"><Icon as={ArrowCounterClockwise} size="sm" /></button>
       </div>
       <div className="mx-4 h-1 overflow-hidden rounded-pill bg-ink-2" aria-hidden>
-        <div className="h-full rounded-pill transition-[width]" style={{ width: `${pct}%`, background: t.mode === 'work' ? cat(t.tone) : cat('green') }} />
+        <div className="h-full rounded-pill transition-[width]" style={{ width: `${pct}%`, background: t.mode === 'work' ? cat('sec') : cat('green') }} />
       </div>
       <div className="px-4 pt-2 pb-3">
         {/* Always holds a preset, so no `allowNone` — a tap on the lit one confirms it. */}

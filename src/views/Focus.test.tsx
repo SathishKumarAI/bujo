@@ -51,17 +51,22 @@ afterEach(() => localStorage.clear())
 const railRow = (label: string) =>
   screen.getByRole('button', { name: (name) => name.startsWith(`${label} `) })
 
+/** Typing is behind its own disclosure row, not a rail row (sub-screen review). */
+const RAIL_GROUPS = FOCUS_GROUPS.filter((g) => g !== 'typing')
+const typingRow = () => screen.getByRole('button', { name: /^Typing practice/ })
+
 describe('Focus · the registry is the review zone', () => {
   it('reaches every registered card through the rail, and no unregistered one', async () => {
     const user = userEvent.setup()
     const { container } = mount()
     const seen = new Set<string>()
-    for (const g of FOCUS_GROUPS) {
+    const collect = () => { for (const el of container.querySelectorAll('[data-card]')) seen.add(el.getAttribute('data-card')!) }
+    for (const g of RAIL_GROUPS) {
       await user.click(railRow(FOCUS_GROUP_LABEL[g]))
-      for (const el of container.querySelectorAll('[data-card]')) {
-        seen.add(el.getAttribute('data-card')!)
-      }
+      collect()
     }
+    await user.click(typingRow())
+    collect()
     const registered = FOCUS_CARDS.map((c) => c.id).sort()
     expect([...seen].sort().filter((id) => !registered.includes(id))).toEqual([])
     expect(registered.filter((id) => !seen.has(id))).toEqual([])
@@ -70,7 +75,9 @@ describe('Focus · the registry is the review zone', () => {
   it('shows one group at a time, and its heading and count match the rail row', async () => {
     const user = userEvent.setup()
     const { container } = mount()
-    for (const g of FOCUS_GROUPS) {
+    // Typing is not a rail row any more; armed against a rail that still lists it.
+    expect(screen.queryByRole('button', { name: new RegExp(String.raw`^${FOCUS_GROUP_LABEL.typing} \d+ panels?$`) })).toBeNull()
+    for (const g of RAIL_GROUPS) {
       await user.click(railRow(FOCUS_GROUP_LABEL[g]))
       const groups = [...container.querySelectorAll('[data-domain]')]
       expect(groups).toHaveLength(1)
@@ -103,7 +110,7 @@ describe('Focus · the registry is the review zone', () => {
   it('keeps the timer out of the rail in every group, and opens the log form in place', async () => {
     const user = userEvent.setup()
     const { container } = mount()
-    for (const g of FOCUS_GROUPS) {
+    for (const g of RAIL_GROUPS) {
       await user.click(railRow(FOCUS_GROUP_LABEL[g]))
       expect(screen.getByRole('button', { name: /^Start$/ })).toBeInTheDocument()
       expect(container.querySelector('[data-domain]')!.textContent).not.toContain('Work timer')
@@ -152,7 +159,8 @@ describe('Focus · the registry is the review zone', () => {
   it('renders typing practice with real figures, not em dashes', async () => {
     const user = userEvent.setup()
     mount()
-    await user.click(railRow(FOCUS_GROUP_LABEL.typing))
+    expect(document.querySelector('[data-card="typingstats"]'), 'typing starts closed').toBeNull()
+    await user.click(typingRow())
     const stats = document.querySelector('[data-card="typingstats"]')!
     expect(stats.textContent).not.toMatch(/Best WPM\s*—/)
     expect(stats.textContent).not.toMatch(/No typing sessions yet/)

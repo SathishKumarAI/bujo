@@ -189,9 +189,9 @@ export function TypingStats() {
 
       <div className="mt-5">
         <h3 className="text-label font-medium text-fg-1">Practice at</h3>
-        <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-label">
+        <div className="mt-1 flex flex-wrap gap-x-4 text-label">
           {SITES.map((s) => (
-            <a key={s.name} href={s.url} target="_blank" rel="noreferrer noopener" className="text-fg-2 hover:text-brand-text">
+            <a key={s.name} href={s.url} target="_blank" rel="noreferrer noopener" className="inline-flex min-h-11 items-center text-fg-2 hover:text-brand-text">
               {s.name}
             </a>
           ))}

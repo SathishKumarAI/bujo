@@ -7,7 +7,7 @@ renders.
 
 | Change | File |
 |---|---|
-| The countdown ring, its size, presets, the auto-logged block | `FocusTimer.tsx` |
+| The countdown ring (Mind color; no color picker), its size, presets, the auto-logged block | `FocusTimer.tsx` |
 | The log form and its validation (desktop) | `LogSession.tsx` |
 | The phone page: one-screen log, dock, optional sheet — a new session field goes here AND in `LogSession.tsx` | `FocusPhone.tsx` |
 | The phone's timer card | `TimerPhone.tsx` |
@@ -16,7 +16,7 @@ renders.
 | The findings sentences and the interruption cost | `Findings.tsx` |
 | Typing form + goal bar (`TypingDrill`), stats + trend + drills (`TypingStats`) | `TypingBand.tsx` |
 | The session list and its in-place editor | `SessionHistory.tsx` |
-| Which rail row a card is under, its title, whether it takes the row | `../../lib/focusCards.ts` |
+| Which rail row a card is under, its title, whether it takes the row (the `typing` group is drawn behind its own disclosure row, not the rail: `views/Focus.tsx`) | `../../lib/focusCards.ts` |
 | A new finding, a new derivation | `../../lib/focus.ts` (+ its test, + `lib/demo.ts`) |
 
 ## Decisions worth keeping

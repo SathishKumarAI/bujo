@@ -1,5 +1,3 @@
-import { CaretRight } from '@/components/icons'
-import { Icon } from '@/components/Icon'
 import { useState } from 'react'
 import { ChipPick } from '../ui/quickpick'
 import { Sheet } from '../ui/sheet'
@@ -7,14 +5,15 @@ import { useDevice } from '../shell/device'
 import { CommitField } from '../CommitField'
 import { useStickyState } from '../../lib/useStickyState'
 import type { CyclePoint } from '../../lib/types'
-import { CHIP_FIELDS, FIELD_SECTIONS, SCALE_FIELDS, TAG_FIELDS } from './dayFields'
+import { CHIP_FIELDS, DRIVE_SCALE, DRIVE_WORDS, FIELD_SECTIONS, SCALE_FIELDS, TAG_FIELDS } from './dayFields'
+import { DisclosureRow } from '../page/DisclosureRow'
 import { DayMorePhone } from './DayMorePhone'
 
 /**
  * MORE FOR TODAY · the optional half of a day's log.
  *
- * The fast path above this — temperature, five flags, drive — is untouched and
- * stays the whole interaction for anyone who wants it to be. This is collapsed
+ * The fast path above this — temperature and the flags (and drive on a phone) — is
+ * the whole interaction for anyone who wants it to be. This is collapsed
  * by default and remembers its state, because the cost of the optional fields
  * is not the tapping, it is being *asked*: nine groups on screen every morning
  * turns a ten-second habit into a form.
@@ -31,17 +30,20 @@ import { DayMorePhone } from './DayMorePhone'
  * selected one again clears it here, because absent means "not logged" and has
  * to stay reachable — a day with no mucus recorded is not a dry day.
  */
-export function DayMore({ entry, onPatch, fertilityFirst = false }: {
+export function DayMore({ entry, onPatch, onDrive, fertilityFirst = false }: {
   entry: CyclePoint | undefined
   onPatch: (patch: Partial<CyclePoint>) => void
+  /** Drive on a desktop: it left the log card for this panel (sub-screen review). */
+  onDrive?: (drive: number | undefined) => void
   /**
-   * Trying-to-conceive mode puts the fertility signs at the top and opens the
-   * panel by default — Stage 6. Ordering, not gating: every field stays
-   * available in both modes.
+   * Trying-to-conceive mode puts the fertility signs at the top — Stage 6.
+   * Ordering, not gating: every field stays available in both modes. It no
+   * longer opens the panel: closed by default for everyone (sub-screen
+   * review), and a person who opens it keeps it open.
    */
   fertilityFirst?: boolean
 }) {
-  const [open, setOpen] = useStickyState<'1' | '0'>('cycle.more', fertilityFirst ? '1' : '0', ['1', '0'])
+  const [open, setOpen] = useStickyState<'1' | '0'>('cycle.more', '0', ['1', '0'])
   // A phone opens these in a bottom sheet (the optional half, as on every
   // phone page) — never remembered open, or the page would load under a sheet.
   const phone = useDevice() === 'mobile'
@@ -59,47 +61,20 @@ export function DayMore({ entry, onPatch, fertilityFirst = false }: {
     : FIELD_SECTIONS
 
   return (
-    <div className="mt-3 border-t border-line pt-2">
-      <button
+    <div className="mt-3">
+      {phone && <button
         type="button"
-        aria-expanded={phone ? undefined : isOpen}
-        aria-haspopup={phone ? 'dialog' : undefined}
-        onClick={() => (phone ? setSheet(true) : setOpen(isOpen ? '0' : '1'))}
-        className="flex min-h-11 w-full items-center gap-3 text-left"
+        aria-haspopup="dialog"
+        onClick={() => setSheet(true)}
+        className="flex min-h-11 w-full items-center gap-3 border-t border-line pt-2 text-left"
       >
-        {/* THE SAME CARET AS THE ROW UNDER IT, on the same side. These two
-            disclosures sit eight pixels apart and had different glyphs on
-            opposite edges — a `▸` text character on the right here, a rotating
-            `CaretRight` icon on the left there. Two controls that do the same
-            thing and look like two different things is the "just created
-            website" tell in miniature; `caret-turn` is the app's own rotation
-            and this row now uses it. */}
-        <span className="caret-turn caret-turn-quarter inline-flex shrink-0 text-fg-2" data-open={isOpen}>
-          <Icon as={CaretRight} size="sm" />
-        </span>
-
-        {/* ONE LINE, and it stays one: a title that does not shrink, a muted
-            value pushed right that TRUNCATES, and the caret. It rendered as
-            three lines before — the title, a hint listing five field names,
-            and the summary under it — which is what "looking like a just
-            created website" is made of. A row with a name on the left and its
-            state on the right is the shape every settings list in every SaaS
-            uses, and it is one line by construction.
-
-            The field names left the hint because the title already carries
-            the two people ask for, and the rest are named by their own
-            legends once the panel is open. */}
         {/* "energy" came out of the title to buy the summary its width: with
             it the row needed 123px of summary in 114px and `npm run clipped`
             stayed red. Mood, mucus and LH are the three that were actually
-            asked for by name, and energy sits beside mood in the panel and in
-            the summary, so it is the one word that costs nothing to drop. */}
+            asked for by name. */}
         <span className="shrink-0 text-body font-medium text-fg-1">Mood, mucus, LH &amp; more</span>
-        <span className="ml-auto min-w-0 text-right text-label text-fg-2">
-          {isOpen && !phone ? 'tap to close' : (summary(entry, phone) || 'tap to add')}
-        </span>
-
-      </button>
+        <span className="ml-auto min-w-0 text-right text-label text-fg-2">{summary(entry, phone) || 'tap to add'}</span>
+      </button>}
 
       {/* A phone draws its own body: the desktop's chip groups, squeezed into
           a sheet, measured 1,277px — two sheets of scrolling (`DayMorePhone`). */}
@@ -109,9 +84,24 @@ export function DayMore({ entry, onPatch, fertilityFirst = false }: {
         </Sheet>
       )}
 
-      {isOpen && !phone && (() => {
-        const body = (
-        <div className="collapse-in mt-3 space-y-5">
+      {/* THE DESKTOP: the shared disclosure row, closed by default (sub-screen
+          review), with what is already logged as its quiet note so folding
+          hides the controls and not the answers. */}
+      {!phone && (
+        <DisclosureRow label="Mood, mucus, LH & more" count={summary(entry) || 'Nothing added yet'}
+          open={isOpen} onOpenChange={(o) => setOpen(o ? '1' : '0')}>
+        <div className="space-y-5">
+          {onDrive && (
+            <ChipPick
+              label="Drive"
+              tone="peach"
+              value={entry?.drive ?? null}
+              onChange={(n) => onDrive(entry?.drive === n ? undefined : n)}
+              scale={{ low: '1 none', high: '5 high', words: DRIVE_WORDS }}
+              hint="Optional — press the current number again to clear it"
+              options={DRIVE_SCALE.map((n) => ({ value: n, label: String(n) }))}
+            />
+          )}
           {/* THREE QUESTIONS, NOT NINE FIELDS.
               Nine chip groups at one weight with nothing between them is
               ~900px of flat stack in a 424px column — a list you scan rather
@@ -219,22 +209,21 @@ export function DayMore({ entry, onPatch, fertilityFirst = false }: {
               because it is about the reading above rather than about the day,
               and worded as the reasons rather than as "disturbed", which means
               nothing on its own at 7am. */}
-          <label className="flex min-h-11 cursor-pointer items-start gap-2 border-t border-line pt-3 text-label text-fg-2">
-            <input
-              type="checkbox"
-              checked={entry?.tempDisturbed ?? false}
-              onChange={(e) => onPatch({ tempDisturbed: e.target.checked || undefined })}
-              className="mt-0.5 size-4 shrink-0"
+          {/* A chip, not a 16px checkbox (sub-screen review); the stored
+              flag is still `tempDisturbed`, absent when off. */}
+          <div className="border-t border-line pt-3">
+            <ChipPick
+              label="Temperature not reliable today"
+              multi
+              value={entry?.tempDisturbed ? ['yes'] : []}
+              onChange={() => onPatch({ tempDisturbed: entry?.tempDisturbed ? undefined : true })}
+              options={[{ value: 'yes', label: 'Not reliable', name: 'Not reliable: left out of ovulation detection' }]}
             />
-            <span>
-              <span className="text-fg-1">Temperature not reliable today</span> — illness, alcohol,
-              travel, a short night, or taken much later than usual. Left out of ovulation detection.
-            </span>
-          </label>
+            <p className="mt-1.5 text-label text-fg-2">Illness, alcohol, travel, a short night, or taken much later than usual. Left out of ovulation detection.</p>
+          </div>
         </div>
-        )
-        return body
-      })()}
+        </DisclosureRow>
+      )}
     </div>
   )
 }

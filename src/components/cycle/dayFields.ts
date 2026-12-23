@@ -190,3 +190,8 @@ export const LH_GLYPH: Record<string, string> = {
   positive: '+',
   peak: '✦',
 }
+
+/** Drive, 1–5, the same self-rating scale the urge log already uses. */
+export const DRIVE_SCALE = [1, 2, 3, 4, 5] as const
+/** What each step means, so "3" is not a rank with nothing attached. */
+export const DRIVE_WORDS = ['none', 'low', 'some', 'strong', 'high']

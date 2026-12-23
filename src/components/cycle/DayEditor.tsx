@@ -3,11 +3,10 @@ import { Seg } from '../ui/seg'
 import { Input } from '../ui'
 import { prettyDay, todayISO } from '../../lib/date'
 import { NO_PERIOD } from '../../lib/cycleInsights'
-import { CHIP_FIELDS } from './dayFields'
+import { CHIP_FIELDS, DRIVE_SCALE, DRIVE_WORDS } from './dayFields'
 import type { CyclePoint } from '../../lib/types'
 import { glossaryTerm } from '../../lib/glossary'
 import { FLAGS, FLAG_COLOR, FLAG_NAME } from './flags'
-import { CheckRow } from '../ui/checkbox'
 import { cat } from '../../lib/colors'
 import { useDevice } from '../shell/device'
 
@@ -194,27 +193,21 @@ export function DayEditor({ date, entry, unit, cycleDay, onTemp, onToggleFlag, o
           </div>
         </fieldset>
       ) : (
-        /* FIVE CHECKBOXES WITH FULL NAMES on a desktop (round two brief).
-           A flag records that something happened on a day, which is what a
-           checkbox says; the colored outline chips needed a key to read. The
-           stored value is still the short key. */
-        <fieldset className="mt-3">
-          <legend className="mb-1.5 text-body font-semibold text-fg-1">Other signs</legend>
-          <div className="grid grid-cols-1 gap-1 @min-[30rem]/act:grid-cols-2">
-            {others.map((f) => (
-              <CheckRow key={f} checked={flags.includes(f)} onCheckedChange={() => onToggleFlag(f)}>
-                {FLAG_NAME[f]}
-              </CheckRow>
-            ))}
-          </div>
-        </fieldset>
+        /* THREE CHIPS on a desktop (sub-screen review: 16px checkboxes
+           become chips). The chip draws the short name and announces the
+           full one, which contains it; the stored value is still the key. */
+        <ChipPick className="mt-3" label="Other signs" multi value={others.filter((f) => flags.includes(f))}
+          onChange={onToggleFlag}
+          // The name leads with the painted short label (axe label-content-name-
+          // mismatch: "Premenstrual symptoms (PMS)" did not count as containing
+          // "PMS"), then says the full name.
+          options={others.map((f) => ({ value: f, label: FLAG_SHORT[f] ?? FLAG_NAME[f], name: FLAG_SHORT[f] ? `${FLAG_SHORT[f]}, ${FLAG_NAME[f]}` : FLAG_NAME[f], tone: FLAG_COLOR[f] }))} />
       )}
 
-      {/* DRIVE · the same segmented track as Mood and Energy.
-          It is a SCALE and the flags are booleans, so it is its own row: five
-          numbers inside the flag row would read as five more things that are
-          either on or off. */}
-      {phone ? (
+      {/* DRIVE · the same segmented track as Mood and Energy. A phone keeps
+          it here; a desktop's log card is the temperature and two chip rows
+          (sub-screen review), so there Drive sits in `DayMore` beside Mood. */}
+      {phone && (
         /* On a phone, Mood's row in the sheet: the name left, five segments
            right, the words in each segment's name instead of two anchor
            lines under the track. Outlined, as the flags above are — the card
@@ -225,16 +218,7 @@ export function DayEditor({ date, entry, unit, cycleDay, onTemp, onToggleFlag, o
             value={entry?.drive ?? null} onChange={(n) => onDrive(n ?? undefined)}
             options={DRIVE_SCALE.map((n) => ({ value: n, label: String(n), name: `${n} ${DRIVE_WORDS[n - 1]}` }))} allowNone />
         </div>
-      ) : <ChipPick
-        className="mt-3"
-        label="Drive"
-        tone="peach"
-        value={entry?.drive ?? null}
-        onChange={(n) => onDrive(entry?.drive === n ? undefined : n)}
-        scale={{ low: '1 none', high: '5 high', words: DRIVE_WORDS }}
-        hint={phone ? undefined : 'Optional — press the current number again to clear it'}
-        options={DRIVE_SCALE.map((n) => ({ value: n, label: String(n) }))}
-      />}
+      )}
 
       {/* THE WAY TO TAKE A DAY BACK. Every field above clears on its own, but
           a day logged by mistake had no way off the log at all
@@ -259,7 +243,5 @@ type Flow = NonNullable<CyclePoint['flow']>
 /** The flow choices `DayMore` used to hold, read from the one field list. */
 const FLOW = CHIP_FIELDS.find((f) => f.key === 'flow')!
 
-/** 1–5, the same self-rating scale the urge log already uses. */
-const DRIVE_SCALE = [1, 2, 3, 4, 5] as const
-/** What each step means, so "3" is not a rank with nothing attached. */
-const DRIVE_WORDS = ['none', 'low', 'some', 'strong', 'high']
+/** A chip's drawn name where the full one is long; the full one is announced. */
+const FLAG_SHORT: Partial<Record<string, string>> = { pms: 'PMS' }

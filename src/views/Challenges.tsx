@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { useJournal } from '../store'
 import { Card, Input, Segmented } from '../components/ui'
 import { Button } from '../components/ui/button'
-import { Checkbox } from '../components/ui/checkbox'
+import { CheckRow } from '../components/ui/checkbox'
 import { Page } from '../components/shell/Page'
 import { PageHeaderSlot } from '../components/shell/PageHeaderSlot'
 import { addDays, dayDiff, prettyDay, todayISO } from '../lib/date'
@@ -86,7 +86,7 @@ export function Challenges() {
         onFocus={setFocusId}
         today={today}
         note={(index, day) => focused && <RuleNote challengeId={focused.id} day={day} index={index} />}
-        calendar={(at, onPick) => focused && <ChallengeCalendar challenge={focused} today={today} picked={at} onPick={onPick} />}
+        calendar={(at, onPick) => focused && <ChallengeCalendar challenge={focused} today={today} picked={at} onPick={(d) => d && onPick(d)} />}
         newForm={(done) => <NewChallengeForm onCreate={(c) => { addChallenge(c); done() }} />}
         archived={archivedList}
       />
@@ -143,7 +143,7 @@ export function Challenges() {
       {focused && (
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
           <Card title={`All ${focused.durationDays} days`} hideInfo right={<span className="text-label text-fg-2">Filled: done. Outlined: missed. Grey: to come.</span>}>
-            <ChallengeCalendar challenge={focused} today={today} picked={picked} onPick={(d) => setPicked(d === picked ? null : d)} />
+            <ChallengeCalendar challenge={focused} today={today} picked={picked} onPick={setPicked} />
             {picked && <DayPanel challenge={focused} today={today} picked={picked} onClear={() => setPicked(null)} />}
           </Card>
           <SoFar challenge={focused} today={today} onNew={() => setCreating(true)} />
@@ -186,15 +186,19 @@ function TodayCard({ challenge: c, today, active, onFocus, notStarted, finished 
             const on = done.includes(i)
             const r = counts[i]
             return (
-              <li key={i} className={`rounded-[1rem] p-4 ${on ? 'bg-sec-soft' : 'bg-ink-2'}`}>
-                <label className="flex min-h-11 cursor-pointer items-start gap-3">
-                  <Checkbox checked={on} onCheckedChange={() => toggleChallengeRule(c.id, today, i)} className="mt-[-0.625rem]" />
-                  <span className="min-w-0">
-                    <span className="block text-body font-semibold text-fg-1">{rule}</span>
-                    <span className="block text-label text-fg-2">{r.done} of {r.of} days</span>
-                  </span>
-                </label>
-                {on && <RuleNote challengeId={c.id} day={today} index={i} />}
+              <li key={i} className={`rounded-[1rem] ${on ? 'bg-sec-soft' : 'bg-ink-2'}`}>
+                {/* The whole tile is the checkbox (sub-screen review): a
+                    <label> round a Radix box does not forward the click, so
+                    the target was the 20px mark. */}
+                <CheckRow
+                  checked={on}
+                  onCheckedChange={() => toggleChallengeRule(c.id, today, i)}
+                  className="items-start rounded-[1rem] p-4 hover:bg-transparent"
+                >
+                  <span className="block whitespace-normal text-body font-semibold text-fg-1">{rule}</span>
+                  <span className="block whitespace-normal text-label text-fg-2">{r.done} of {r.of} days</span>
+                </CheckRow>
+                {on && <div className="px-4 pb-4"><RuleNote challengeId={c.id} day={today} index={i} /></div>}
               </li>
             )
           })}
@@ -279,48 +283,60 @@ function DayPanel({ challenge: c, today, picked, onClear }: {
 }
 
 /**
- * One numbered cell per day of the challenge, in challenge order ("I'm on day
- * 43"). Filled is done, outlined is missed, grey is to come; today carries a
- * ring. Each cell also says its state in hidden text, so color is never the
- * only sign, and `aria-pressed` carries the picked day.
+ * One numbered mark per day of the challenge, in challenge order ("I'm on day
+ * 43"), and ONE control that opens a day. Filled is done, outlined is missed,
+ * grey is to come; today carries an outline and the open day a ring.
  *
- * No `aria-label`: the painted number plus the `sr-only` state already name
- * it (`label-content-name-mismatch`). Calendar day cells are the brief's one
- * exception to the 44px floor; they are 36px.
+ * The marks are not buttons (sub-screen review): 75 buttons made a first view
+ * of 90 controls, and a 44px floor on 75 cells is a wall. The marks are a
+ * picture, `aria-hidden`; the select says every day and its state in words, so
+ * colour is never the only sign, and on a phone it is the native wheel.
  */
 function ChallengeCalendar({ challenge: c, today, picked, onPick }: {
   challenge: Challenge
   today: string
   picked: string | null
-  onPick: (day: string) => void
+  onPick: (day: string | null) => void
 }) {
   const { data } = useJournal()
+  const days = Array.from({ length: c.durationDays }).map((_, i) => {
+    const d = addDays(c.startDate, i)
+    const complete = isDayComplete(data, c, d)
+    const isToday = d === today
+    const past = dayDiff(d, today) > 0
+    const state = complete ? 'done' : isToday ? 'today' : past ? 'missed' : 'to come'
+    return { d, i, complete, isToday, past, state }
+  })
   return (
-    <ul data-challenge-days className="grid grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))] gap-1.5">
-      {Array.from({ length: c.durationDays }).map((_, i) => {
-        const d = addDays(c.startDate, i)
-        const complete = isDayComplete(data, c, d)
-        const isToday = d === today
-        const past = dayDiff(d, today) > 0
-        const state = complete ? 'done' : isToday ? 'today' : past ? 'missed' : 'to come'
-        const look = complete ? 'bg-sec-fill text-sec-on-fill'
-          : past ? 'border-2 border-danger-text text-danger-text'
-          : 'bg-ink-2 text-fg-2'
-        return (
-          <li key={d}>
-            <button
-              type="button"
-              onClick={() => onPick(d)}
-              aria-pressed={d === picked}
-              className={`grid h-11 w-full place-items-center rounded-[0.5rem] text-label font-semibold tabular-nums ${look} ${isToday ? 'outline-2 outline-offset-1 outline-sec-text' : ''} ${d === picked ? 'ring-2 ring-fg-1' : ''}`}
+    <div className="space-y-3">
+      <label className="block max-w-sm text-body font-semibold text-fg-1">Open a day
+        <select
+          data-challenge-day-pick
+          value={picked ?? ''}
+          onChange={(e) => onPick(e.target.value || null)}
+          className="mt-1.5 block min-h-12 w-full rounded-control border border-ctl-ring bg-ink-2 px-3 text-body font-normal text-fg-1 focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
+        >
+          <option value="">Choose a day</option>
+          {days.map((x) => <option key={x.d} value={x.d}>{`Day ${x.i + 1}, ${prettyDay(x.d)}: ${x.state}`}</option>)}
+        </select>
+      </label>
+      <ul data-challenge-days aria-hidden="true" className="grid grid-cols-[repeat(auto-fill,minmax(2.25rem,1fr))] gap-1.5">
+        {days.map((x) => {
+          const look = x.complete ? 'bg-sec-fill text-sec-on-fill'
+            : x.past ? 'border-2 border-danger-text text-danger-text'
+            : 'bg-ink-2 text-fg-2'
+          return (
+            <li
+              key={x.d}
+              data-day={x.d}
+              className={`grid h-9 place-items-center rounded-[0.5rem] text-label font-semibold tabular-nums ${look} ${x.isToday ? 'outline-2 outline-offset-1 outline-sec-text' : ''} ${x.d === picked ? 'ring-2 ring-fg-1' : ''}`}
             >
-              {i + 1}
-              <span className="sr-only">{` · day ${i + 1}, ${d}, ${state}`}</span>
-            </button>
-          </li>
-        )
-      })}
-    </ul>
+              {x.i + 1}
+            </li>
+          )
+        })}
+      </ul>
+    </div>
   )
 }
 
@@ -347,12 +363,12 @@ function RuleChecklist({ challenge: c, day }: { challenge: Challenge; day: strin
             {/* A checkbox, not a switch. Ticking a rule records that a thing
                 happened on a date; a switch says a setting is on from now
                 until you change it. `min-h-11` because the whole row is the
-                target (WCAG 2.5.5) — the 20px box is the mark, not the hit
-                area. */}
-            <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-card bg-ink-2 px-3 py-2 text-body">
-              <Checkbox checked={ruleDone} onCheckedChange={() => toggleChallengeRule(c.id, day, i)} />
-              <span className={ruleDone ? 'text-fg-2 line-through' : 'text-fg-1'}>{rule}</span>
-            </label>
+                target (WCAG 2.5.5): `CheckRow` makes the row the Radix
+                control, since a label round the box does not forward the
+                click. */}
+            <CheckRow checked={ruleDone} onCheckedChange={() => toggleChallengeRule(c.id, day, i)} className="rounded-card bg-ink-2 px-3 hover:bg-ink-3">
+              <span className={`whitespace-normal ${ruleDone ? 'text-fg-2 line-through' : 'text-fg-1'}`}>{rule}</span>
+            </CheckRow>
             {/* A rule used to be a string and a tick, which says a day counted
                 and nothing about what happened. 75 Hard asks for "Two 45-min
                 workouts (1 outdoor)" — you could mark it done and never record

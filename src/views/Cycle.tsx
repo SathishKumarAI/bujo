@@ -756,7 +756,7 @@ export function Cycle() {
                     />
                   </div>
                   {/* Mood, energy, fertility signs and tests: the optional half. */}
-                  <DayMore entry={selEntry} onPatch={(patch) => setCycle(sel, patch)} fertilityFirst={goal === 'conceive'} />
+                  <DayMore entry={selEntry} onPatch={(patch) => setCycle(sel, patch)} onDrive={(drive) => setCycle(sel, { drive })} fertilityFirst={goal === 'conceive'} />
                   <p className="mt-3 text-body text-fg-2">Saved as you go.</p>
                 </Card>
                 <div className="flex min-w-0 flex-col gap-5">
@@ -939,7 +939,7 @@ export function Cycle() {
           {/* The optional half, folded. The fast path above is unchanged:
               temperature, five flags, drive — the ten-second habit this page
               was built around stays exactly as long. */}
-          <DayMore entry={selEntry} onPatch={(patch) => setCycle(sel, patch)} fertilityFirst={goal === 'conceive'} />
+          <DayMore entry={selEntry} onPatch={(patch) => setCycle(sel, patch)} onDrive={(drive) => setCycle(sel, { drive })} fertilityFirst={goal === 'conceive'} />
 
           {/* THE CALENDAR IS NOT HERE, AND THAT IS THE POINT.
               It shipped at the BOTTOM of this column, under the editor, the

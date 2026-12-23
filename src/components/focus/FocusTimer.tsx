@@ -3,7 +3,7 @@ import { cat } from '../../lib/colors'
 import { Button } from '../ui/button'
 import {
   PRESETS, useFocusTimer, secondsLeft, isRunning, phaseSeconds,
-  start, pause, resume, reset, setPreset, advance, setTone, TIMER_TONES,
+  start, pause, resume, reset, setPreset, advance,
 } from '../../lib/focusTimer'
 
 const pad = (n: number) => String(n).padStart(2, '0')
@@ -23,9 +23,9 @@ const pad = (n: number) => String(n).padStart(2, '0')
  * - running: Pause, Start over, Skip.
  * - paused: Resume, Start over, Skip.
  *
- * The ring's color choice is one quiet toggle at the foot. The brief moves it
- * to Settings, Appearance; that is a shared file, so it stays reachable here
- * until Settings takes it.
+ * The ring is the Mind color (`cat('sec')`) while working and green on a
+ * break. "Timer color" went (sub-screen review): a saved `tone` stays in the
+ * stored timer and is simply no longer read.
  */
 export function FocusTimer() {
   const t = useFocusTimer()
@@ -33,7 +33,6 @@ export function FocusTimer() {
   const preset = PRESETS[t.presetIndex] ?? PRESETS[1]
   const total = phaseSeconds(t)
   const [, repaint] = useState(0)
-  const [colors, setColors] = useState(false)
 
   // Repaint only. The number is derived from `Date.now()`, so a throttled tick
   // makes it stale, never wrong.
@@ -51,7 +50,7 @@ export function FocusTimer() {
   const BOX = 240
   const R = 108
   const C = 2 * Math.PI * R
-  const accent = t.mode === 'work' ? cat(t.tone) : cat('green')
+  const accent = t.mode === 'work' ? cat('sec') : cat('green')
   const next = t.mode === 'work' ? `then a ${preset.b}-minute break` : `break, then ${preset.w} minutes of work`
 
   return (
@@ -132,38 +131,6 @@ export function FocusTimer() {
           : 'A finished block logs itself'}
       </p>
 
-      <button
-        type="button"
-        onClick={() => setColors((v) => !v)}
-        aria-expanded={colors}
-        className="mt-1 min-h-11 px-2 text-label text-sec-text underline-offset-2 hover:underline"
-      >
-        Timer color
-      </button>
-      {colors && (
-        <div className="flex flex-wrap items-center justify-center gap-1" role="group" aria-label="Timer color">
-          {TIMER_TONES.map((c) => (
-            <button
-              key={c}
-              type="button"
-              onClick={() => setTone(c)}
-              aria-pressed={t.tone === c}
-              aria-label={`Timer color: ${c}`}
-              title={c}
-              className="grid size-11 place-items-center rounded-control transition-colors hover:bg-ink-2"
-            >
-              <span
-                className="block size-4 rounded-pill"
-                style={{
-                  background: cat(c),
-                  outline: t.tone === c ? `2px solid ${cat(c)}` : 'none',
-                  outlineOffset: 2,
-                }}
-              />
-            </button>
-          ))}
-        </div>
-      )}
     </div>
   )
 }

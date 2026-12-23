@@ -33,11 +33,15 @@ import { ChartBar, ForkKnife, SquaresFour } from '@/components/icons'
  * **It opens on Today**, which is the row you want in the thirty seconds after
  * tapping a food — the same rule the sport pages follow, where the default is
  * the row the primary action writes to.
+ *
+ * **The bar sits inside "More trends and patterns"** (sub-screen review): the
+ * wave, the weekday card and the targets are drawn above it as the three
+ * cards, so Trend and Patterns hold only what is left.
  */
 export const NUTRITION_PANELS = [
   { id: 'today', label: 'Today', blurb: 'While you are deciding what to eat · the macro split against target, and what is left', icon: ForkKnife, color: 'green' },
-  { id: 'trend', label: 'Trend', blurb: 'WHEN · four weeks of days, five months of calendar behind them, and the targets they are judged against', icon: ChartBar, color: 'teal' },
-  { id: 'patterns', label: 'Patterns', blurb: 'WHY · which weekday, which foods, and what the training days ate', icon: SquaresFour, color: 'sky' },
+  { id: 'trend', label: 'Trend', blurb: 'WHEN · five months of calendar, and the fortnight day by day', icon: ChartBar, color: 'teal' },
+  { id: 'patterns', label: 'Patterns', blurb: 'WHY · which foods, and what the training days ate', icon: SquaresFour, color: 'sky' },
 ] as const
 
 export type NutritionPanelId = typeof NUTRITION_PANELS[number]['id']
