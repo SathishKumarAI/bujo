@@ -145,7 +145,7 @@ const MEMORIES = ['Saw a shooting star', 'Camp chased a lizard', 'First snow on 
    Cycle calendar's ○ state.
    25: each seeded cycle runs for its own length, so no date is written twice
    and the history chart's cycle lengths are the ones the seed names (COD-703). */
-export const DEMO_VERSION = 25
+export const DEMO_VERSION = 26
 
 /** Notes on a pull-up session, for the third of rows that carry one. */
 const PULL_NOTES = [
@@ -914,14 +914,14 @@ export function generateDemoData(today = todayISO()): JournalData {
      *   a real clock with a real peak. Two of them at hour 23, because with one
      *   urge per hour the peak is a tie broken by "earliest" and the card would
      *   claim 9 PM over three equal hours.
-     * - **Nicotine** gets none, because the urge preset is `Smoking` and the
-     *   addiction preset is `Nicotine` — the exact mismatch the two lists ship
-     *   with. So that card renders the "no urge carries this label" branch,
-     *   which is the honest reading and is what a real journal will look like
-     *   until the capture side is fixed.
+     * - **Nicotine** gets one, today at 9:30. It was stored as `Smoking`, the
+     *   old urge preset, and so matched nothing; the preset lists agree now
+     *   and the join reads old spellings through `urgeName` (2026-12-22, DEMO
+     *   26). The "no urge carries this label" branch is no longer seeded, so
+     *   `NoFap.test.tsx` strips the Nicotine rows and asserts it there.
      *
-     * That also makes the coverage line a real fraction (3 of 5) rather than
-     * 100%, which is the number the card exists to print.
+     * The coverage line stays a real fraction, not 100%: most urges carry a
+     * situation ("Work stress") rather than an addiction's name.
      */
     /**
      * …and the log spanned **two days out of ninety**, which is the other half
@@ -949,7 +949,7 @@ export function generateDemoData(today = todayISO()): JournalData {
       { id: uid('u'), date: addDays(today, -13), at: `${addDays(today, -13)}T20:05:00`, trigger: 'Argument at home', intensity: 5, halt: ['angry', 'lonely'], technique: 'reach-out', addictionId: SCROLL_ID, stress: 5 },
       { id: uid('u'), date: addDays(today, -9), at: `${addDays(today, -9)}T11:45:00`, trigger: 'After a meal', intensity: 1, technique: 'surf', addictionId: NICOTINE_ID },
       { id: uid('u'), date: addDays(today, -1), at: `${addDays(today, -1)}T22:10:00`, trigger: 'Doomscrolling', intensity: 2, addictionId: SCROLL_ID, technique: 'delay' },
-      { id: uid('u'), date: today, at: `${today}T09:30:00`, trigger: 'Smoking', intensity: 4, addictionId: NICOTINE_ID, halt: ['tired'], technique: 'delay' },
+      { id: uid('u'), date: today, at: `${today}T09:30:00`, trigger: 'Nicotine', intensity: 4, addictionId: NICOTINE_ID, halt: ['tired'], technique: 'delay' },
       { id: uid('u'), date: today, at: `${today}T14:05:00`, trigger: 'Porn', intensity: 3 },
 
       /**
@@ -962,13 +962,13 @@ export function generateDemoData(today = todayISO()): JournalData {
        * the other way — because a demo that contains no relationship makes a
        * working analysis look like a broken one.
        */
-      { id: uid('u'), date: addDays(today, -30), at: `${addDays(today, -30)}T23:55:00`, trigger: 'Alone, late', intensity: 5, halt: ['lonely', 'tired'], addictionId: SCROLL_ID, outcome: 'followed', stress: 4 },
+      { id: uid('u'), date: addDays(today, -30), at: `${addDays(today, -30)}T23:55:00`, trigger: 'Doomscrolling', intensity: 5, halt: ['lonely', 'tired'], addictionId: SCROLL_ID, outcome: 'followed', stress: 4 },
       { id: uid('u'), date: addDays(today, -22), at: `${addDays(today, -22)}T00:40:00`, trigger: 'Could not sleep', intensity: 5, halt: ['lonely'], addictionId: SCROLL_ID, outcome: 'followed', stress: 3 },
       { id: uid('u'), date: addDays(today, -15), at: `${addDays(today, -15)}T23:20:00`, trigger: 'Empty evening', intensity: 4, halt: ['lonely', 'tired'], addictionId: SCROLL_ID, outcome: 'followed', stress: 4 },
-      { id: uid('u'), date: addDays(today, -7), at: `${addDays(today, -7)}T22:30:00`, trigger: 'Alone, late', intensity: 5, halt: ['lonely'], addictionId: SCROLL_ID, outcome: 'followed', stress: 5 },
+      { id: uid('u'), date: addDays(today, -7), at: `${addDays(today, -7)}T22:30:00`, trigger: 'Doomscrolling', intensity: 5, halt: ['lonely'], addictionId: SCROLL_ID, outcome: 'followed', stress: 5 },
     ],
     plans: [
-      { id: uid('tp'), addiction: 'Smoking', trigger: 'after meals', coping: 'Brush teeth, chew gum, 5-min walk' },
+      { id: uid('tp'), addiction: 'Nicotine', trigger: 'after meals', coping: 'Brush teeth, chew gum, 5-min walk' },
       { id: uid('tp'), addiction: 'Doomscrolling', trigger: 'in bed at night', coping: 'Phone charges in another room; read instead' },
     ],
     // `count` on two of the three: a lapse day can carry a quantity, and a row
