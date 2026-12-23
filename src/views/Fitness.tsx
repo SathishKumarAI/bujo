@@ -9,7 +9,7 @@ import { RevealLink, TrainGrid } from '../components/page/TrainCard'
 import { useReveal } from '../components/page/useReveal'
 import { PageHeaderSlot } from '../components/shell/PageHeaderSlot'
 import { fullLabelOf, isActivityKey, LOGGABLE_MODES, modeOf, OWN_PAGE, type Mode } from '../domain/activities'
-import { readDeepLink } from '../lib/deepLink'
+import { openView, readDeepLink } from '../lib/deepLink'
 import { useNav } from '../components/shell/nav'
 import { VIEW_CHROME, type ViewId } from '../components/shell/viewChrome'
 import { sessionsInMode } from '../domain/sessions'
@@ -104,8 +104,8 @@ export function Fitness() {
   const minutes = weeklyActiveMinutes(data)
   const last = sessions[0]
   const pace = cadence(sessions, 8, today)
-  /* The full record, opened in place from the History card's link. */
-  // Open on arrival from Guides or History's questions (`?guide=1`).
+  /* The full record (Volume, Sessions, Bests, Mix), opened in place only on
+     arrival from Guides or from History (`?guide=1`). */
   const record = useReveal(useGuideArrival())
 
   function submit() {
@@ -174,7 +174,11 @@ export function Fitness() {
           <WeekCard minutes={minutes} goal={goal} />
           <MixCard sessions={sessions} today={today} />
           <HistoryCard avgGap={pace.avgGap} sessions={sessions}>
-            <RevealLink {...record.button}>{record.open ? 'Hide volume, sessions and bests' : 'Volume, sessions and bests'}</RevealLink>
+            {/* Every session is on History, with Cardio picked; History's
+                aside opens Volume, Bests and Mix here (`?guide=1`), which is
+                the only door to the record below now. */}
+            <RevealLink onClick={() => openView(nav, 'history', { kind: 'cardio' })}>See all in History</RevealLink>
+            {record.open && <RevealLink {...record.button} className="ml-4">Hide the record</RevealLink>}
           </HistoryCard>
         </>}
         below={record.open && (

@@ -16,6 +16,8 @@ import { useDevice } from '../components/shell/device'
 import { PickleballPhone } from '../components/pickleball/phone/PickleballPhone'
 import { DayStrip } from '../components/ui/dayStrip'
 import { useStickyState } from '../lib/useStickyState'
+import { useNav } from '../components/shell/nav'
+import { openView } from '../lib/deepLink'
 import { notify } from '../lib/notify'
 
 /**
@@ -25,8 +27,10 @@ import { notify } from '../lib/notify'
  * games won and games this week) with one action; the log card asks format,
  * games won, games lost and minutes, the rest behind one link; Today's drill
  * sits beside it; three recent sessions below, each a tap to edit or delete;
- * and "All sessions and matchups" opens the whole record (`PickleballReview`:
- * results, sessions, activity, matchups, competition) in place.
+ * and "See all in History" opens History with Pickleball picked. The whole
+ * record (`PickleballReview`: results, sessions, activity, matchups,
+ * competition) still opens in place from the header's prep checklist and on
+ * arrival from History or Guides (`?guide=1`).
  *
  * The draft starts from the last session (`carryOver`: format, minutes,
  * partner, place) on both devices: "Doubles, Singles. Starts on the last
@@ -39,6 +43,7 @@ export function Pickleball() {
   const { data, addPickleball, updatePickleball, removePickleball } = useJournal()
   const today = todayISO()
   const phone = useDevice() === 'mobile'
+  const nav = useNav()
   const sessions = [...(data.pickleball ?? [])].sort((a, b) => (a.date < b.date ? 1 : -1))
   const [f, setF] = useState(() => carryOver(sessions[0]))
   const set = (p: Partial<ReturnType<typeof carryOver>>) => setF((c) => ({ ...c, ...p }))
@@ -152,9 +157,11 @@ export function Pickleball() {
                 ))}
               </ul>
             )}
-            <RevealLink {...record.button} className="mt-3">
-              {record.open ? 'Hide sessions and matchups' : 'All sessions and matchups'}
-            </RevealLink>
+            {/* Every session is on History, with Pickleball picked; History's
+                aside opens Results, Activity, Matchups and Competition here
+                (`?guide=1`), as the header's prep checklist does. */}
+            <RevealLink onClick={() => openView(nav, 'history', { kind: 'pickleball' })} className="mt-3">See all in History</RevealLink>
+            {record.open && <RevealLink {...record.button} className="mt-3 ml-4">Hide the record</RevealLink>}
           </TrainCard>
           {record.open && (
             <div {...record.panel} className="rounded-card bg-card p-6">
