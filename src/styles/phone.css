@@ -1133,25 +1133,6 @@ button.cell:active {
   display: none;
 }
 
-/* "Help" (`PageHelp`) sits in the bar beside the page name, except where the
-   bar also holds the day pill: there the name would be cut ("Nutri…", and
-   "Home workout" at 390), so the bar's copy goes and the page's own copy at
-   the top of `.phone-frame` (`App.tsx` `ViewFrame`) shows instead. Phone
-   width only: a touch tablet at md and up has the desktop header's button. */
-.page-help-inline {
-  display: none;
-}
-@media (max-width: 47.99rem) {
-  .phone-bar:has(.bar-days:not(:empty)) .page-help-btn {
-    display: none;
-  }
-  body:has(.phone-bar .bar-days:not(:empty)) .page-help-inline {
-    display: flex;
-    justify-content: flex-end;
-    margin-bottom: 0.5rem;
-  }
-}
-
 .phone-bar:has(.bar-days:not(:empty)) .bar-title {
   flex: 0 1 auto;
 }

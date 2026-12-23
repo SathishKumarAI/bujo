@@ -25,8 +25,7 @@ import { readDeepLink, onRouteChange } from './lib/deepLink'
 import { SECTIONS, tabsOf, type SectionGates } from './components/shell/sections'
 import { setPrimaryScope } from './lib/onePrimary'
 import { DeviceProvider, useDevice } from './components/shell/device'
-import { NavProvider, useNav } from './components/shell/nav'
-import { PageHelp } from './components/shell/PageHelp'
+import { NavProvider } from './components/shell/nav'
 import { CaptureReceiptProvider } from './components/CaptureReceipt'
 import { useHealthAutoFetch } from './components/settings/useHealthConnect'
 import type { ViewId } from './components/shell/viewChrome'
@@ -271,11 +270,7 @@ export default function App() {
  * blinded axe to every contrast failure under it (COD-455). The phone had
  * already dropped both ("keep it clean and neat for the mobile version").
  */
-function ViewFrame({ view, children }: { view: ViewId; children: ReactNode }) {
-  const nav = useNav()
-  // A phone bar that holds the day pill has no room for "Help" beside the
-  // page name, so the page carries it at its top instead (`.page-help-inline`
-  // in `styles/phone.css` shows exactly one of the two).
-  if (useDevice() === 'mobile') return <div key={view} className="phone-frame"><div className="page-help-inline"><PageHelp view={view} onNavigate={nav} compact /></div>{children}</div>
+function ViewFrame({ view, children }: { view: string; children: ReactNode }) {
+  if (useDevice() === 'mobile') return <div key={view} className="phone-frame">{children}</div>
   return <div key={view}>{children}</div>
 }

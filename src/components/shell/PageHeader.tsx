@@ -51,9 +51,12 @@ export function PageHeader({ view, gates, onNavigate }: {
     <div className="hidden px-6 pt-6 md:block">
       <div className="page-banner shell-fluid mx-auto flex w-full flex-wrap items-center gap-x-6 gap-y-3 rounded-[1.25rem] px-6 py-4">
         <div className="min-w-0 flex-[1_1_16rem]">
-          {/* "How this helps" beside the title, on every page with a guide
-              entry (`PageHelp`); it wraps under a long title, never over it. */}
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          {/* "How this helps" (`PageHelp`) beside the title, never under it:
+              on the colored banner it says "Help" and takes no height
+              (`.page-banner .page-help-btn` in `styles/sections.css`), since
+              the row is full there (mocha Today at 1440: 433 + 675 + 24 gap =
+              1132 of 1132px, so the actions area had no room either). */}
+          <div className="page-title-row flex items-center gap-x-4">
             <h1 className="text-[1.5rem] leading-tight font-bold tracking-tight">{title}</h1>
             <PageHelp view={view} onNavigate={onNavigate} />
           </div>

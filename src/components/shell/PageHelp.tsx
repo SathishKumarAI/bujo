@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useRef, useState, type RefObject } from 'react'
 import { Info } from '@/components/icons'
 import { Icon } from '@/components/Icon'
 import { ENTRIES, guideViewFor } from '../../lib/guide'
@@ -20,17 +20,54 @@ import { VIEW_CHROME, type ViewId } from './viewChrome'
  * DOES NOT OWN: any words. They are `lib/guide.ts` `ENTRIES`, the same entries
  * the Guides and Help pages draw, so there is one copy to keep true.
  *
- * Placed by `PageHeader` (desktop, words "How this helps") and `PhoneTopBar`
- * (`compact`: the word "Help", its full name said after it for a screen
- * reader). Nothing opens on its own and nothing takes height until pressed.
+ * Where it is drawn: on a desktop, `PageHeader` beside the title ("Help" on
+ * the colored banner, where the row has no room for the long words). On a phone there is no
+ * button: the page title's "all pages" sheet (`SectionSheet`) carries it as
+ * its first row, so no phone page gains height (owner rule: the phone log is
+ * one screen). Nothing opens on its own.
  */
-export function PageHelp({ view, onNavigate, compact = false }: {
+export function PageHelp({ view, onNavigate }: {
   view: ViewId
   onNavigate: (id: ViewId) => void
-  compact?: boolean
 }) {
   const [open, setOpen] = useState(false)
   const button = useRef<HTMLButtonElement>(null)
+  if (!guideViewFor(view)) return null
+  return (
+    <>
+      <button
+        ref={button}
+        type="button"
+        data-page-help=""
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        onClick={() => setOpen(true)}
+        className="page-help-btn inline-flex min-h-11 shrink-0 items-center gap-2 rounded-control px-3 text-body font-semibold"
+      >
+        <Icon as={Info} size="sm" />
+        {/* One of the two shows (`styles/sections.css`): the long words where
+            the title row has room (Cadence), "Help" on the colored banner,
+            its full name said after it (visible word first, axe 2.5.3). */}
+        <span className="page-help-long">How this helps</span>
+        <span className="page-help-short">Help<span className="sr-only">, how this page helps</span></span>
+      </button>
+      <PageHelpPanel view={view} open={open} onOpenChange={setOpen} onNavigate={onNavigate} returnTo={button} />
+    </>
+  )
+}
+
+/**
+ * The panel alone: a dialog on a desktop, a `Sheet` on a phone. Opened by the
+ * header button above, or by the first row of `SectionSheet` on a phone.
+ */
+export function PageHelpPanel({ view, open, onOpenChange, onNavigate, returnTo }: {
+  view: ViewId
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  onNavigate: (id: ViewId) => void
+  /** Where focus goes on close. A `Sheet` remembers its opener by itself. */
+  returnTo?: RefObject<HTMLElement | null>
+}) {
   const phone = useDevice() === 'mobile'
   const page = guideViewFor(view)
   const entry = page && ENTRIES[page]
@@ -59,50 +96,33 @@ export function PageHelp({ view, onNavigate, compact = false }: {
   const link = (
     <a
       href={hrefFor('guides', undefined, { topic: page })}
-      onClick={(e) => { e.preventDefault(); setOpen(false); openView(onNavigate, 'guides', { topic: page }) }}
+      onClick={(e) => { e.preventDefault(); onOpenChange(false); openView(onNavigate, 'guides', { topic: page }) }}
       className="page-help-link inline-flex min-h-11 items-center font-semibold text-fg-1 underline underline-offset-4"
     >
       Open the full guide
     </a>
   )
 
+  if (phone) return <Sheet open={open} onOpenChange={onOpenChange} title={title} icon={icon}>{body}<div className="mt-2">{link}</div></Sheet>
   return (
-    <>
-      <button
-        ref={button}
-        type="button"
-        data-page-help=""
-        aria-haspopup="dialog"
-        aria-expanded={open}
-        onClick={() => setOpen(true)}
-        className={`page-help-btn inline-flex min-h-11 shrink-0 items-center rounded-control font-semibold ${compact ? 'gap-1 px-2 text-label' : 'gap-2 px-3 text-body'}`}
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent
+        showCloseButton={false}
+        // Radix gives focus back to a `DialogTrigger`; the opener is not one,
+        // so hand it back by hand.
+        onCloseAutoFocus={(e) => { if (returnTo?.current) { e.preventDefault(); returnTo.current.focus() } }}
+        className="page-help-panel max-h-[90dvh] overflow-y-auto sm:max-w-2xl"
       >
-        <Icon as={Info} size="sm" />
-        {compact ? <span>Help<span className="sr-only">, how this page helps</span></span> : <span>How this helps</span>}
-      </button>
-      {phone ? (
-        <Sheet open={open} onOpenChange={setOpen} title={title} icon={icon}>{body}<div className="mt-2">{link}</div></Sheet>
-      ) : (
-        <Dialog open={open} onOpenChange={setOpen}>
-          <DialogContent
-            showCloseButton={false}
-            // Radix gives focus back to a `DialogTrigger`; this button is not
-            // one (it is drawn in two bars), so hand it back by hand.
-            onCloseAutoFocus={(e) => { e.preventDefault(); button.current?.focus() }}
-            className="page-help-panel max-h-[90dvh] overflow-y-auto sm:max-w-2xl"
-          >
-            <DialogTitle className="flex items-center gap-2 text-title font-bold text-fg-1">{icon}{title}</DialogTitle>
-            {body}
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              {link}
-              <button type="button" onClick={() => setOpen(false)}
-                className="page-help-close min-h-11 rounded-control border border-line-strong px-4 font-semibold text-fg-1">
-                Close
-              </button>
-            </div>
-          </DialogContent>
-        </Dialog>
-      )}
-    </>
+        <DialogTitle className="flex items-center gap-2 text-title font-bold text-fg-1">{icon}{title}</DialogTitle>
+        {body}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          {link}
+          <button type="button" onClick={() => onOpenChange(false)}
+            className="page-help-close min-h-11 rounded-control border border-line-strong px-4 font-semibold text-fg-1">
+            Close
+          </button>
+        </div>
+      </DialogContent>
+    </Dialog>
   )
 }
