@@ -14,6 +14,10 @@ import { STORAGE_KEY, STORAGE_ENC_KEY, save, migrate, readEncryptedRaw, writeEnc
 import { encryptString, decryptString } from './crypto'
 import { merge3, type MergeConflict } from './merge3'
 import { notify } from './notify'
+import { WIPE_KEY, WIPE_EVENT } from './wipe'
+
+/** Replaceable so tests can watch the reload. */
+export const wipeHooks = { reload: () => window.location.reload() }
 
 async function readStored(passcode: string | null): Promise<JournalData | null> {
   try {
@@ -51,11 +55,14 @@ export function useTabSync(
   const warnedSealed = useRef(false)
   const sealing = useRef<Promise<void>>(Promise.resolve())
   const alive = useRef(true)
+  // Set once an erase is heard. From then on this tab writes nothing (COD-712).
+  const wiped = useRef(false)
   // An unmounted provider must not finish a slow encrypt and write over what a newer one stored.
   useEffect(() => { alive.current = true; return () => { alive.current = false } }, [])
   const [tick, setTick] = useState(0)
 
   const pull = useCallback(async () => {
+    if (wiped.current) return
     const theirs = await readStored(passcodeRef.current)
     seenRev.current = readRev()
     if (!theirs || !base.current) { setTick((n) => n + 1); return }
@@ -73,6 +80,7 @@ export function useTabSync(
   // The one write path: the effect below and `setPasscode` both come through
   // here, so base and the revision are updated no matter who wrote.
   const persist = useCallback((d: JournalData, force = false) => {
+    if (wiped.current) return
     const json = JSON.stringify(d)
     if (!force && json === lastJson.current) return
     const done = () => { lastJson.current = json; base.current = d; seenRev.current = bumpRev() }
@@ -86,7 +94,7 @@ export function useTabSync(
           // Encrypting takes time, and another tab may have written meanwhile.
           // Writing now would put this older journal over the newer one, so
           // merge first; the save effect runs again after the pull.
-          if (!alive.current) return
+          if (!alive.current || wiped.current) return
           if (readRev() > seenRev.current) { void pull(); return }
           writeEncrypted(blob)
           done()
@@ -115,9 +123,15 @@ export function useTabSync(
 
   useEffect(() => {
     if (!unlocked) return
-    const on = (e: StorageEvent) => { if (e.key === STORAGE_KEY || e.key === STORAGE_ENC_KEY) void pull() }
+    const on = (e: StorageEvent) => {
+      // Only the marker's arrival counts. A removed journal key is a passcode change.
+      if (e.key === WIPE_KEY && e.newValue !== null) { wiped.current = true; setTimeout(wipeHooks.reload, 0); return }
+      if (e.key === STORAGE_KEY || e.key === STORAGE_ENC_KEY) void pull()
+    }
+    const own = () => { wiped.current = true } // this tab is the eraser: freeze, its caller reloads
     window.addEventListener('storage', on)
-    return () => window.removeEventListener('storage', on)
+    window.addEventListener(WIPE_EVENT, own)
+    return () => { window.removeEventListener('storage', on); window.removeEventListener(WIPE_EVENT, own) }
   }, [unlocked, pull])
   return persist
 }

@@ -68,7 +68,16 @@ export interface WipeReport {
 }
 
 /** Survives the wipe. See the note above — this is a decision, not an oversight. */
-const KEEP = new Set(['bujo:onboarded'])
+const KEEP = new Set(['bujo:onboarded', 'bujo:wiped'])
+
+/**
+ * Written for the length of an erase so every OTHER open tab hears about it
+ * (COD-712). A removed `bujo:data` is not a signal: turning a passcode on or
+ * off removes it too. Only this marker means "the person erased everything".
+ */
+export const WIPE_KEY = 'bujo:wiped'
+/** Same-tab twin of the marker: browsers send `storage` events to other tabs only. */
+export const WIPE_EVENT = 'bujo:wiped'
 
 /** Everything this origin persists starts with one of these. */
 const PREFIXES = ['bujo:', 'bujo.ui.', 'sb-']
@@ -112,6 +121,10 @@ export async function eraseDevice(now = Date.now()): Promise<WipeReport> {
   const keys = wipeableKeys()
   const signedOut = keys.some((k) => k.startsWith('sb-'))
 
+  // Tell every tab first, so none of them writes its memory back after the sweep.
+  try { s?.setItem(WIPE_KEY, String(Date.now())) } catch { /* storage unusable: nothing to protect */ }
+  try { window.dispatchEvent(new Event(WIPE_EVENT)) } catch { /* no window */ }
+
   for (const k of keys) {
     try { s?.removeItem(k) } catch { /* keep going; report what went */ }
   }
@@ -139,6 +152,7 @@ export async function eraseDevice(now = Date.now()): Promise<WipeReport> {
     })
     if (gone) databases.push(name)
   }
+  try { s?.removeItem(WIPE_KEY) } catch { /* a stale marker is harmless: only its arrival is read */ }
 
   return { keys, databases, signedOut }
 }

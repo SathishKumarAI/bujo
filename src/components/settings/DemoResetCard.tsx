@@ -5,6 +5,7 @@ import { todayISO } from '../../lib/date'
 import { emptyJournal } from '../../lib/storage'
 import { generateDemoData } from '../../lib/demo'
 import { downloadBackup } from './download'
+import { wipeHooks } from '../../lib/tabSync'
 import { eraseDevice, wipeableKeys, wipeSummary } from '../../lib/wipe'
 import { signOut } from '../../lib/supabase'
 import { Cells, ToggleCell } from '../ui/cells'
@@ -68,11 +69,11 @@ export function DemoResetCard() {
       // wipe would leave a live session on Supabase's side.
       try { await signOut() } catch { /* offline: the local key still goes below */ }
       const report = await eraseDevice()
-      // Empty the in-memory journal LAST. `replaceAll` persists, so
-      // doing it first would write `bujo:data` straight back after
-      // the sweep had removed it.
+      // `eraseDevice` froze this tab's saving, so this empties memory without
+      // writing `bujo:data` back. The reload then starts from empty storage.
       replaceAll(emptyJournal())
       notify.success('Erased', wipeSummary(report))
+      setTimeout(wipeHooks.reload, 1500)
     }
   }
 
