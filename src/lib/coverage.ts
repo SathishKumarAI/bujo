@@ -4,7 +4,7 @@
 import type { JournalData } from './types'
 import { isScheduledOn } from './schedule'
 import { addDays, todayISO } from './date'
-import { dayCompletion } from './stats'
+import { dayCompletion, habitDoneOn } from './stats'
 
 export interface DayCoverage {
   date: string
@@ -32,10 +32,10 @@ export function dayCoverage(data: JournalData, date: string): DayCoverage {
   const log = data.habitLog[date] ?? []
   const skips = (id: string) => (data.habitSkips?.[id] ?? []).includes(date)
   // An avoid habit's log entry is a slip, so it is done when NOT logged (COD-692).
-  const doneHabits = scheduled.filter((h) => log.includes(h.id) !== !!h.avoid || skips(h.id))
+  const doneHabits = scheduled.filter((h) => (h.avoid ? !log.includes(h.id) : habitDoneOn(data, h, date)) || skips(h.id))
   // An avoid habit left unlogged is a clean day, not a miss: Weekly review's
   // "Most missed" listed Caffeine, Sugar and Alcohol for staying off them.
-  const missed = scheduled.filter((h) => !h.avoid && !log.includes(h.id) && !skips(h.id)).map((h) => h.name)
+  const missed = scheduled.filter((h) => !h.avoid && !habitDoneOn(data, h, date) && !skips(h.id)).map((h) => h.name)
 
   const c = dayCompletion(data, date)
   const journaled = didJournal(data, date)

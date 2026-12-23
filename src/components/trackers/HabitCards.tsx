@@ -3,6 +3,7 @@ import { Check, Minus, Plus, Warning } from '@/components/icons'
 import { Icon } from '@/components/Icon'
 import { prettyDay, todayISO } from '../../lib/date'
 import { habitDoneOn, habitTarget, habitValueOn, isNumericHabit, isSteppableHabit, limitStatus, nextHabitValue, weeklyHabitCount } from '../../lib/stats'
+import { stampOn } from '../../lib/habitLink'
 import { HABIT_KEY } from '../../lib/recordKeys'
 import { justCapturedProps, useJustCaptured } from '../CaptureReceipt'
 import { limitKeptOn } from '../../lib/streak'
@@ -128,7 +129,7 @@ export function HabitCards({ habits, data, today, onToggle, onSetValue }: {
               <span className="text-body">
                 {cap ? `${used} of ${cap} this week${used > cap ? ', over' : ''}`
                   : h.avoid ? (on ? 'Slipped' : future ? 'Not yet' : past ? 'Kept' : 'Kept so far')
-                  : on ? 'Done' : 'Tap when done'}
+                  : on ? (stampOn(data, h, today) ?? 'Done') : 'Tap when done'}
               </span>
               {h.avoid && <span className="sr-only">, {on ? 'tap to remove the slip' : 'tap to log a slip'}</span>}
               {/* The visible words are the name (axe label-content-name-

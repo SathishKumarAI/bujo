@@ -118,6 +118,8 @@ export function mergeJournals(winner: JournalData, loser: JournalData): JournalD
   for (const k of ID_ARRAYS) out[k] = unionById(w[k], l[k])
   for (const [k, key] of KEYED_ARRAYS) out[k] = unionByKey(w[k], l[k], key)
   for (const k of MAPS) out[k] = fillMap(w[k], l[k])
+  // A removed stamp is a dated log: union the days, never let one device's list win.
+  if (w.stampsRemoved || l.stampsRemoved) out.stampsRemoved = unionListMap(w.stampsRemoved, l.stampsRemoved)
 
   // settings: winner wins every scalar, but five fields inside settings are
   // actually DATA LOGS, not preferences — a whole-object take from the winner
@@ -132,6 +134,7 @@ export function mergeJournals(winner: JournalData, loser: JournalData): JournalD
     programDone: unionScalars(ws.programDone, ls.programDone),
     coachingWeeksDone: unionScalars(ws.coachingWeeksDone, ls.coachingWeeksDone),
     programActuals: fillMap(ws.programActuals, ls.programActuals),
+    programDoneOn: fillMap(ws.programDoneOn, ls.programDoneOn),
     coachingWeekNotes: fillMap(ws.coachingWeekNotes, ls.coachingWeekNotes),
     practiceLog: unionListMap(ws.practiceLog, ls.practiceLog),
   }
@@ -143,7 +146,7 @@ export function mergeJournals(winner: JournalData, loser: JournalData): JournalD
       delete (out.settings as Dict)[k]
     }
   }
-  for (const k of ['programActuals', 'coachingWeekNotes', 'practiceLog'] as const) {
+  for (const k of ['programActuals', 'programDoneOn', 'coachingWeekNotes', 'practiceLog'] as const) {
     if (ws[k] == null && ls[k] == null) delete (out.settings as Dict)[k]
   }
 

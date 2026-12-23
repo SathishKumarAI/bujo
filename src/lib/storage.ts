@@ -129,6 +129,8 @@ export function seedJournal(): JournalData {
     startedOn: today,
     ...h,
     ...(QUIT_STARTERS.includes(h.name as (typeof QUIT_STARTERS)[number]) ? { avoid: true } : {}),
+    // A new journal starts with these filled by what you log (`lib/habitLink.ts`).
+    ...(h.name === 'Exercise' ? { link: 'exercise' } : h.name === 'Read' ? { link: 'reading' } : {}),
   }))
   return j
 }

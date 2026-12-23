@@ -9,6 +9,7 @@ import { Button } from './ui/button'
 import { CheckRow } from './ui/checkbox'
 import { orderedSlots, slotMeta, type TimeOfDay } from '../lib/timeofday'
 import { habitsDueOn } from '../lib/schedule'
+import { habitDoneOn } from '../lib/stats'
 import { slotGlyph } from './glyphs'
 import type { Habit } from '../lib/types'
 
@@ -47,7 +48,7 @@ export function TodayHabits({
 
   const log = data.habitLog[today] ?? []
   const buildHabits = habits.filter((h) => !h.avoid)
-  const done = buildHabits.filter((h) => log.includes(h.id)).length
+  const done = buildHabits.filter((h) => habitDoneOn(data, h, today)).length
   const total = buildHabits.length
   const pct = total ? Math.round((done / total) * 100) : 0
   const allDone = done === total

@@ -125,6 +125,17 @@ export interface Habit {
   timeOfDay?: 'morning' | 'afternoon' | 'evening' | 'anytime'
   /** Habit-stacking cue / implementation intention, e.g. "After morning coffee". */
   cue?: string
+  /**
+   * Where an entry elsewhere fills this habit. A stable key, never the name:
+   * 'exercise' (any logged workout), 'reading' (a page update),
+   * 'recurrence:<id>' (a daily task done) or 'challenge:<id>:<rule index>'.
+   * Read at display time by `lib/habitLink.ts`; nothing is copied into the log.
+   */
+  link?: string
+  /** Switch the link off for this habit. The key stays so it can come back. */
+  linkOff?: boolean
+  /** First ISO day the link counts. Earlier days stay as they were, until the person asks. */
+  linkFrom?: string
 }
 
 /**
@@ -437,6 +448,8 @@ export interface Book {
   totalPages?: number
   /** Pages read so far (current-reading progress). */
   currentPage?: number
+  /** ISO day `currentPage` last changed. Fills a habit linked to 'reading'. */
+  pageOn?: string
   /** 1–5 star rating, set when finished. */
   rating?: number
   /** ISO day reading started (status → reading). */
@@ -1006,6 +1019,8 @@ export interface Settings {
   programDone?: string[]
   /** Actual reps/sets achieved per program exercise: exKey -> "did 8, 6, 4". */
   programActuals?: Record<string, string>
+  /** Program lift key -> ISO day it was ticked. Lets a ticked lift fill a linked Exercise habit. */
+  programDoneOn?: Record<string, string>
   // ── Tracker (global) ──
   trackerDensity?: 'comfortable' | 'compact'
   trackerHideWeekends?: boolean
@@ -1232,6 +1247,8 @@ export interface JournalData {
   challengeNotes?: Record<string, string>
   /** habitId -> ISO days marked as a planned skip (don't break the streak). */
   habitSkips?: Record<string, string[]>
+  /** habitId -> ISO days the person removed a linked stamp by hand. It stays removed. */
+  stampsRemoved?: Record<string, string[]>
   /** Developer focus/coding sessions. */
   devSessions?: DevSession[]
   /** Typing-practice sessions (speed/accuracy tracker). */

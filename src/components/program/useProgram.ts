@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useJournal } from '../../store'
+import { todayISO } from '../../lib/date'
 import { useStickyState } from '../../lib/useStickyState'
 import { PROGRAM_PICK_KEY } from '../shell/training'
 import {
@@ -27,6 +28,13 @@ export function useProgram(only?: string | readonly string[]) {
   const p: Program = programs.find((x) => x.id === pid) ?? programs[0]
   const done = data.settings.programDone ?? []
   const actuals = data.settings.programActuals ?? {}
+  const doneOn = data.settings.programDoneOn ?? {}
+  /** Date the lifts newly ticked now, so a ticked lift can fill a linked Exercise habit. Old dates stay. */
+  const datedNow = (keys: string[]) => {
+    const next = { ...doneOn }
+    for (const k of keys) if (!done.includes(k)) next[k] = todayISO()
+    return next
+  }
 
   // Open where you left off, not at week 1 day 1. Lazy initialisers, so this
   // reads stored progress once on mount and never fights you afterwards: it is
@@ -84,13 +92,13 @@ export function useProgram(only?: string | readonly string[]) {
 
   function toggleEx(i: number) {
     const k = key(i)
-    setSettings({ programDone: done.includes(k) ? done.filter((x) => x !== k) : [...done, k] })
+    setSettings({ programDone: done.includes(k) ? done.filter((x) => x !== k) : [...done, k], programDoneOn: datedNow([k]) })
   }
 
   function toggleAll() {
     const keys = cur.exercises.map((_, i) => key(i))
     const all = keys.every((k) => done.includes(k))
-    setSettings({ programDone: all ? done.filter((k) => !keys.includes(k)) : [...new Set([...done, ...keys])] })
+    setSettings({ programDone: all ? done.filter((k) => !keys.includes(k)) : [...new Set([...done, ...keys])], programDoneOn: datedNow(keys) })
   }
 
   function setActual(i: number, val: string) {
@@ -110,7 +118,7 @@ export function useProgram(only?: string | readonly string[]) {
     const keys = results.map((r) => key(r.i))
     const next = { ...actuals }
     for (const r of results) if (r.actual) next[key(r.i)] = r.actual
-    setSettings({ programDone: [...new Set([...done, ...keys])], programActuals: next })
+    setSettings({ programDone: [...new Set([...done, ...keys])], programActuals: next, programDoneOn: datedNow(keys) })
   }
 
   return {

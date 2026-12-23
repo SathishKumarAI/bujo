@@ -1,5 +1,6 @@
 import type { JournalData } from './types'
-import { activeDays } from './stats'
+import { activeDays, habitDoneOn } from './stats'
+import { stampDays } from './habitLink'
 import { addDays, fromISODay, todayISO, ymOf } from './date'
 
 // ── Activity heatmap (GitHub-style) ──────────────────────────────────────────
@@ -20,6 +21,7 @@ export function dayActivity(data: JournalData): Map<string, number> {
   data.memories.forEach((x) => x.text && bump(x.date))
   data.workouts.forEach((w) => bump(w.date, 2))
   Object.entries(data.habitLog).forEach(([d, ids]) => bump(d, ids.length))
+  data.habits.forEach((h) => stampDays(data, h).forEach((d) => !(data.habitLog[d] ?? []).includes(h.id) && bump(d)))
   return m
 }
 
@@ -111,7 +113,7 @@ export function weeklyRadar(data: JournalData, today = todayISO()): RadarPoint[]
   let slots = 0
   for (const day of last7) {
     slots += activeHabits.length
-    hits += (data.habitLog[day] ?? []).filter((id) => activeHabits.some((h) => h.id === id)).length
+    hits += activeHabits.filter((h) => (h.type ?? 'check') === 'check' && habitDoneOn(data, h, day)).length
   }
   const habits = slots ? Math.min(10, (hits / slots) * 10) : 0
   // Activity: days logged this week, normalised 0–10.

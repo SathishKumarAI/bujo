@@ -2,6 +2,7 @@
 // start date. Handles line folding and both DATE and DATE-TIME DTSTART forms.
 import type { JournalData } from './types'
 import { fullLabelOf } from '../domain/activities'
+import { stampDays } from './habitLink'
 
 export interface IcsEvent {
   date: string // ISO day
@@ -190,6 +191,14 @@ export function completionsToICS(data: JournalData): string {
       const h = byId.get(id)
       const name = h ? `${h.emoji ? `${h.emoji} ` : ''}${h.name}` : id
       const v = vevent(`bujo-done-${id}-${date}`, date, `✓ ${name}`)
+      if (v) events.push(v)
+    }
+  }
+  // Days a linked entry filled.
+  for (const h of data.habits) {
+    for (const date of stampDays(data, h)) {
+      if ((data.habitLog[date] ?? []).includes(h.id)) continue
+      const v = vevent(`bujo-done-${h.id}-${date}`, date, `✓ ${h.emoji ? `${h.emoji} ` : ''}${h.name}`)
       if (v) events.push(v)
     }
   }

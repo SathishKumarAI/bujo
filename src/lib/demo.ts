@@ -145,8 +145,10 @@ const MEMORIES = ['Saw a shooting star', 'Camp chased a lizard', 'First snow on 
    Cycle calendar's ○ state.
    25: each seeded cycle runs for its own length, so no date is written twice
    and the history chart's cycle lengths are the ones the seed names (COD-703).
-   27: habit check-in times, so Insights' "When you check in" has data. */
-export const DEMO_VERSION = 27
+   27: habit check-in times, so Insights' "When you check in" has data.
+   28: Exercise, Read and Vitamins carry a `link`, and Deep Work a `pageOn`,
+   so a logged workout stamps its habit on Today. */
+export const DEMO_VERSION = 28
 
 /** Notes on a pull-up session, for the third of rows that carry one. */
 const PULL_NOTES = [
@@ -1289,6 +1291,13 @@ export function generateDemoData(today = todayISO()): JournalData {
     Read: { t: 'evening', cue: 'Before bed' },
   }
   j.habits.forEach((h) => { const m = SLOT[h.name]; if (m) { h.timeOfDay = m.t; h.cue = m.cue } })
+  // One entry fills the habit it belongs to (lib/habitLink.ts). Keys, not names.
+  const vitaminsTask = j.recurrences.find((r) => r.text === 'Take vitamins')
+  j.habits.forEach((h) => {
+    if (h.name === 'Exercise') h.link = 'exercise'
+    if (h.name === 'Read') h.link = 'reading'
+    if (h.name === 'Vitamins' && vitaminsTask) h.link = `recurrence:${vitaminsTask.id}`
+  })
 
   // ── One habit of every shape, because the demo only had `check` habits ─────
   //
@@ -1364,7 +1373,7 @@ export function generateDemoData(today = todayISO()): JournalData {
         { date: addDays(today, -20), text: 'Habit stacking: attach a new habit to an existing one.' },
         { date: addDays(today, -14), text: 'Make it obvious, attractive, easy, satisfying — the 4 laws.' },
       ] },
-    { id: uid('bk'), title: 'Deep Work', author: 'Cal Newport', status: 'reading', totalPages: 296, currentPage: 120, startedOn: addDays(today, -6), createdAt: addDays(today, -6), color: 'mauve',
+    { id: uid('bk'), title: 'Deep Work', author: 'Cal Newport', status: 'reading', totalPages: 296, currentPage: 120, pageOn: addDays(today, -1), startedOn: addDays(today, -6), createdAt: addDays(today, -6), color: 'mauve',
       learnings: [{ date: addDays(today, -2), text: 'Schedule deep blocks; treat shallow work as the exception.' }] },
     { id: uid('bk'), title: 'The Pragmatic Programmer', author: 'Hunt & Thomas', status: 'want', createdAt: addDays(today, -2), color: 'sky' },
   ]

@@ -2,6 +2,7 @@ import type { Habit, HabitType, JournalData } from './types'
 import { fullLabelOf } from '../domain/activities'
 import { addDays, dayDiff, isFutureDay, todayISO, weekDaysOf } from './date'
 import { isScheduledOn } from './schedule'
+import { stampDays, stampOn } from './habitLink'
 
 // ── Habit completion (single source of truth across all layouts) ─────────────
 
@@ -13,7 +14,7 @@ export function habitTarget(h: Habit): number {
 
 /** Raw logged value for a habit on a day. check → 1/0; others → habitValues. */
 export function habitValueOn(data: JournalData, h: Habit, day: string): number {
-  if ((h.type ?? 'check') === 'check') return (data.habitLog[day] ?? []).includes(h.id) ? 1 : 0
+  if ((h.type ?? 'check') === 'check') return (data.habitLog[day] ?? []).includes(h.id) || stampOn(data, h, day) ? 1 : 0
   return data.habitValues?.[day]?.[h.id] ?? 0
 }
 
@@ -32,13 +33,20 @@ export function habitDoneOn(data: JournalData, h: Habit, day: string): boolean {
   return v >= habitTarget(h)
 }
 
+/** Every day a check habit reads done: hand ticks in `habitLog` plus linked stamps. */
+export function habitCheckDays(data: JournalData, h: Habit): string[] {
+  const days = new Set(stampDays(data, h))
+  for (const [d, ids] of Object.entries(data.habitLog)) if (ids.includes(h.id)) days.add(d)
+  return [...days]
+}
+
 /**
  * Whether a numeric day was actually written, as opposed to reading 0 because
  * nothing is there. Only meaningful for the numeric types — a `check` habit has
  * no "recorded 0" state, so absence and zero are the same fact for it.
  */
 export function habitRecordedOn(data: JournalData, h: Habit, day: string): boolean {
-  if ((h.type ?? 'check') === 'check') return (data.habitLog[day] ?? []).includes(h.id)
+  if ((h.type ?? 'check') === 'check') return (data.habitLog[day] ?? []).includes(h.id) || stampOn(data, h, day) != null
   return data.habitValues?.[day]?.[h.id] != null
 }
 
@@ -347,7 +355,7 @@ export function dayCompletion(
   )
   if (scheduled.length === 0) return { done: 0, total: 0, ratio: null }
   const log = data.habitLog[date] ?? []
-  const done = scheduled.filter((h) => log.includes(h.id) !== !!h.avoid).length
+  const done = scheduled.filter((h) => (h.avoid ? !log.includes(h.id) : habitDoneOn(data, h, date))).length
   return { done, total: scheduled.length, ratio: done / scheduled.length }
 }
 
@@ -456,12 +464,8 @@ export function habitDayOfWeekBreakdown(data: JournalData, habitId: string): num
     }
     return counts
   }
-  for (const [day, ids] of Object.entries(data.habitLog)) {
-    if (ids.includes(habitId)) {
-      const wd = new Date(day + 'T00:00:00').getDay()
-      counts[wd] += 1
-    }
-  }
+  const days = h ? habitCheckDays(data, h) : Object.entries(data.habitLog).filter(([, ids]) => ids.includes(habitId)).map(([d]) => d)
+  for (const day of days) counts[new Date(day + 'T00:00:00').getDay()] += 1
   return counts
 }
 

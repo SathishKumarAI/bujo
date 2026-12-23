@@ -64,7 +64,7 @@ export function coachTips(data: JournalData, today = todayISO()): CoachTip[] {
       continue
     }
     const scheduledToday = isScheduledOn(h, today)
-    const doneToday = (data.habitLog[today] ?? []).includes(h.id)
+    const doneToday = habitDoneOn(data, h, today)
     const cnt = weeklyHabitCount(data, h.id, today)
     if (cnt < h.weeklyGoal && scheduledToday && !doneToday) {
       tips.push({
