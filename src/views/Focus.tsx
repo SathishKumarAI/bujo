@@ -2,7 +2,7 @@ import { Lightbulb, PencilSimple } from '@/components/icons'
 import { Icon } from '@/components/Icon'
 import { useJournal } from '../store'
 import { Card } from '../components/ui'
-import { SectionRail } from '../components/page'
+import { DisclosureRow, SectionRail } from '../components/page'
 import { Page } from '../components/shell/Page'
 import { PageHeaderSlot } from '../components/shell/PageHeaderSlot'
 import { Button } from '../components/ui/button'
@@ -188,7 +188,10 @@ export function Focus() {
   // A phone keeps only the cards you act on — the history you edit and the
   // typing drill — so the rail lists only groups that still hold one, and a
   // sticky desktop group with nothing left falls back to the first.
-  const groups = FOCUS_GROUPS.filter((g) => idsIn(g).length > 0)
+  // Typing is not a rail row: it sits behind its own disclosure row under
+  // the rail (sub-screen review: practice, speed and the outside links made
+  // the first view 2,236px). A sticky `typing` group falls back below.
+  const groups = FOCUS_GROUPS.filter((g) => g !== 'typing' && idsIn(g).length > 0)
   const at = groups.includes(group) ? group : (groups.find((g) => g === 'log') ?? groups[0] ?? group)
   const shown = idsIn(at)
 
@@ -238,6 +241,21 @@ export function Focus() {
     </div>
   )
 
+  const typingIds = idsIn('typing')
+  const typing = typingIds.length > 0 && (
+    <DisclosureRow className="mt-5" label="Typing practice" count="Practice, speed and accuracy, outside links">
+      <div data-typing>
+        <CardGrid className="2xl:grid-cols-2">
+          {typingIds.map((c) => (
+            <div key={c.id} data-card={c.id} className={c.wide ? `min-w-0 ${SPAN_2}` : 'min-w-0'}>
+              {cards[c.id]}
+            </div>
+          ))}
+        </CardGrid>
+      </div>
+    </DisclosureRow>
+  )
+
   // A phone logs, a desktop reads: the timer and a one-screen log
   // (`FocusPhone`), with the same rail below holding what a phone keeps.
   if (phone) {
@@ -249,7 +267,7 @@ export function Focus() {
         recentProjects={byProject.map((p) => p.project).filter((p) => p !== '(no project)')}
         recentTags={tags.map((t) => t.tag)}
         onLog={addDevSession}
-        review={rail}
+        review={<>{rail}{typing}</>}
       />
       </FlatCards.Provider>
     )
@@ -321,11 +339,12 @@ export function Focus() {
       <section id="focus-more" aria-labelledby="focus-more-h" className="scroll-mt-[calc(var(--header-h,3.5rem)+1rem)]">
         <h2 id="focus-more-h" className="text-title font-bold text-fg-1">Rhythm, projects and typing</h2>
         {rail}
+        {typing}
         {/* Mood and sleep are the other half of every finding here, and they
             live on Insights. */}
         <p className="mt-4 text-label text-fg-2">
           Focus against mood and sleep lives in{' '}
-          <button onClick={() => nav('insights')} className="text-sec-text underline decoration-line underline-offset-2 hover:decoration-current">
+          <button onClick={() => nav('insights')} className="inline-flex min-h-11 items-center text-sec-text underline decoration-line underline-offset-2 hover:decoration-current">
             Insights
           </button>
         </p>

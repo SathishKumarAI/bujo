@@ -8,7 +8,7 @@ header status and Add book, Now reading beside the year, one Shelves list). Arit
 |---|---|
 | The book you're reading: cover, progress, finish date, page field, Update page | `NowReading.tsx` |
 | The year: finished, pages, pace chip, link to charts and goal | `YearCard.tsx` |
-| The one shelf list and its order | `Shelves.tsx` |
+| The one shelf list, its order, and which book is open (one at a time) | `Shelves.tsx` |
 | A book's row, its drawn cover, and its details (shelf menu, pages, rating, notes, learnings, delete) | `BookRow.tsx` |
 | The add form, the yearly goal field, which book leads | `views/Reading.tsx` |
 | Finished-by-month, year-in-books, rating distribution | `ReadingReview.tsx` |

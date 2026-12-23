@@ -23,9 +23,10 @@ cards; history and the library open in place behind two links.
 
 ## Rules with a reason
 
-- **The filter row scrolls, never wraps.** Wrapping cost 107px of pinned height
-  in the handoff's earlier build.
-- **`LibraryBar` pins to `--header-h`**, the height the shell measures. A literal
+- **The filter row wraps, never scrolls sideways** (sub-screen review). The
+  scrolling row left a 10px scrollport at 390px. Wrapped, the bar is too tall
+  to pin on a phone, so it pins from `sm` up only.
+- **`LibraryBar` pins to `--header-h`** from `sm` up, the height the shell measures. A literal
   leaves a slit that content scrolls through, and this header changes height on
   wrap and on notched devices.
 - **Accent = state.** Active category bar, in-focus row, practised-today mark.

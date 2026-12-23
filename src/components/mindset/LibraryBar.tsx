@@ -12,22 +12,11 @@ import { MINDSET_CATEGORIES } from '../../lib/mindset'
  * content scrolled through, and this app's header is worse than that one: it
  * wraps at narrow widths and grows by the notch on a phone.
  *
- * **The filter row scrolls, it never wraps.** Eight filters wrapping to a second
- * line cost a pinned bar 107px of height in the handoff's earlier build — on a
- * phone that is a third of the screen permanently spent on chrome.
- *
- * **Which makes the width budget load-bearing, and it used to be wrong.** The
- * filter row is the only flexible child here, so every pixel the other two take
- * comes out of it. At 390px the band is 324px wide; a fixed `basis-44` search
- * (176) plus `gap-4` twice (32) plus a `flex-none` "26 OF 26 SHOWN" (~106) left
- * the scrollport **10px** — all eight filters were technically reachable by
- * dragging a 10px-wide strip, which is not reachable. Nothing caught it:
- * `clipped-text.mjs` asks whether a control sits outside the viewport with no
- * scrollable ancestor, and this one had a scrollable ancestor, so by that test
- * it was a design. So: the search box shrinks below `sm`, and the count — the
- * least useful of the three on a phone, where the list it counts is directly
- * below — is hidden there. Changing either of those changes the budget; measure
- * the scrollport at 390 afterwards, don't assume.
+ * **The filter row wraps; it never scrolls sideways** (sub-screen review). It
+ * scrolled once, to keep a pinned bar short, and at 390px that left a 10px
+ * scrollport for eight filters. Now the search and the count share the first
+ * line and the filters wrap under it at full width. Wrapped, the bar is too
+ * tall to pin on a phone, so it is sticky from `sm` up only.
  */
 export function LibraryBar({
   query,
@@ -46,12 +35,12 @@ export function LibraryBar({
   total: number
 }) {
   return (
-    <div className="sticky top-[var(--header-h)] z-20 flex flex-nowrap items-center gap-4 bg-ink-0 py-2">
+    <div className="z-20 flex flex-wrap items-center gap-x-4 gap-y-2 bg-ink-0 py-2 sm:sticky sm:top-[var(--header-h)]">
       {/* A boxed 48px field (round two: fields are 12px-radius boxes with a
           3:1 border), the icon inside it. */}
-      <div className="flex h-12 flex-none basis-36 items-center gap-2 rounded-control border border-line-strong px-3 sm:basis-56">
+      <div className="flex h-12 min-w-0 flex-1 items-center gap-2 rounded-control border border-line-strong px-3 sm:max-w-56">
         <Icon as={MagnifyingGlass} size="sm" className="shrink-0 text-fg-3" />
-        {/* Placeholder is "Search", not "Search principles": the box is 128px
+        {/* Placeholder is "Search", not "Search principles": the box was 128px
             below `sm` and the longer string clipped mid-word there. The
             accessible name is unaffected and still says what is searched. */}
         <input
@@ -63,7 +52,11 @@ export function LibraryBar({
         />
       </div>
 
-      <div className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto whitespace-nowrap [scrollbar-width:thin]">
+      <span className="ml-auto hidden flex-none text-label text-fg-2 sm:inline">
+        {shown} of {total} shown
+      </span>
+
+      <div className="flex basis-full flex-wrap items-center gap-2">
         {['All', ...MINDSET_CATEGORIES].map((c) => {
           const active = filter === c
           return (
@@ -84,9 +77,6 @@ export function LibraryBar({
         })}
       </div>
 
-      <span className="hidden flex-none text-label text-fg-2 sm:inline">
-        {shown} of {total} shown
-      </span>
     </div>
   )
 }
