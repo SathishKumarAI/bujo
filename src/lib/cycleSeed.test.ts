@@ -125,3 +125,13 @@ describe('the cycle day note is words, and sparse', () => {
     expect(noted.length / log.length, 'notes are on too many days to demo "no note"').toBeLessThan(0.3)
   })
 })
+
+describe('the seed writes each cycle day once (COD-703)', () => {
+  it('no date appears twice, and the seeded cycles are the lengths the seed names', () => {
+    const dates = log.map((e) => e.date)
+    expect(new Set(dates).size).toBe(dates.length)
+    const gaps = starts.slice(1).map((s, i) => Math.round((Date.parse(s) - Date.parse(starts[i])) / 86_400_000))
+    // CYCLE_LENGTHS is walked newest-first, so oldest-first it reads 30, 27, 29.
+    expect(gaps).toEqual([30, 27, 29])
+  })
+})

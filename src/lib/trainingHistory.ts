@@ -131,10 +131,10 @@ function logRows(data: JournalData, kind: LogKind): HistoryRow[] {
       })),
     ]
   }
-  // The index is in the id because a date is not unique in every journal: the
-  // demo seed writes three dates twice (COD-703).
-  return (data.cycle ?? []).filter(hasSomething).map((c, i) => ({
-    kind, id: `c-${c.date}-${i}`, date: c.date, title: 'Cycle',
+  // A cycle day is unique by date: `setCycle` upserts on it and sync merges on
+  // it (`conflict.ts`), and the demo seed no longer writes a date twice (COD-703).
+  return (data.cycle ?? []).filter(hasSomething).map((c) => ({
+    kind, id: `c-${c.date}`, date: c.date, title: 'Cycle',
     detail: [
       c.flags.map((f) => f.replace('-', ' ')).join(', '),
       c.temp != null ? `${c.temp}°${data.settings.tempUnit}` : '',
