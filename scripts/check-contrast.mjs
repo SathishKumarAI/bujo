@@ -405,11 +405,16 @@ for (const theme of themes) {
 // and clay had them identical (dE 0). The fix moved both: the dark themes'
 // ink-2 from 14% to 12% text, and fg-3 to the darkest value over 4.5.
 // Armed: on the values before that change this section fails 7 times.
+// ink-3 (`--accent`), the hover ground, joined the set on 2026-12-23: a row
+// that lights up under the pointer keeps its quiet text, so fg-2 and fg-3
+// must clear 4.5 there too. Armed: on the values before that change this
+// section fails 11 times (fg-2 and fg-3 in the four dark themes, fg-3 in
+// latte, dawn and clay).
 {
   const rawCss = readFileSync(join(SRC, 'index.css'), 'utf8')
   const per = {}
   for (const b of rawCss.matchAll(/:root\[data-theme='([a-z]+)'\]\s*\{([\s\S]*?)\n\}/g)) {
-    for (const k of ['fg-3', 'muted']) {
+    for (const k of ['fg-3', 'muted', 'accent']) {
       const m = b[2].match(new RegExp(`--${k}:\\s*([^;]+);`))
       if (m) (per[b[1]] ??= {})[k] = m[1].trim()
     }
@@ -418,6 +423,8 @@ for (const theme of themes) {
   // The dark themes' `--muted` is `color-mix(in oklab, var(--card) N%, text)`.
   const mutedPct = Number(rawCss.match(/^\s*--muted:\s*color-mix\(in oklab, var\(--card\) (\d+)%/m)?.[1])
   if (!mutedPct) problems.push('index.css: the default `--muted` mix no longer parses, so ink-2 is not measured')
+  const accentPct = Number(rawCss.match(/^\s*--accent:\s*color-mix\(in oklab, var\(--card\) (\d+)%/m)?.[1])
+  if (!accentPct) problems.push('index.css: the default `--accent` mix no longer parses, so ink-3 is not measured')
   const resolve = (v, p) => {
     const hex = v.match(/^#[0-9a-fA-F]{6}$/)?.[0]
     if (hex) return hex.toLowerCase()
@@ -432,19 +439,21 @@ for (const theme of themes) {
     const mutedV = per[theme]?.muted
     // The default mix unless a theme names a token (the light themes: surface0).
     const ink2 = mutedV ? resolve(mutedV, p) : mixOklab(card, p.text, mutedPct)
+    const accentV = per[theme]?.accent
+    const ink3 = accentV ? resolve(accentV, p) : mixOklab(card, p.text, accentPct)
     const fg3 = resolve(per[theme]?.['fg-3'] ?? defFg3, p)
-    if (!ink2 || !fg3) { problems.push(`${theme}: could not resolve fg-3 (${per[theme]?.['fg-3'] ?? defFg3}) or ink-2 (${mutedV})`); continue }
+    if (!ink2 || !ink3 || !fg3) { problems.push(`${theme}: could not resolve fg-3 (${per[theme]?.['fg-3'] ?? defFg3}), ink-2 (${mutedV}) or ink-3 (${accentV})`); continue }
     const out = []
     for (const [tier, c] of [['fg-2', p.subtext0], ['fg-3', fg3]]) {
-      const worst = Math.min(ratio(c, p.base), ratio(c, card), ratio(c, ink2))
-      if (worst < FLOOR) problems.push(`${theme} · ${tier} (${c}) is ${worst.toFixed(2)}:1 on page/card/ink-2 (${ink2}), needs ${FLOOR}`)
+      const worst = Math.min(ratio(c, p.base), ratio(c, card), ratio(c, ink2), ratio(c, ink3))
+      if (worst < FLOOR) problems.push(`${theme} · ${tier} (${c}) is ${worst.toFixed(2)}:1 on page/card/ink-2 (${ink2})/ink-3 (${ink3}), needs ${FLOOR}`)
       out.push(`${tier} ${worst.toFixed(2)}${worst < FLOOR ? '!' : ''}`)
     }
     const sep = dE(p.subtext0, fg3)
     if (sep < TIER_DE) problems.push(`${theme} · fg-2 ${p.subtext0} and fg-3 ${fg3} are dE ${sep.toFixed(1)} apart: one tier, needs ${TIER_DE}`)
     cells.push(`${theme} ${out.join(' ')} dE ${sep.toFixed(1)}${sep < TIER_DE ? '!' : ''}`)
   }
-  console.log(`\nquiet text, worst of page / card / ink-2, floor ${FLOOR}, tiers dE ${TIER_DE} apart\n\n  ${cells.join('\n  ')}`)
+  console.log(`\nquiet text, worst of page / card / ink-2 / ink-3, floor ${FLOOR}, tiers dE ${TIER_DE} apart\n\n  ${cells.join('\n  ')}`)
 }
 
 if (problems.length) {

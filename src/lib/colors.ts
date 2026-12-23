@@ -18,7 +18,7 @@ export const CAT: Record<string, string> = {
   lavender: '#b4befe',
   text: '#cdd6f4',
   subtext1: '#bac2de',
-  subtext0: '#a6adc8',
+  subtext0: '#b1b8d4',
   overlay2: '#9399b2',
   overlay1: '#7f849c',
   overlay0: '#6c7086',
@@ -41,20 +41,20 @@ export const CAT: Record<string, string> = {
 const THEME_PALETTES: Record<string, Record<string, string>> = {
   mocha: CAT,
   latte: {
-    text: '#202124', subtext1: '#3c4043', subtext0: '#5f6368', overlay2: '#9aa0a6', overlay1: '#656a6e', overlay0: '#5f6368',
+    text: '#202124', subtext1: '#3c4043', subtext0: '#5d6166', overlay2: '#9aa0a6', overlay1: '#656a6e', overlay0: '#5f6368',
     surface2: '#dadce0', surface1: '#e8eaed', surface0: '#f1f3f4', base: '#f8f9fa', mantle: '#ffffff', crust: '#f1f3f4',
     mauve: '#6c4cf0', lavender: '#7053e6', blue: '#165fc1', sapphire: '#1967d2', sky: '#006d91', teal: '#006d62',
     green: '#187232', red: '#b8291f', maroon: '#c5221f', peach: '#9b4c07', yellow: '#816c03', pink: '#d01884',
     rosewater: '#985f4b', flamingo: '#b54a58',
   },
   neon: {
-    text: '#e6e6ff', subtext1: '#c4c4e8', subtext0: '#9d9dce', overlay2: '#8585b8', overlay1: '#6f6fa0', overlay0: '#585883',
+    text: '#e6e6ff', subtext1: '#c4c4e8', subtext0: '#a3a4d5', overlay2: '#8585b8', overlay1: '#6f6fa0', overlay0: '#585883',
     surface2: '#2e2e52', surface1: '#20203c', surface0: '#15152a', base: '#0a0a16', mantle: '#0c0c1c', crust: '#050509',
     mauve: '#c77dff', lavender: '#a78bfa', blue: '#4cc9f0', sapphire: '#36c5f0', sky: '#7df9ff', teal: '#2ee6c8',
     green: '#5dff9d', red: '#ff5d8f', maroon: '#ff7eb6', peach: '#ffb86c', yellow: '#ffe66d', pink: '#ff8ad8',
   },
   vscode: {
-    text: '#d4d4d4', subtext1: '#cccccc', subtext0: '#b5b5b5', overlay2: '#9d9d9d', overlay1: '#9b9b9b', overlay0: '#979ca4',
+    text: '#d4d4d4', subtext1: '#cccccc', subtext0: '#bfbfbf', overlay2: '#9d9d9d', overlay1: '#9b9b9b', overlay0: '#979ca4',
     surface2: '#3e3e42', surface1: '#333337', surface0: '#2a2a2e', base: '#1f1f1f', mantle: '#181818', crust: '#141414',
     mauve: '#c586c0', lavender: '#b5a4e0', blue: '#569cd6', sapphire: '#4fc1ff', sky: '#9cdcfe', teal: '#4ec9b0',
     // `red` was VS Code's own `#f14c4c`, which is the one accent in this theme
@@ -69,7 +69,7 @@ const THEME_PALETTES: Record<string, Record<string, string>> = {
     green: '#89d185', red: '#f57979', maroon: '#f48771', peach: '#ce9178', yellow: '#dcdcaa', pink: '#d374a3',
   },
   dawn: {
-    text: '#3a322a', subtext1: '#574d40', subtext0: '#665a4b', overlay2: '#8a7d6b', overlay1: '#6a6154', overlay0: '#6f6354',
+    text: '#3a322a', subtext1: '#574d40', subtext0: '#635749', overlay2: '#8a7d6b', overlay1: '#6a6154', overlay0: '#6f6354',
     surface2: '#ddc9ad', surface1: '#ecdcc4', surface0: '#f4e9d6', base: '#faf3e7', mantle: '#fffdf8', crust: '#f1e6d2',
     mauve: '#974608', lavender: '#7c3aed', blue: '#235edf', sapphire: '#1e40af', sky: '#0369a1', teal: '#0d6962',
     green: '#126c33', red: '#b21f1f', maroon: '#9f1239', peach: '#a13d08', yellow: '#7c6803', pink: '#be185d',
@@ -83,7 +83,7 @@ const THEME_PALETTES: Record<string, Record<string, string>> = {
     rosewater: '#8c5d45', flamingo: '#ac4654',
   },
   claydark: {
-    text: '#eeece4', subtext1: '#d6d3c9', subtext0: '#c6c2b6', overlay2: '#a7a397', overlay1: '#9e9a8e', overlay0: '#9c988c',
+    text: '#eeece4', subtext1: '#d6d3c9', subtext0: '#d0ccc0', overlay2: '#a7a397', overlay1: '#9e9a8e', overlay0: '#9c988c',
     surface2: '#47463f', surface1: '#3a3934', surface0: '#302f2b', base: '#262624', mantle: '#1f1e1d', crust: '#1a1918',
     mauve: '#e08a68', lavender: '#b3a6cf', blue: '#7aa7e8', sapphire: '#6cc0f0', sky: '#93d0f0', teal: '#6fc9b4',
     green: '#8fcf8a', red: '#f08080', maroon: '#ea7fa3', peach: '#e3a37c', yellow: '#dcc985', pink: '#e08ab4',
