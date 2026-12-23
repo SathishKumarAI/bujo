@@ -30,6 +30,7 @@
 // `api/_health-token.test.ts` fails when the two disagree.
 
 import { createHash, timingSafeEqual } from 'node:crypto'
+import { clientIp, noteGuess, tooMany, waitFor } from './_limit.js'
 
 export const config = { runtime: 'nodejs' }
 
@@ -160,11 +161,22 @@ const digest = (s: string) => createHash('sha256').update(s).digest()
  * is public, so a token is minted only for a caller who sends the owner's
  * passphrase; without that check any visitor could read the owner's health
  * data. No refresh token exists: the client re-sends the passphrase daily.
+ *
+ * Wrong guesses back off per IP (API-2, `BACKOFF` in `_limit.ts`): ten free
+ * misses, then a wait that doubles from one minute to one day. The owner
+ * sends the right passphrase once a day, so ten typos in a row is not a real
+ * person; an online guesser gets about 20 tries a day instead of thousands a
+ * minute. Per IP, not global, so a guesser cannot lock the owner out.
  */
-async function mint(p: ServerProvider, passphrase: string | null, res: Res) {
+async function mint(p: ServerProvider, passphrase: string | null, req: Req, res: Res) {
   const k = keys(p)
   if (!k) { res.status(503).json({ error: 'not configured' }); return }
-  if (!passphrase || !timingSafeEqual(digest(passphrase), digest(k.secret))) { res.status(401).json({ error: 'wrong passphrase' }); return }
+  const ip = clientIp(req.headers)
+  const wait = await waitFor('garmin-miss', ip)
+  if (wait) { tooMany(res, wait, 'Too many wrong passphrases. Wait and try again.'); return }
+  const right = !!passphrase && timingSafeEqual(digest(passphrase), digest(k.secret))
+  await noteGuess('garmin-miss', ip, right)
+  if (!right) { res.status(401).json({ error: 'wrong passphrase' }); return }
   const r = await fetch(p.tokenUrl, { method: 'POST', headers: { Authorization: `ApiKey ${k.id}`, 'User-Agent': UA, Accept: 'application/json' } })
   if (!r.ok) { res.status(r.status === 400 || r.status === 401 || r.status === 403 ? 401 : 502).json({ error: 'token call refused', status: r.status }); return }
   // shortcut: the reply's field names are not published; both spellings taken.
@@ -235,7 +247,7 @@ export default async function handler(req: Req, res: Res) {
       const p = PROVIDERS[text(b.provider, 32) ?? '']
       if (!p) { res.status(404).json({ error: 'unknown provider' }); return }
       if (p.auth === 'key' && (b.action === 'exchange' || b.action === 'refresh')) {
-        await mint(p, text(b.action === 'exchange' ? b.passphrase : b.refreshToken, 256), res)
+        await mint(p, text(b.action === 'exchange' ? b.passphrase : b.refreshToken, 256), req, res)
         return
       }
       if (b.action === 'exchange') {

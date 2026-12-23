@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import handler, { PROVIDERS } from './health-token'
+import { BACKOFF } from './_limit'
 import { HEALTH_PROVIDERS } from '../src/lib/import/providers'
 
 /**
@@ -13,6 +14,15 @@ import { HEALTH_PROVIDERS } from '../src/lib/import/providers'
 type Call = { url: string; init?: RequestInit }
 let calls: Call[] = []
 let reply: { status: number; body: unknown } = { status: 200, body: { data: [] } }
+
+/** A fake Blob store for the attempt-limit records (`api/_limit.ts`). */
+const blobs = new Map<string, string>()
+vi.mock('@vercel/blob', () => ({
+  list: async ({ prefix }: { prefix: string }) => ({
+    blobs: [...blobs.keys()].filter((k) => k.startsWith(prefix)).map((k) => ({ pathname: k, url: `https://blob.test/${k}` })),
+  }),
+  put: async (pathname: string, body: string) => { blobs.set(pathname, body); return { pathname } },
+}))
 
 function res() {
   const out = { code: 0, body: undefined as unknown, headers: {} as Record<string, string> }
@@ -32,8 +42,10 @@ const run = async (req: { method: string; query?: Record<string, string>; header
 
 beforeEach(() => {
   calls = []
+  blobs.clear()
   reply = { status: 200, body: { data: [] } }
   vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
+    if (url.startsWith('https://blob.test/')) return new Response(blobs.get(url.slice(18).split('?')[0]) ?? '')
     calls.push({ url, init })
     return new Response(JSON.stringify(reply.body), { status: reply.status })
   })
@@ -188,6 +200,47 @@ describe('api/health-token, a key provider (Garmin)', () => {
     const out = await run({ method: 'POST', body: { action: 'refresh', provider: 'garmin', refreshToken: PASS } })
     expect(out.body).toEqual({ accessToken: 'gm-at-2', expiresIn: 86400 })
     expect((await run({ method: 'POST', body: { action: 'refresh', provider: 'garmin', refreshToken: 'nope' } })).code).toBe(401)
+  })
+
+  describe('wrong guesses back off (API-2)', () => {
+    const guess = (passphrase: string, ip = '203.0.113.9') =>
+      run({ method: 'POST', headers: { 'x-forwarded-for': ip }, body: { action: 'exchange', provider: 'garmin', passphrase } })
+
+    it('the owner mistyping a few times, then typing it right, never sees a 429', async () => {
+      reply = { status: 200, body: { access_token: 'gm-at-1' } }
+      for (let i = 0; i < BACKOFF.free; i++) expect((await guess('typo')).code).toBe(401)
+      expect((await guess(PASS)).code).toBe(200)
+      // A success clears the count, so the next typo starts from zero.
+      for (let i = 0; i < BACKOFF.free; i++) expect((await guess('typo')).code).toBe(401)
+    })
+
+    it('a guess past the free misses is refused with 429 and Retry-After, and Garmin is never called', async () => {
+      for (let i = 0; i < BACKOFF.free + 1; i++) await guess('guess-' + i)
+      const out = await guess(PASS)
+      expect(out.code).toBe(429)
+      expect(Number(out.headers['Retry-After'])).toBeGreaterThan(0)
+      expect((out.body as { error: string }).error).toMatch(/too many/i)
+      expect(calls).toHaveLength(0)
+    })
+
+    it('each miss after that doubles the wait', async () => {
+      const waits: number[] = []
+      for (let i = 0; i < BACKOFF.free + 3; i++) {
+        await guess('guess-' + i)
+        const rec = JSON.parse([...blobs.values()][0]) as { until: number }
+        if (rec.until) waits.push(Math.round((rec.until - Date.now()) / 60_000))
+        // Let the next guess through, as if the wait had passed.
+        const [k, v] = [...blobs.entries()][0]
+        blobs.set(k, JSON.stringify({ ...JSON.parse(v), until: 0 }))
+      }
+      expect(waits).toEqual([1, 2, 4])
+    })
+
+    it('another IP is not locked out by one that guesses', async () => {
+      reply = { status: 200, body: { access_token: 'gm-at-1' } }
+      for (let i = 0; i < BACKOFF.free + 1; i++) await guess('guess-' + i)
+      expect((await guess(PASS, '192.0.2.44')).code).toBe(200)
+    })
   })
 
   it('a key provider without both env vars says not configured and calls nobody', async () => {
