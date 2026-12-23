@@ -24,9 +24,13 @@ services:
       POSTGRES_DB: bujo
       POSTGRES_USER: bujo
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-bujo}
+      # DOCK-1: the PostgREST login password. 01b-authenticator.sh sets it on
+      # first boot; the api service connects with the same value.
+      AUTHENTICATOR_PASSWORD: ${AUTHENTICATOR_PASSWORD:?set AUTHENTICATOR_PASSWORD in .env (the PostgREST login password)}
     volumes:
       - bujo-db:/var/lib/postgresql/data
       - ./docker/initdb.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./docker/01b-authenticator.sh:/docker-entrypoint-initdb.d/01b-authenticator.sh:ro
       # BUJO-193: JWT roles + RLS, applied right after the schema (name order).
       - ./docker/02-security.sql:/docker-entrypoint-initdb.d/02-security.sql:ro
     # NOTE: in production, do NOT publish 5432 to the host. The DB is reachable
@@ -51,7 +55,8 @@ services:
     image: postgrest/postgrest:v12.2.3
     container_name: bujo-api
     environment:
-      PGRST_DB_URI: postgres://authenticator:${POSTGRES_PASSWORD:-bujo}@db:5432/bujo
+      # A password with URI-reserved characters (@ : / ? #) must be URL-encoded here.
+      PGRST_DB_URI: postgres://authenticator:${AUTHENTICATOR_PASSWORD:?set AUTHENTICATOR_PASSWORD in .env}@db:5432/bujo
       PGRST_DB_SCHEMA: public
       PGRST_DB_ANON_ROLE: web_anon
       # REQUIRED: 32+ char HS256 secret. With no secret PostgREST falls back to

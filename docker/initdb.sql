@@ -108,5 +108,7 @@ create role web_anon nologin;
 grant usage on schema public to web_anon;
 grant select, insert, update on journals to web_anon;
 
-create role authenticator login password 'bujo' noinherit;
+-- DOCK-1: no password here. 01b-authenticator.sh sets it from
+-- AUTHENTICATOR_PASSWORD; until then the role cannot log in.
+create role authenticator login noinherit;
 grant web_anon to authenticator;
