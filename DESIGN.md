@@ -160,6 +160,31 @@ built in the next steps work in all eight. Dark themes fill the main button
 with a light tint and deep text, because a deep fill on a dark card measured
 1.0 to 1.8:1. `npm run contrast` checks every section pair in every theme.
 
+## Sub-screens and the design tokens (2026-12-23)
+
+The owner's sub-screen review found the first view of every page right and
+everything that opens inside it still old. Shared parts fixed it once:
+
+| Part | Rule | Where |
+|---|---|---|
+| Color | charts, bars, rings and icons take the section color: `cat('sec' \| 'sec-mid' \| 'sec-soft')`; mauve only where it names a thing | `lib/colors.ts`, `styles/sections.css` |
+| Opened panel | the band is the panel card: white, card corners, 24px padding, bold title; no card in a card | `ui.tsx` `CARD.band`, `styles/layout.css` |
+| Open more | one `DisclosureRow`: full width, white, 56px, Show or Hide with a chevron, optional count | `components/page/DisclosureRow.tsx` |
+| Groups of panels | a two-column grid, never a carousel | `components/page/CardDeck` |
+| Top bar | 52px; sections and Settings as icon over a 13px label, 3px underline | `shell/SectionBar.tsx`, `SectionNav.tsx` |
+| Page header | one row: 24px title and status left; tabs, date and the action right | `shell/PageHeader.tsx` |
+| Icons | Lucide only, through `components/icons.tsx` (the design gate fails a direct import) | `components/icons.tsx` |
+
+Then a color, type and motion audit set the tokens (findings and numbers:
+`docs/redesign/design-audit.md`):
+
+| Token | Value |
+|---|---|
+| Section colors | deep at one lightness (oklch L 0.41, Insights 0.35), soft 0.95, mid 0.62; `mid` as a bar is gated at 3:1 |
+| Type | 13 / 15 / 19 / 24 / 30 / 36, tracking tightening with size, tabular figures on the large steps |
+| Motion | `--dur-instant` 60, `--dur-quick` 120, `--dur-ui` 200, `--dur-slow` 320; `--ease-standard`, `--ease-emphasis`, `--ease-overshoot`; a global reduced-motion net |
+| Focus | the global ring reads `--color-ring` (the section color in Cadence) |
+
 ## Colour discipline
 
 One accent per theme. The other eight palette hues exist to **name a thing**

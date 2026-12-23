@@ -37,3 +37,19 @@ and phase 2, in one day. v1.0.0 marks the app before phase 2; v2.0.0 is phase 2.
 | Mindset header clipped on a phone | the header status was `flex-1` beside two wide buttons |
 | Cycle hints clipped at 1024 | the wider column (no rail) split Cycle into two columns |
 | "598/150" clipped on a phone | Figtree's figures in a 90px tile |
+
+## After v2.0.0, the same day into December 23
+
+| PR | What |
+|---|---|
+| #625 to #627 | Cycle: log any day; Recovery cards back; docs for v2.0.0 |
+| #628 to #635 | Follow-ups: shared 44px and 13px controls, Today (avoid habits as wins, the date as title), one Undo for bulk moves, one Add a person form, Cycle and History follow-ups, workout mode on Pull-ups and Home workout, folder READMEs |
+| #636 | COD-703, 704, 705; a Started task state |
+| #637, #638 | Handoff v2: the 52px top bar, one-row header and Lucide icons; the six shared sub-screen fixes |
+| #639 to #643 | Handoff v2 page items: training and History, Recovery, Insights and Today, Plan, Nutrition, Cycle, Mind |
+| #644 | Color, type and motion audit |
+
+Owner decisions on the way: Recovery keeps one urge form, private labels on
+for new journals, rest after 11 reps is a setting (default 2 minutes), and the
+browser gates run once on the combined tree rather than per branch.
+
