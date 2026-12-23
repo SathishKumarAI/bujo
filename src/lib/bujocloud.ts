@@ -62,12 +62,14 @@ async function writeAt(code: string, payload: string): Promise<void> {
 
 /**
  * How much inlined JSON a push to `/api/sync` may carry. The server refuses a
- * payload over 1 MB (`MAX_PAYLOAD` in `api/sync.ts`, API-1), and the
- * encrypted payload is 1.335 times the JSON (measured on the demo journal),
- * so 700 000 leaves about 6% spare. Over it, photos stay behind and the
- * journal still syncs. `api/_sync.test.ts` fails if the two drift.
+ * payload over 3 MB (`MAX_PAYLOAD` in `api/sync.ts`, API-1), and the
+ * encrypted payload is 1.335 times the JSON (measured on the demo journal).
+ * The other paths use `SYNC_INLINE_BUDGET` (2.8 MB), which is 3.74 MB once
+ * encrypted and so over this cap. 2.1 MB is 2.80 MB on the wire, about 6%
+ * spare. Over it, photos stay behind and the journal still syncs.
+ * `api/_sync.test.ts` fails if the two drift.
  */
-export const BLOB_SYNC_BUDGET = 700_000
+export const BLOB_SYNC_BUDGET = 2_100_000
 
 /** Encrypt + upload the journal under the passphrase. */
 export async function pushCloud(passphrase: string, data: JournalData): Promise<void> {

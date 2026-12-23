@@ -23,10 +23,10 @@ What is already good:
 **Status: Fixed in `4da63908`** (2026-12-23). Writes pass three counters in
 the existing Blob store (`api/_limit.ts`): 400 per journal and 600 per IP in
 10 minutes, 20 new journals per IP a day, 429 with `Retry-After` over a
-limit. Payloads over 1 MB get 413. Measured: the demo journal is 229 443
-characters on the wire, so the margin is 4.4 times. A daily journal reaches
-1 MB in about 18 months (1 321 bytes of JSON a day, see `MAX_PAYLOAD` in
-`api/sync.ts`), so raise the cap before then. Not done: the 40-hex code rule
+limit. Payloads over 3 MB get 413. Measured: the demo journal is 229 443
+characters on the wire, so the margin is 13 times. A daily journal reaches
+3 MB in about 4.5 years (1 321 bytes of JSON a day, see `MAX_PAYLOAD` in
+`api/sync.ts`). 1 MB was rejected: a real person reaches it in 18 months. Not done: the 40-hex code rule
 and the `EncryptedBlob` shape check.
 
 **Evidence**

@@ -63,15 +63,16 @@ function codeFrom(req: Req): string | undefined {
  * The largest write, in characters of the encrypted payload (API-1).
  *
  * Measured 2026-12-23: the demo journal (`generateDemoData`) is 171 854
- * characters of JSON and 229 443 on the wire after `encryptString`, so 1 MB
- * is 4.4 times it. But a journal grows: the newer measure in
+ * characters of JSON and 229 443 on the wire after `encryptString`, so 3 MB
+ * is 13 times it. A journal grows: the measure in
  * `docs/data-engineering/sync-audit-and-design.md` is 1 321 bytes of JSON a
- * day, about 1 764 on the wire, so a daily user reaches 1 MB in about a year
- * and a half. Raise this before then (3 MB holds about 4.5 years and stays
- * under Vercel's 4.5 MB body limit), and raise `BLOB_SYNC_BUDGET` in
- * `src/lib/bujocloud.ts` with it.
+ * day, about 1 764 on the wire, so a daily user reaches 3 MB in about 4.5
+ * years. 1 MB was the first choice and would have stopped a real person in
+ * about 18 months. 3 MB stays under Vercel's 4.5 MB body limit, which the
+ * platform enforces before this code runs. Raise `BLOB_SYNC_BUDGET` in
+ * `src/lib/bujocloud.ts` with this.
  */
-export const MAX_PAYLOAD = 1_000_000
+export const MAX_PAYLOAD = 3_000_000
 
 /**
  * Write limits (API-1). Reads are not counted: a code is 160 random bits, so

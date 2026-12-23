@@ -244,13 +244,13 @@ describe('the endpoint still refuses what it always refused', () => {
     expect((await call({ method: 'POST', body: { code: 'xyz', payload: 'p' } })).code).toBe(400)
   })
 
-  it('refuses a write over 1 MB with 413, and takes one at exactly 1 MB', async () => {
-    // API-1. The demo journal is about 229 KB on the wire, so 1 MB is 4.4 times it.
-    expect(MAX_PAYLOAD).toBe(1_000_000)
-    const over = await call({ method: 'POST', body: { code: CODE, payload: 'x'.repeat(1_000_001) } })
+  it('refuses a write over 3 MB with 413, and takes one at exactly 3 MB', async () => {
+    // API-1. The demo journal is about 229 KB on the wire, so 3 MB is 13 times it.
+    expect(MAX_PAYLOAD).toBe(3_000_000)
+    const over = await call({ method: 'POST', body: { code: CODE, payload: 'x'.repeat(3_000_001) } })
     expect(over.code).toBe(413)
     expect(calls.put).toEqual([])
-    const at = await call({ method: 'POST', body: { code: CODE, payload: 'x'.repeat(1_000_000) } })
+    const at = await call({ method: 'POST', body: { code: CODE, payload: 'x'.repeat(3_000_000) } })
     expect(at.code).toBe(200)
   })
 

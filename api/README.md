@@ -5,7 +5,7 @@ starts with `_` (tests and shared helpers).
 
 | Change | File |
 |---|---|
-| Passphrase cloud sync: read, write, history, the 1 MB cap, write limits | `sync.ts` |
+| Passphrase cloud sync: read, write, history, the 3 MB cap, write limits | `sync.ts` |
 | Health providers: OAuth proxy, token calls, the Garmin owner passphrase | `health-token.ts` |
 | In-app feedback to a GitHub issue: cleaning, caps, the limit | `feedback.ts` |
 | Attempt limits and backoff, kept in the Blob store | `_limit.ts` |
