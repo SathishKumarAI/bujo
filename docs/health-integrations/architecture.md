@@ -169,6 +169,15 @@ Traps this table answers:
 Silent apply is the only new behaviour. It is safe for the same reason the
 pipeline is: the plan is pure, the apply is one write, and undo is one step.
 
+**As built for Oura (2026-12-23), the conflict row is simpler than this
+table.** A plan with conflicts still applies its other values, because
+`plan.next` never contains a conflicted value: the planner keeps yours. The
+row then says "N kept yours". There is no "take Oura's value" preview yet.
+Known cost: `sleep` is not machine-only and the schema has no per-field
+provenance (§3), so when Oura rescores a night it already imported, the new
+value is a conflict against Oura's OLD value and the old one stays. Steps,
+resting HR and active calories are machine-only and do update.
+
 ---
 
 ## 6. Data mapping

@@ -109,6 +109,14 @@ CORS results come from real requests sent with a foreign `Origin` header on
 
 ### Oura API v2
 
+- Re-read 2026-12-23 for `feat/health-oura`: authorize
+  `https://cloud.ouraring.com/oauth/authorize`, token
+  `https://api.ouraring.com/oauth/token` (form-encoded, `client_id` and
+  `client_secret` in the body, `code_verifier` when PKCE was used), revoke
+  `https://api.ouraring.com/oauth/revoke?access_token=…` (method not stated;
+  the build sends GET, unverified). Refresh tokens are single use.
+  <https://cloud.ouraring.com/docs/authentication>
+
 - Personal access tokens deprecated in December 2025; OAuth2 only.
   Authorization code with PKCE S256 recommended; a client-side flow gives a
   30-day token with no refresh; the server flow gives a single-use rotating
