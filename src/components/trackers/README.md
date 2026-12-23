@@ -19,7 +19,7 @@ that draws a habit to this directory.
 | The by-time-of-day list | `RoutineTimeline.tsx` |
 | The read-first panel opened by tapping a habit | `HabitDetail.tsx` |
 | Every per-habit setting, and the modal's own stats | `HabitEditor.tsx` |
-| The folded deep-analytics group (heatmap, leaderboard, monthly, weekday, perfect days) | `TrackerVisuals.tsx` |
+| The old deep-analytics group (heatmap, leaderboard, monthly, weekday, perfect days) | gone; Insights, Habits draws them (`../insights/habitsTab.tsx`) |
 | The mood/stress/sleep lines, and the dot marking a just-captured reading | `MetricsTrendCard.tsx` |
 | **Which** record a capture just wrote, and the ring on it | `src/components/CaptureReceipt.tsx`, `src/lib/recordKeys.ts` |
 | The per-category radar | `CategoryConsistencyCard.tsx` |
@@ -53,12 +53,6 @@ build all clean (see the trap in the root `CLAUDE.md`).
   not here.** This directory chooses icons and colours for a chip; it never
   decides whether one appears. The cap exists because six chips accreted one
   commit at a time, three of them printing the same number.
-- **`TrackerVisuals` renders inside a fold that is closed by default.** That
-  used to put it outside `npm run a11y` entirely; since COD-93 the gate opens
-  every fold in `#main` before scanning, so it is covered. The manual
-  workaround this bullet used to prescribe
-  (`localStorage['bujo.ui.section.trackers.deepAnalytics'] = '1'`) is no longer
-  needed, and a manual workaround was never run anyway.
 - **A period with nothing scheduled is `null`, not `0`.** `monthlyCompletion`
   and `weekdayConsistency` both return it, and the charts here must not draw a
   bar for it — a month before the first habit's `startedOn` is unknown, not a

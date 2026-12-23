@@ -5,6 +5,7 @@ export const MONTHS = [
   'July', 'August', 'September', 'October', 'November', 'December',
 ]
 export const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+export const WEEKDAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 
 /** Format a Date as a local ISO day "YYYY-MM-DD" (no UTC shift). */
 export function toISODay(d: Date): string {

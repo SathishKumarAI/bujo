@@ -66,9 +66,10 @@ export const DOMAIN_LABEL: Record<Domain, string> = {
  * releases and it did not — the only test in this file checked the registry
  * against itself, which cannot see the page. In that gap `TrackerVisuals`
  * shipped five habit grids with no id and no gate: unfilterable,
- * unsearchable, uncounted. It is `habitgrids` below now, and the test reads
- * `data-card` off the rendered DOM so a card dropped in a move fails rather
- * than vanishing. `views/Pullups.tsx` lost eleven workout formats to exactly
+ * unsearchable, uncounted. It was registered as `habitgrids`, and the test
+ * reads `data-card` off the rendered DOM so a card dropped in a move fails
+ * rather than vanishing (Habits' grids are its own cards since December 22).
+ * `views/Pullups.tsx` lost eleven workout formats to exactly
  * that, with every gate green.
  */
 export interface CardMeta {
@@ -97,14 +98,14 @@ export interface CardMeta {
 
 /**
  * The tabs long enough to need grouping (sub-screen review: Mood and sleep
- * was 15 panels in one page, Habits 11). Each name is one `DisclosureRow` on
+ * was 15 panels in one page). Habits had two rows until its eleven panels
+ * became seven cards (December 22), which need none. Each name is one `DisclosureRow` on
  * the tab, in this order, and only the first opens on arrival. A card on one
  * of these tabs names its group in `CARDS`; `insightsFilter.test.ts` fails a
  * card that names none, so a new card cannot fall out of every row.
  */
 export const GROUPS: Partial<Record<Domain, string[]>> = {
   mood: ['Mood', 'Sleep', 'What moves them'],
-  habits: ['Consistency', 'Streaks'],
 }
 
 export const CARDS: CardMeta[] = [
@@ -142,17 +143,17 @@ export const CARDS: CardMeta[] = [
   { id: 'focussleep', title: 'Focus vs sleep', domain: 'mood', group: 'Sleep' },
   { id: 'weekradar', title: 'This week at a glance', domain: 'mood', chart: true, group: 'Mood' },
 
-  { id: 'activity', title: 'Activity', domain: 'habits', chart: true, group: 'Consistency' },
-  { id: 'checkin', title: 'Check-in times', domain: 'habits', group: 'Consistency' },
-  { id: 'habitanalytics', title: 'Habit analytics', domain: 'habits', group: 'Consistency' },
-  { id: 'consistency', title: 'Habit consistency', domain: 'habits', group: 'Consistency' },
-  /* `TrackerVisuals` — the five grids that came over from Today. It had **no
-     id and no `show()` gate**, so it rendered whatever the chips said and was
-     invisible to this registry and to the test below. Registered rather than
-     deleted: its overlap with `activity` and `habitanalytics` is real and
-     wants a consolidation pass, and deleting a chart on the suspicion that
-     another covers it is how a feature goes quiet. */
-  { id: 'habitgrids', title: 'Habit grids', domain: 'habits', chart: true, group: 'Streaks' },
+  // Habits (sub-screen review, December 22): eleven panels as seven cards,
+  // no folds. `components/insights/habitsTab.tsx` says what folded where.
+  { id: 'habitglance', title: 'At a glance', domain: 'habits', wide: true },
+  { id: 'consistency', title: 'Each habit', domain: 'habits' },
+  { id: 'streaks', title: 'Streaks', domain: 'habits' },
+  { id: 'activity', title: 'Every day you showed up', domain: 'habits', chart: true },
+  { id: 'weekday', title: 'By weekday', domain: 'habits', chart: true },
+  { id: 'moodhabits', title: 'Habits you do, and mood', domain: 'habits' },
+  { id: 'moodlimits', title: 'Limits you keep, and mood', domain: 'habits' },
+  // Hidden until a check-in has a time (`habitTimes`).
+  { id: 'checkin', title: 'When you check in', domain: 'habits', chart: true },
 
   { id: 'workoutmin', title: 'Workout minutes', domain: 'body', chart: true, phone: true },
   { id: 'workoutsplit', title: 'Workout split', domain: 'body', chart: true },
@@ -160,9 +161,13 @@ export const CARDS: CardMeta[] = [
   { id: 'tasks', title: 'Task breakdown', domain: 'tasks', chart: true },
   { id: 'taskstrend', title: 'Task completion trend', domain: 'tasks', chart: true, phone: true },
 
-  { id: 'pace', title: 'Pace', domain: 'records' },
-  { id: 'lifetime', title: 'Lifetime', domain: 'records' },
+  // Records (sub-screen review): bests across the top, then Achievements
+  // beside Time left, the year and the months (`components/insights/recordsTab.tsx`).
+  { id: 'bests', title: 'Personal records', domain: 'records', wide: true },
   { id: 'achievements', title: 'Achievements', domain: 'records' },
+  { id: 'pace', title: 'Time left', domain: 'records' },
+  { id: 'yearsofar', title: 'Your year so far', domain: 'records' },
+  { id: 'months', title: 'Browse by month', domain: 'records' },
 ]
 
 /** Entries written per ISO week, for the journal-volume bar chart. */

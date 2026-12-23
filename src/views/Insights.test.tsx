@@ -94,15 +94,41 @@ describe('Insights · the registry is the page', () => {
    * floor, so a card that silently fell to its empty state on the demo
    * journal would still satisfy the union above.
    */
-  it('groups Mood and sleep under three rows and Habits under two, only the first open', () => {
-    for (const [tab, names] of [['mood', ['Mood', 'Sleep', 'What moves them']], ['habits', ['Consistency', 'Streaks']]] as const) {
-      const { container, unmount } = mount(tab)
-      const rows = [...container.querySelectorAll('[data-domain] button[aria-controls]')]
-      expect(rows.map((r) => r.querySelector('span span')!.textContent), tab).toEqual(names)
-      expect(rows.map((r) => r.getAttribute('aria-expanded')), tab).toEqual(names.map((_, i) => String(i === 0)))
-      unmount()
-      localStorage.clear()
-    }
+  it('groups Mood and sleep under three rows, only the first open', () => {
+    const names = ['Mood', 'Sleep', 'What moves them']
+    const { container } = mount('mood')
+    const rows = [...container.querySelectorAll('[data-domain] button[aria-controls]')]
+    expect(rows.map((r) => r.querySelector('span span')!.textContent)).toEqual(names)
+    expect(rows.map((r) => r.getAttribute('aria-expanded'))).toEqual(names.map((_, i) => String(i === 0)))
+  })
+
+  /**
+   * Sub-screen review, December 22: Habits is seven cards and Records five,
+   * the answer first, no folds. Read off the page in order, because the order
+   * IS the design (At a glance first; bests across the top of Records).
+   */
+  it('draws Habits as cards with At a glance first, the mood panel split in two, and no folds', () => {
+    const { container } = mount('habits')
+    const ids = [...container.querySelectorAll('[data-card]')].map((e) => e.getAttribute('data-card'))
+    expect(ids).toEqual(['habitglance', 'consistency', 'streaks', 'activity', 'weekday', 'moodhabits', 'moodlimits', 'checkin'])
+    expect(container.querySelectorAll('[data-domain] button[aria-controls]')).toHaveLength(0)
+    const text = container.querySelector('[data-domain="habits"]')!.textContent!
+    expect(text).not.toContain('Habit mood impact')
+    expect(text).toContain('These go together. One does not prove the other.')
+    // A limit habit is never in the per-habit consistency list.
+    const each = container.querySelector('[data-card="consistency"]')!.textContent!
+    for (const limit of ['Coffee', 'Caffeine', 'Sugar', 'Doomscrolling']) expect(each, limit).not.toContain(limit)
+    expect(each).toMatch(/\d+%\s(Steady|Okay|Low)/)
+  })
+
+  it('draws Records with the bests across the top and no month after this one', () => {
+    const { container } = mount('records')
+    const ids = [...container.querySelectorAll('[data-card]')].map((e) => e.getAttribute('data-card'))
+    expect(ids).toEqual(['bests', 'achievements', 'pace', 'yearsofar', 'months'])
+    const now = new Date()
+    const next = new Date(now.getFullYear(), now.getMonth() + 1, 1).toLocaleString('en-US', { month: 'long', year: 'numeric' })
+    expect(container.querySelector('[data-card="months"]')!.textContent).not.toContain(next)
+    expect(container.querySelector('[data-card="pace"]')!.textContent).toMatch(/Logged on (all )?\d+ (of \d+ )?days? so far\./)
   })
 
   it('renders all four mood-pattern panels with data, not with their empty states', () => {
