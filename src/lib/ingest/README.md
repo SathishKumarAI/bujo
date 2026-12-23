@@ -28,6 +28,10 @@ Rules that keep this honest:
 - **Identical is a no-op; different is a conflict.** Never a silent overwrite,
   never a second row. Day-keyed collections are self-deduping under that rule
   and need no stored provenance; only `workouts` does, via `Workout.src`.
+  A workout also keeps `Workout.srcSig`, the signature of what the importer last
+  wrote. A row that no longer matches it was edited by the person: a later
+  fetch keeps the edit and reports one conflict per differing field. No
+  `srcSig` (older data) counts as not edited.
 - **Out of range is rejected, not clamped.** A `mood: 9999` clamped to 10 is a
   fabricated perfect day that nothing downstream can tell from a real one.
 - **An import adds records, never structure.** A habit an import names but the

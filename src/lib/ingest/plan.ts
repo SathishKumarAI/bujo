@@ -96,6 +96,14 @@ export async function* ofArray<T>(items: Iterable<T>): AsyncIterable<T> {
   for (const item of items) yield item
 }
 
+/** Short stable signature of the fields an import writes into a workout. */
+export function workoutSig(w: Partial<Workout>): string {
+  const text = JSON.stringify([w.activity, w.durationMin, w.distanceKm, w.calories, w.rpe, w.sets ?? [], w.notes])
+  let h = 0x811c9dc5
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193)
+  return (h >>> 0).toString(16)
+}
+
 const round = (v: number, dp = 2) => Math.round(v * 10 ** dp) / 10 ** dp
 
 export async function plan(
@@ -341,8 +349,22 @@ export async function plan(
         if (existing) {
           // Matched by provenance: update in place. Appending here is the one
           // failure this key exists to prevent.
+          const incoming = Object.entries(fields).filter(([, v]) => v !== undefined)
+          // The person edited this row when it no longer matches what the
+          // importer last wrote. No srcSig (older data) counts as not edited.
+          const edited = existing.srcSig !== undefined && existing.srcSig !== workoutSig(existing)
+          if (edited && !opts.takeTheirs) {
+            const mine = existing as unknown as Record<string, unknown>
+            for (const [f, v] of incoming) {
+              if (JSON.stringify(mine[f]) === JSON.stringify(v)) continue
+              conflicts.push({ kind: 'workout', date: existing.date, field: f, mine: JSON.stringify(mine[f]) ?? '', theirs: typeof v === 'object' ? JSON.stringify(v) : (v as number | string) })
+              counts.conflicts++
+            }
+            break
+          }
           const before = JSON.stringify(existing)
-          Object.assign(existing, Object.fromEntries(Object.entries(fields).filter(([, v]) => v !== undefined)))
+          Object.assign(existing, Object.fromEntries(incoming))
+          existing.srcSig = workoutSig(existing)
           if (JSON.stringify(existing) === before) counts.unchanged++
           else counts.updated++
           break
@@ -354,6 +376,7 @@ export async function plan(
           ...Object.fromEntries(Object.entries(fields).filter(([, v]) => v !== undefined)),
           sets: w.sets ?? [],
         } as Workout
+        row.srcSig = workoutSig(row)
         next.workouts.push(row)
         workoutBySrc.set(key, row)
         counts.added++

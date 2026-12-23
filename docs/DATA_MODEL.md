@@ -203,6 +203,10 @@ Cloud → **Account**.
 
 ## Sessions · the activity registry (schema 3)
 
+`Workout.src` and `Workout.srcSig` exist only on imported workouts. `src` matches a
+re-import to its row. `srcSig` signs what the importer last wrote, so an edit by
+the person is kept on the next fetch. Both are optional; older rows have neither.
+
 `Workout.activity` is a **key from `src/domain/activities.ts`**, never a
 free-form label. Everything else about a session's shape is derived from it:
 

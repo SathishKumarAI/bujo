@@ -331,6 +331,14 @@ export interface Workout {
    * append collection cannot dedupe its way out of. See `lib/ingest/envelope.ts`.
    */
   src?: string
+  /**
+   * Signature of the provider fields (activity, duration, distance, calories,
+   * RPE, sets, notes) as the importer last left them. Present only on imported
+   * workouts. If the row no longer matches it, the person edited the row and a
+   * later fetch keeps their value. Absent (rows saved before this existed) means
+   * "not edited". See `workoutSig` in `lib/ingest/plan.ts`.
+   */
+  srcSig?: string
   /** Strength sets: each is "exercise xReps @ weight". Free-form lines (legacy + display). */
   sets: string[]
   /** Structured strength sets (preferred for analytics; `sets` kept for back-compat). */

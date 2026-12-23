@@ -210,6 +210,47 @@ describe('plan', () => {
     expect(second.counts.updated).toBe(1)
   })
 
+  describe('an imported workout the person edited (COD-708)', () => {
+    const rec = { kind: 'workout', date: '2026-09-01', activity: 'run', at: atLocal(2026, 9, 1), durationMin: 40, rpe: 6, notes: 'from provider' } as ImportRecord
+    const opts = { source: 'oura' as const }
+
+    it('keeps the edit on the next fetch', async () => {
+      const first = await plan(ofArray([rec]), emptyJournal(), opts)
+      const edited = structuredClone(first.next)
+      edited.workouts[0].durationMin = 55
+      edited.workouts[0].notes = 'my note'
+      const second = await plan(ofArray([rec]), edited, opts)
+      expect(second.next.workouts).toHaveLength(1)
+      expect(second.next.workouts[0].durationMin).toBe(55)
+      expect(second.next.workouts[0].notes).toBe('my note')
+      expect(second.counts.updated).toBe(0)
+      expect(second.counts.conflicts).toBe(2) // one per edited field
+    })
+
+    it('still takes a provider correction on an unedited row', async () => {
+      const first = await plan(ofArray([rec]), emptyJournal(), opts)
+      const second = await plan(ofArray([{ ...rec, durationMin: 42 } as ImportRecord]), first.next, opts)
+      expect(second.next.workouts[0].durationMin).toBe(42)
+      expect(second.counts.updated).toBe(1)
+    })
+
+    it('is a no-op when nothing changed', async () => {
+      const first = await plan(ofArray([rec]), emptyJournal(), opts)
+      const second = await plan(ofArray([rec]), first.next, opts)
+      expect(second.counts).toMatchObject({ added: 0, updated: 0, conflicts: 0, unchanged: 1 })
+      expect(second.next.workouts).toEqual(first.next.workouts)
+    })
+
+    it('treats a row with no srcSig (data saved before it existed) as unedited', async () => {
+      const first = await plan(ofArray([rec]), emptyJournal(), opts)
+      const old = structuredClone(first.next)
+      delete old.workouts[0].srcSig
+      const second = await plan(ofArray([{ ...rec, durationMin: 42 } as ImportRecord]), old, opts)
+      expect(second.next.workouts[0].durationMin).toBe(42)
+      expect(second.next.workouts[0].srcSig).toBeTruthy()
+    })
+  })
+
   it('converts kilograms into the unit the journal stores', async () => {
     const kg = await plan(ofArray<ImportRecord>([{ kind: 'body', date: '2026-09-01', weightKg: 82 }]), emptyJournal(), { weightUnit: 'kg' })
     expect(kg.next.bodyMetrics[0].weight).toBe(82)
