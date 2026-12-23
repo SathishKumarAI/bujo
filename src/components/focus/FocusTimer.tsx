@@ -98,7 +98,7 @@ export function FocusTimer() {
                 onClick={() => setPreset(i)}
                 aria-pressed={on}
                 className={`min-h-11 rounded-pill border px-4 text-body transition-colors ${
-                  on ? 'border-transparent bg-sec-fill font-medium text-sec-on-fill' : 'border-line-strong text-fg-1 hover:bg-ink-2'
+                  on ? 'border-transparent bg-sec-sel font-medium text-sec-on-sel' : 'border-line-strong text-fg-1 hover:bg-ink-2'
                 }`}
               >
                 {p.w} min, {p.b} break

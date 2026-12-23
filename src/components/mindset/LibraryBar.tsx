@@ -66,7 +66,7 @@ export function LibraryBar({
               aria-pressed={active}
               /* Round chips, 44px, filled when selected (round two). */
               className={`min-h-11 flex-none rounded-pill border px-4 text-body ${
-                active ? 'border-transparent bg-sec-fill text-sec-on-fill' : 'border-line-strong text-fg-1 hover:bg-ink-2'
+                active ? 'border-transparent bg-sec-sel text-sec-on-sel' : 'border-line-strong text-fg-1 hover:bg-ink-2'
               }`}
             >
               {c === 'All'

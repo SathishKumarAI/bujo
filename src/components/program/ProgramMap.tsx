@@ -215,7 +215,7 @@ export function WeekTiles({ s }: { s: ProgramState }) {
               aria-pressed={selected}
               aria-label={`Day ${d.day} ${d.focus}${state}`}
               className={`flex min-h-11 w-full flex-col items-start justify-center gap-1 rounded-control px-3 py-2 text-left text-body transition-colors ${
-                selected ? 'bg-sec-fill text-sec-on-fill' : complete ? 'bg-sec-soft text-sec-text' : 'bg-ink-2 text-fg-1 hover:bg-sec-soft hover:text-sec-text'
+                selected ? 'bg-sec-sel text-sec-on-sel' : complete ? 'bg-sec-soft text-sec-text' : 'bg-ink-2 text-fg-1 hover:bg-sec-soft hover:text-sec-text'
               } ${next && !selected ? 'shadow-[inset_0_0_0_2px_var(--sec-fill)]' : ''}`}
             >
               <span className="num shrink-0 font-semibold">

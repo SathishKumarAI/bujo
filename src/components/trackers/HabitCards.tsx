@@ -65,7 +65,7 @@ export function HabitCards({ habits, data, today, onToggle, onSetValue }: {
         const future = today > todayISO()
         const win = cap ? used <= cap : h.avoid ? !on && !future : on
         const tile = `flex h-full min-h-[5.5rem] w-full flex-col justify-between gap-2 rounded-[1rem] p-4 text-left ${
-          win ? 'bg-sec-fill text-sec-on-fill' : 'bg-sec-soft text-sec-text'
+          win ? 'bg-sec-sel text-sec-on-sel' : 'bg-sec-soft text-sec-text'
         }`
         const name = <span className="text-body leading-tight font-semibold break-words">{h.emoji && <span aria-hidden className="mr-1">{h.emoji}</span>}{h.avoid && !cap ? noName(h.name) : h.name}</span>
 

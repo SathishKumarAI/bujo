@@ -105,7 +105,7 @@ export function ActivityForm({
             onClick={() => pick(k)}
             className={cn(
               'min-h-14 rounded-control px-4 text-left text-body font-semibold transition-colors',
-              k === activity ? 'bg-sec-fill text-sec-on-fill' : 'bg-sec-soft text-sec-text hover:brightness-95',
+              k === activity ? 'bg-sec-sel text-sec-on-sel' : 'bg-sec-soft text-sec-text hover:brightness-95',
             )}
           >
             {a.label}

@@ -26,7 +26,7 @@ export function EffortChips({ value, onChange, label = 'Effort' }: {
               onClick={() => onChange(pressed ? '' : String(e.rpe))}
               className={cn(
                 'inline-flex min-h-11 items-center rounded-pill px-4 text-body font-medium transition-colors',
-                pressed ? 'bg-sec-fill text-sec-on-fill' : 'bg-card text-fg-1 shadow-[inset_0_0_0_1px_var(--color-input)] hover:bg-sec-soft',
+                pressed ? 'bg-sec-sel text-sec-on-sel' : 'bg-card text-fg-1 shadow-[inset_0_0_0_1px_var(--color-input)] hover:bg-sec-soft',
               )}
             >
               {e.word}

@@ -48,7 +48,7 @@ export function TrainRow({ view, onNavigate }: { view: ViewId; onNavigate: (id: 
               onNavigate(t.view)
             }}
             className={`inline-flex min-h-11 items-center rounded-pill px-4 font-medium whitespace-nowrap transition-colors ${
-              active ? 'bg-sec-fill text-sec-on-fill' : 'bg-card text-fg-1 shadow-[inset_0_0_0_1px_var(--color-line)] hover:bg-sec-soft hover:text-sec-text'
+              active ? 'bg-sec-sel text-sec-on-sel' : 'bg-card text-fg-1 shadow-[inset_0_0_0_1px_var(--color-line)] hover:bg-sec-soft hover:text-sec-text'
             }`}
           >
             {t.label}
@@ -67,7 +67,7 @@ export function TrainRow({ view, onNavigate }: { view: ViewId; onNavigate: (id: 
               onNavigate(v)
             }}
             className={`inline-flex min-h-11 items-center font-semibold whitespace-nowrap ${
-              view === v ? 'rounded-pill bg-sec-fill px-4 text-sec-on-fill' : 'px-2 text-sec-text underline-offset-2 hover:underline'
+              view === v ? 'rounded-pill bg-sec-sel px-4 text-sec-on-sel' : 'px-2 text-sec-text underline-offset-2 hover:underline'
             }`}>
             {v === 'history' ? 'History' : 'Guides'}
           </a>

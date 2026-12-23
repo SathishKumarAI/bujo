@@ -36,7 +36,7 @@ export function AppearancePhone({ onReset }: { onReset: () => void }) {
               const active = (s.theme ?? 'mocha') === t.value
               return (
                 <button key={t.value} type="button" aria-pressed={active} onClick={() => setSettings({ theme: t.value })}
-                  className={`flex min-h-11 flex-col gap-2 rounded-control border p-2 text-left ${active ? 'border-sec-deep ring-2 ring-sec-deep' : 'border-line'}`}>
+                  className={`flex min-h-11 flex-col gap-2 rounded-control border p-2 text-left ${active ? 'border-sec-text ring-2 ring-sec-deep' : 'border-line'}`}>
                   <span className="flex h-8 w-full overflow-hidden rounded-control" aria-hidden>
                     {t.swatch.map((c, i) => <span key={i} className={i === 2 ? 'w-1/4' : 'flex-1'} style={{ background: c }} />)}
                   </span>

@@ -132,7 +132,7 @@ export function LibraryList({
                       */
                       /* Round two: a filled tile means selected. */
                       className={`flex h-full min-h-11 w-full flex-col rounded-control p-4 text-left transition-colors ${
-                        on ? 'bg-sec-fill text-sec-on-fill' : 'bg-ink-0 text-fg-1 hover:shadow-raise'
+                        on ? 'bg-sec-sel text-sec-on-sel' : 'bg-ink-0 text-fg-1 hover:shadow-raise'
                       }`}
                     >
                       <span className="flex items-start justify-between gap-3">

@@ -208,7 +208,7 @@ export function JournalVolumeCard() {
             {/* 4px rounded data-end, square against the baseline — the bar is
                 anchored to zero and should look it. */}
             <Bar maxBarSize={MAX_BAR} dataKey="entries" radius={[4, 4, 0, 0]}>
-              {weeks.map((w) => <Cell key={w.week} style={{ fill: w === best ? 'var(--sec-deep)' : 'var(--sec-mid)' }} />)}
+              {weeks.map((w) => <Cell key={w.week} style={{ fill: w === best ? 'var(--sec-text)' : 'var(--sec-mid)' }} />)}
             </Bar>
           </BarChart>
         </ResponsiveContainer>
