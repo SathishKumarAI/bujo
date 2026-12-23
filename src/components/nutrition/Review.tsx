@@ -115,7 +115,7 @@ export function NutritionReview({ panel: chosen, onPanel, date, onDate, targets,
             railAt="never"
           />}
           <div className="min-w-0">
-            <div className="mb-3 flex flex-wrap items-baseline gap-x-3 border-b border-line pb-1.5">
+            <div className="mb-3 flex flex-wrap items-baseline gap-x-3 border-b border-line pb-2">
               <h3 className="flex items-center gap-2 text-heading font-medium text-fg-1">
                 <Icon as={current.icon} size="md" style={{ color: onRaised(current.color) }} />
                 {current.label}

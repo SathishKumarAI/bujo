@@ -61,7 +61,7 @@ export function SummaryStrip({ items }: { items: [SummaryItem, SummaryItem, Summ
   return (
     <div className="grid grid-cols-3 gap-2">
       {items.slice(0, 3).map((it) => (
-        <div key={it.label} className="rounded-card bg-ink-2 px-3 py-2.5 text-center">
+        <div key={it.label} className="rounded-card bg-ink-2 px-3 py-3 text-center">
           <div className="num text-heading font-medium text-fg-1">
             {it.empty ? (
               <span className="text-fg-2">—</span>
@@ -78,14 +78,14 @@ export function SummaryStrip({ items }: { items: [SummaryItem, SummaryItem, Summ
               a drawing of a scale that does not exist. */}
           {!it.empty && (
             it.of != null && it.of > 0 && typeof it.value === 'number' ? (
-              <div className="mt-1.5"><Track value={it.value} max={it.of} tone={it.tone} height={5} /></div>
+              <div className="mt-2"><Track value={it.value} max={it.of} tone={it.tone} height={5} /></div>
             ) : it.ramp && it.ramp.length > 0 ? (
-              <div className="mt-1.5"><Ramp days={it.ramp} tone={it.tone} height={7} /></div>
+              <div className="mt-2"><Ramp days={it.ramp} tone={it.tone} height={7} /></div>
             ) : it.history && it.history.length > 1 ? (
-              <div className="mt-1.5"><Spark values={it.history} tone={it.tone} height={18} /></div>
+              <div className="mt-2"><Spark values={it.history} tone={it.tone} height={18} /></div>
             ) : null
           )}
-          <div className="mt-0.5 text-micro text-fg-2">{it.label}</div>
+          <div className="mt-1 text-micro text-fg-2">{it.label}</div>
         </div>
       ))}
     </div>

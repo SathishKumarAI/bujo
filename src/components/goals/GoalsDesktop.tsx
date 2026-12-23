@@ -108,12 +108,12 @@ function BarRow({ g, onOpen }: { g: Goal; onOpen: () => void }) {
     : `${g.value} of ${g.target}${ok ? ', met' : ''}`
   return (
     <li>
-      <button type="button" onClick={onOpen} className="block min-h-11 w-full py-1.5 text-left">
+      <button type="button" onClick={onOpen} className="block min-h-11 w-full py-2 text-left">
         <span className="flex items-baseline justify-between gap-3 text-body">
           <span className="min-w-0 font-medium text-fg-1">{g.label}</span>
           <span className="shrink-0 text-fg-2 tabular-nums">{value}</span>
         </span>
-        <span className="mt-1.5 block h-2 overflow-hidden rounded-pill bg-ink-3">
+        <span className="mt-2 block h-2 overflow-hidden rounded-pill bg-ink-3">
           <span className={`block h-full rounded-pill ${ok || !g.avoid ? 'bg-sec-text' : 'bg-danger-text'}`} style={{ width: `${Math.round(goalFraction(g.value, g.target) * 100)}%` }} />
         </span>
       </button>
@@ -173,7 +173,7 @@ function CustomGoals() {
               </span>
               <Stepper value={g.value} onChange={(v) => updateCustomGoal(g.id, { value: Math.max(0, v ?? 0) })} step={1} min={0} aria-label={`${g.label} progress`} />
               <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-label text-fg-2">
-                <label className="inline-flex items-center gap-1.5">
+                <label className="inline-flex items-center gap-2">
                   <Icon as={CalendarDot} size="sm" /> Deadline
                   <input type="date" value={g.due ?? ''} onChange={(e) => updateCustomGoal(g.id, { due: e.target.value || undefined })}
                     className="min-h-11 rounded-control border border-line-strong bg-card px-2 text-body text-fg-1" />

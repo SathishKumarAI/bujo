@@ -38,8 +38,8 @@ export function ActivityLayout({
     <div className="space-y-4">
       {cats.map((category) => (
         <div key={category}>
-          <p className="mb-1.5 text-micro tracking-wide text-fg-2 uppercase">{category}</p>
-          <div className="space-y-1.5">
+          <p className="mb-2 text-micro tracking-wide text-fg-2 uppercase">{category}</p>
+          <div className="space-y-2">
             {habits
               .filter((h) => h.category === category)
               .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
@@ -125,7 +125,7 @@ function ActivityRow({
         <button onClick={() => onEdit(h.id)} aria-label={`View ${h.name} activity & stats`} title="View activity & stats" className="shrink-0 text-fg-2 hover:text-sec-text"><Icon as={PersonSimpleRun} size="sm" /></button>
       </div>
       <span className="w-9 shrink-0 text-micro tabular-nums" style={{ color: streak > 0 ? (avoid ? cat('green') : cat('peach')) : cat('overlay0') }} title={avoid ? `${streak} days clean` : `${streak}-day streak`}>
-        {streak > 0 ? <span className="inline-flex items-center gap-0.5">{avoid ? <Icon as={ShieldCheck} size="sm" /> : <Icon as={Flame} size="sm" />}{streak}</span> : '—'}
+        {streak > 0 ? <span className="inline-flex items-center gap-1">{avoid ? <Icon as={ShieldCheck} size="sm" /> : <Icon as={Flame} size="sm" />}{streak}</span> : '—'}
       </span>
       {h.weeklyGoal ? (
         <span className="w-10 shrink-0 text-micro tabular-nums" title={`${weekCount} of ${h.weeklyGoal} this week`} style={{ color: weekCount >= h.weeklyGoal ? cat('green') : cat('overlay1') }}>
@@ -183,7 +183,7 @@ function TodayControl({
   const accent = h.avoid ? cat('red') : cat(h.color)
   if (type === 'rating') {
     return (
-      <div className="inline-flex gap-0.5">
+      <div className="inline-flex gap-1">
         {[1, 2, 3, 4, 5].map((n) => (
           <button key={n} onClick={() => onSetValue(today, h.id, n === value ? 0 : n)} aria-label={`${h.name}: rate ${n} of 5${n === value ? ' (current)' : ''}`} title={`${n}/5`}>
             {/* Filled vs hollow was the old signal for "this star counts".
@@ -202,7 +202,7 @@ function TodayControl({
       <button
         onClick={() => onSetValue(today, h.id, next)}
         aria-label={`${h.name}: ${value} of ${target}${h.unit ? ' ' + h.unit : ''}, tap to add`}
-        className="inline-flex items-center gap-1 rounded-pill border px-2 py-0.5 text-label"
+        className="inline-flex items-center gap-1 rounded-pill border px-2 py-1 text-label"
         style={{ borderColor: value > 0 ? accent : cat('surface1'), color: value > 0 ? cat('text') : cat('subtext0') }}
         title={`Tap to log${h.unit ? ' (' + h.unit + ')' : ''}`}
       >

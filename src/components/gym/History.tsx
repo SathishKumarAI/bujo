@@ -82,7 +82,7 @@ export function GymHistory({ list, unit, onLoad }: {
           key={w.id}
           title={`${meta.label} · ${prettyDay(w.date)}`}
           right={
-            <span className="flex items-center gap-1.5">
+            <span className="flex items-center gap-2">
               {volume > 0 && <Tag>{volume.toLocaleString()} {unit}</Tag>}
               <Tag>{working.length} {working.length === 1 ? 'set' : 'sets'}</Tag>
               {onLoad && rows.length > 0 && (
@@ -143,12 +143,12 @@ export function GymHistory({ list, unit, onLoad }: {
                    one thing. `groupSets` collapses them to "Bench Press · 5 ×
                    65lb × 5", which is how a lifter says it out loud, and the
                    card went 13 rows to 4. */
-                <ul className="space-y-0.5 text-label text-fg-2">
+                <ul className="space-y-1 text-label text-fg-2">
                   {groupSets(rows, unit).map((g) => (
                     <li key={g.key} className="flex items-baseline justify-between gap-2">
                       <span className="min-w-0 truncate text-fg-1">
                         {g.exercise}
-                        {g.kind && g.kind !== 'working' && <span className="ml-1.5 text-micro text-fg-2">{g.kind}</span>}
+                        {g.kind && g.kind !== 'working' && <span className="ml-1 text-micro text-fg-2">{g.kind}</span>}
                       </span>
                       <span className="num shrink-0">{g.text}</span>
                     </li>

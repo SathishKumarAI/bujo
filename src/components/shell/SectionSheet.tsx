@@ -35,10 +35,10 @@ export function SectionSheet({ view, gates, open, onOpenChange, onNavigate }: {
       <nav aria-label="All pages" className="flex flex-col gap-3">
         {PHONE_SECTIONS.map((s) => (
           <section key={s.id} aria-label={s.label}>
-            <h2 className="mb-1.5 flex items-center gap-1.5 text-label font-semibold text-fg-2">
+            <h2 className="mb-2 flex items-center gap-2 text-label font-semibold text-fg-2">
               <Icon as={s.icon} size="sm" />{s.label}
             </h2>
-            <ul className="grid grid-cols-3 gap-1.5">
+            <ul className="grid grid-cols-3 gap-2">
               {tabsOf(s.id, gates, true).map((t) => {
                 const here = t.view === view
                 return (
@@ -47,7 +47,7 @@ export function SectionSheet({ view, gates, open, onOpenChange, onNavigate }: {
                       type="button"
                       aria-current={here ? 'page' : undefined}
                       onClick={() => { onOpenChange(false); if (!here) onNavigate(t.view) }}
-                      className={`flex min-h-11 w-full items-center justify-center gap-1 rounded-control px-1.5 py-1 text-center text-body leading-tight transition-colors active:scale-95 ${here ? 'border border-brand bg-brand-wash font-medium text-fg-1' : 'bg-ink-2 text-fg-1'}`}
+                      className={`flex min-h-11 w-full items-center justify-center gap-1 rounded-control px-1 py-1 text-center text-body leading-tight transition-colors active:scale-95 ${here ? 'border border-brand bg-brand-wash font-medium text-fg-1' : 'bg-ink-2 text-fg-1'}`}
                     >
                       {here && <Icon as={Check} size="sm" className="shrink-0 text-brand-text" />}
                       {t.label}

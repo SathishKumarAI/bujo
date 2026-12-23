@@ -80,7 +80,7 @@ export function CustomFoodForm({ onAdd }: { onAdd: (food: Custom) => void }) {
             onChange={(e) => setD((c) => ({ ...c, serving: e.target.value }))}
             placeholder="1 wrap"
             aria-label="Serving size"
-            className="mt-0.5 py-1"
+            className="mt-1 py-1"
           />
         </label>
         {([['kcal', 'kcal'], ['protein', 'Protein g'], ['carbs', 'Carbs g'], ['fat', 'Fat g']] as const).map(([key, label]) => (
@@ -92,7 +92,7 @@ export function CustomFoodForm({ onAdd }: { onAdd: (food: Custom) => void }) {
               onChange={(e) => setD((c) => ({ ...c, [key]: e.target.value }))}
               placeholder={key === 'kcal' ? '420' : '0'}
               aria-label={`${label} for this food`}
-              className="num mt-0.5 py-1 text-right"
+              className="num mt-1 py-1 text-right"
             />
           </label>
         ))}
@@ -101,13 +101,13 @@ export function CustomFoodForm({ onAdd }: { onAdd: (food: Custom) => void }) {
       {/* The issues, once you have tried — not while you are still typing the
           name, which would say "give it a name" at every keystroke. */}
       {tried && issues.length > 0 && (
-        <ul className="space-y-0.5 text-label text-yellow">
+        <ul className="space-y-1 text-label text-yellow">
           {issues.map((i) => <li key={i}>{i}</li>)}
         </ul>
       )}
 
       <div className="flex flex-wrap items-center gap-3">
-        <Button variant="secondary" onClick={save} className="press-3d inline-flex items-center gap-1.5">
+        <Button variant="secondary" onClick={save} className="press-3d inline-flex items-center gap-2">
           <Icon as={Plus} size="sm" /> Log it and keep it
         </Button>
         {/* The way back out of a half-filled form. */}

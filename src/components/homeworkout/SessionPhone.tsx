@@ -76,7 +76,7 @@ export function SessionPhone({ items, onReps, onDrop, onLoadRoutine, dur, onDur,
                 <h3 className="text-body font-semibold text-fg-1">{plain(r.name)}</h3>
                 <p className="text-label text-fg-2">{plain(r.focus)}. Needs: {r.needs.toLowerCase()}</p>
                 <p className="mt-1 text-label text-fg-1">{plain(r.how)}</p>
-                <ul className="mt-2 space-y-0.5 text-label text-fg-2">
+                <ul className="mt-2 space-y-1 text-label text-fg-2">
                   {r.items.map((id) => exerciseById(id)).filter((e) => e != null).map((e) => (
                     <li key={e.id}><span className="text-fg-1">{e.name}</span>, {plain(e.reps)}</li>
                   ))}

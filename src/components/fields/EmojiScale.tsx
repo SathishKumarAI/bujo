@@ -32,7 +32,7 @@ export function EmojiScale({
   const active = value == null ? null : FACES.reduce((a, b) => (Math.abs(b.value - value) < Math.abs(a.value - value) ? b : a)).value
 
   return (
-    <div className={cn('inline-flex flex-col gap-0.5', className)}>
+    <div className={cn('inline-flex flex-col gap-1', className)}>
       {label && <span className="text-label text-fg-2">{label}</span>}
       <div className="inline-flex gap-1">
         {FACES.map((f) => (

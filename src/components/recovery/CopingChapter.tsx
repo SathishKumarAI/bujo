@@ -47,7 +47,7 @@ export function CopingChapter() {
     >
       {/* The names, as a row. `aria-pressed` rather than a tab list: these
           switch content in place and there is no panel to own. */}
-      <div className="mb-3 flex flex-wrap gap-1.5">
+      <div className="mb-3 flex flex-wrap gap-2">
         {TECHNIQUES.map((x) => (
           <button
             key={x.id}
@@ -66,18 +66,18 @@ export function CopingChapter() {
       </div>
 
       <p className="text-body text-fg-1">{t.summary}</p>
-      <p className="mt-0.5 text-label text-fg-2">Takes {t.minutes}</p>
+      <p className="mt-1 text-label text-fg-2">Takes {t.minutes}</p>
 
-      <ol className="mt-3 space-y-1.5">
+      <ol className="mt-3 space-y-2">
         {t.steps.map((s, i) => (
-          <li key={s} className="flex gap-2.5 text-body text-fg-1">
-            <span className="num mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-pill bg-ink-2 text-micro text-fg-2">{i + 1}</span>
+          <li key={s} className="flex gap-3 text-body text-fg-1">
+            <span className="num mt-1 grid h-5 w-5 shrink-0 place-items-center rounded-pill bg-ink-2 text-micro text-fg-2">{i + 1}</span>
             <span className="min-w-0">{s}</span>
           </li>
         ))}
       </ol>
 
-      <div className="mt-3 border-t border-line pt-2.5">
+      <div className="mt-3 border-t border-line pt-3">
         <p className="mb-1 text-label font-medium text-fg-2">Why this one</p>
         <ul className="space-y-1 text-label text-fg-2">
           {t.why.map((w) => <li key={w} className="flex gap-2">{!flat && <span aria-hidden className="text-fg-3">·</span>}<span className="min-w-0">{w}</span></li>)}
@@ -120,7 +120,7 @@ export function LapseTruthCard() {
     >
       <ul className="space-y-2 text-body text-fg-1">
         {LAPSE_TRUTH.points.map((p) => (
-          <li key={p} className="flex gap-2.5">
+          <li key={p} className="flex gap-3">
             <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-pill bg-green" />
             <span className="min-w-0">{p}</span>
           </li>

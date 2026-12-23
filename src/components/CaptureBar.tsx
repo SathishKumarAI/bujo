@@ -138,23 +138,23 @@ export function CaptureBar({ date, onAdded, initial = '' }: { date: string; onAd
 
       {/* Saved templates · tap to insert; ✕ to forget. */}
       {(templates.length > 0 || val.trim()) && (
-        <div className="mt-2 flex flex-wrap items-center gap-1.5">
+        <div className="mt-2 flex flex-wrap items-center gap-2">
           {templates.map((t) => (
-            <span key={t} className="group inline-flex items-center gap-1 rounded-pill bg-ink-2 px-2 py-0.5 text-label text-fg-1">
+            <span key={t} className="group inline-flex items-center gap-1 rounded-pill bg-ink-2 px-2 py-1 text-label text-fg-1">
               <button onClick={() => setVal(t)} className="hover:text-fg-1">{t}</button>
               <button onClick={() => removeTemplate(t)} aria-label={`Forget template ${t}`} className="text-fg-2 reveal hover:text-red">×</button>
             </span>
           ))}
           {val.trim() && !templates.includes(val.trim()) && (
-            <Button variant="secondary" size="sm" onClick={saveTemplate} className="h-auto rounded-pill border-dashed px-2 py-0.5 text-label text-fg-2">+ save as template</Button>
+            <Button variant="secondary" size="sm" onClick={saveTemplate} className="h-auto rounded-pill border-dashed px-2 py-1 text-label text-fg-2">+ save as template</Button>
           )}
         </div>
       )}
 
       {/* Live routed preview: which view it lands in + the parsed values. */}
       {parsed && meta && Icon && (
-        <p className="mt-1.5 flex flex-wrap items-center gap-1.5 text-label text-fg-2">
-          <span className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 font-medium" style={washStyle(meta.color)}>
+        <p className="mt-2 flex flex-wrap items-center gap-2 text-label text-fg-2">
+          <span className="inline-flex items-center gap-1 rounded px-1 py-1 font-medium" style={washStyle(meta.color)}>
             <AppIcon as={Icon} size="sm" /> {meta.label}
           </span>
           <span className="text-fg-1">{describe(draft ?? parsed) || '…'}</span>

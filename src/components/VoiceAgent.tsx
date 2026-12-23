@@ -256,7 +256,7 @@ export function VoiceAgent({ open, onClose, date }: { open: boolean; onClose: ()
               </p>
               <p className="text-body text-fg-1">{intent.say}</p>
               {intent.records.length > 0 && (
-                <ul className="mt-2 space-y-0.5 text-label text-fg-2">
+                <ul className="mt-2 space-y-1 text-label text-fg-2">
                   {intent.records.map((r, i) => (
                     <li key={i} className="tabular-nums">
                       {r.kind} · {r.date}

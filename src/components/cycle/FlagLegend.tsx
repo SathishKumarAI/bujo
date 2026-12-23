@@ -137,7 +137,7 @@ export function FlagLegend() {
       {open ? (
         <dl
           id="cycle-flag-meanings"
-          className="collapse-in mt-1 grid grid-cols-[minmax(0,1fr)] items-baseline gap-y-1.5 text-label @sm/legend:grid-cols-[auto_minmax(0,1fr)] @sm/legend:gap-x-4 @3xl/legend:grid-cols-[auto_minmax(0,1fr)_auto_minmax(0,1fr)] @3xl/legend:gap-x-5"
+          className="collapse-in mt-1 grid grid-cols-[minmax(0,1fr)] items-baseline gap-y-2 text-label @sm/legend:grid-cols-[auto_minmax(0,1fr)] @sm/legend:gap-x-4 @3xl/legend:grid-cols-[auto_minmax(0,1fr)_auto_minmax(0,1fr)] @3xl/legend:gap-x-5"
         >
           {FLAGS.map((f) => (
             /* `contents` and not a nested grid: the pill column has to align

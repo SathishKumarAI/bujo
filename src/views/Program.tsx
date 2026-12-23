@@ -171,7 +171,7 @@ function NoteRows({ notes }: { notes: string[] }) {
       {notes.map((n) => {
         const at = n.indexOf(': ')
         return (
-          <li key={n} className="flex flex-wrap justify-between gap-x-4 py-2.5 text-body">
+          <li key={n} className="flex flex-wrap justify-between gap-x-4 py-3 text-body">
             {at < 0 ? <span className="text-fg-1">{n}</span> : <>
               <span className="text-fg-1">{n.slice(0, at)}</span>
               <span className="text-fg-2">{n.slice(at + 2)}</span>

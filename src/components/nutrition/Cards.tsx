@@ -107,7 +107,7 @@ export function TargetsCard({ targets, onChange }: {
         {fields.map((f) => (
           <label key={f.key} className="block text-label text-fg-2">
             {f.label}
-            <span className="mt-1 flex items-center gap-1.5">
+            <span className="mt-1 flex items-center gap-2">
               <Input
                 type="number"
                 value={String(targets[f.key])}
@@ -301,7 +301,7 @@ export function RemainingCard({ m, targets }: {
              bug a reader trusts (`calorieState` already records it). */
           const bad = r.floor ? left > 0 : left < 0
           return (
-            <li key={r.label} className="flex items-baseline justify-between gap-3 py-1.5 text-label">
+            <li key={r.label} className="flex items-baseline justify-between gap-3 py-2 text-label">
               <span className="text-fg-2">{r.label}</span>
               <span className="num text-right" style={{ color: bad ? onRaised(r.floor ? 'yellow' : 'peach') : onRaised('green') }}>
                 {/* A FLOOR THAT IS CLEARED IS NOT "OVER". Protein at 154 of a
@@ -309,7 +309,7 @@ export function RemainingCard({ m, targets }: {
                     reading "23 over" in peach — the same word for the good
                     outcome and the bad one, six pixels apart. */}
                 {left === 0 ? 'exactly there' : `${Math.abs(left)} ${left > 0 ? (r.floor ? 'short' : 'left') : r.floor ? 'clear' : 'over'}`}
-                <span className="ml-1.5 text-fg-2">· {r.had} of {r.target}</span>
+                <span className="ml-1 text-fg-2">· {r.had} of {r.target}</span>
               </span>
             </li>
           )

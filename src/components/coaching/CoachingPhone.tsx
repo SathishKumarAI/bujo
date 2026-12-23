@@ -53,7 +53,7 @@ export function CoachingPhone({ started, current, done, week, onWeek, onToggle, 
   return (
     <section aria-label="The 12-week program" className="flex flex-col gap-3">
       {/* Where you are, in one line: the facts the desktop's StatBar says. */}
-      <div className="cells px-4 py-2.5">
+      <div className="cells px-4 py-3">
         <div className="flex items-baseline justify-between gap-2">
           <span className="text-title font-bold text-fg-1 tabular-nums">
             {started ? <>Step {current} <span className="text-body font-medium text-fg-2">of {ACADEMY_TOTAL_WEEKS}</span></> : <span className="text-body font-medium text-fg-2">Not started</span>}

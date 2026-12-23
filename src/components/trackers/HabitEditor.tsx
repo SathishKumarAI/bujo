@@ -154,7 +154,7 @@ export function HabitEditor({ habit, onClose }: { habit: Habit; onClose: () => v
             <label className="block text-body text-fg-1">Emoji<Input value={habit.emoji ?? ''} onChange={(e) => set({ emoji: e.target.value || undefined })} placeholder="💧" className="mt-1" /></label>
           </div>
           <label className="flex items-center justify-between rounded-card bg-ink-2 px-3 py-2 text-body text-fg-1">
-            <span className="inline-flex items-center gap-1.5"><Icon as={Prohibit} size="sm" style={{ color: onRaised('red') }} /> Habit to avoid <span className="text-fg-2">(quit · a logged day counts as a slip)</span></span>
+            <span className="inline-flex items-center gap-2"><Icon as={Prohibit} size="sm" style={{ color: onRaised('red') }} /> Habit to avoid <span className="text-fg-2">(quit · a logged day counts as a slip)</span></span>
             <input type="checkbox" checked={!!habit.avoid} onChange={(e) => set({ avoid: e.target.checked || undefined })} className="accent-red" aria-label="Habit to avoid" />
           </label>
           {/* Not for a habit to avoid: its streak is clean days, and a
@@ -169,7 +169,7 @@ export function HabitEditor({ habit, onClose }: { habit: Habit; onClose: () => v
 
           <div>
             <p className="mb-1 text-body text-fg-1">Color</p>
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex flex-wrap gap-2">
               {HABIT_COLORS.map((c) => (
                 <button key={c} onClick={() => set({ color: c })} aria-label={c} className="h-6 w-6 rounded-control" style={{ background: cat(c), outline: habit.color === c ? `2px solid ${cat('text')}` : 'none', outlineOffset: 2 }} />
               ))}
@@ -182,14 +182,14 @@ export function HabitEditor({ habit, onClose }: { habit: Habit; onClose: () => v
                 Same defect as the new-habit select in Trackers.tsx; this one is
                 behind an edit mode the a11y gate does not enter, so it is fixed
                 by inspection rather than by a red run. */}
-            <select value={habit.category} onChange={(e) => set({ category: e.target.value as HabitCategory })} aria-label="Category" className="rounded-control border border-line-strong bg-ink-0 px-2 py-1.5 text-body text-fg-1">
+            <select value={habit.category} onChange={(e) => set({ category: e.target.value as HabitCategory })} aria-label="Category" className="rounded-control border border-line-strong bg-ink-0 px-2 py-2 text-body text-fg-1">
               {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
             </select>
           </div>
 
           <div className="flex items-center justify-between">
             <span className="text-body text-fg-1">Type</span>
-            <div className="flex flex-wrap justify-end gap-1.5">
+            <div className="flex flex-wrap justify-end gap-2">
               <Button variant={(habit.type ?? 'check') === 'check' ? 'secondary' : 'ghost'} className="press-3d" onClick={() => set({ type: 'check' })}>Yes / no</Button>
               <Button variant={habit.type === 'count' ? 'secondary' : 'ghost'} className="press-3d" onClick={() => set({ type: 'count' })}>Count</Button>
               <Button variant={habit.type === 'timer' ? 'secondary' : 'ghost'} className="press-3d" onClick={() => set({ type: 'timer', unit: habit.unit ?? 'min' })}>Timer</Button>
@@ -200,7 +200,7 @@ export function HabitEditor({ habit, onClose }: { habit: Habit; onClose: () => v
 
           <div className="flex items-center justify-between">
             <span className="text-body text-fg-1">Time of day</span>
-            <div className="flex flex-wrap justify-end gap-1.5">
+            <div className="flex flex-wrap justify-end gap-2">
               {TIME_SLOTS.map((s) => (
                 <Button key={s.id} variant={(habit.timeOfDay ?? 'anytime') === s.id ? 'secondary' : 'ghost'} className="press-3d" onClick={() => set({ timeOfDay: s.id })}><Icon as={slotGlyph(s.id)} size="sm" /> {s.label}</Button>
               ))}
@@ -227,7 +227,7 @@ export function HabitEditor({ habit, onClose }: { habit: Habit; onClose: () => v
                 <p className="mb-1 text-body text-fg-2">Recent notes</p>
                 <ul className="space-y-1">
                   {recent.map((n) => (
-                    <li key={n.day} className="rounded-card bg-ink-2 px-2.5 py-1.5 text-label">
+                    <li key={n.day} className="rounded-card bg-ink-2 px-2 py-2 text-label">
                       <span className="text-fg-2">{n.day}</span> · <span className="text-fg-1">{n.text}</span>
                     </li>
                   ))}
@@ -283,15 +283,15 @@ export function HabitEditor({ habit, onClose }: { habit: Habit; onClose: () => v
           </div>
 
           <div className="flex flex-wrap gap-2 border-t border-line pt-3">
-            <Button variant="secondary" onClick={() => toggleHabitSkip(habit.id, today)} className="press-3d inline-flex items-center gap-1.5" title="A planned skip won't break your streak">
+            <Button variant="secondary" onClick={() => toggleHabitSkip(habit.id, today)} className="press-3d inline-flex items-center gap-2" title="A planned skip won't break your streak">
               {skippedToday ? 'Un-skip today' : 'Skip today'}
             </Button>
-            <Button variant="secondary" onClick={() => set({ archived: !habit.archived })} className="press-3d inline-flex items-center gap-1.5"><Icon as={Archive} size="sm" /> {habit.archived ? 'Unarchive' : 'Archive'}</Button>
+            <Button variant="secondary" onClick={() => set({ archived: !habit.archived })} className="press-3d inline-flex items-center gap-2"><Icon as={Archive} size="sm" /> {habit.archived ? 'Unarchive' : 'Archive'}</Button>
             <Button variant="ghost" onClick={async () => { if (await confirm({
               title: `Delete “${habit.name}”?`,
               description: 'The habit and its entire tracked history are deleted. This cannot be undone.',
               confirmLabel: 'Delete habit', destructive: true,
-            })) { removeHabit(habit.id); onClose() } }} className="press-3d inline-flex items-center gap-1.5 rounded-control text-red hover:text-red"><Icon as={Trash} size="sm" /> Delete</Button>
+            })) { removeHabit(habit.id); onClose() } }} className="press-3d inline-flex items-center gap-2 rounded-control text-red hover:text-red"><Icon as={Trash} size="sm" /> Delete</Button>
             <Button variant="secondary" onClick={onClose} className="press-3d ml-auto">Done</Button>
           </div>
         </div>

@@ -104,7 +104,7 @@ export function UrgeTrendCard({ urgeTrend, relapses = [] }: {
           </AreaChart>
         </ResponsiveContainer>
       </div>
-      <p className="mt-1.5 text-label text-fg-2">
+      <p className="mt-2 text-label text-fg-2">
         Averaging <span className="font-medium" style={{ color: onRaised('sec') }}>{urgeTrend.avgPerWeek}/week</span>
         {urgeTrend.delta !== 0 && <> · {urgeTrend.delta < 0 ? 'down' : 'up'} {Math.abs(urgeTrend.delta)} vs. 8 weeks ago</>}.
         {resetWeeks.length > 0 && (

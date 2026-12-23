@@ -86,7 +86,7 @@ export function GymPhone({ data, split, setSplit, suggested, rows, setRows, day,
           date pill that sat alone on a row of its own. */}
       {day}
 
-      <section aria-label="Today’s session" className="ios-form flex flex-col gap-3.5">
+      <section aria-label="Today’s session" className="ios-form flex flex-col gap-4">
 
         {/* THE SPLIT, as tiles. The suggested one is pre-selected by the view
             (`nextSplit`), so most sessions start without touching this row. */}
@@ -110,7 +110,7 @@ export function GymPhone({ data, split, setSplit, suggested, rows, setRows, day,
         ) : (
           <>
             <SetCards rows={rows} onChange={setRows} unit={unit} data={data} onRest={rested} done={done} />
-            <button type="button" className="suggest inline-flex items-center justify-center gap-1.5" onClick={() => setAdding(true)}>
+            <button type="button" className="suggest inline-flex items-center justify-center gap-2" onClick={() => setAdding(true)}>
               <Icon as={Plus} size="sm" /> Add exercise
             </button>
           </>

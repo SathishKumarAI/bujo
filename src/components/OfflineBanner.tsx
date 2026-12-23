@@ -29,7 +29,7 @@ export function OfflineBanner() {
   return (
     <div
       role="status"
-      className="flex items-center justify-center gap-2 border-b border-line-strong bg-ink-2 px-4 py-1.5 text-label text-fg-1"
+      className="flex items-center justify-center gap-2 border-b border-line-strong bg-ink-2 px-4 py-2 text-label text-fg-1"
     >
       <Icon as={CloudSlash} size="sm" />
       <span>

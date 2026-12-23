@@ -91,7 +91,7 @@ export function ActivityFieldsPhone({ part, mode, draft, onChange, unit }: {
             {/* Starts empty (the carried-over draft drops the kind), so a
                 second tap clearing it is safe — the `Seg` trap is only for a
                 value that ARRIVES selected. */}
-            <div role="radiogroup" aria-label={`${labelOf(a)} type`} className="flex flex-wrap gap-1.5">
+            <div role="radiogroup" aria-label={`${labelOf(a)} type`} className="flex flex-wrap gap-2">
               {kinds.map((k) => (
                 <button key={k} type="button" role="radio" aria-checked={draft.subActivity === k} className="chip-toggle" style={{ ['--tone' as string]: 'var(--color-brand)' }}
                   onClick={() => onChange({ subActivity: draft.subActivity === k ? '' : k })}>{k}</button>

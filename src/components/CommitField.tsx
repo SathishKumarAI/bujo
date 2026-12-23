@@ -96,7 +96,7 @@ export function CommitField({
       {...shared}
       onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
       className={cn(
-        'w-24 shrink-0 rounded border border-line-strong bg-ink-0 px-2 py-0.5 text-label text-fg-1 placeholder:text-fg-2 focus:border-sec-text focus:outline-none',
+        'w-24 shrink-0 rounded border border-line-strong bg-ink-0 px-2 py-1 text-label text-fg-1 placeholder:text-fg-2 focus:border-sec-text focus:outline-none',
         className,
       )}
     />

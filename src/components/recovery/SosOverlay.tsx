@@ -102,7 +102,7 @@ export function SosOverlay({ plans, onClose }: { plans: TriggerPlan[]; onClose: 
         )}
       </div>
 
-      <Button variant="secondary" onClick={onClose} className="inline-flex items-center gap-1.5"><Icon as={Shield} size="sm" /> I'm okay now</Button>
+      <Button variant="secondary" onClick={onClose} className="inline-flex items-center gap-2"><Icon as={Shield} size="sm" /> I'm okay now</Button>
     </div>
   )
 }

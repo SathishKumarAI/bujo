@@ -72,7 +72,7 @@ export function Insights({ tab = 'overview' }: { tab?: Domain }) {
   <ul className="space-y-2">
     {found.map((ins, i) => (
       <li key={i} className="flex flex-wrap items-center gap-x-2 gap-y-1 text-body">
-        <span className="rounded-pill bg-sec-soft px-2 py-0.5 text-label text-sec-text">
+        <span className="rounded-pill bg-sec-soft px-2 py-1 text-label text-sec-text">
           {ins.strength === 'strong' ? 'Strong' : 'Moderate'}, r {ins.r}
         </span>
         <span className="text-fg-1">{ins.text}</span>

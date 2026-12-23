@@ -314,13 +314,13 @@ function ChallengeCalendar({ challenge: c, today, picked, onPick }: {
           data-challenge-day-pick
           value={picked ?? ''}
           onChange={(e) => onPick(e.target.value || null)}
-          className="mt-1.5 block min-h-12 w-full rounded-control border border-ctl-ring bg-ink-2 px-3 text-body font-normal text-fg-1 focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
+          className="mt-2 block min-h-12 w-full rounded-control border border-ctl-ring bg-ink-2 px-3 text-body font-normal text-fg-1 focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
         >
           <option value="">Choose a day</option>
           {days.map((x) => <option key={x.d} value={x.d}>{`Day ${x.i + 1}, ${prettyDay(x.d)}: ${x.state}`}</option>)}
         </select>
       </label>
-      <ul data-challenge-days aria-hidden="true" className="grid grid-cols-[repeat(auto-fill,minmax(2.25rem,1fr))] gap-1.5">
+      <ul data-challenge-days aria-hidden="true" className="grid grid-cols-[repeat(auto-fill,minmax(2.25rem,1fr))] gap-2">
         {days.map((x) => {
           const look = x.complete ? 'bg-sec-sel text-sec-on-sel'
             : x.past ? 'border-2 border-danger-text text-danger-text'
@@ -355,7 +355,7 @@ function RuleChecklist({ challenge: c, day }: { challenge: Challenge; day: strin
   const { data, toggleChallengeRule } = useJournal()
   const done = rulesDoneOn(data, c.id, day)
   return (
-    <ul className="space-y-1.5">
+    <ul className="space-y-2">
       {c.rules.map((rule, i) => {
         const ruleDone = done.includes(i)
         return (

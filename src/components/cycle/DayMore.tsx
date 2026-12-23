@@ -191,7 +191,7 @@ export function DayMore({ entry, onPatch, onDrive, fertilityFirst = false }: {
               path and this is the exception; `CommitField` so a sentence is one
               journal write and not one per character. */}
           <label className="block border-t border-line pt-3">
-            <span className="mb-1.5 block text-label text-fg-2">
+            <span className="mb-2 block text-label text-fg-2">
               <span className="font-medium text-fg-1">Note</span> · anything the chips cannot say
             </span>
             <CommitField
@@ -219,7 +219,7 @@ export function DayMore({ entry, onPatch, onDrive, fertilityFirst = false }: {
               onChange={() => onPatch({ tempDisturbed: entry?.tempDisturbed ? undefined : true })}
               options={[{ value: 'yes', label: 'Not reliable', name: 'Not reliable: left out of ovulation detection' }]}
             />
-            <p className="mt-1.5 text-label text-fg-2">Illness, alcohol, travel, a short night, or taken much later than usual. Left out of ovulation detection.</p>
+            <p className="mt-2 text-label text-fg-2">Illness, alcohol, travel, a short night, or taken much later than usual. Left out of ovulation detection.</p>
           </div>
         </div>
         </DisclosureRow>

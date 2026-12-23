@@ -39,7 +39,7 @@ opacity applied, composited over the first opaque ancestor ground through a
 | 9 | Cadence focus ring is violet on hand-rolled controls | global rule read `--color-mauve`, shadcn parts read `--ring` (section deep) | yes |
 | 10 | Tailwind transitions ignore reduced motion | 19 per-rule reduced blocks; none covers `transition`, `transition-colors` | yes, global net |
 | 11 | Type steps off the brief | cadence titles 22 (header 24), numbers 32, answer 40 | yes, 24 / 30 / 36 |
-| 12 | Spacing off the 4px grid | 7 of 17 values, **521 of 1604 uses (32%)**: 6px ×176, 2px ×173, 3px ×72, 10px ×18 | no: page classes |
+| 12 | Spacing off the 4px grid | 7 of 17 values, **521 of 1604 uses (32%)**: 6px ×176, 2px ×173, 3px ×72, 10px ×18 | COD-707, below |
 | 13 | SideRail links focus in `currentColor` | 5 of 25 tab stops on Today drew `#495651`, not the ring | no: shell file |
 
 Disabled controls (`opacity-40`/`-50`) measured 1.78 to 2.75:1 on every theme
@@ -226,9 +226,9 @@ Micro-interactions, each one confirming an action:
 
 Left as they are, on purpose: the busy spinner (0.7s linear, a progress
 indicator), the just-captured ring (6s, a pointer that must fade), the
-week ring (1.5s, once), confetti (0.9s). Page files still carry
-`duration-500` width bars (Program map, four Recovery cards), a 0.6s ring
-(`StreakRingCard`) and two 0.3s rings (Today): they belong to the page owners.
+week ring (1.5s, once), confetti (0.9s). The page-file
+literals (`duration-500` width bars, the 0.6s and 0.3s rings, `duration-150`)
+moved onto the tokens in COD-707, below.
 
 ## Gates
 
@@ -248,5 +248,36 @@ week ring (1.5s, once), confetti (0.9s). Page files still carry
   22px to 24px on about 40 elements per nine pages.
 - `npm run a11y`: the new `mid` values, the clay white-on-fill, the darker
   cadence fg-2.
-- The SideRail focus ring (finding 13) and the spacing sweep (finding 12) are
-  open.
+- The SideRail focus ring (finding 13) is open.
+
+## Spacing and motion sweep (COD-707)
+
+Page and component files only. Same nine pages, 1440 and 390, demo journal,
+default theme.
+
+Rule, per utility: a half step on a horizontal-only property (`px`, `ml`,
+`gap-x`, `space-x`) rounds DOWN, so no row gets wider and nothing new wraps;
+on a vertical or two-axis property (`py`, `mt`, `gap`, `p`) it rounds UP, so
+no control gets shorter; `-0.5` always goes to `-1`. 572 tokens in 182 files.
+
+| | Before | After |
+|---|---|---|
+| off-grid spacing uses | **990 of 3098 (32.0%)** | **392 of 3098 (12.7%)** |
+| what is left | | `-1px` x168 (Tailwind `sr-only`), 3px x96 (`.seg`, tabs, SectionNav), phone CSS 6/10/14px |
+| transition durations on the nine pages | 0.15, 0.5, 0.6, 0.3s from page classes | **0.12s x663, 0.2s x16, 0.32s x2** |
+| sideways scroll, clipped text | 0 on 18 page loads | 0 on 18 page loads |
+| `#main` height, largest change | | Plan +32px (both widths), Recovery phone +32px, others within 17px |
+
+Duration mapping: 100 and 150ms to `--dur-quick`, 200ms to `--dur-ui`, 300,
+500 and 600ms (bar grows, rings) to `--dur-slow`; the ring curve to
+`--ease-emphasis`.
+
+Kept on purpose, each listed in `scripts/check-design-system.mjs` rule 8 with
+its reason: heatmap and chart cell gaps (`gap-0.5`, `gap-px`, `gap-[2px]`,
+`gap-[3px]`), the 3px segmented insets, SectionNav's `pt-[3px]` against its
+3px border, the card header button's `-my-2.5` (a 44px box cancelled to the
+24px line), the focus timer's 1s linear tick and the two breathing paces.
+`src/views/History.tsx` was not swept (another branch owned it).
+
+Not swept: the shared phone CSS (`styles/phone*.css`, iOS geometry such as
+0.875rem insets) and the dead `src/App.css`. Rule 8 reads `.ts`/`.tsx` only.

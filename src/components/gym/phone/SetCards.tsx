@@ -96,7 +96,7 @@ export function SetCards({ rows, onChange, unit, data, onRest, done, bare }: {
               )
             })}
             <div className="flex gap-2 px-4 pt-1 pb-3">
-              <button type="button" className="suggest inline-flex flex-1 items-center justify-center gap-1.5" onClick={() => addSet(g)}>
+              <button type="button" className="suggest inline-flex flex-1 items-center justify-center gap-2" onClick={() => addSet(g)}>
                 <Icon as={Plus} size="sm" /> Add set
               </button>
               {onRest && g.rows.length > 0 && (

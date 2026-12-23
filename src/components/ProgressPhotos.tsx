@@ -62,7 +62,7 @@ export function ProgressPhotos() {
       subtitle="Weekly physique check, private, on-device"
       right={
         photos.length >= 2 && (
-          <Button variant="secondary" onClick={() => setCompare((c) => !c)} className="press-3d inline-flex items-center gap-1.5">
+          <Button variant="secondary" onClick={() => setCompare((c) => !c)} className="press-3d inline-flex items-center gap-2">
             <Icon as={Columns} size="sm" /> {compare ? 'Gallery' : 'Compare'}
           </Button>
         )
@@ -91,7 +91,7 @@ export function ProgressPhotos() {
           {photos.map((p) => (
             <figure key={p.id} className="group relative overflow-hidden rounded-card border border-line">
               <img src={resolved[p.photo]} alt={`Progress photo ${prettyDay(p.date)}`} className="aspect-[3/4] w-full bg-ink-2 object-cover" />
-              <figcaption className="absolute inset-x-0 bottom-0 bg-crust/80 px-1.5 py-0.5 text-center text-micro text-fg-1">
+              <figcaption className="absolute inset-x-0 bottom-0 bg-crust/80 px-1 py-1 text-center text-micro text-fg-1">
                 {p.date.slice(5)}
               </figcaption>
               <button

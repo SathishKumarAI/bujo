@@ -138,7 +138,7 @@ export function ComingUp({ future, onAddPerson }: { future: Entry[]; onAddPerson
       ) : (
         <ul className="divide-y divide-line">
           {future.map((e) => (
-            <li key={e.id} className="flex items-baseline justify-between gap-4 py-2.5 text-body">
+            <li key={e.id} className="flex items-baseline justify-between gap-4 py-3 text-body">
               <span className="min-w-0 text-fg-1">{e.text}</span>
               <span className="shrink-0 text-fg-2">{prettyDay(e.date)}</span>
             </li>

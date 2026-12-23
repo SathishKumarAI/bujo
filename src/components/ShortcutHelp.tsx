@@ -39,14 +39,14 @@ export function ShortcutHelp({ open, onClose }: { open: boolean; onClose: () => 
         <div className="flex flex-col gap-4">
           {GROUPS.map((g) => (
             <div key={g.title}>
-              <div className="mb-1.5 font-mono text-micro uppercase tracking-widest text-fg-2">
+              <div className="mb-2 font-mono text-micro uppercase tracking-widest text-fg-2">
                 {g.title}
               </div>
-              <div className="flex flex-col gap-0.5">
+              <div className="flex flex-col gap-1">
                 {g.items.map((s) => (
                   <div
                     key={s.desc}
-                    className="flex items-center justify-between gap-4 rounded-card px-2 py-1.5 hover:bg-ink-2/60"
+                    className="flex items-center justify-between gap-4 rounded-card px-2 py-2 hover:bg-ink-2/60"
                   >
                     <span className="text-body text-fg-1">{s.desc}</span>
                     <span className="flex shrink-0 gap-1">

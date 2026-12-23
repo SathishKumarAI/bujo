@@ -310,14 +310,14 @@ export function BodyView3D({ exercise }: { exercise: string }) {
             />
             <span className="w-16 shrink-0 text-right text-label tabular-nums text-fg-2">{stage}</span>
           </div>
-          <p className="mt-1.5 text-label text-fg-2">{move.cue}</p>
+          <p className="mt-2 text-label text-fg-2">{move.cue}</p>
         </div>
       )}
 
       {/* Live effort. This is the part a static diagram cannot do: the bar
           moves with the rep, so "the triceps take over at lockout" is
           something you watch rather than something you are told. */}
-      <ul className="mt-3 space-y-1.5">
+      <ul className="mt-3 space-y-2">
         {[...work.primary, ...work.secondary].map((id) => {
           const a = live[id] ?? 0
           const isPrimary = work.primary.includes(id)
@@ -326,7 +326,7 @@ export function BodyView3D({ exercise }: { exercise: string }) {
               <span className={isPrimary ? 'text-fg-1' : 'text-fg-2'} style={{ minWidth: '7rem' }}>{muscleNames([id])[0]}</span>
               <span className="h-2 min-w-0 flex-1 overflow-hidden rounded-pill bg-ink-2">
                 <span
-                  className="block h-full rounded-pill transition-[width] duration-100"
+                  className="block h-full rounded-pill transition-[width] duration-(--dur-quick)"
                   style={{ width: `${Math.round(a * 100)}%`, background: cat(isPrimary ? 'red' : 'peach') }}
                 />
               </span>

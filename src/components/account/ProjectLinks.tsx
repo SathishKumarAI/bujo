@@ -35,7 +35,7 @@ const LINKS = [
 export function ProjectLinks() {
   // Each link a row that opens it; the privacy note is the group footer.
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex flex-col gap-2">
       <Cells title="Help build it">
         {LINKS.map((l) => <Cell key={l.href} title={l.label} subtitle={l.detail} href={l.href} />)}
       </Cells>

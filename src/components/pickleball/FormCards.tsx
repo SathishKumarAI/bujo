@@ -50,7 +50,7 @@ export function WinRateForecastCard({ forecast }: { forecast: WinRateForecast })
         <StatTile compact label="Per-session" value={`${forecast.slope > 0 ? '+' : ''}${forecast.slope}`} />
       </div>
       <div className="mt-3 flex items-center gap-2 border-t border-line pt-3">
-        <Pill color={forecast.readiness === 'ready' ? 'green' : forecast.readiness === 'consolidating' ? 'yellow' : 'sky'} className="px-2.5 py-1 font-medium">
+        <Pill color={forecast.readiness === 'ready' ? 'green' : forecast.readiness === 'consolidating' ? 'yellow' : 'sky'} className="px-2 py-1 font-medium">
           <Icon as={Gauge} size="sm" /> {forecast.readiness === 'ready' ? 'Ready to level up' : forecast.readiness === 'consolidating' ? 'Consolidating' : 'Building'}
         </Pill>
         <p className="text-label text-fg-2">{forecast.readiness === 'ready' ? 'You’re winning enough to test a higher level.' : forecast.readiness === 'consolidating' ? 'Holding ~50% — keep grooving consistency.' : 'Stack wins; aim to nudge your trend upward.'}</p>
@@ -73,7 +73,7 @@ export function MilestonesCard({ milestones }: { milestones: PickleMilestone[] }
         {milestones.map((m) => (
           <li key={m.id}>
             <div className="mb-1 flex justify-between text-body">
-              <span className="text-fg-1">{m.label}{m.done && <span className="ml-1.5 text-green">✓</span>}</span>
+              <span className="text-fg-1">{m.label}{m.done && <span className="ml-1 text-green">✓</span>}</span>
               <span className="text-fg-2">{Math.min(m.current, m.target)} / {m.target}</span>
             </div>
             <div className="h-2.5 overflow-hidden rounded-pill bg-ink-2" role="img" aria-label={`${m.label}: ${m.current} of ${m.target}`}>

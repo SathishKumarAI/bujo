@@ -25,9 +25,9 @@ export function FindingsList({ findings }: { findings: { id: string; text: strin
     )
   }
   return (
-    <ul className="space-y-2.5 text-body">
+    <ul className="space-y-3 text-body">
       {findings.map((f) => (
-        <li key={f.id} className="flex gap-2.5 text-pretty text-fg-1">
+        <li key={f.id} className="flex gap-3 text-pretty text-fg-1">
           {/* A bullet, not an icon and not an emoji. Seven findings each with
               their own glyph is seven competing marks; the list's shape is the
               affordance and the app's own bullet vocabulary is the page's

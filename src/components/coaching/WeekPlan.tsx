@@ -84,7 +84,7 @@ export function WeekPlan({ started, current, done, open, onOpen, onToggle, onSta
             <h4 className="mb-1 text-body font-semibold text-fg-1">Drills</h4>
             <ul className="divide-y divide-line">
               {w.drills.map((d) => (
-                <li key={d} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-1.5 text-body text-fg-1">
+                <li key={d} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2 text-body text-fg-1">
                   <span className="min-w-0 flex-1">{d}</span>
                   <PracticeTick kind="drill" name={d} />
                 </li>

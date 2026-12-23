@@ -60,7 +60,7 @@ export function Guides() {
           <TrainCard title="Find a guide" right={`${shelf.length} of ${all.length}`}>
             <label className="block text-body font-semibold text-fg-1">Search
               <Input type="search" value={query} onChange={(e) => setQuery(e.target.value)}
-                placeholder="Dink, dead hang, warm-up" className="mt-1.5 min-h-12 font-normal" />
+                placeholder="Dink, dead hang, warm-up" className="mt-2 min-h-12 font-normal" />
             </label>
             {shelf.length === 0 ? (
               <p className="mt-4 text-body text-fg-2">No guide mentions “{query}”. Try one word.</p>

@@ -113,7 +113,7 @@ export function FeedbackButton({
               <DialogDescription>Bug, idea, or a kind word — it opens a GitHub issue. No account needed.</DialogDescription>
             </DialogHeader>
 
-            <div className="flex gap-1.5">
+            <div className="flex gap-2">
               {CATEGORIES.map((c) => (
                 <Button
                   key={c.id}

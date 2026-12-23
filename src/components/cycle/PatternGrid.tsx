@@ -142,9 +142,9 @@ export function PatternGrid({ grid, onAlign, avgLength }: {
           : <span className="text-fg-2">Hover or tap any square to read it in words.</span>}
       </p>
 
-      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-line pt-2 text-label text-fg-2">
+      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-2 text-label text-fg-2">
         {([[0, 'never'], [1, 'now and then'], [3, 'most cycles'], [4, 'every cycle']] as const).map(([lvl, label]) => (
-          <span key={label} className="inline-flex items-center gap-1.5">
+          <span key={label} className="inline-flex items-center gap-2">
             <span
               aria-hidden
               className="inline-block size-3 rounded-[2px]"

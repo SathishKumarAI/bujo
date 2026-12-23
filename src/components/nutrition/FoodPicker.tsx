@@ -166,12 +166,12 @@ function ChipRow({ label, tone, foods, cap, onAdd, empty }: {
         value: f.name,
         hint: `${f.serving} · ${f.kcal} kcal · ${f.protein} g protein`,
         label: (
-          <span className="inline-flex items-center gap-1.5">
+          <span className="inline-flex items-center gap-2">
             {f.name}
             {/* The calories, set apart from the name rather than trailing it:
                 its own column, in the mono face, so a row of chips can be
                 scanned down the number instead of read word by word. */}
-            <span className="num border-l border-line/60 pl-1.5 text-fg-2">{f.kcal}</span>
+            <span className="num border-l border-line/60 pl-1 text-fg-2">{f.kcal}</span>
             <span className="sr-only">
               kcal, {f.serving}. Adds to this day.
             </span>

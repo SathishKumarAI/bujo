@@ -61,7 +61,7 @@ export function InfoTip({ tip, onMore }: {
         ) : (
           <ul className="space-y-1 text-label text-fg-1">
             {entry.text.map((t) => (
-              <li key={t} className="flex gap-1.5">
+              <li key={t} className="flex gap-2">
                 <span aria-hidden className="shrink-0 text-fg-3">·</span>
                 <span className="min-w-0">{t}</span>
               </li>

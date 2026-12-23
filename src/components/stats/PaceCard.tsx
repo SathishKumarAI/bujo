@@ -62,7 +62,7 @@ function SpanRow({ label, span, fill }: { label: string; span: Span; fill: strin
       </div>
 
       <div
-        className="mt-1.5 flex h-2 w-full overflow-hidden rounded-pill bg-ink-2"
+        className="mt-2 flex h-2 w-full overflow-hidden rounded-pill bg-ink-2"
         role="img"
         aria-label={`${label}: ${span.left} of ${span.total} days left, ${span.logged} of the ${spent} days so far logged`}
       >
@@ -70,7 +70,7 @@ function SpanRow({ label, span, fill }: { label: string; span: Span; fill: strin
         <div className="h-full" style={{ width: pct(missed), background: cat('surface2') }} />
       </div>
 
-      <p className="mt-1.5 text-label text-fg-2">
+      <p className="mt-2 text-label text-fg-2">
         <span className="tabular-nums">{span.logged}</span> of the{' '}
         <span className="tabular-nums">{spent}</span> day{spent === 1 ? '' : 's'} so far logged
         {span.projected != null && (

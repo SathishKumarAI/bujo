@@ -59,7 +59,7 @@ export function DayMorePhone({ entry, onPatch, sections }: {
               const current = (entry?.[f.key] as string[] | undefined) ?? []
               return (
                 <ControlCell key={f.key} label={f.label} hint={current.length ? `${current.length} picked` : undefined}>
-                  <div role="group" aria-label={f.label} className="flex flex-wrap gap-1.5" style={{ ['--tone' as string]: 'var(--color-peach)' }}>
+                  <div role="group" aria-label={f.label} className="flex flex-wrap gap-2" style={{ ['--tone' as string]: 'var(--color-peach)' }}>
                     {f.options.map((o) => (
                       <button key={o} type="button" className="chip-toggle" aria-pressed={current.includes(o)}
                         onClick={() => {

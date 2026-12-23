@@ -93,7 +93,7 @@ export function UrgeHistoryCard({ part = 'summary' }: {
           onChange={(e) => updateUrge(u.id, { trigger: e.target.value })}
           placeholder="What set it off"
           aria-label={`What the urge on ${prettyDay(u.date)} was`}
-          className="mt-0.5 py-1"
+          className="mt-1 py-1"
         />
       </label>
       <label className="block text-micro text-fg-2">
@@ -103,7 +103,7 @@ export function UrgeHistoryCard({ part = 'summary' }: {
           value={u.date}
           onChange={(e) => e.target.value && updateUrge(u.id, { date: e.target.value })}
           aria-label={`Day of the urge logged on ${prettyDay(u.date)}`}
-          className="mt-0.5 py-1"
+          className="mt-1 py-1"
         />
       </label>
       {/* The same word chips as "Add strength or feelings" (Recovery item
@@ -126,9 +126,9 @@ export function UrgeHistoryCard({ part = 'summary' }: {
   if (part === 'list') return urges.length === 0 ? (
     <Empty>Nothing logged yet. Ride one out and it lands here.</Empty>
   ) : (<>
-        <ul className="space-y-1.5">
+        <ul className="space-y-2">
           {list.shown.map((u) => (
-            <li key={u.id} className="@container/urge group rounded-card bg-ink-2 px-2.5 py-1.5 text-body">
+            <li key={u.id} className="@container/urge group rounded-card bg-ink-2 px-2 py-2 text-body">
               {/* `flex-wrap`, and the name does NOT truncate.
 
                   The clip gate caught this the moment the card moved out of
@@ -223,25 +223,25 @@ export function UrgeHistoryCard({ part = 'summary' }: {
       {/* THE TWO TALLIES FIRST — they are the finding, the list is the
           evidence. Both were in the act, under the form that produces them. */}
       {techRank.length > 0 && (
-        <div className="mb-2 rounded-card bg-ink-2 p-2.5 text-label">
+        <div className="mb-2 rounded-card bg-ink-2 p-3 text-label">
           <div className="mb-1 text-fg-1">
             {techTop.length > 1 ? 'Most-used, tied: ' : 'Most-used technique: '}
             <span className="font-medium" style={{ color: onRaised('teal') }}>{tiedLabel(techTop.map((t) => TECH_LABEL[t.technique]))}</span>{phone ? `, ${techTop[0].count} times` : ` · ${techTop[0].count}×`}
           </div>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-2">
             {techRank.map((t) => <Pill key={t.technique} tone="muted">{TECH_LABEL[t.technique]} {t.count}</Pill>)}
           </div>
         </div>
       )}
       {haltRank.length > 0 && (
-        <div className="mb-2 rounded-card bg-ink-2 p-2.5 text-label">
+        <div className="mb-2 rounded-card bg-ink-2 p-3 text-label">
           <div className="mb-1 text-fg-1">
             HALT pattern: <span className="font-medium" style={{ color: onRaised('peach') }}>{tiedLabel(haltTop.map((h) => h.label))}</span>
             {phone
               ? `${haltTop.length > 1 ? ', tied on ' : ' most often, '}${haltTop[0].count} times`
               : <>{haltTop.length > 1 ? ' tied on ' : ' most often · '}{haltTop[0].count}×</>}
           </div>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-2">
             {haltRank.map((h) => <Pill key={h.state} tone="muted">{h.label} {h.count}</Pill>)}
           </div>
         </div>

@@ -61,7 +61,7 @@ export function ResetHistoryBlock({ relapses }: { relapses: Relapse[] }) {
                       value={r.date}
                       onChange={(e) => e.target.value && updateRelapse(r.id, { date: e.target.value })}
                       aria-label={`Day of the reset logged on ${prettyDay(r.date)}`}
-                      className="mt-0.5 py-1"
+                      className="mt-1 py-1"
                     />
                   </label>
                   <label className="block text-micro text-fg-2">
@@ -72,7 +72,7 @@ export function ResetHistoryBlock({ relapses }: { relapses: Relapse[] }) {
                       value={r.count ?? 1}
                       onChange={(e) => updateRelapse(r.id, { count: e.target.value ? Math.max(1, Number(e.target.value)) : undefined })}
                       aria-label={`How many, for the reset on ${prettyDay(r.date)}`}
-                      className="num mt-0.5 py-1 text-right"
+                      className="num mt-1 py-1 text-right"
                     />
                   </label>
                   <label className="block text-micro text-fg-2 @min-[26rem]/reset:col-span-2">
@@ -82,7 +82,7 @@ export function ResetHistoryBlock({ relapses }: { relapses: Relapse[] }) {
                       onChange={(e) => updateRelapse(r.id, { trigger: e.target.value })}
                       placeholder="What ran up to it"
                       aria-label={`Reason for the reset on ${prettyDay(r.date)}`}
-                      className="mt-0.5 py-1"
+                      className="mt-1 py-1"
                     />
                   </label>
                   <label className="block text-micro text-fg-2 @min-[26rem]/reset:col-span-2">
@@ -92,7 +92,7 @@ export function ResetHistoryBlock({ relapses }: { relapses: Relapse[] }) {
                       onChange={(e) => updateRelapse(r.id, { note: e.target.value })}
                       placeholder="Anything worth remembering"
                       aria-label={`Note on the reset on ${prettyDay(r.date)}`}
-                      className="mt-0.5 py-1"
+                      className="mt-1 py-1"
                     />
                   </label>
                   <p className="text-micro text-fg-2 @min-[26rem]/reset:col-span-2">
@@ -132,7 +132,7 @@ export function ResetHistoryBlock({ relapses }: { relapses: Relapse[] }) {
                 {/* `count` shown only when it says something: a bare row
                     means "once", and "×1" on every line before this field
                     existed would be a number the user never entered. */}
-                <span className="flex items-center gap-1.5 font-medium" style={{ color: onRaised('red') }}>
+                <span className="flex items-center gap-2 font-medium" style={{ color: onRaised('red') }}>
                   <Icon as={X} size="sm" /> Reset{phone ? ', ' : ' · '}{prettyDay(r.date)}
                 </span>
                 {(r.count ?? 1) > 1 && <span className="text-label text-fg-2">{phone ? `${r.count} times` : `×${r.count}`}</span>}
@@ -162,7 +162,7 @@ export function ResetHistoryBlock({ relapses }: { relapses: Relapse[] }) {
               </div>
 
               {!phone && editing === r.id ? editor(r) : (<>
-                {r.trigger && <div className="mt-0.5 text-fg-1"><span className="text-fg-2">Reason:</span> {r.trigger}</div>}
+                {r.trigger && <div className="mt-1 text-fg-1"><span className="text-fg-2">Reason:</span> {r.trigger}</div>}
                 {r.note && <div className="text-fg-2 italic">{r.note}</div>}
               </>)}
             </li>

@@ -132,11 +132,11 @@ export function Coaching() {
   /* The two safety sections make claims about bodies: they get the full
      points, not the one-line badge. Shared by both drawings. */
   const safety = (section === 'prep' || section === 'rehab') && (
-    <div className="mt-2 mb-3 flex w-full items-start gap-2 rounded-card bg-red/10 p-2.5 text-label text-fg-2">
-      <Icon as={ShieldWarning} size="sm" className="mt-0.5 shrink-0 text-red" />
-      <ul className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] gap-x-5 gap-y-0.5 @lg/page:grid-cols-2">
+    <div className="mt-2 mb-3 flex w-full items-start gap-2 rounded-card bg-red/10 p-3 text-label text-fg-2">
+      <Icon as={ShieldWarning} size="sm" className="mt-1 shrink-0 text-red" />
+      <ul className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] gap-x-5 gap-y-1 @lg/page:grid-cols-2">
         {SAFETY_DISCLAIMER.long.map((t) => (
-          <li key={t} className="flex gap-1.5"><Dot /><span className="min-w-0">{say(t)}</span></li>
+          <li key={t} className="flex gap-2"><Dot /><span className="min-w-0">{say(t)}</span></li>
         ))}
       </ul>
     </div>
@@ -165,7 +165,7 @@ export function Coaching() {
             />
             {section !== 'prep' && section !== 'rehab' && (
               <span title={SAFETY_DISCLAIMER.short}
-                className="inline-flex shrink-0 items-center gap-1 rounded-pill bg-peach/15 px-2 py-0.5 text-label text-fg-1">
+                className="inline-flex shrink-0 items-center gap-1 rounded-pill bg-peach/15 px-2 py-1 text-label text-fg-1">
                 <Icon as={ShieldWarning} size="sm" className="text-peach" />
                 Educational only
                 <span className="sr-only">{say(SAFETY_DISCLAIMER.short)}</span>
@@ -326,7 +326,7 @@ function WeekRecord({ week, start, played, note, onNote }: {
   const play = weekPlay(played)
 
   return (
-    <div className="space-y-2 border-t border-line pt-2.5">
+    <div className="space-y-2 border-t border-line pt-3">
       <p className="text-label font-medium text-fg-2">
         {say(`What you did · ${prettyDay(range.from)}${flat ? ' to ' : ' – '}${prettyDay(range.to)}`)}
       </p>
@@ -336,7 +336,7 @@ function WeekRecord({ week, start, played, note, onNote }: {
           <p className="num text-label text-fg-1">
             {say(`${play.sessions} session${play.sessions === 1 ? '' : 's'} · ${play.games} games, ${play.won} won${play.minutes > 0 ? ` · ${Math.round((play.minutes / 60) * 10) / 10}h` : ''}`)}
           </p>
-          <ul className="space-y-0.5">
+          <ul className="space-y-1">
             {played.map((p) => (
               <li key={p.id} className="text-label text-fg-2">
                 <span className="num text-fg-1">{prettyDay(p.date)}</span>{say(` · ${p.format} ${p.gamesWon}–${p.gamesLost}${p.partner ? ` · with ${p.partner}` : ''}${p.location ? ` · ${p.location}` : ''}`)}
@@ -356,7 +356,7 @@ function WeekRecord({ week, start, played, note, onNote }: {
       )}
 
       <label className="block">
-        <span className="mb-1.5 block text-label text-fg-2">
+        <span className="mb-2 block text-label text-fg-2">
           <span className="font-medium text-fg-1">Drills &amp; how it went</span>{flat ? ', which of the drills above you actually ran, and what to carry into the next step' : <> · which of the drills above you
           actually ran, and what to carry into next week</>}
         </span>
@@ -460,7 +460,7 @@ function Manual({ chapter }: { chapter: string }) {
     <section>
       <div className="@container/page">
         <div className="min-w-0">
-          <div className="mb-3 flex flex-wrap items-baseline gap-x-3 border-b border-line pb-1.5">
+          <div className="mb-3 flex flex-wrap items-baseline gap-x-3 border-b border-line pb-2">
             {/*
               ONE PAGE, NOT EIGHT COLOUR SCHEMES.
 
@@ -491,7 +491,7 @@ function Manual({ chapter }: { chapter: string }) {
         {[...new Set(TECHNIQUES.map((t) => t.group))].map((group) => (
           <div key={group} className="mb-2">
             <p className="mb-1 border-b border-line pb-1 text-caption font-medium tracking-wider text-fg-2 uppercase">{group}</p>
-            <ul className="scroll-settle space-y-1.5">
+            <ul className="scroll-settle space-y-2">
               {TECHNIQUES.filter((t) => t.group === group).map((t) => {
                 const pinned = openTech === t.name
                 const open = pinned || hoverTech === t.name
@@ -524,7 +524,7 @@ function Manual({ chapter }: { chapter: string }) {
                     onFocus={() => setHoverTech(t.name)}
                     onBlur={() => setHoverTech((h) => (h === t.name ? null : h))}
                   >
-                    <button onClick={() => setOpenTech(pinned ? null : t.name)} aria-expanded={open} aria-label={`${pinned ? 'Unpin' : 'Pin open'} ${t.name}`} className="flex w-full items-center justify-between gap-2 p-2.5 text-left">
+                    <button onClick={() => setOpenTech(pinned ? null : t.name)} aria-expanded={open} aria-label={`${pinned ? 'Unpin' : 'Pin open'} ${t.name}`} className="flex w-full items-center justify-between gap-2 p-3 text-left">
                       <span className="min-w-0">
                         <span className="text-body font-medium text-fg-1">{t.name}</span>
                         {/*
@@ -546,15 +546,15 @@ function Manual({ chapter }: { chapter: string }) {
                       <span aria-hidden className="shrink-0 text-fg-2">{pinned ? '▴' : '▾'}</span>
                     </button>
                     {open && (
-                      <div className="collapse-in space-y-2.5 border-t border-line px-3 py-2.5">
+                      <div className="collapse-in space-y-3 border-t border-line px-3 py-3">
                         {/* WHEN, before HOW. `what` on the closed row says what
                             the shot is; the decision people at 3.0–3.5 get
                             wrong is which shot to pick, not how to swing. */}
                         <div className="flex flex-wrap items-start justify-between gap-2">
                           <div className="min-w-0 flex-1 rounded-card bg-ink-0 p-2 text-label text-fg-2">
                             <p className="font-medium text-fg-1">When to hit it</p>
-                            <ul className="mt-0.5 space-y-0.5">
-                              {t.when.map((x) => <li key={x} className="flex gap-1.5"><span aria-hidden>·</span><span className="min-w-0">{x}</span></li>)}
+                            <ul className="mt-1 space-y-1">
+                              {t.when.map((x) => <li key={x} className="flex gap-2"><span aria-hidden>·</span><span className="min-w-0">{x}</span></li>)}
                             </ul>
                           </div>
                           <PracticeTick kind="shot" name={t.name} />
@@ -568,11 +568,11 @@ function Manual({ chapter }: { chapter: string }) {
                         <div className="grid gap-2 sm:grid-cols-2">
                           <div>
                             <p className="mb-1 text-label font-medium" style={{ color: onRaised('green') }}>✓ Key cues</p>
-                            <ul className="space-y-0.5">{t.cues.map((c) => <li key={c} className="text-label text-fg-2">{c}</li>)}</ul>
+                            <ul className="space-y-1">{t.cues.map((c) => <li key={c} className="text-label text-fg-2">{c}</li>)}</ul>
                           </div>
                           <div>
                             <p className="mb-1 text-label font-medium" style={{ color: onRaised('red') }}>✗ Common mistakes</p>
-                            <ul className="space-y-0.5">{t.mistakes.map((m) => <li key={m} className="text-label text-fg-2">{m}</li>)}</ul>
+                            <ul className="space-y-1">{t.mistakes.map((m) => <li key={m} className="text-label text-fg-2">{m}</li>)}</ul>
                           </div>
                         </div>
                       </div>
@@ -609,7 +609,7 @@ function Manual({ chapter }: { chapter: string }) {
                     that paints the skill AND its symptom, which is
                     `label-content-name-mismatch` (serious) on every row. The
                     painted text is the name; `aria-expanded` is the state. */}
-                <button onClick={() => setOpenSkill(pinned ? null : skill)} aria-expanded={open} className="flex w-full items-start justify-between gap-2 p-2.5 text-left">
+                <button onClick={() => setOpenSkill(pinned ? null : skill)} aria-expanded={open} className="flex w-full items-start justify-between gap-2 p-3 text-left">
                   <span className="min-w-0">
                     <span className="block text-body font-medium text-fg-1">{skill}</span>
                     {/* The symptom, on the CLOSED row. A list of drill names
@@ -652,7 +652,7 @@ function Manual({ chapter }: { chapter: string }) {
           Two devices for one idea would be two ideas.
         */}
         {rating == null && (
-          <p className="mb-3 rounded-card bg-ink-2 p-2.5 text-label text-fg-2">
+          <p className="mb-3 rounded-card bg-ink-2 p-3 text-label text-fg-2">
             No DUPR rating logged, so no rung is marked. Add one on the{' '}
             <span className="text-fg-1">Pickleball</span> tab and this ladder will say where you are standing.
           </p>
@@ -676,22 +676,22 @@ function Manual({ chapter }: { chapter: string }) {
                 )}
               </div>
               <div className={`min-w-0 flex-1 rounded-card bg-ink-2 p-3 ring-1 transition-[transform,box-shadow] hover:-translate-y-px ${here === lvl.id ? 'ring-sec-text' : 'ring-transparent hover:ring-line-strong'}`}>
-              <div className="mb-1.5 flex flex-wrap items-center gap-2">
+              <div className="mb-2 flex flex-wrap items-center gap-2">
                 <span className="text-body font-medium" style={{ color: onRaised(lvl.color) }}>{lvl.name}</span>
                 <Pill color={lvl.color} size="micro" className="px-2">DUPR {say(lvl.dupr)}</Pill>
-                {here === lvl.id && <span className="rounded-pill bg-sec-soft px-2 py-0.5 text-micro text-fg-1">You are here{flat ? ', ' : ' · '}{rating}</span>}
+                {here === lvl.id && <span className="rounded-pill bg-sec-soft px-2 py-1 text-micro text-fg-1">You are here{flat ? ', ' : ' · '}{rating}</span>}
               </div>
               {/* The symptoms before the syllabus. A DUPR band is a number;
                   this is what the number feels like from inside a game, and
                   it is how anybody actually places themselves. */}
-              <ul className="mb-1.5 space-y-0.5 text-body text-fg-1">
-                {lvl.youAreHere.map((t) => <li key={t} className="flex gap-1.5"><Dot className="text-fg-2" /><span className="min-w-0">{say(t)}</span></li>)}
+              <ul className="mb-2 space-y-1 text-body text-fg-1">
+                {lvl.youAreHere.map((t) => <li key={t} className="flex gap-2"><Dot className="text-fg-2" /><span className="min-w-0">{say(t)}</span></li>)}
               </ul>
               <p className="mb-2 rounded-card bg-ink-0 p-2 text-label text-fg-2">
                 <span className="font-medium text-fg-1">The one thing that moves you up{flat ? ': ' : ' · '}</span>{say(lvl.unlock)}
               </p>
               <ul className="grid gap-1 sm:grid-cols-2">
-                {lvl.skills.map((sk) => <li key={sk} className="flex gap-1.5 text-label text-fg-2">{!flat && <><span style={{ color: onRaised(lvl.color) }}>•</span> </>}{say(sk)}</li>)}
+                {lvl.skills.map((sk) => <li key={sk} className="flex gap-2 text-label text-fg-2">{!flat && <><span style={{ color: onRaised(lvl.color) }}>•</span> </>}{say(sk)}</li>)}
               </ul>
               </div>
             </li>
@@ -711,14 +711,14 @@ function Manual({ chapter }: { chapter: string }) {
             /* `ring-1 ring-transparent` rather than a border that appears on
                hover: a border changes the box and shifts every card beside it,
                and a row of sixteen that twitches is worse than a flat one. */
-            <li key={m.title} className="settle-in rounded-card bg-ink-2 p-2.5 ring-1 ring-transparent transition-[transform,box-shadow] hover:-translate-y-px hover:ring-line-strong" style={{ '--i': i } as CSSProperties}>
+            <li key={m.title} className="settle-in rounded-card bg-ink-2 p-3 ring-1 ring-transparent transition-[transform,box-shadow] hover:-translate-y-px hover:ring-line-strong" style={{ '--i': i } as CSSProperties}>
               <p className="text-body font-medium text-fg-1">{say(m.title)}</p>
               <p className="text-label text-fg-2">{say(m.why)}</p>
               {/* A principle with no scenario is a poster. The moment is what
                   makes it recallable at 9–9, and the move is what you do with
                   it — "stay calm" is neither. */}
-              <p className="mt-1.5 text-label text-fg-2"><span className="font-medium text-fg-1">When{flat ? ': ' : ' · '}</span>{say(m.when)}</p>
-              <p className="mt-0.5 text-label text-fg-1"><span className="font-medium" style={{ color: onRaised('green') }}>Do{flat ? ': ' : ' · '}</span>{say(m.do)}</p>
+              <p className="mt-2 text-label text-fg-2"><span className="font-medium text-fg-1">When{flat ? ': ' : ' · '}</span>{say(m.when)}</p>
+              <p className="mt-1 text-label text-fg-1"><span className="font-medium" style={{ color: onRaised('green') }}>Do{flat ? ': ' : ' · '}</span>{say(m.do)}</p>
             </li>
           ))}
         </ul>

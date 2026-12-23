@@ -93,7 +93,7 @@ export function FoodSearch({ onAdd }: { onAdd: (f: Food) => void }) {
         </Button>
       </div>
 
-      {note && <p className="mt-1.5 text-label text-fg-2">{note}</p>}
+      {note && <p className="mt-2 text-label text-fg-2">{note}</p>}
 
       {hits && hits.length > 0 && (
         <ul className="mt-2 max-h-56 space-y-1 overflow-auto">
@@ -105,7 +105,7 @@ export function FoodSearch({ onAdd }: { onAdd: (f: Food) => void }) {
                   type="button"
                   onClick={() => { setPicked(h); setGrams(100) }}
                   aria-pressed={on}
-                  className={`w-full rounded-control px-2.5 py-1.5 text-left transition-colors ${on ? 'bg-brand-wash' : 'hover:bg-ink-2'}`}
+                  className={`w-full rounded-control px-2 py-2 text-left transition-colors ${on ? 'bg-brand-wash' : 'hover:bg-ink-2'}`}
                 >
                   <span className="flex items-baseline gap-2">
                     <span className="min-w-0 flex-1 truncate text-body text-fg-1">{h.name}</span>
@@ -126,7 +126,7 @@ export function FoodSearch({ onAdd }: { onAdd: (f: Food) => void }) {
       )}
 
       {picked && (
-        <div className="mt-2 rounded-card border border-brand/30 bg-brand-wash/30 p-2.5">
+        <div className="mt-2 rounded-card border border-brand/30 bg-brand-wash/30 p-3">
           <ChipPick
             label={`How much ${picked.name}?`}
             value={grams}
@@ -142,7 +142,7 @@ export function FoodSearch({ onAdd }: { onAdd: (f: Food) => void }) {
                 value={![30, 50, 100, 150, 200].includes(grams) ? grams : ''}
                 placeholder="…"
                 onChange={(e) => e.target.value && setGrams(Number(e.target.value))}
-                className="w-16 rounded-pill border border-line-strong bg-ink-2 px-2 py-1.5 text-center text-label tabular-nums text-fg-1"
+                className="w-16 rounded-pill border border-line-strong bg-ink-2 px-2 py-2 text-center text-label tabular-nums text-fg-1"
               />
             }
           />

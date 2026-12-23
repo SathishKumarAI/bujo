@@ -58,7 +58,7 @@ export function LifetimeCards() {
     <>
       <MasonryGrid>
         <Card band title="Year in review" subtitle="Your journal so far">
-          <ul className="space-y-1.5 text-body text-fg-1">
+          <ul className="space-y-2 text-body text-fg-1">
             <ReviewRow icon={FileText} color="sky" label="entries logged" value={data.entries.length} />
             <ReviewRow icon={Smiley} color="green" label={`average mood${avgMood != null ? ' / 10' : ''}`} value={avgMood ?? '—'} />
             <ReviewRow icon={Barbell} color="teal" label="workouts" value={workouts} />
@@ -75,7 +75,7 @@ export function LifetimeCards() {
             <ul className="grid grid-cols-2 gap-1 text-body">
               {months.map((ym) => (
                 <li key={ym}>
-                  <button onClick={() => { setMonth(ym); nav('monthly') }} className="inline-flex min-h-11 w-full items-center gap-1.5 rounded-control px-1.5 text-left text-fg-1 hover:bg-ink-2 hover:text-fg-1">
+                  <button onClick={() => { setMonth(ym); nav('monthly') }} className="inline-flex min-h-11 w-full items-center gap-2 rounded-control px-1 text-left text-fg-1 hover:bg-ink-2 hover:text-fg-1">
                     <AppIcon as={BookOpen} size="sm" style={{ color: onRaised('overlay1') }} /> {prettyMonth(ym)}
                   </button>
                 </li>

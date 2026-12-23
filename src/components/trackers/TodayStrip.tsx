@@ -44,7 +44,7 @@ export function TodayStrip({
   // a card titled "Today" was two frames and one subject. The done count moved
   // to the card header, where every other panel on the page puts its state.
   return (
-    <div className="flex flex-wrap gap-1.5">
+    <div className="flex flex-wrap gap-2">
         {todays.map((h) => {
           const type = h.type ?? 'check'
           const numeric = isNumericHabit(h)
@@ -60,7 +60,7 @@ export function TodayStrip({
               <span
                 key={h.id}
                 {...justCapturedProps(justCaptured.has(HABIT_KEY(today, h.id)))}
-                className={`inline-flex items-center gap-1 rounded-pill border px-1.5 py-0.5 text-label ${justCaptured.has(HABIT_KEY(today, h.id)) ? 'just-captured' : ''}`}
+                className={`inline-flex items-center gap-1 rounded-pill border px-1 py-1 text-label ${justCaptured.has(HABIT_KEY(today, h.id)) ? 'just-captured' : ''}`}
                 style={habitChipStyle(on ? 'on' : 'off', h.color)}
               >
                 <span className="pl-1">{h.emoji ?? '●'} {h.name}</span>
@@ -84,7 +84,7 @@ export function TodayStrip({
               key={h.id}
               onClick={() => (numeric ? onSetValue(today, h.id, next) : onToggle(today, h.id))}
               {...justCapturedProps(justCaptured.has(HABIT_KEY(today, h.id)))}
-              className={`inline-flex items-center gap-1.5 rounded-pill border px-2.5 py-1 text-label transition-colors ${justCaptured.has(HABIT_KEY(today, h.id)) ? 'just-captured' : ''}`}
+              className={`inline-flex items-center gap-2 rounded-pill border px-2 py-1 text-label transition-colors ${justCaptured.has(HABIT_KEY(today, h.id)) ? 'just-captured' : ''}`}
               title={h.avoid ? (on ? 'Slipped today · tap to clear' : 'Clean today') : undefined}
               style={habitChipStyle(on ? (h.avoid ? 'slip' : 'on') : 'off', h.color)}
             >

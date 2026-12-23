@@ -141,7 +141,7 @@ function Row({ row }: { row: FeedbackRow }) {
       {contrast.length > 0 && (
         <div className="mt-3 border-t border-line pt-2">
           <p className="text-label font-medium text-fg-1">What was different on the days you gave in</p>
-          <ul className="mt-1.5 space-y-1.5">
+          <ul className="mt-2 space-y-2">
             {contrast.map((c) => (
               <li key={c.factor} className="text-label text-fg-2">{c.text}</li>
             ))}
@@ -152,7 +152,7 @@ function Row({ row }: { row: FeedbackRow }) {
       {steps.length > 0 && (
         <div className="mt-3 border-t border-line pt-2">
           <p className="text-label font-medium text-fg-1">What to try next</p>
-          <ul className="mt-1.5 space-y-2">
+          <ul className="mt-2 space-y-2">
             {steps.map((s) => (
               <li key={s.title} className="text-label">
                 <span className="text-fg-1">{s.title}</span>

@@ -63,7 +63,7 @@ export function SessionCard({
           <div className="rounded-card border border-line bg-ink-1 p-3">
             <div className="mb-1 flex flex-wrap items-baseline justify-between gap-2">
               <h3 className="text-body font-medium text-fg-1">{loaded.name}</h3>
-              <span className="rounded-pill bg-ink-2 px-2 py-0.5 text-label text-fg-2">{loaded.needs}</span>
+              <span className="rounded-pill bg-ink-2 px-2 py-1 text-label text-fg-2">{loaded.needs}</span>
             </div>
             <p className="text-label text-fg-2">{loaded.how}</p>
           </div>
@@ -76,7 +76,7 @@ export function SessionCard({
             {items.map((i, n) => {
               const ex = exerciseById(i.id)
               return (
-              <div key={i.id} className="flex items-center gap-2 rounded-card bg-ink-2 py-1.5 pl-3 pr-1.5">
+              <div key={i.id} className="flex items-center gap-2 rounded-card bg-ink-2 py-2 pl-3 pr-1">
                 {/* The index, because a session is an ORDER and the list was
                     four identical rows with nothing saying which came first. */}
                 <span className="num w-4 shrink-0 text-label text-fg-3">{n + 1}</span>
@@ -90,7 +90,7 @@ export function SessionCard({
                     now the builder gave you no way to see the balance you were
                     building. */}
                 {ex && (
-                  <span className="hidden shrink-0 rounded-pill bg-ink-1 px-2 py-0.5 text-label text-fg-2 sm:inline-block" title={`${i.name} · ${FAMILY_SHORT[ex.family]}`}>
+                  <span className="hidden shrink-0 rounded-pill bg-ink-1 px-2 py-1 text-label text-fg-2 sm:inline-block" title={`${i.name} · ${FAMILY_SHORT[ex.family]}`}>
                     {FAMILY_SHORT[ex.family]}
                   </span>
                 )}

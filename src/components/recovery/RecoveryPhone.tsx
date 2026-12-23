@@ -69,22 +69,22 @@ export function RecoveryPhone({ current, best, tally, onStep, resetForm, review 
       {/* WHERE YOU ARE, in one line: the run and the record it is chasing. */}
       {/* Tap it to fix today's count on the main streak — the "Today" list
           that used to sit below the urges said the same thing twice. */}
-      <button type="button" className="cells block w-full px-4 py-2.5 text-left" onClick={() => setFixing(null)}>
+      <button type="button" className="cells block w-full px-4 py-3 text-left" onClick={() => setFixing(null)}>
         <div className="flex items-baseline justify-between gap-2">
           <span className="text-title font-bold text-fg-1 tabular-nums">{current} <span className="text-body font-medium text-fg-2">{current === 1 ? 'day' : 'days'} clean</span></span>
           <span className="text-label text-fg-2">best {best}{current < best && `, ${best - current} to go`}</span>
         </div>
-        <div className="mt-1.5 h-1.5 overflow-hidden rounded-pill bg-ink-2" role="progressbar" aria-label="Days clean against your best" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct)}>
+        <div className="mt-2 h-1.5 overflow-hidden rounded-pill bg-ink-2" role="progressbar" aria-label="Days clean against your best" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct)}>
           <div className="h-full rounded-pill bg-green" style={{ width: `${pct}%` }} />
         </div>
         <span className="mt-1 block text-label" style={{ color: onRaised(tallyOf(null)?.count ? 'red' : 'green') }}>Main streak, {todayLine(tallyOf(null))}<span className="sr-only">. Tap to fix today</span></span>
       </button>
 
       {/* THE URGE, ONE TAP: a row each for what you usually log. */}
-      <section aria-label="Log an urge" className="flex flex-col gap-1.5">
+      <section aria-label="Log an urge" className="flex flex-col gap-2">
         <div className="flex items-center justify-between px-1">
           <h2 className="text-heading font-semibold text-fg-1">Log an urge</h2>
-          <button type="button" className="inline-flex min-h-11 items-center gap-1.5 text-label font-semibold" style={{ color: 'var(--color-brand-text)' }}
+          <button type="button" className="inline-flex min-h-11 items-center gap-2 text-label font-semibold" style={{ color: 'var(--color-brand-text)' }}
             onClick={() => setMore(true)} aria-label={`Details${extras ? `, ${extras} picked` : ''}: what helped and HALT, for the next urge`}>
             <Icon as={SlidersHorizontal} size="sm" />Details{extras ? `, ${extras}` : ''}
           </button>
@@ -162,7 +162,7 @@ export function RecoveryPhone({ current, best, tally, onStep, resetForm, review 
               options={TECHNIQUES.map((t) => ({ value: t.id, label: t.label.replace(' 10 min', '').replace(' check', ''), name: t.label }))} />
           </ControlCell>
           <ControlCell label="HALT" hint={d.halt.length ? `${d.halt.length} picked` : 'tap any that fit'}>
-            <div role="group" aria-label="HALT check" className="flex flex-wrap gap-1.5" style={{ ['--tone' as string]: 'var(--color-peach)' }}>
+            <div role="group" aria-label="HALT check" className="flex flex-wrap gap-2" style={{ ['--tone' as string]: 'var(--color-peach)' }}>
               {HALT_STATES.map((h) => (
                 <button key={h.id} type="button" className="chip-toggle" aria-pressed={d.halt.includes(h.id)} onClick={() => toggleHalt(h.id)}>
                   <Icon as={Check} size="sm" />{h.label}
@@ -172,7 +172,7 @@ export function RecoveryPhone({ current, best, tally, onStep, resetForm, review 
           </ControlCell>
           {d.halt.includes('lonely') && (
             <ControlCell label="What kind of lonely?">
-              <div role="radiogroup" aria-label="What kind of lonely?" className="flex flex-wrap gap-1.5" style={{ ['--tone' as string]: 'var(--color-peach)' }}>
+              <div role="radiogroup" aria-label="What kind of lonely?" className="flex flex-wrap gap-2" style={{ ['--tone' as string]: 'var(--color-peach)' }}>
                 {LONELY_KINDS.map((k) => (
                   <button key={k.id} type="button" role="radio" aria-checked={d.lonelyKind === k.id} aria-label={k.label} className="chip-toggle"
                     onClick={() => d.setLonelyKind(d.lonelyKind === k.id ? '' : k.id)}>{k.short}</button>

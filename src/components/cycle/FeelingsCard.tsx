@@ -65,11 +65,11 @@ export function FeelingsCard({ series }: { series: FeelingSeries[] }) {
           <tbody>
             {series.map((s) => (
               <tr key={s.key}>
-                <th scope="row" className="py-1.5 pr-3 text-left text-label font-normal">
+                <th scope="row" className="py-2 pr-3 text-left text-label font-normal">
                   <span style={{ color: onRaised(HUE[s.key]) }}>{s.label}</span>
                 </th>
                 {s.phases.map((p) => (
-                  <td key={p.phase} className="py-1.5 pr-3 align-middle">
+                  <td key={p.phase} className="py-2 pr-3 align-middle">
                     <Meter value={p.value} hue={HUE[s.key]} isShare={s.key === 'cravings'} />
                     <span className="sr-only">
                       {s.label}, {p.phase}:{' '}

@@ -97,7 +97,7 @@ function Bar({ label, segments, empty = false, muted = false }: {
 }) {
   return (
     <div>
-      <p className="mb-0.5 text-micro text-fg-3">{label}</p>
+      <p className="mb-1 text-micro text-fg-3">{label}</p>
       {/* The frame draws at zero data — an empty track still says "this is
           where the ratio goes", where a hidden bar says nothing at all. */}
       {/* Grams, not the rendered percentage. Now that both bars share one

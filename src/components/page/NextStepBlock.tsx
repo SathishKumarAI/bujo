@@ -14,7 +14,7 @@ import { cat, onRaised } from '../../lib/colors'
  *
  * It was written **four times** — `views/Fitness.tsx`, `views/Pickleball.tsx`,
  * `views/Nutrition.tsx` and `views/NoFap.tsx` — with the same `const shell =
- * 'mb-3 flex w-full items-center gap-2.5 rounded-control border-l-2 bg-ink-1
+ * 'mb-3 flex w-full items-center gap-3 rounded-control border-l-2 bg-ink-1
  * px-3 py-2 text-left'` in each, the same button/paragraph ternary under it,
  * and the same comment about dropping the destination hint on a phone. Four
  * copies of a layout is four places to fix the next time one of them is
@@ -61,7 +61,7 @@ export function NextStepBlock({ text, tone, icon, destination, onPick, className
       )}
     </>
   )
-  const shell = `mb-3 flex w-full items-center gap-2.5 rounded-control border-l-2 bg-ink-1 px-3 py-2 text-left ${className}`
+  const shell = `mb-3 flex w-full items-center gap-3 rounded-control border-l-2 bg-ink-1 px-3 py-2 text-left ${className}`
   return onPick ? (
     <button type="button" onClick={onPick} className={`${shell} transition-colors hover:bg-ink-2`} style={{ borderLeftColor: cat(tone) }}>
       {body}

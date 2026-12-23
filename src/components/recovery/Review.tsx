@@ -232,7 +232,7 @@ export function RecoveryReview({ group, onGroup, q, onQ, cards, signature }: {
                         whose cards are all filtered out disappears rather than
                         selecting nothing. */}
                     {g === 'patterns' && ids.length > 4 && (
-                      <div className="mb-3 flex flex-wrap items-center gap-1.5">
+                      <div className="mb-3 flex flex-wrap items-center gap-2">
                         <ChipRow
                           active={facet}
                           onPick={setFacet}

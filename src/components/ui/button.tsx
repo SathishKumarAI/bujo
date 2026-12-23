@@ -53,7 +53,7 @@ import { registerPrimary } from "@/lib/onePrimary"
  */
 const buttonVariants = cva(
   [
-    "inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap",
+    "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap",
     // No `text-body` here: the body element already sets it, and stating it
     // would be one more class in the font-size group for the size variants to
     // fight with.
@@ -95,8 +95,8 @@ const buttonVariants = cva(
         // small primary button rendered in the foreground colour instead of the
         // accent. Stating it as an explicit length puts it in the font-size
         // group, where it belongs, and the variant's colour survives.
-        sm: "h-[var(--h-control-sm)] px-2.5 text-[length:var(--text-label)]",
-        md: "h-[var(--h-control)] px-3.5",
+        sm: "h-[var(--h-control-sm)] px-2 text-[length:var(--text-label)]",
+        md: "h-[var(--h-control)] px-3",
         lg: "h-[var(--h-control-lg)] px-5",
         icon: "h-[var(--h-control)] w-[var(--h-control)] px-0",
         "icon-sm": "h-[var(--h-control-sm)] w-[var(--h-control-sm)] px-0",

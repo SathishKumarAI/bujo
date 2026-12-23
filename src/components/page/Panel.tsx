@@ -62,7 +62,7 @@ export function PanelCard({
       `group/rep`, which this cannot capture.
     */
     <li className="group flex flex-col rounded-card border border-line bg-ink-1 p-3">
-      <div className="mb-1.5 flex items-baseline justify-between gap-2">
+      <div className="mb-2 flex items-baseline justify-between gap-2">
         <h3 className="text-body font-medium text-fg-1" style={titleColor ? { color: titleColor } : undefined}>{title}</h3>
         {right && <span className="shrink-0">{right}</span>}
       </div>
@@ -76,7 +76,7 @@ export function PanelCard({
  *  its own line and loses the column. */
 export function DefList({ rows }: { rows: [string, ReactNode][] }) {
   return (
-    <dl className="mt-2 grid grid-cols-[2.9rem_minmax(0,1fr)] gap-x-2 gap-y-0.5 border-t border-line pt-2 text-label">
+    <dl className="mt-2 grid grid-cols-[2.9rem_minmax(0,1fr)] gap-x-2 gap-y-1 border-t border-line pt-2 text-label">
       {rows.map(([term, detail]) => (
         <Fragment key={term}>
           <dt className="text-fg-2">{term}</dt>
@@ -91,5 +91,5 @@ export function DefList({ rows }: { rows: [string, ReactNode][] }) {
  *  six-colour stats row DESIGN.md argues against, and neither rating is a
  *  warning — they are both just facts about the session. */
 export function Tag({ children }: { children: ReactNode }) {
-  return <span className="rounded-pill bg-ink-2 px-2 py-0.5 text-label text-fg-2">{children}</span>
+  return <span className="rounded-pill bg-ink-2 px-2 py-1 text-label text-fg-2">{children}</span>
 }

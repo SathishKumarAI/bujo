@@ -121,7 +121,7 @@ export function FitnessReview({ sessions, mode, unit, panel, onPanel }: {
             railAt="never"
           />
           <div className="min-w-0">
-            <div className="mb-3 flex flex-wrap items-baseline gap-x-3 border-b border-line pb-1.5">
+            <div className="mb-3 flex flex-wrap items-baseline gap-x-3 border-b border-line pb-2">
               <h3 className="flex items-center gap-2 text-heading font-medium text-fg-1">
                 <Icon as={current.icon} size="md" style={{ color: onRaised(current.color) }} />
                 {current.label}
@@ -136,7 +136,7 @@ export function FitnessReview({ sessions, mode, unit, panel, onPanel }: {
                     <button
                       type="button"
                       onClick={() => setFocus(null)}
-                      className="inline-flex items-center gap-1.5 rounded-pill border border-line bg-ink-2 px-2.5 py-0.5 text-label text-fg-1 transition-colors hover:border-line-strong"
+                      className="inline-flex items-center gap-2 rounded-pill border border-line bg-ink-2 px-2 py-1 text-label text-fg-1 transition-colors hover:border-line-strong"
                     >
                       {focusLabel} · {shown.length} of {sessions.length}
                       <span aria-hidden>×</span>

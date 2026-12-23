@@ -92,7 +92,7 @@ export function Manual({ section }: {
 
               {/* The two data modules, rendered where their subject lives. */}
               {s.id === 'taking-your-temperature' && (
-                <ol className="mt-3 space-y-1.5 border-t border-line pt-3">
+                <ol className="mt-3 space-y-2 border-t border-line pt-3">
                   {BBT_RULES.map((r, i) => (
                     <li key={i} className="flex gap-2 text-label text-fg-2">
                       <span className="shrink-0 tabular-nums text-fg-1">{i + 1}.</span>
@@ -102,7 +102,7 @@ export function Manual({ section }: {
                 </ol>
               )}
               {s.id === 'getting-started' && (
-                <ul className="mt-3 space-y-1.5 border-t border-line pt-3">
+                <ul className="mt-3 space-y-2 border-t border-line pt-3">
                   {TRACKING_TIPS.map((t) => (
                     <li key={t.what} className="text-label">
                       <span className="text-fg-1">{t.what}</span>

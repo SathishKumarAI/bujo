@@ -46,7 +46,7 @@ export function SectionNav({
             onNavigate(s.target)
           }}
           aria-current={s.active ? 'page' : undefined}
-          className={`flex w-19 shrink-0 flex-col items-center justify-center gap-0.5 border-b-3 pt-[3px] text-label whitespace-nowrap transition-colors ${
+          className={`flex w-19 shrink-0 flex-col items-center justify-center gap-1 border-b-3 pt-[3px] text-label whitespace-nowrap transition-colors ${
             s.active ? 'border-sec-text font-bold text-sec-text' : 'border-transparent font-medium text-fg-2 hover:text-fg-1'
           }`}
         >

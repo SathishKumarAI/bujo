@@ -140,7 +140,7 @@ export function LibraryList({
                           {p.title}
                         </span>
                         <span
-                          className={`mt-0.5 shrink-0 rounded-pill border px-2 py-0.5 text-label ${
+                          className={`mt-1 shrink-0 rounded-pill border px-2 py-1 text-label ${
                             on ? 'border-current' : full ? 'border-line text-fg-2' : 'border-line-strong text-sec-text'
                           }`}
                         >

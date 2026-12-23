@@ -16,7 +16,7 @@ export function StatTiles({ label, tiles }: {
   tiles: { k: string; v: string; icon: IconGlyph; tone: string }[]
 }) {
   return (
-    <section aria-label={label} className="flex flex-col gap-1.5">
+    <section aria-label={label} className="flex flex-col gap-2">
       <h2 className="px-1 text-heading font-semibold text-fg-1">{label}</h2>
       <ul className="grid grid-cols-3 gap-2">
         {tiles.map((s) => (

@@ -60,16 +60,16 @@ export function SafetyChapter({ part }: { part: 'prep' | 'injury' }) {
             need to waste the space". `@lg/page` and not a viewport step: the
             panel is the container, and a viewport breakpoint would read the
             window instead (CLAUDE.md, `MasonryGrid` vs `CardGrid`). */}
-        <ol className="scroll-settle grid grid-cols-[minmax(0,1fr)] gap-1.5 @lg/page:grid-cols-2">
+        <ol className="scroll-settle grid grid-cols-[minmax(0,1fr)] gap-2 @lg/page:grid-cols-2">
           {WARMUP.map((w) => (
-            <li key={w.name} className="grid grid-cols-[3.2rem_minmax(0,1fr)] gap-x-2 rounded-card bg-ink-2 p-2.5 transition-colors hover:bg-ink-1">
+            <li key={w.name} className="grid grid-cols-[3.2rem_minmax(0,1fr)] gap-x-2 rounded-card bg-ink-2 p-3 transition-colors hover:bg-ink-1">
               <span className="num text-label text-fg-2">{say(w.mins)}</span>
               <span className="min-w-0">
                 <span className="block text-body font-medium text-fg-1">{say(w.name)}</span>
                 <span className="block text-label text-fg-2">{say(w.how)}</span>
                 {/* Every block says which injury it is for. A warm-up nobody
                     believes in is a warm-up nobody does. */}
-                <span className="mt-0.5 block text-label" style={{ color: onRaised('green') }}>{say(w.why)}</span>
+                <span className="mt-1 block text-label" style={{ color: onRaised('green') }}>{say(w.why)}</span>
               </span>
             </li>
           ))}
@@ -78,19 +78,19 @@ export function SafetyChapter({ part }: { part: 'prep' | 'injury' }) {
 
       <Section icon={Timer} title="After the last point"
         blurb="The half people skip twice. Static stretching belongs here, not before you play.">
-        <ul className="grid gap-1.5 sm:grid-cols-2">
-          {AFTER_PLAY.map((t) => <li key={t} className="rounded-card bg-ink-2 p-2.5 text-label text-fg-2">{say(t)}</li>)}
+        <ul className="grid gap-2 sm:grid-cols-2">
+          {AFTER_PLAY.map((t) => <li key={t} className="rounded-card bg-ink-2 p-3 text-label text-fg-2">{say(t)}</li>)}
         </ul>
       </Section>
 
       <Section icon={ShieldPlus} title="Gear, and what it will not do"
         blurb="Every row carries its limit, because the useful half is the one the box does not print.">
-        <ul className="grid gap-1.5 sm:grid-cols-2">
+        <ul className="grid gap-2 sm:grid-cols-2">
           {PROTECTIVE_GEAR.map((g) => (
-            <li key={g.item} className="rounded-card bg-ink-2 p-2.5">
+            <li key={g.item} className="rounded-card bg-ink-2 p-3">
               <p className="text-body font-medium text-fg-1">{g.item}</p>
               <p className="text-label text-fg-2">{say(g.helps)}</p>
-              <p className="mt-0.5 text-label text-fg-2"><span className="font-medium text-fg-1">Will not:</span> {say(g.limit)}</p>
+              <p className="mt-1 text-label text-fg-2"><span className="font-medium text-fg-1">Will not:</span> {say(g.limit)}</p>
             </li>
           ))}
         </ul>
@@ -101,29 +101,29 @@ export function SafetyChapter({ part }: { part: 'prep' | 'injury' }) {
       <Section icon={Warning} title="Where it actually goes wrong"
         blurb="Six scenarios, the moment each one happens, and what to do."
         right={<ShowMore list={injuries} />}>
-        <ul className="scroll-settle space-y-2.5">
+        <ul className="scroll-settle space-y-3">
           {injuries.shown.map((x) => (
             <li key={x.id} className="rounded-card border border-line bg-ink-1 p-3">
-              <div className="mb-1.5 flex flex-wrap items-center gap-2">
+              <div className="mb-2 flex flex-wrap items-center gap-2">
                 <h4 className="text-body font-medium text-fg-1">{say(x.name)}</h4>
                 <Pill color="sky" size="micro">{x.area}</Pill>
               </div>
               {/* THE MOMENT, first and in the body size. "Protect the ankles"
                   is true and unusable; the shot you were playing when it
                   happened is the part you can train. Points, not prose. */}
-              <ul className="space-y-0.5 text-body text-fg-1">
-                {x.where.map((t) => <li key={t} className="flex gap-1.5"><Dot className="text-fg-2" /><span className="min-w-0">{say(t)}</span></li>)}
+              <ul className="space-y-1 text-body text-fg-1">
+                {x.where.map((t) => <li key={t} className="flex gap-2"><Dot className="text-fg-2" /><span className="min-w-0">{say(t)}</span></li>)}
               </ul>
-              <ul className="mt-1 space-y-0.5 text-label text-fg-2">
-                {x.mechanism.map((t) => <li key={t} className="flex gap-1.5"><Dot /><span className="min-w-0">{say(t)}</span></li>)}
+              <ul className="mt-1 space-y-1 text-label text-fg-2">
+                {x.mechanism.map((t) => <li key={t} className="flex gap-2"><Dot /><span className="min-w-0">{say(t)}</span></li>)}
               </ul>
               <div className="mt-2 grid gap-2 sm:grid-cols-2">
                 <Lines title="If it just happened" items={x.now} />
                 <Lines title="What makes it less likely" color="green" items={x.prevent} />
               </div>
               <div className="mt-2 rounded-card bg-red/10 p-2">
-                <p className="mb-0.5 text-label font-medium" style={{ color: onRaised('red') }}>Stop and see somebody if</p>
-                <ul className="space-y-0.5">
+                <p className="mb-1 text-label font-medium" style={{ color: onRaised('red') }}>Stop and see somebody if</p>
+                <ul className="space-y-1">
                   {x.redFlags.map((f) => <li key={f} className="text-label text-fg-2">{say(f)}</li>)}
                 </ul>
               </div>
@@ -151,7 +151,7 @@ export function SafetyChapter({ part }: { part: 'prep' | 'injury' }) {
             { value: 'band' as const, label: 'Band' },
             { value: 'weights' as const, label: 'Weights' },
           ]}
-          className="mb-2.5"
+          className="mb-3"
         />
         {exercises.total === 0 ? (
           /* A filter that matches nothing says so and names the filter — an
@@ -159,15 +159,15 @@ export function SafetyChapter({ part }: { part: 'prep' | 'injury' }) {
              about the library rather than about the chip you pressed. */
           <p className="text-label text-fg-2">Nothing in the library needs only that. Try <span className="text-fg-1">All</span>.</p>
         ) : (
-          <ul className="grid gap-1.5 sm:grid-cols-2">
+          <ul className="grid gap-2 sm:grid-cols-2">
             {exercises.shown.map((e) => (
-              <li key={e.name} className="rounded-card bg-ink-2 p-2.5">
-                <div className="flex flex-wrap items-center gap-1.5">
+              <li key={e.name} className="rounded-card bg-ink-2 p-3">
+                <div className="flex flex-wrap items-center gap-2">
                   <span className="text-body font-medium text-fg-1">{say(e.name)}</span>
                   <Pill color="sky" size="micro">{e.target}</Pill>
-                  <span className="rounded-pill bg-ink-0 px-1.5 py-0.5 text-micro text-fg-2">{e.phase}</span>
+                  <span className="rounded-pill bg-ink-0 px-1 py-1 text-micro text-fg-2">{e.phase}</span>
                 </div>
-                <p className="mt-0.5 text-label text-fg-2">{say(e.how)}</p>
+                <p className="mt-1 text-label text-fg-2">{say(e.how)}</p>
               </li>
             ))}
           </ul>
@@ -206,8 +206,8 @@ function Section({ icon, title, blurb, right, children }: {
   const say = usePlain()
   return (
     <section className="mb-5">
-      <div className="mb-2 flex flex-wrap items-baseline gap-x-2.5">
-        <h4 className="flex items-center gap-1.5 text-body font-medium text-fg-1">
+      <div className="mb-2 flex flex-wrap items-baseline gap-x-2">
+        <h4 className="flex items-center gap-2 text-body font-medium text-fg-1">
           <Icon as={icon} size="sm" className="text-fg-2" /> {title}
         </h4>
         <p className="min-w-0 flex-1 text-label text-fg-2">{say(blurb)}</p>
@@ -224,8 +224,8 @@ function Lines({ title, color, items }: { title: string; color?: string; items: 
     <div>
       {/* Colour only when it carries meaning — green for the half that
           prevents harm. The other half is a heading. */}
-      <p className="mb-0.5 text-label font-medium text-fg-1" style={color ? { color: onRaised(color) } : undefined}>{title}</p>
-      <ul className="space-y-0.5">
+      <p className="mb-1 text-label font-medium text-fg-1" style={color ? { color: onRaised(color) } : undefined}>{title}</p>
+      <ul className="space-y-1">
         {items.map((t) => <li key={t} className="text-label text-fg-2">{say(t)}</li>)}
       </ul>
     </div>

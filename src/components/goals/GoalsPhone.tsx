@@ -67,7 +67,7 @@ export function GoalsPhone({ goals, summary }: { goals: DerivedGoal[]; summary: 
           const pace = goalPace(g.value, g.target, g.createdAt, g.due, today)
           const unit = g.unit ? ` ${g.unit}` : ''
           return (
-            <div key={g.id} className="cell cell-stack gap-1.5">
+            <div key={g.id} className="cell cell-stack gap-2">
               <div className="flex items-center gap-2">
                 <button type="button" className="min-w-0 flex-1 text-left" onClick={() => setOpen(g.id)}>
                   <span className="sr-only">Edit </span>

@@ -14,7 +14,7 @@ import { Switch } from './switch'
  */
 export function Cells({ title, aside, children }: { title?: string; aside?: ReactNode; children: ReactNode }) {
   return (
-    <section aria-label={title} className="flex flex-col gap-1.5">
+    <section aria-label={title} className="flex flex-col gap-2">
       {title && (
         <div className="flex items-baseline justify-between px-1">
           <h2 className="cells-title text-heading font-semibold text-fg-1">{title}</h2>
@@ -100,7 +100,7 @@ export function FieldCell({ label, value, onChange, placeholder, type = 'text', 
 }) {
   const picks = (suggestions ?? []).filter((s) => s && s !== value).slice(0, 4)
   return (
-    <div className="cell cell-stack gap-1.5">
+    <div className="cell cell-stack gap-2">
       <label className="flex min-h-[2.25rem] items-center gap-3">
         <span className="w-[6.5rem] shrink-0 text-body text-fg-1">{label}</span>
         <input
@@ -114,7 +114,7 @@ export function FieldCell({ label, value, onChange, placeholder, type = 'text', 
         />
       </label>
       {picks.length > 0 && (
-        <div className="flex gap-1.5 overflow-x-auto pl-[7.25rem]" role="group" aria-label={`Recent ${label.toLowerCase()}`}>
+        <div className="flex gap-2 overflow-x-auto pl-[7.25rem]" role="group" aria-label={`Recent ${label.toLowerCase()}`}>
           {picks.map((s) => (
             <button key={s} type="button" className="suggest" onClick={() => onChange(s)}>{s}</button>
           ))}

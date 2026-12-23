@@ -143,7 +143,7 @@ export function SegmentScale({
               <span
                 aria-hidden
                 className={cn(
-                  'block w-full rounded-[3px] transition-all duration-150',
+                  'block w-full rounded-[3px] transition-all duration-(--dur-quick)',
                   exact ? 'h-3.5' : 'h-2',
                   'group-hover/seg:h-3.5 motion-reduce:transition-none',
                 )}
@@ -167,7 +167,7 @@ export function SegmentScale({
           <span>{anchors[1]}</span>
         </div>
       ) : (
-        hint && <p className="mt-0.5 text-label text-fg-2">{hint}</p>
+        hint && <p className="mt-1 text-label text-fg-2">{hint}</p>
       )}
       </div>
     </div>

@@ -67,7 +67,7 @@ export function CycleWelcome({ onAccept }: { onAccept: (version: number) => void
           type="checkbox"
           checked={ticked}
           onChange={(e) => setTicked(e.target.checked)}
-          className="mt-0.5 size-5 shrink-0 accent-[var(--color-mauve)]"
+          className="mt-1 size-5 shrink-0 accent-[var(--color-mauve)]"
         />
         <span>
           I understand my data is stored only on this device, that I&rsquo;m responsible for backing

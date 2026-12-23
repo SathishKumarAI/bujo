@@ -34,7 +34,7 @@ export function StreakVsBestCard({
         {/* ghost = personal best (full width reference) */}
         <div className="absolute inset-0 rounded-pill" style={{ background: cat('peach') + '2e' }} />
         {/* solid = current run, proportional to best */}
-        <div className="relative h-full rounded-pill transition-[width] duration-500"
+        <div className="relative h-full rounded-pill transition-[width] duration-(--dur-slow)"
           style={{ width: `${vsBest.pct}%`, background: vsBest.isRecord ? cat('green') : cat('sec') }} />
       </div>
       <div className="mt-2 flex items-center justify-between text-label">
@@ -42,21 +42,21 @@ export function StreakVsBestCard({
         <span className="text-fg-2 inline-flex items-center gap-1"><Icon as={Trophy} size="sm" style={{ color: onRaised('peach') }} /> best {vsBest.best}d</span>
       </div>
       {comeback.isComeback && (
-        <div className="mt-3 inline-flex w-full items-center gap-2 rounded-card p-2.5 text-body" style={{ background: cat('green') + '14', border: `1px solid ${cat('green')}44` }}>
+        <div className="mt-3 inline-flex w-full items-center gap-2 rounded-card p-3 text-body" style={{ background: cat('green') + '14', border: `1px solid ${cat('green')}44` }}>
           <Icon as={ArrowCounterClockwise} size="sm" style={{ color: onRaised('green') }} className="shrink-0" />
           <span className="text-fg-2"><span className="font-medium" style={{ color: onRaised('green') }}>Comeback unlocked.</span> This run beats your last streak ({comeback.prevStreak}d) by <strong style={{ color: onRaised('green') }}>{comeback.by} day{comeback.by === 1 ? '' : 's'}</strong>{flat ? '. The slip didn’t win.' : ' · the slip didn’t win.'}</span>
         </div>
       )}
       {/* Pace-to-record projection (#298) · concrete calendar target */}
       {!pace.alreadyRecord && pace.matchDate && (
-        <div className="mt-3 inline-flex w-full items-center gap-2 rounded-card p-2.5 text-label" style={{ background: cat('sec') + '12', border: `1px solid ${cat('sec')}33` }}>
+        <div className="mt-3 inline-flex w-full items-center gap-2 rounded-card p-3 text-label" style={{ background: cat('sec') + '12', border: `1px solid ${cat('sec')}33` }}>
           <Icon as={Target} size="sm" style={{ color: onRaised('sec') }} className="shrink-0" />
           <span className="text-fg-2">Stay clean and you’ll <strong style={{ color: onRaised('sec') }}>match your best on {prettyDay(pace.matchDate)}</strong>{flat ? ', a new record the very next day (' : ' · a new record the very next day ('}{pace.beatDate && prettyDay(pace.beatDate)}). {pace.daysToMatch} day{pace.daysToMatch === 1 ? '' : 's'} away.</span>
         </div>
       )}
       {/* Record-approach escalation (#321) · the cost of slipping rises near your best */}
       {approachCopy && (
-        <div className="mt-3 inline-flex w-full items-center gap-2 rounded-card p-2.5 text-label" style={{ background: cat(approachCopy.color) + '14', border: `1px solid ${cat(approachCopy.color)}44` }}>
+        <div className="mt-3 inline-flex w-full items-center gap-2 rounded-card p-3 text-label" style={{ background: cat(approachCopy.color) + '14', border: `1px solid ${cat(approachCopy.color)}44` }}>
           <Icon as={Warning} size="sm" style={{ color: onRaised(approachCopy.color) }} className="shrink-0" />
           <span className="text-fg-2">{approachCopy.text}</span>
         </div>

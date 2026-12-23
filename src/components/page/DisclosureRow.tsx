@@ -59,7 +59,7 @@ export function DisclosureRow({ label, count, children, className, open: openPro
           <span className="block text-body font-semibold text-fg-1">{label}</span>
           {count != null && <span className="block text-label text-fg-2">{count}</span>}
         </span>
-        <span aria-hidden="true" className="inline-flex shrink-0 items-center gap-1.5 text-body font-semibold text-sec-text">
+        <span aria-hidden="true" className="inline-flex shrink-0 items-center gap-2 text-body font-semibold text-sec-text">
           {open ? 'Hide' : 'Show'}
           <Icon as={CaretDown} size="sm" className={cn('transition-transform', open && 'rotate-180')} />
         </span>

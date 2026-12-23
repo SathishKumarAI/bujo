@@ -72,7 +72,7 @@ export function DayLog({ entries, unit, cycleDayOf, today, selected, onPick }: {
 
   return (
     <div>
-      <ul className="space-y-1.5">
+      <ul className="space-y-2">
         {list.shown.map((e) => {
           const n = cycleDayOf(e.date)
           const isSel = e.date === selected

@@ -138,7 +138,7 @@ export function TodayPlanCard({ date: day = todayISO() }: { date?: string }) {
                  fg-1 (fg-2 once done). Accent-on-its-own-wash measured 4.21:1 in
                  latte on a phone — the CLAUDE.md calibration trap, hidden on
                  desktop by the book cover's gradient leaving axe no ground. */
-              className={`press-3d inline-flex min-h-11 items-center gap-1.5 rounded-pill border px-3 py-1.5 text-body ${c.done ? 'text-fg-2' : 'text-fg-1'}`}
+              className={`press-3d inline-flex min-h-11 items-center gap-2 rounded-pill border px-3 py-2 text-body ${c.done ? 'text-fg-2' : 'text-fg-1'}`}
               style={{ borderColor: cat(c.color) + '55', background: cat(c.color) + (c.done ? '14' : '22') }}
             >
               <AppIcon as={Icon} size="sm" style={{ color: onRaised(c.color) }} /> {c.label}{c.done && (phone ? <span className="sr-only">, done</span> : ' ✓')}
@@ -160,7 +160,7 @@ export function TodayPlanCard({ date: day = todayISO() }: { date?: string }) {
           the redundant cue, which is what keeps it readable for anyone who
           cannot separate the hues. */}
       {!phone && <div
-        className="mt-3 flex gap-1.5 border-t border-line pt-3"
+        className="mt-3 flex gap-2 border-t border-line pt-3"
         role="img"
         aria-label={`Coverage this week: ${week.map((d) => `${WEEKDAYS[new Date(d.date + 'T00:00').getDay()]} ${Math.round(d.score * 100)}%`).join(', ')}`}
       >
@@ -189,7 +189,7 @@ export function TodayPlanCard({ date: day = todayISO() }: { date?: string }) {
                     a real hex, so what ships is a token-derived value a gate
                     can read rather than an alpha suffix. */}
                 <div
-                  className="w-full rounded transition-[height] duration-300"
+                  className="w-full rounded transition-[height] duration-(--dur-slow)"
                   style={{
                     height: `max(2px, ${pct}%)`,
                     background: d.score > 0

@@ -25,7 +25,7 @@ export function DateNav({ view, mode }: { view: ViewId; mode: 'day' | 'month' })
   const [pickerOpen, setPickerOpen] = useState(false)
 
   return (
-    <div className="relative flex shrink-0 items-center gap-1 py-1.5">
+    <div className="relative flex shrink-0 items-center gap-1 py-2">
       {/* Real anchors on day views, so ⌘-click and middle-click open a day in a
           new tab — the thing a date you can link to is for. Month views have no
           addressable URL of their own yet, so they stay buttons rather than

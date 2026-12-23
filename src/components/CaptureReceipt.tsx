@@ -223,8 +223,8 @@ export function CaptureReceipt() {
       {/* `flex-wrap` on the row AND on this cluster: a container cannot wrap a
           cluster whose markup it does not own, and at 390px this row is a
           two-line label plus two controls. */}
-      <div className="flex flex-none flex-wrap items-center gap-1.5">
-        <Button variant="secondary" size="sm" onClick={() => { undo(); dismiss() }} className="gap-1.5">
+      <div className="flex flex-none flex-wrap items-center gap-2">
+        <Button variant="secondary" size="sm" onClick={() => { undo(); dismiss() }} className="gap-2">
           <Icon as={ArrowCounterClockwise} size="sm" /> Undo
         </Button>
         <Button variant="ghost" size="icon-sm" onClick={dismiss} aria-label="Dismiss">

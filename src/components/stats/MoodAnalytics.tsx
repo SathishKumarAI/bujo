@@ -77,7 +77,7 @@ export function MoodAnalytics() {
             {moodVol.stability}<span className="text-heading text-fg-2">{flat ? ' of 100' : '/100'}</span>
           </p>
           <p className="mt-1 text-body capitalize text-fg-1">
-            <span className="mr-1.5 rounded px-1.5 py-0.5 text-label" style={{ background: cat('surface0'), color: moodVol.band === 'steady' ? cat('green') : moodVol.band === 'volatile' ? cat('peach') : cat('subtext0') }}>{moodVol.band}</span>
+            <span className="mr-1 rounded px-1 py-1 text-label" style={{ background: cat('surface0'), color: moodVol.band === 'steady' ? cat('green') : moodVol.band === 'volatile' ? cat('peach') : cat('subtext0') }}>{moodVol.band}</span>
             {flat ? `average ${moodVol.mean} of 10, swing ${moodVol.sd}` : `avg ${moodVol.mean}/10 · swing ±${moodVol.sd}`}
           </p>
           <p className="mt-2 text-label text-fg-2">Stability ignores the average — it measures how much your days swing, not how high they sit.</p>
@@ -92,12 +92,12 @@ function SplitCol({ label, habit, mood, days }: { label: string; habit: number |
   return (
     <div className="rounded-card bg-ink-2 p-3">
       <p className="mb-2 text-label font-medium text-fg-2">{label}</p>
-      <p className="flex items-center gap-1.5 text-fg-1">
+      <p className="flex items-center gap-2 text-fg-1">
         <AppIcon as={PersonSimpleRun} size="sm" style={{ color: onRaised('sec') }} />
         <strong className="tabular-nums">{habit == null ? '—' : Math.round(habit * 100) + '%'}</strong>
         <span className="text-label text-fg-2">habits</span>
       </p>
-      <p className="mt-1 flex items-center gap-1.5 text-fg-1">
+      <p className="mt-1 flex items-center gap-2 text-fg-1">
         <AppIcon as={Smiley} size="sm" style={{ color: onRaised('green') }} />
         <strong className="tabular-nums">{mood == null ? (flat ? 'none' : '—') : flat ? `${mood} of 10` : `${mood}/10`}</strong>
         <span className="text-label text-fg-2">mood</span>

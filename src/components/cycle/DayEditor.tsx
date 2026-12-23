@@ -101,7 +101,7 @@ export function DayEditor({ date, entry, unit, cycleDay, onTemp, onToggleFlag, o
           /* A quiet pill rather than a grey word: "today" is a state of the
              thing being edited, and the rest of this app draws a state as a
              pill. */
-          <span className="rounded-pill border border-line px-2 py-0.5 text-label font-normal text-fg-2">today</span>
+          <span className="rounded-pill border border-line px-2 py-1 text-label font-normal text-fg-2">today</span>
         )}
       </p>
 
@@ -124,7 +124,7 @@ export function DayEditor({ date, entry, unit, cycleDay, onTemp, onToggleFlag, o
             onChange={(e) => onTemp(e.target.value ? Number(e.target.value) : undefined)}
             placeholder="—"
             aria-label={`Waking temperature on ${prettyDay(date)}, degrees ${unit}`}
-            className="num min-h-11 w-28 py-1.5 text-heading"
+            className="num min-h-11 w-28 py-2 text-heading"
           />
           <span className="num text-body text-fg-2">°{unit}</span>
         </span>
@@ -176,7 +176,7 @@ export function DayEditor({ date, entry, unit, cycleDay, onTemp, onToggleFlag, o
            outline, not a fill: the log card is `ink-2` already, and an `ink-2`
            toggle on it read as plain words (screenshot). */
         <fieldset className="mt-3">
-          <legend className="mb-1.5 text-body font-medium text-fg-1">Other signs</legend>
+          <legend className="mb-2 text-body font-medium text-fg-1">Other signs</legend>
           <div className="flex gap-1">
             {others.map((f) => {
               const on = flags.includes(f)

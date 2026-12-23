@@ -49,7 +49,7 @@ export function LutealCard({ lengths }: { lengths: number[] }) {
       {/* One bar per cycle against a fixed 0–18, so a short phase reads short.
           Scaling to the observed range would make three near-identical cycles
           look dramatically different. */}
-      <ul className="mt-3 space-y-1.5">
+      <ul className="mt-3 space-y-2">
         {lengths.map((n, i) => (
           <li key={i} className="flex items-center gap-2">
             <span className="w-16 shrink-0 text-label text-fg-2">cycle {i + 1}</span>

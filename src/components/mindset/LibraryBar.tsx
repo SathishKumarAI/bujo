@@ -71,7 +71,7 @@ export function LibraryBar({
             >
               {c === 'All'
                 ? c
-                : <span className="inline-flex items-center gap-1.5"><Icon as={categoryIcon(c)} size="sm" className="shrink-0" />{c}</span>}
+                : <span className="inline-flex items-center gap-2"><Icon as={categoryIcon(c)} size="sm" className="shrink-0" />{c}</span>}
             </button>
           )
         })}

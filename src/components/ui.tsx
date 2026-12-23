@@ -293,8 +293,8 @@ export function Card({
               aligning their boxes instead would sit the smaller text high and
               leave it floating above the title's baseline.
             */}
-            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-            <div className="flex min-w-0 items-center gap-1.5">
+            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+            <div className="flex min-w-0 items-center gap-2">
               {/* Wraps, never truncates. A title clipped to "Workout mi…" costs
                   more than a second line does — and these are 2–4 words. */}
               {/* A band keeps the heading at `heading` on every width. Cards grow
@@ -303,7 +303,7 @@ export function Card({
                   22px headings has no hierarchy left for the statement at the
                   top of it. */}
               {title && icon && (
-                <span aria-hidden className="mr-1.5 grid size-9 shrink-0 place-items-center rounded-control bg-sec-soft text-sec-text">
+                <span aria-hidden className="mr-1 grid size-9 shrink-0 place-items-center rounded-control bg-sec-soft text-sec-text">
                   <AppIcon as={icon} size="lg" />
                 </span>
               )}
@@ -344,7 +344,7 @@ export function Card({
               <button onClick={(e) => { e.stopPropagation(); setLarge(true) }}
                 aria-label={titleText ? `Enlarge ${titleText}` : 'Enlarge'}
                 title="Enlarge"
-                className={`${CARD.headerButton} opacity-70 transition-all duration-200 hover:scale-110 hover:text-sec-text group-hover/card:opacity-100`}>
+                className={`${CARD.headerButton} opacity-70 transition-all duration-(--dur-ui) hover:scale-110 hover:text-sec-text group-hover/card:opacity-100`}>
                 <AppIcon as={ArrowsOut} size="sm" />
               </button>
             )}
@@ -387,7 +387,7 @@ export function Card({
             <div className="mb-4 flex items-center justify-between gap-3">
               <div className="min-w-0">
                 {title && <h2 className="truncate font-display text-title font-medium text-fg-1">{title}</h2>}
-                {subtitle && <p className="mt-0.5 text-body text-fg-2">{subtitle}</p>}
+                {subtitle && <p className="mt-1 text-body text-fg-2">{subtitle}</p>}
               </div>
               <button onClick={() => setLarge(false)} aria-label="Close" className="shrink-0 text-fg-2 hover:text-fg-1"><AppIcon as={X} size="lg" /></button>
             </div>
@@ -470,7 +470,7 @@ export function StatTile({
       title={title}
       className={cn(
         'rounded-card bg-ink-2 text-center shadow-raise',
-        compact ? 'py-1.5' : 'py-3',
+        compact ? 'py-2' : 'py-3',
         onClick && 'cursor-pointer transition-colors hover:bg-ink-3',
         className,
       )}
@@ -484,7 +484,7 @@ export function StatTile({
         {icon && <span style={{ color: onRaised(color) }}>{icon}</span>}
         {flat && typeof value === 'string' ? plain(value) : value}
       </div>
-      <div className={cn('text-fg-2', compact ? 'text-micro' : 'mt-0.5 text-label')}>{label}</div>
+      <div className={cn('text-fg-2', compact ? 'text-micro' : 'mt-1 text-label')}>{label}</div>
     </Tag>
   )
 }
@@ -600,9 +600,9 @@ export function Pill({
   className?: string
 }) {
   const sizes = {
-    micro: 'gap-0.5 px-1.5 py-0.5 text-micro',
-    caption: 'gap-1 px-2 py-0.5 text-caption',
-    label: 'gap-1 px-2 py-0.5 text-label',
+    micro: 'gap-1 px-1 py-1 text-micro',
+    caption: 'gap-1 px-2 py-1 text-caption',
+    label: 'gap-1 px-2 py-1 text-label',
   } as const
   const accent = color ? cat(color) : null
   // I1, decided. The wash tone paints `accent` at 13% over the card and then
@@ -734,7 +734,7 @@ export function Segmented<T extends string | number>({
         const match = options.find((o) => String(o.value) === next)
         if (match) onChange(match.value)
       }}
-      className="inline-flex rounded-control bg-ink-2 p-0.5"
+      className="inline-flex rounded-control bg-ink-2 p-1"
     >
       {options.map((o) => {
         const selected = String(o.value) === String(value)
@@ -757,7 +757,7 @@ export function Segmented<T extends string | number>({
             // class list instead of overriding with the brand text colour.
             style={selected && !neutral ? { color: 'var(--brand-text)' } : undefined}
             className={cn(
-              'h-auto min-h-11 rounded-[calc(var(--radius-control)-2px)] px-2.5 py-1 text-body text-fg-2 hover:bg-transparent hover:text-fg-1 data-[state=on]:font-medium data-[state=on]:shadow-raise',
+              'h-auto min-h-11 rounded-[calc(var(--radius-control)-4px)] px-2 py-1 text-body text-fg-2 hover:bg-transparent hover:text-fg-1 data-[state=on]:font-medium data-[state=on]:shadow-raise',
               size === 'touch' && 'px-4',
               neutral ? 'data-[state=on]:bg-ink-3 data-[state=on]:text-fg-1' : 'data-[state=on]:bg-brand-wash',
             )}
