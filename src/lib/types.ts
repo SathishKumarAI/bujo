@@ -1019,6 +1019,8 @@ export interface Settings {
   programDone?: string[]
   /** Actual reps/sets achieved per program exercise: exKey -> "did 8, 6, 4". */
   programActuals?: Record<string, string>
+  /** Program lift key -> ISO day it was ticked. Lets a ticked lift fill a linked Exercise habit. */
+  programDoneOn?: Record<string, string>
   // ── Tracker (global) ──
   trackerDensity?: 'comfortable' | 'compact'
   trackerHideWeekends?: boolean

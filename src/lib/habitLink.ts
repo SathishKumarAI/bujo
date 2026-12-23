@@ -34,6 +34,12 @@ function live(h: Habit, day: string): boolean {
   return !h.linkFrom || day >= h.linkFrom
 }
 
+/** Days a Program lift was ticked and is still ticked (a ticked-off lift takes its date with it). */
+function programTicked(data: JournalData): Set<string> {
+  const done = new Set(data.settings.programDone ?? [])
+  return new Set(Object.entries(data.settings.programDoneOn ?? {}).filter(([k]) => done.has(k)).map(([, d]) => d))
+}
+
 const mins = (m?: number) => (m ? `, ${m} min` : '')
 
 /** The source's own answer, ignoring a removal. Null when nothing fills it. */
@@ -43,6 +49,7 @@ function source(data: JournalData, h: Habit, day: string): string | null {
       const rows = [
         ...data.workouts.filter((w) => w.date === day).map((w) => `${fullLabelOf(w.activity, w.subActivity)}${mins(w.durationMin)}`),
         ...(data.pickleball ?? []).filter((p) => p.date === day).map((p) => `Pickleball${mins(p.durationMin)}`),
+        ...(programTicked(data).has(day) ? ['Program'] : []),
       ]
       return rows.length ? rows[0] + (rows.length > 1 ? ` and ${rows.length - 1} more` : '') : null
     }
@@ -87,6 +94,7 @@ export function stampDays(data: JournalData, h: Habit): string[] {
     case 'exercise':
       data.workouts.forEach((w) => cand.add(w.date))
       ;(data.pickleball ?? []).forEach((p) => cand.add(p.date))
+      programTicked(data).forEach((d) => cand.add(d))
       break
     case 'reading':
       ;(data.books ?? []).forEach((b) => b.pageOn && cand.add(b.pageOn))
@@ -153,6 +161,29 @@ export function toggleHabitIn(d: JournalData, habitId: string, date: string): Jo
     } else if (stamped && kind === 'recurrence') {
       out = setTaskDone(out, h!.link!.slice(11), date, 'open')
     }
+  }
+  return out
+}
+
+const OFFER_WORDS: Record<string, string> = { exercise: 'exercise', read: 'reading', vitamins: 'vitamins' }
+const OFFER_TEXT: Record<string, string> = { exercise: 'Exercise to your workouts', reading: 'Read to Reading', vitamins: 'Vitamins to the Take vitamins task' }
+
+/**
+ * Habits that could be linked, found by the words in their names, case
+ * insensitive, with no link yet. Only an OFFER: the person says yes before any
+ * `link` is written. Vitamins is offered only when a daily "Take vitamins"
+ * task exists to read.
+ */
+export function linkOffers(data: JournalData): { habit: Habit; link: string; text: string }[] {
+  const task = data.recurrences.find((r) => r.type === 'task' && r.freq === 'daily' && r.text.trim().toLowerCase() === 'take vitamins')
+  const out: { habit: Habit; link: string; text: string }[] = []
+  for (const h of data.habits) {
+    if (h.archived || h.avoid || h.link || (h.type ?? 'check') !== 'check') continue
+    const word = OFFER_WORDS[h.name.trim().toLowerCase()]
+    if (!word) continue
+    if (word === 'vitamins') {
+      if (task) out.push({ habit: h, link: `recurrence:${task.id}`, text: OFFER_TEXT[word] })
+    } else out.push({ habit: h, link: word, text: OFFER_TEXT[word] })
   }
   return out
 }

@@ -17,6 +17,7 @@ import { atRiskHabits, weeklyGoalProgress } from '../lib/streak'
 import { cat, washStyle } from '../lib/colors'
 import { DayHeader, DayLogCard } from './today/cards'
 import { TodayHeader } from './today/TodayHeader'
+import { HabitLinkOffer } from '../components/today/HabitLinkOffer'
 import { LogCard } from './today/LogCard'
 import { CheckInCard } from './today/CheckInCard'
 import { OneLineCard } from './today/OneLineCard'
@@ -81,6 +82,7 @@ function TodayFocused({ tab }: { tab: TodayTab }) {
     <Page width="wide">
       {/* The backup ask is TodayHeader's Next up here, not a row. */}
       <TodayHeader />
+      {shown === 'day' && <HabitLinkOffer />}
       {shown === 'day' && (
         <TwoColumns
           left={<HabitsSurface slot="capture" />}
