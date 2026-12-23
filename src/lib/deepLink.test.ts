@@ -43,6 +43,7 @@ describe('readDeepLink — retired destinations', () => {
   it('opens the tabs of Today from a &tab= the same way', () => {
     expect(readDeepLink('?view=today&tab=tasks').view).toBe('today-tasks')
     expect(readDeepLink('?view=today&tab=trends').view).toBe('today-trends')
+    expect(readDeepLink('?view=today&tab=checkin').view).toBe('today-checkin')
     expect(readDeepLink('?view=today&tab=nope').view).toBe('today')
     expect(readDeepLink('?view=today-notes').view).toBe('today-notes')
   })

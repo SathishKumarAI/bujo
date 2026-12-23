@@ -260,7 +260,8 @@ export function HabitsSurface({ slot }: { slot: 'capture' | 'review' }) {
           {/* No progress rule under the title: the header's habit ring
               (`views/today/TodayHeader`) and the count beside the title
               already say it (redesign brief, Today). */}
-          <HabitRows habits={visibleHabits} data={data} today={day} onToggle={toggleHabit} onSetValue={setHabitValue} />
+          {/* Six tiles on a phone, so the Habits tab is one screen at 390x844. */}
+          <HabitRows habits={visibleHabits} data={data} today={day} onToggle={toggleHabit} onSetValue={setHabitValue} first={phone ? 6 : undefined} />
           {/* On a phone a row that opens a sheet, not a fold in the card
               (owner, 2026-11-13: nothing that opens in place). COD-594. */}
           {phone ? (

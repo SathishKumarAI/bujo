@@ -1,6 +1,7 @@
 import { useLayoutEffect, useSyncExternalStore, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { setHeaderTitle, useHeaderActionSlot, useHeaderSlot } from './barSlot'
+import { cn } from '../../lib/cn'
 
 /**
  * A page's own part of the colored header (round two redesign): where things
@@ -31,7 +32,9 @@ const subscribe = (f: () => void) => {
 }
 const wide = () => !!window.matchMedia?.(WIDE).matches
 
-export function PageHeaderSlot({ status, action, title }: { status?: ReactNode; action?: ReactNode; title?: string }) {
+/** `className` is for the inline drawing only (a phone): Today drops the
+ *  bottom margin there, so its four tabs fit one screen. */
+export function PageHeaderSlot({ status, action, title, className }: { status?: ReactNode; action?: ReactNode; title?: string; className?: string }) {
   const slot = useHeaderSlot()
   const actionSlot = useHeaderActionSlot()
   const isWide = useSyncExternalStore(subscribe, wide, () => false)
@@ -63,5 +66,5 @@ export function PageHeaderSlot({ status, action, title }: { status?: ReactNode; 
       {action && <div className="banner-action shrink-0">{action}</div>}
     </div>
   )
-  return <div className="mb-4 text-fg-1">{body}</div>
+  return <div className={cn('mb-4 text-fg-1', className)}>{body}</div>
 }

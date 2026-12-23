@@ -70,8 +70,9 @@ export function CheckInCard({ date }: { date: string }) {
     <div id="today-checkin">
       <Card icon={Smiley} title="How are you?" hideInfo>
         {/* Tight on purpose: the Day tab is one screen at 1707x826 (2026-12-22),
-            and this is its taller column. The 44px slider box stays. */}
-        <div className="flex flex-col gap-3">
+            and this is its taller column; on a phone it is the Check-in tab,
+            one screen at 390x844 with `gap-2`. The 44px slider box stays. */}
+        <div className="flex flex-col gap-2 sm:gap-3">
           {SCALES.map(({ key, label, low, high }) => {
             const v = valueOf(key)
             const set = (n: number) => setDraft((d) => ({ ...d, [key]: n }))

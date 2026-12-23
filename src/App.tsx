@@ -62,12 +62,13 @@ const Settings = lazy(() => import('./views/Settings').then((m) => ({ default: m
 
 // Today's tabs: one component, one view id per tab (`sections.ts`), eager
 // like Today itself because it is the landing view.
+const TodayCheckin = () => <Today tab="checkin" />
 const TodayTasks = () => <Today tab="tasks" />
 const TodayNotes = () => <Today tab="notes" />
 const TodayTrends = () => <Today tab="trends" />
 
 const VIEWS: Record<ViewId, React.ComponentType> = {
-  today: Today, 'today-tasks': TodayTasks, 'today-notes': TodayNotes, 'today-trends': TodayTrends, monthly: Monthly, trackers: Trackers,
+  today: Today, 'today-checkin': TodayCheckin, 'today-tasks': TodayTasks, 'today-notes': TodayNotes, 'today-trends': TodayTrends, monthly: Monthly, trackers: Trackers,
   fitness: Fitness, nutrition: Nutrition, gym: Gym, program: Program, pullups: Pullups, pickleball: Pickleball, homeworkout: HomeWorkout, challenges: Challenges, focus: Focus, plan: Plan, collections: Collections, reading: Reading, goals: Goals,
   insights: Insights,
   'insights-mood': insightsTab('mood'), 'insights-habits': insightsTab('habits'), 'insights-body': insightsTab('body'),

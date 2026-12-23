@@ -115,7 +115,7 @@ const INSIGHTS_TABS = new Set(['mood', 'habits', 'body', 'tasks', 'records'])
 
 /** Today's tabs the same way: `?view=today&tab=tasks` is `?view=today-tasks`.
  *  `day` is absent on purpose: the Day tab is plain `?view=today`. */
-const TODAY_TABS = new Set(['tasks', 'notes', 'trends'])
+const TODAY_TABS = new Set(['checkin', 'tasks', 'notes', 'trends'])
 
 /** The three surfaces `/day` splits into. Anything else falls back to the clock. */
 /**
