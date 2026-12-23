@@ -7,6 +7,8 @@ import { STORAGE_KEY, STORAGE_ENC_KEY, readRev, readEncryptedRaw } from './lib/s
 import { decryptString } from './lib/crypto'
 import { merge3 } from './lib/merge3'
 import { emptyJournal } from './lib/storage'
+import { eraseDevice } from './lib/wipe'
+import { wipeHooks } from './lib/tabSync'
 
 /**
  * Two open tabs = two providers sharing one localStorage. Browsers fire the
@@ -216,6 +218,64 @@ describe('with a passcode (bujo:enc)', { timeout: 40000 }, () => {
     expect(readRev()).toBe(rev)
     expect(localStorage.getItem(STORAGE_KEY)).toBeNull()
     expect([...A().data.habitLog[D]]).toEqual([veg])
+  })
+})
+
+describe('erase everything in one tab (COD-712)', () => {
+  const reload = vi.fn()
+  beforeEach(() => { reload.mockReset(); wipeHooks.reload = reload })
+
+  it('the other tab writes nothing after the erase and storage stays empty', async () => {
+    await openTwoTabs()
+    act(() => A().toggleHabit(D, habitId(A(), 'Vegetables')))
+    await settle()
+    expect(localStorage.getItem(STORAGE_KEY)).not.toBeNull()
+    await act(async () => { await eraseDevice() })
+    await settle()
+    act(() => B().toggleHabit(D, habitId(B(), 'Vitamins'))) // B still holds the old journal
+    act(() => A().replaceAll(emptyJournal())) // what the erasing tab does next
+    await settle()
+    expect(localStorage.getItem(STORAGE_KEY)).toBeNull()
+    expect(localStorage.getItem(STORAGE_ENC_KEY)).toBeNull()
+    expect(localStorage.getItem('bujo:wiped')).toBeNull() // marker is removed again
+    expect(readRev()).toBe(0)
+    expect(reload).toHaveBeenCalled()
+  })
+
+  it('a removed journal key alone does not freeze a tab', async () => {
+    await openTwoTabs()
+    act(() => A().toggleHabit(D, habitId(A(), 'Vegetables')))
+    await settle()
+    window.dispatchEvent(new StorageEvent('storage', { key: STORAGE_KEY, newValue: null }))
+    await settle()
+    act(() => B().toggleHabit(D, habitId(B(), 'Vitamins')))
+    await settle()
+    expect(stored().habitLog[D]).toHaveLength(2)
+    expect(reload).not.toHaveBeenCalled()
+  })
+
+  it('turning a passcode on and off in one tab does not freeze the other', async () => {
+    await openTwoTabs()
+    act(() => A().setPasscode('pw'))
+    await waitFor(() => expect(localStorage.getItem(STORAGE_ENC_KEY)).not.toBeNull(), SLOW)
+    act(() => A().setPasscode(null))
+    await waitFor(() => expect(localStorage.getItem(STORAGE_ENC_KEY)).toBeNull(), SLOW)
+    await settle()
+    act(() => B().toggleHabit(D, habitId(B(), 'Vitamins')))
+    await waitFor(() => expect(stored().habitLog[D]).toEqual([habitId(B(), 'Vitamins')]), SLOW)
+    expect(reload).not.toHaveBeenCalled()
+  }, 40000)
+
+  it('removing the demo keeps the other tab saving, and what it keeps is unchanged', async () => {
+    await openTwoTabs()
+    act(() => A().addEntry(D, 't sample'))
+    await settle()
+    act(() => A().replaceAll(emptyJournal())) // what "Remove demo data" does
+    await settle()
+    act(() => B().addEntry(D, 't made after'))
+    await settle()
+    expect(stored().entries.map((e: { text: string }) => e.text)).toEqual(['made after']) // sample gone, B's new task saved
+    expect(reload).not.toHaveBeenCalled()
   })
 })
 
