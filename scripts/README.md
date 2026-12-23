@@ -17,6 +17,7 @@
 | Find unreferenced files | `node scripts/archive-orphans.mjs` | `archive-orphans.mjs` |
 | Ship a branch | `bash scripts/ship.sh` | `ship.sh` |
 | Add a routable view to the gates | *(edit)* | `view-ids.mjs` |
+| Check a page switched off in What to track leaves every menu and search | `BUJO_URL=… node scripts/probe-what-to-track.mjs` (`DUMP=<file>` writes the menus for a compare) | `probe-what-to-track.mjs` |
 
 `codemod/` holds one-shot migrations. `verify-pickleball.mjs` is a frozen
 per-change verifier from COD-12; `verify-folds.mjs` is its generalised
