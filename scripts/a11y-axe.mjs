@@ -1240,6 +1240,14 @@ async function runUnit(w, unit) {
     }
     await scan(w, label)
     if (view === 'settings') settingsSheets += await scanSheets(w, label)
+    // A phone opens a History session in a sheet (`aria-haspopup="dialog"`
+    // rows), and this loop scanned Settings' sheets only, so that editor had
+    // never been seen. Not a device mismatch: at 390px `useDevice()` already
+    // says mobile here (measured, 2026-12-22: narrow true, no aria-expanded).
+    if (view === 'history' && w.viewport === 'phone' && (await scanSheets(w, label, 2)) === 0) {
+      fail(`\n[${unit.label}] History opened 0 session sheets on a phone.`,
+        '  Its rows no longer carry aria-haspopup="dialog", or the demo seed has no session in the default window.')
+    }
   }
   // Armed against a hook that silently matches nothing (COD-573).
   if (settingsSheets === 0) {
