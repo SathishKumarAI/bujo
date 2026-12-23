@@ -7,7 +7,7 @@ import { Button } from '../components/ui/button'
 import { Page, useCursor } from '../components/shell/Page'
 import { PageHeaderSlot } from '../components/shell/PageHeaderSlot'
 import { useNav } from '../components/shell/nav'
-import { QuietSection } from '../components/CollapsibleSection'
+import { DisclosureRow } from '../components/page/DisclosureRow'
 import { useDevice } from '../components/shell/device'
 import { AboutMonth } from '../components/monthly/AboutMonth'
 import { cat, onRaised } from '../lib/colors'
@@ -174,9 +174,10 @@ function MonthlyPage() {
         </div>
       </div>
 
-      {/* Month analytics · deep charts, collapsed by default below the calendar + inputs */}
+      {/* Month analytics · deep charts, closed on every visit (sub-screen
+          review: it was found open, and it is read, not used every day) */}
       {(monthEntries.length > 0 || monthlyTotal > 0) && (
-        <QuietSection title="Month analytics" subtitle={<>month pulse &amp; trailing-year rhythm</>} defaultOpen={false} stickyKey="monthly.analytics">
+        <DisclosureRow className="mt-6" label="Month analytics" count="Month pulse and the last 12 months">
             <>
       {/* Month pulse · entry rhythm, bullet-type mix, task completion */}
       {monthEntries.length > 0 && (
@@ -300,7 +301,7 @@ function MonthlyPage() {
         </Card>
       )}
             </>
-        </QuietSection>
+        </DisclosureRow>
       )}
     </Page>
   )
