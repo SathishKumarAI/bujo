@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { JournalProvider } from '../../store'
 import { ConfirmProvider } from '../../components/ConfirmDialog'
@@ -68,6 +68,16 @@ describe('Finish the day · only what is still blank', () => {
     expect(steps.map((s) => (s.kind === 'habit' ? s.habit.name : s.kind))).toEqual(['Read', 'Water', 'scales', 'sleep', 'line'])
     // Mood is answered, so only stress and energy are asked.
     expect(steps[2]).toEqual({ kind: 'scales', keys: ['stress', 'energy'] })
+  })
+
+  it('does not ask a linked habit that a workout already stamped', () => {
+    const d = journal()
+    d.habits.push(habit('ex', 'Exercise', { link: 'exercise' }))
+    d.workouts = [{ id: 'w', date: today, activity: 'run', durationMin: 30 } as never]
+    const names = finishSteps(d, today).flatMap((s) => (s.kind === 'habit' ? [s.habit.name] : []))
+    expect(names).toEqual(['Read', 'Water'])
+    d.workouts = []
+    expect(finishSteps(d, today).flatMap((s) => (s.kind === 'habit' ? [s.habit.name] : []))).toEqual(['Read', 'Water', 'Exercise'])
   })
 
   it('asks nothing when the day is full, and goes straight to the stamps', () => {
@@ -140,6 +150,37 @@ describe('Finish the day · the stamps', () => {
     expect(screen.getAllByText('2 of 5 done').length).toBe(2)
     // Read only: the tiles take no tap.
     expect(dialog.querySelector('[inert]')?.querySelector('button')).not.toBeNull()
+  })
+})
+
+describe('Finish the day · one solid button in the header', () => {
+  afterEach(() => vi.useRealTimers())
+  const header = (hour: number) => {
+    const d = new Date(); d.setHours(hour, 0, 0, 0)
+    vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(d)
+    const j = journal()
+    localStorage.setItem('bujo:data', JSON.stringify(j))
+    localStorage.setItem('bujo:onboarded', '1')
+    window.history.replaceState(null, '', '/?view=today')
+    render(
+      <NavProvider navigate={() => {}}><CursorProvider><ConfirmProvider><JournalProvider><CaptureReceiptProvider>
+        <Today tab="day" />
+      </CaptureReceiptProvider></JournalProvider></ConfirmProvider></CursorProvider></NavProvider>,
+    )
+    // "Not now" sits beside Next up's action, in the header's action row.
+    return screen.getByRole('button', { name: 'Not now' }).parentElement!
+  }
+  const solid = (row: HTMLElement) => [...row.querySelectorAll('[data-variant="primary"]')].map((b) => b.textContent)
+
+  it('before 6 pm, Next up is the solid button', () => {
+    expect(solid(header(10))).toHaveLength(1)
+    expect(screen.queryByRole('button', { name: 'Finish the day' })).toBeNull()
+  })
+
+  it('from 6 pm, Finish the day is the solid one and Next up is a link', () => {
+    const row = header(19)
+    expect(solid(row)).toEqual(['Finish the day'])
+    expect(row.querySelectorAll('button.underline').length).toBe(2) // Next up and Not now
   })
 })
 

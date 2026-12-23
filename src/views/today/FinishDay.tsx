@@ -40,7 +40,9 @@ export function FinishDayButton({ date }: { date: string }) {
   // button can appear late by one render after 6 pm, never early.
   if (!finishShows(date, new Date())) return null
   return (
-    <Button variant="secondary" size="lg" aria-haspopup="dialog" onClick={openFinishDay}>
+    // The page's one solid button while it shows: Next up turns into a link
+    // (`TodayHeader.tsx`).
+    <Button variant="primary" size="lg" aria-haspopup="dialog" onClick={openFinishDay}>
       Finish the day
     </Button>
   )

@@ -14,11 +14,15 @@ import { SCALES, type Scale } from './checkIn'
  * The plan is taken ONCE, when the flow opens. A question you answer does not
  * remove the next one, and a question you skip does not come back.
  *
- * Asked habits: due on the day, not yet marked (value 0), and a thing you DO
+ * Asked habits: due on the day, not yet marked, and a thing you DO
  * (`check`, `count`, `timer`). Not asked:
  * - a habit you avoid and a `limit`: it settles by itself (a kept day is
  *   kept without an answer, see `limitKeptOn`)
  * - a `rating`: a 1 to 5 answer, not Done or Skip
+ *
+ * "Not yet marked" is a value of 0. `habitValueOn` reads a linked habit's
+ * stamp too (`lib/habitLink.ts`), so a workout that stamped Exercise is not
+ * asked again, and a count at 3 of 8 was marked, so it is not blank.
  */
 export type FinishStep =
   | { kind: 'habit'; habit: Habit }
