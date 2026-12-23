@@ -1,5 +1,6 @@
 import { addDays, dayDiff, todayISO } from './date'
 import { URGE_PRESETS } from './streak'
+import { urgeDisplay } from './urge'
 import type { JournalData } from './types'
 
 export interface FrequentUrge {
@@ -27,7 +28,9 @@ export function frequentUrges(data: JournalData, { today = todayISO(), days = 30
   const tally = new Map<string, { name: string; held: number; gaveIn: number }>()
   const addictions = data.nofap.addictions ?? []
   for (const u of recent) {
-    const name = addictions.find((a) => a.id === u.addictionId)?.name ?? u.trigger?.trim()
+    // One name per thing: the list's name for it (`urgeDisplay`), so an old
+    // "Smoking" row and a "Nicotine" row are one row.
+    const name = urgeDisplay(u, addictions).name
     if (!name) continue
     const k = name.toLowerCase()
     const row = tally.get(k) ?? { name, held: 0, gaveIn: 0 }

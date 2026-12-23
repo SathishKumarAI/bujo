@@ -2,6 +2,34 @@
 import type { UrgeWin, TriggerPlan, Relapse } from './types'
 import { dayDiff, todayISO, addDays, fromISODay, WEEKDAYS } from './date'
 
+/**
+ * Old preset spellings, shown under the name the preset lists use now.
+ * "Smoking" was `URGE_PRESETS`' word for what `ADDICTION_PRESETS` calls
+ * "Nicotine" (COD-251). DISPLAY ONLY: the stored `trigger` keeps its word, and
+ * the name join (`urgesLabelled`) stays exact on purpose.
+ */
+export const URGE_ALIAS: Record<string, string> = { smoking: 'Nicotine' }
+
+/**
+ * What to call one logged urge, and the situation it was logged with.
+ *
+ * One name per thing (sub-screen review, Recovery item 7): an urge bound to a
+ * tracked addiction is called by that addiction, so "Alone, late" logged
+ * against Doomscrolling reads as Doomscrolling, and "Alone, late" stays on the
+ * row as the situation rather than being lost. An unbound urge is its own
+ * word, with the old preset spelling reconciled. Nothing stored changes.
+ */
+export function urgeDisplay(
+  u: Pick<UrgeWin, 'trigger' | 'addictionId'>,
+  addictions: { id: string; name: string }[] = [],
+): { name: string; situation?: string } {
+  const raw = (u.trigger ?? '').trim()
+  const own = URGE_ALIAS[raw.toLowerCase()] ?? raw
+  const bound = u.addictionId ? addictions.find((a) => a.id === u.addictionId)?.name : undefined
+  if (!bound) return { name: own }
+  return own && own.toLowerCase() !== bound.toLowerCase() ? { name: bound, situation: raw } : { name: bound }
+}
+
 /** The coping techniques an urge can be tagged with. */
 export type UrgeTechnique = NonNullable<UrgeWin['technique']>
 
@@ -208,11 +236,12 @@ export function peakUrgeHour(urgeLog: UrgeWin[] = []): PeakHour | undefined {
  * suggestion. Here a near-miss silently attributes one addiction's urges to
  * another, and the preset lists contain pairs a loose rule would cross-hit.
  *
- * The two preset lists are not the same list, which is the finding worth
- * recording: `ADDICTION_PRESETS` offers "Nicotine" while `URGE_PRESETS` offers
- * "Smoking", so a user who tracks the first and taps the second gets **zero**
- * attribution and the panel must say so rather than draw an empty clock. The
- * real fix is an `addiction` id on `UrgeWin`, written at capture time — COD-251.
+ * The two preset lists used to disagree ("Nicotine" against "Smoking"), so a
+ * user who tracked the first and tapped the second got **zero** attribution.
+ * `URGE_PRESETS` says "Nicotine" now and `urgeDisplay` shows an old "Smoking"
+ * row under that name, but this join stays exact: rows stored as "Smoking"
+ * still do not match here, and the panel prints the coverage. The real fix is
+ * `UrgeWin.addictionId`, written at capture time (COD-251).
  */
 export function urgesLabelled(urgeLog: UrgeWin[] = [], name: string): UrgeWin[] {
   const key = (name ?? '').trim().toLowerCase()

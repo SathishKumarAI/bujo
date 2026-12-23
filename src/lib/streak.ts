@@ -3,6 +3,7 @@ import { addDays, dayDiff, fromISODay, todayISO } from './date'
 import { STREAK_MILESTONES as MILESTONE_DAYS } from './milestones'
 import { habitDoneOn, habitStreak } from './stats'
 import { habitsDueOn, isScheduledOn } from './schedule'
+import { urgeDisplay } from './urge'
 
 /**
  * Streak (abstinence) analytics — pure + testable. Goes beyond "days since the
@@ -422,7 +423,8 @@ export function unlockedBenefits(current: number): Milestone[] {
 export function urgesByType(data: JournalData): { type: string; count: number }[] {
   const counts = new Map<string, number>()
   for (const u of data.nofap.urgeLog ?? []) {
-    const t = (u.trigger || 'Other').trim()
+    // One name per thing: the same name the urge list shows (`urgeDisplay`).
+    const t = urgeDisplay(u, data.nofap.addictions).name || 'Other'
     const key = t.charAt(0).toUpperCase() + t.slice(1)
     counts.set(key, (counts.get(key) ?? 0) + 1)
   }

@@ -29,7 +29,7 @@ export function TriggerPlansCard() {
   return (
     <Card band hideInfo title="Trigger plans" subtitle="Name each addiction’s trigger point + your if-then response">
       <div className="grid gap-2 rounded-card bg-ink-2 p-3 sm:grid-cols-2">
-        <Input value={plan.addiction} onChange={(e) => setPlan({ ...plan, addiction: e.target.value })} placeholder="Addiction (e.g. Smoking)" list="urge-presets" aria-label="Addiction" />
+        <Input value={plan.addiction} onChange={(e) => setPlan({ ...plan, addiction: e.target.value })} placeholder="Addiction (e.g. Nicotine)" list="urge-presets" aria-label="Addiction" />
         <Input value={plan.trigger} onChange={(e) => setPlan({ ...plan, trigger: e.target.value })} placeholder="Trigger point (e.g. after meals)" aria-label="Trigger point" />
         <Input value={plan.coping} onChange={(e) => setPlan({ ...plan, coping: e.target.value })} onKeyDown={(e) => e.key === 'Enter' && savePlan()} placeholder="Then I will… (e.g. chew gum, walk 10 min)" aria-label="Coping response" className="sm:col-span-2" />
         <Button variant="secondary" onClick={savePlan} className="sm:col-span-2">Add trigger plan</Button>

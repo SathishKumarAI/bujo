@@ -6,8 +6,23 @@ import {
   urgeConversion, paceToRecord,
   urgeFrequencyTrend, streaksSaved, intensityStats, cleanRollup,
   timeReclaimed, addictionPortfolio, recordApproach, urgeQuietStretch,
-  urgesLabelled, urgeLabelCoverage, topTied, tiedLabel,
+  urgesLabelled, urgeLabelCoverage, topTied, tiedLabel, urgeDisplay,
 } from './urge'
+
+describe('urgeDisplay · one name per thing, nothing stored changes', () => {
+  const adds = [{ id: 'scroll', name: 'Doomscrolling' }, { id: 'nic', name: 'Nicotine' }]
+  it('shows an old "Smoking" row under the preset name the lists use now', () => {
+    expect(urgeDisplay({ trigger: 'Smoking' })).toEqual({ name: 'Nicotine' })
+    expect(urgeDisplay({ trigger: ' smoking ', addictionId: 'nic' }, adds)).toEqual({ name: 'Nicotine' })
+  })
+  it('names a bound urge by its addiction and keeps a situation as the situation', () => {
+    expect(urgeDisplay({ trigger: 'Alone, late', addictionId: 'scroll' }, adds)).toEqual({ name: 'Doomscrolling', situation: 'Alone, late' })
+  })
+  it('leaves a person’s own word alone, and an unknown id falls back to it', () => {
+    expect(urgeDisplay({ trigger: 'Instagram', addictionId: 'gone' }, adds)).toEqual({ name: 'Instagram' })
+    expect(urgeDisplay({})).toEqual({ name: '' })
+  })
+})
 import type { UrgeWin, TriggerPlan, Relapse } from './types'
 
 const urge = (id: string, technique?: UrgeWin['technique']): UrgeWin => ({
