@@ -14,7 +14,9 @@ import { PageHeaderSlot } from '../components/shell/PageHeaderSlot'
 import { Button } from '../components/ui/button'
 import { Card } from '../components/ui'
 import { Switch } from '../components/ui/switch'
-import { isDiscreet } from '../lib/discreet'
+import { isDiscreet, discreetly } from '../lib/discreet'
+import { notify } from '../lib/notify'
+import { formatAmount } from '../lib/addictionUnits'
 import { MomentCard } from '../components/recovery/MomentCard'
 import { RecentCard, WhatWorksCard } from '../components/recovery/RecoverySide'
 import { StreakRingCard } from '../components/recovery/StreakRingCard'
@@ -77,7 +79,7 @@ import {
  * was **929 lines**; the ceiling in `CLAUDE.md` is 500 and the target ~300.
  */
 export function NoFap() {
-  const { data, logLapseDay, setStreakCost, removeRelapse, setSettings } = useJournal()
+  const { data, logLapseDay, setStreakCost, removeRelapse, setSettings, undo } = useJournal()
   const confirm = useConfirm()
   const currency = data.settings.currencySymbol || '$'
   const [hoursPerDay, setHoursPerDay] = useState(1) // #344 reclaimed-time rate (view-local)
@@ -86,6 +88,8 @@ export function NoFap() {
   const [breathe, setBreathe] = useState(false)
   /* Open on arrival from a History row (`?guide=1`), at the group it remembered. */
   const [details, setDetails] = useState(useGuideArrival('recovery-details'))
+  /* The full urge list, opened from Recent's "See all and edit". */
+  const [allOpen, setAllOpen] = useState(false)
   /* Sticky, because the three folds this replaces each carried a `stickyKey`
      (`recovery.setup`, `recovery.analytics`, `recovery.reference`) — dropping
      the persistence would be a regression dressed as a redesign. One key now
@@ -134,10 +138,20 @@ export function NoFap() {
   const savedMoney = moneySaved(stats.totalClean, s.costPerDay)
   // Day log · one tally row per tracked thing, "how many times today".
   const addictions = s.addictions ?? []
+  // Names through the private-label swap: these rows are on screen.
+  const label = discreetly(data.settings)
   const tallyRows: DayTallyRow[] = [
     { id: null, name: 'Main streak', count: lapseCountOn(s.relapses, today) },
-    ...addictions.map((a) => ({ id: a.id, name: a.name, count: lapseCountOn(a.relapses, today), unit: a.unit })),
+    ...addictions.map((a) => ({ id: a.id, name: label(a.name), count: lapseCountOn(a.relapses, today), unit: a.unit })),
   ]
+  /* Every − / + says what it did, with Undo (sub-screen review, Recovery
+     item 3). One `logLapseDay` is one undo step: no coalesce key. */
+  const stepTally = (id: string | null, step: number) => {
+    const r = tallyRows.find((x) => x.id === id)
+    const next = Math.max(0, (r?.count ?? 0) + step)
+    logLapseDay(id, step)
+    notify.undo(`${r?.name ?? 'Today'}: ${next > 0 ? `${formatAmount(next, r?.unit)} today` : 'clean today'}`, undo)
+  }
   /**
    * Only the streaks where a quantity was actually recorded get a "how many"
    * card. A streak whose every lapse day is a bare `count ?? 1` would draw
@@ -264,8 +278,8 @@ export function NoFap() {
         current={stats.current}
         best={stats.best}
         tally={tallyRows}
-        onStep={logLapseDay}
-        resetForm={<LogResetCard best={stats.best} totalClean={stats.totalClean} bare />}
+        onStep={stepTally}
+        resetForm={<LogResetCard current={stats.current} best={stats.best} totalClean={stats.totalClean} bare />}
         review={<RecoveryReview group={group} onGroup={setGroup} q={q} onQ={setQ} cards={all} />}
       />
     )
@@ -285,8 +299,8 @@ export function NoFap() {
     ? `Logged today. A new run starts now. Your best is ${stats.best}.`
     : `${daysWord(stats.current)} clean.${stats.next ? ` ${daysWord(stats.daysToNext)} to ${stats.next.label.toLowerCase()}.` : ''} ${bestLine}`
   const seeAll = () => {
-    setGroup('feedback'); setQ(''); setDetails(true)
-    requestAnimationFrame(() => document.getElementById('recovery-details')?.scrollIntoView({ block: 'start' }))
+    setAllOpen(true)
+    requestAnimationFrame(() => document.getElementById('recovery-all')?.scrollIntoView({ block: 'start' }))
   }
   return (<>
     <PageHeaderSlot
@@ -307,12 +321,12 @@ export function NoFap() {
                   other jobs are a row each. */}
               <DisclosureRow label="Count what happened">
                 <Card hideInfo>
-                  <DayTallyCard rows={tallyRows} onStep={logLapseDay} onClear={clearToday} bare />
+                  <DayTallyCard rows={tallyRows} onStep={stepTally} onClear={clearToday} bare />
                 </Card>
               </DisclosureRow>
               <DisclosureRow label="Restart my streak">
                 <Card hideInfo>
-                  <LogResetCard best={stats.best} totalClean={stats.totalClean} bare />
+                  <LogResetCard current={stats.current} best={stats.best} totalClean={stats.totalClean} bare />
                 </Card>
               </DisclosureRow>
             </div>
@@ -337,10 +351,20 @@ export function NoFap() {
         </div>
       }
       zone3={
-        <div id="recovery-details" className="mt-2 scroll-mt-24">
+        <div className="mt-2 flex flex-col gap-5">
+        {/* THE ONE FULL LIST (sub-screen review, Recovery item 6): Recent
+            shows three, its "See all and edit" opens this, and the Win or
+            loss panel keeps only the summary. */}
+        <div id="recovery-all" className="scroll-mt-24">
+          <DisclosureRow label="All moments you logged" count={`${urgeLog.length} logged`} open={allOpen} onOpenChange={setAllOpen}>
+            <Card hideInfo><UrgeHistoryCard part="list" /></Card>
+          </DisclosureRow>
+        </div>
+        <div id="recovery-details" className="scroll-mt-24">
           <DisclosureRow label="Patterns and reference" count={`${Object.values(all).filter(Boolean).length} panels`} open={details} onOpenChange={setDetails}>
             <RecoveryReview group={group} onGroup={setGroup} q={q} onQ={setQ} cards={all} />
           </DisclosureRow>
+        </div>
         </div>
       }
     />

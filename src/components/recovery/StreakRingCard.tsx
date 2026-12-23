@@ -87,7 +87,7 @@ export function StreakRingCard({ stats, relapsedToday, startedOn, bare = false, 
               hero: every tracked thing now has its OWN streak card in the
               review, so the page shows what this used to have to explain. It
               stays on the card form, which has no such neighbour. */}
-          {!bare && <p className="mt-0.5 text-label text-fg-2">The ring &amp; ladder track this one streak. Other urges (smoking, scrolling…) are logged + planned below.</p>}
+          {!bare && <p className="mt-0.5 text-label text-fg-2">This ring counts your main streak. Other urges are counted separately.</p>}
           {relapsedToday && (
             <div className="mt-1.5 rounded-card p-2 text-left text-label" style={{ background: cat('red') + '12', border: `1px solid ${cat('red')}44` }}>
               <span className="inline-flex items-center gap-1 font-medium" style={{ color: onRaised('red') }}><Icon as={X} size="sm" /> Reset today · and that’s okay.</span>

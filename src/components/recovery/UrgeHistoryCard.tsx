@@ -11,14 +11,18 @@ import { onRaised } from '../../lib/colors'
 import { prettyDay } from '../../lib/date'
 import { useCappedList } from '../../lib/useCappedList'
 import { ShowMore } from '../ShowMore'
-import { techniqueRanking, tiedLabel, topTied, TECH_LABEL } from '../../lib/urge'
+import { techniqueRanking, tiedLabel, topTied, TECH_LABEL, urgeDisplay } from '../../lib/urge'
 import { haltTally } from '../../lib/streak'
 import { discreetly } from '../../lib/discreet'
+import { StrengthPick } from './MomentCard'
+import { INTENSITY_WORD } from './useUrgeDraft'
 
 /**
  * EVERY URGE YOU LOGGED, and what it taught — out of the act column.
  *
- * WHAT THIS FILE OWNS: the two tallies, the list, its editor and its delete.
+ * WHAT THIS FILE OWNS: the two tallies (`part="summary"`, the Win or loss
+ * panel), the list, its editor and its delete (`part="list"`, behind "See all
+ * and edit").
  * WHAT IT DOES NOT OWN: logging an urge (`UrgeSurfingCard`, which stays in the
  * act), or the ranking arithmetic (`lib/urge.ts`).
  *
@@ -43,7 +47,14 @@ import { discreetly } from '../../lib/discreet'
  * trigger, the day and the intensity, and a delete that says what it is
  * removing and goes through the store's undo.
  */
-export function UrgeHistoryCard() {
+export function UrgeHistoryCard({ part = 'summary' }: {
+  /**
+   * ONE LIST (sub-screen review, Recovery item 6). `summary` is the Win or
+   * loss panel: the two tallies, no rows. `list` is every row with Edit, the
+   * page's one full list, opened from Recent's "See all and edit".
+   */
+  part?: 'summary' | 'list'
+}) {
   const { data, updateUrge, removeUrge } = useJournal()
   const confirm = useConfirm()
   const [editing, setEditing] = useState<string | null>(null)
@@ -66,7 +77,7 @@ export function UrgeHistoryCard() {
   const remove = async (u: (typeof urges)[number]) => {
     if (await confirm({
       title: 'Delete this urge?',
-      description: `“${u.trigger || 'Urge'}” on ${prettyDay(u.date)} comes off the record, and off the technique and HALT tallies with it.`,
+      description: `“${nameOf(u)}” on ${prettyDay(u.date)} comes off the record, and off the technique and HALT tallies with it.`,
       confirmLabel: 'Delete urge',
       destructive: true,
     })) { setEditing(null); removeUrge(u.id) }
@@ -74,7 +85,7 @@ export function UrgeHistoryCard() {
   /* The editor: inline under the row on desktop, in a sheet on a phone —
      nothing opens in place there (owner, 2026-11-13; COD-590). */
   const editor = (u: (typeof urges)[number]) => (
-    <div className={phone ? 'flex flex-col gap-3' : 'mt-2 grid grid-cols-1 gap-2 @min-[22rem]/urge:grid-cols-[1fr_auto_auto]'}>
+    <div className={phone ? 'flex flex-col gap-3' : 'mt-2 grid grid-cols-1 gap-2 @min-[22rem]/urge:grid-cols-[1fr_auto]'}>
       <label className="block text-micro text-fg-2">
         What it was
         <Input
@@ -95,26 +106,112 @@ export function UrgeHistoryCard() {
           className="mt-0.5 py-1"
         />
       </label>
-      <label className="block text-micro text-fg-2">
-        Intensity
-        <Input
-          type="number"
-          min={1}
-          max={5}
-          value={u.intensity ?? ''}
-          onChange={(e) => {
-            const n = Number(e.target.value)
-            updateUrge(u.id, { intensity: n >= 1 && n <= 5 ? (n as 1 | 2 | 3 | 4 | 5) : undefined })
-          }}
-          aria-label={`Intensity of the urge on ${prettyDay(u.date)}, 1 to 5`}
-          className={phone ? 'num mt-0.5 py-1' : 'num mt-0.5 w-20 py-1 text-right'}
-        />
-      </label>
+      {/* The same word chips as "Add strength or feelings" (Recovery item
+          10), writing the same 1 to 5. */}
+      <div className="col-span-full">
+        <StrengthPick id={`urge-strength-${u.id}`} label="Strength" value={u.intensity} onChange={(n) => updateUrge(u.id, { intensity: n })} />
+      </div>
     </div>
   )
   const open = phone ? urges.find((u) => u.id === editing) : undefined
   const before = data.nofap.urgesResisted ?? 0
-  const label = discreetly(data.settings)
+  const discreet = discreetly(data.settings)
+  const addictions = data.nofap.addictions ?? []
+  /* One name per thing (item 7): the addiction it was logged against, or the
+     reconciled preset word, through the private-label swap. */
+  const nameOf = (u: (typeof urges)[number]) => discreet(urgeDisplay(u, addictions).name || 'Urge')
+  const situationOf = (u: (typeof urges)[number]) => urgeDisplay(u, addictions).situation
+  const strength = (n?: number) => (n ? INTENSITY_WORD[n - 1] : '')
+
+  if (part === 'list') return urges.length === 0 ? (
+    <Empty>Nothing logged yet. Ride one out and it lands here.</Empty>
+  ) : (<>
+        <ul className="space-y-1.5">
+          {list.shown.map((u) => (
+            <li key={u.id} className="@container/urge group rounded-card bg-ink-2 px-2.5 py-1.5 text-body">
+              {/* `flex-wrap`, and the name does NOT truncate.
+
+                  The clip gate caught this the moment the card moved out of
+                  the act: five triggers were cut on a 390px phone, worst
+                  "Doomscrolling" showing 48px of the 101px it needs — a name
+                  the whole row is about, lost to a date and two buttons
+                  sharing one line. The row wraps instead, so the second line
+                  is the timestamp rather than a guess at what the word was. */}
+              {phone ? (
+                /* ON A PHONE, ONE LINE (COD-552): the name and score left, the
+                   day over its time right, × as a trailing 44px target. The
+                   desktop row below wrapped here — "Doomscrolling 2/5 · Fri,
+                   Oct 30 · 10:10 PM · Edit" filled 390px and put × alone on a
+                   second line. The row itself is the edit (iOS: tap a row to
+                   open it), so "Edit" stops costing width and stays named. */
+                <div className="urge-row">
+                  <button
+                    type="button"
+                    className="urge-row-main"
+                    onClick={() => setEditing(u.id)}
+                    aria-haspopup="dialog"
+                  >
+                    <span className="sr-only">Edit </span>
+                    <Icon as={HandFist} size="sm" style={{ color: onRaised(u.outcome === 'followed' ? 'peach' : 'green') }} className="shrink-0" />
+                    <span className="min-w-0 flex-1 text-fg-1">
+                      {nameOf(u)}
+                      {u.intensity && <span className="text-label text-fg-2">, {strength(u.intensity)}</span>}
+                    </span>
+                    <span className="urge-row-when">
+                      <span>{prettyDay(u.date)}</span>
+                      {fmtTime(u.at) && <span>{fmtTime(u.at)}</span>}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    className="urge-row-del"
+                    onClick={() => remove(u)}
+                    aria-label={`Delete the urge on ${prettyDay(u.date)}`}
+                  ><Icon as={Trash} size="sm" /></button>
+                </div>
+              ) : (
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <Icon as={HandFist} size="sm" style={{ color: onRaised(u.outcome === 'followed' ? 'peach' : 'green') }} className="shrink-0" />
+                <span className="min-w-0 text-fg-1">{nameOf(u)}</span>
+                {situationOf(u) && <span className="min-w-0 text-label text-fg-2">{situationOf(u)}</span>}
+                {u.intensity && <span className="shrink-0 text-label text-fg-2">{strength(u.intensity)}</span>}
+                <span className="ml-auto shrink-0 text-label text-fg-2">
+                  {prettyDay(u.date)}{fmtTime(u.at) ? ` · ${fmtTime(u.at)}` : ''}
+                </span>
+                {/* ONE LABELLED EDIT on a desktop row (round two). Delete moved
+                    inside the opened item and offers Undo for ten seconds
+                    (`removeUrge` is `removeWithUndo`), so it no longer asks. */}
+                <Button
+                  variant="secondary"
+                  size="lg"
+                  onClick={() => setEditing(editing === u.id ? null : u.id)}
+                  aria-expanded={editing === u.id}
+                  aria-label={editing === u.id
+                    ? `Close the editor for the urge on ${prettyDay(u.date)}`
+                    : `Edit the urge on ${prettyDay(u.date)}`}
+                  className="shrink-0"
+                >{editing === u.id ? 'Close' : 'Edit'}</Button>
+              </div>
+              )}
+
+              {!phone && editing === u.id && (<>
+                {editor(u)}
+                <Button variant="ghost" size="lg" className="mt-2" onClick={() => { setEditing(null); removeUrge(u.id) }}>
+                  Delete this urge
+                </Button>
+              </>)}
+            </li>
+          ))}
+        </ul>
+        <ShowMore list={list} />
+        {phone && (
+          <Sheet open={!!open} onOpenChange={(o) => { if (!o) setEditing(null) }}
+            title={open ? `Edit ${nameOf(open)}` : 'Edit urge'}
+            description={open ? `${prettyDay(open.date)}${fmtTime(open.at) ? `, ${fmtTime(open.at)}` : ''}` : undefined}>
+            {open && editor(open)}
+          </Sheet>
+        )}
+  </>)
 
   return (
     <Card
@@ -150,94 +247,7 @@ export function UrgeHistoryCard() {
         </div>
       )}
 
-      {urges.length === 0 ? (
-        <Empty>Nothing logged yet. Ride one out and it lands here.</Empty>
-      ) : (<>
-        <ul className="space-y-1.5">
-          {list.shown.map((u) => (
-            <li key={u.id} className="@container/urge group rounded-card bg-ink-2 px-2.5 py-1.5 text-body">
-              {/* `flex-wrap`, and the name does NOT truncate.
-
-                  The clip gate caught this the moment the card moved out of
-                  the act: five triggers were cut on a 390px phone, worst
-                  "Doomscrolling" showing 48px of the 101px it needs — a name
-                  the whole row is about, lost to a date and two buttons
-                  sharing one line. The row wraps instead, so the second line
-                  is the timestamp rather than a guess at what the word was. */}
-              {phone ? (
-                /* ON A PHONE, ONE LINE (COD-552): the name and score left, the
-                   day over its time right, × as a trailing 44px target. The
-                   desktop row below wrapped here — "Doomscrolling 2/5 · Fri,
-                   Oct 30 · 10:10 PM · Edit" filled 390px and put × alone on a
-                   second line. The row itself is the edit (iOS: tap a row to
-                   open it), so "Edit" stops costing width and stays named. */
-                <div className="urge-row">
-                  <button
-                    type="button"
-                    className="urge-row-main"
-                    onClick={() => setEditing(u.id)}
-                    aria-haspopup="dialog"
-                  >
-                    <span className="sr-only">Edit </span>
-                    <Icon as={HandFist} size="sm" style={{ color: onRaised(u.outcome === 'followed' ? 'peach' : 'green') }} className="shrink-0" />
-                    <span className="min-w-0 flex-1 text-fg-1">
-                      {label(u.trigger || 'Urge')}
-                      {u.intensity && <span className="text-label text-fg-2">, {u.intensity} of 5</span>}
-                    </span>
-                    <span className="urge-row-when">
-                      <span>{prettyDay(u.date)}</span>
-                      {fmtTime(u.at) && <span>{fmtTime(u.at)}</span>}
-                    </span>
-                  </button>
-                  <button
-                    type="button"
-                    className="urge-row-del"
-                    onClick={() => remove(u)}
-                    aria-label={`Delete the urge on ${prettyDay(u.date)}`}
-                  ><Icon as={Trash} size="sm" /></button>
-                </div>
-              ) : (
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                <Icon as={HandFist} size="sm" style={{ color: onRaised(u.outcome === 'followed' ? 'peach' : 'green') }} className="shrink-0" />
-                <span className="min-w-0 text-fg-1">{label(u.trigger || 'Urge')}</span>
-                {u.intensity && <span className="num shrink-0 text-label text-fg-2">{u.intensity}/5</span>}
-                <span className="ml-auto shrink-0 text-label text-fg-2">
-                  {prettyDay(u.date)}{fmtTime(u.at) ? ` · ${fmtTime(u.at)}` : ''}
-                </span>
-                {/* ONE LABELLED EDIT on a desktop row (round two). Delete moved
-                    inside the opened item and offers Undo for ten seconds
-                    (`removeUrge` is `removeWithUndo`), so it no longer asks. */}
-                <Button
-                  variant="secondary"
-                  size="lg"
-                  onClick={() => setEditing(editing === u.id ? null : u.id)}
-                  aria-expanded={editing === u.id}
-                  aria-label={editing === u.id
-                    ? `Close the editor for the urge on ${prettyDay(u.date)}`
-                    : `Edit the urge on ${prettyDay(u.date)}`}
-                  className="shrink-0"
-                >{editing === u.id ? 'Close' : 'Edit'}</Button>
-              </div>
-              )}
-
-              {!phone && editing === u.id && (<>
-                {editor(u)}
-                <Button variant="ghost" size="lg" className="mt-2" onClick={() => { setEditing(null); removeUrge(u.id) }}>
-                  Delete this urge
-                </Button>
-              </>)}
-            </li>
-          ))}
-        </ul>
-        <ShowMore list={list} />
-        {phone && (
-          <Sheet open={!!open} onOpenChange={(o) => { if (!o) setEditing(null) }}
-            title={open ? `Edit ${label(open.trigger || 'Urge')}` : 'Edit urge'}
-            description={open ? `${prettyDay(open.date)}${fmtTime(open.at) ? `, ${fmtTime(open.at)}` : ''}` : undefined}>
-            {open && editor(open)}
-          </Sheet>
-        )}
-      </>)}
+      {urges.length === 0 && <Empty>Nothing logged yet. Ride one out and it lands here.</Empty>}
 
       {before > 0 && (
         <p className="mt-2 text-label text-fg-2">{phone ? `${before} more` : `+ ${before}`} logged before dated entries existed.</p>

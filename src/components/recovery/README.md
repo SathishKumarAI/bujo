@@ -21,8 +21,11 @@ near 300; it is **358** now, and everything that left is below.
 | The urge draft and its write, for both drawings — a new urge field goes HERE | `useUrgeDraft.ts` |
 | The whole phone page — scoreboard, urge card, I held / I gave in dock, today rows, reset sheet | `RecoveryPhone.tsx` |
 | Which panels a phone is offered (`chart: true` panels are desktop-only) and the cards-not-folds wrapper (`FlatCards`) | `../../lib/recoveryCards.ts`, `Review.tsx` |
-| The reset form | `LogResetCard.tsx` |
-| "How many times today", per tracked thing | `DayTallyCard.tsx` |
+| The reset form, its confirm with the numbers and its Undo | `LogResetCard.tsx` |
+| Today's − / + stepper per tracked thing (the Undo message is in `views/NoFap.tsx` `stepTally`) | `DayTallyCard.tsx` |
+| The urge list with Edit (`part="list"`, behind "All moments you logged") and the Win or loss summary (`part="summary"`) | `UrgeHistoryCard.tsx` |
+| What to call a logged urge: its addiction, the old "Smoking" preset as "Nicotine" | `../../lib/urge.ts` (`urgeDisplay`) |
+| The one strength control, Faint to Overwhelming | `MomentCard.tsx` (`StrengthPick`) |
 | The in-crisis overlay: timer, breathing pacer, plan lookup — not mounted since the SOS button went | `SosOverlay.tsx` |
 | Urges per week, with resets marked on the line | `UrgeTrendCard.tsx` |
 | Streak against best, comeback, pace, record-approach copy | `StreakVsBestCard.tsx` |

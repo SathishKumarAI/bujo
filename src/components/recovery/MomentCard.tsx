@@ -8,6 +8,41 @@ import { URGE_PRESETS, HALT_STATES } from '../../lib/streak'
 import { LONELY_KINDS } from '../../lib/recoveryFeedback'
 import { INTENSITY_WORD, TECHNIQUES, useUrgeDraft } from './useUrgeDraft'
 
+/**
+ * THE ONE STRENGTH CONTROL (sub-screen review, Recovery item 10): five word
+ * chips, Faint to Overwhelming, writing the same 1 to 5 `intensity`. The
+ * history editor uses it too, in place of a number box. No tap-to-clear: in
+ * the editor the value arrives selected, and a confirming tap must not drop it.
+ */
+export function StrengthPick({ id, value, onChange, label = 'How strong was it?' }: {
+  id: string
+  value: number | undefined
+  onChange: (n: 1 | 2 | 3 | 4 | 5) => void
+  label?: string
+}) {
+  return (
+    <div>
+      <p id={id} className="mb-1 text-body font-semibold text-fg-1">{label}</p>
+      <div role="radiogroup" aria-labelledby={id} className="flex flex-wrap gap-2">
+        {([1, 2, 3, 4, 5] as const).map((n) => (
+          <button
+            key={n}
+            type="button"
+            role="radio"
+            aria-checked={value === n}
+            onClick={() => onChange(n)}
+            className={`min-h-11 rounded-pill px-4 text-body transition-colors ${
+              value === n ? 'bg-sec-fill text-sec-on-fill' : 'bg-ink-2 text-fg-1 hover:bg-sec-soft'
+            }`}
+          >
+            {INTENSITY_WORD[n - 1]}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 /** The select's value for "type your own". Not a preset, never stored. */
 const OTHER = '__other__'
 
@@ -140,25 +175,7 @@ export function MomentCard() {
         </div>
 
         <DisclosureRow label="Add strength or feelings">
-          <div>
-            <p id="moment-strength" className="mb-1 text-body font-semibold text-fg-1">How strong was it?</p>
-            <div role="radiogroup" aria-labelledby="moment-strength" className="flex flex-wrap gap-2">
-              {[1, 2, 3, 4, 5].map((n) => (
-                <button
-                  key={n}
-                  type="button"
-                  role="radio"
-                  aria-checked={intensity === n}
-                  onClick={() => setIntensity(n)}
-                  className={`min-h-11 rounded-pill px-4 text-body transition-colors ${
-                    intensity === n ? 'bg-sec-fill text-sec-on-fill' : 'bg-ink-2 text-fg-1 hover:bg-sec-soft'
-                  }`}
-                >
-                  {INTENSITY_WORD[n - 1]}
-                </button>
-              ))}
-            </div>
-          </div>
+          <StrengthPick id="moment-strength" value={intensity} onChange={setIntensity} />
           <ChipPick
             label="How were you feeling?"
             multi
