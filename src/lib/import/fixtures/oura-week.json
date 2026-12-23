@@ -1,0 +1,42 @@
+{
+  "_source": "Shaped from the Oura API v2 reference (https://cloud.ouraring.com/v2/docs, read 2026-12-23): one { data, next_token } document per collection. Invented values, no personal data.",
+  "sleep": {
+    "data": [
+      { "id": "sl-1", "day": "2026-12-19", "type": "long_sleep", "bedtime_start": "2026-12-18T23:10:00+05:30", "bedtime_end": "2026-12-19T06:52:00+05:30", "total_sleep_duration": 25200, "average_heart_rate": 55.6, "lowest_heart_rate": 48, "average_hrv": 41 },
+      { "id": "sl-2", "day": "2026-12-19", "type": "late_nap", "bedtime_start": "2026-12-19T14:00:00+05:30", "bedtime_end": "2026-12-19T14:40:00+05:30", "total_sleep_duration": 1800, "average_heart_rate": 62, "lowest_heart_rate": 58, "average_hrv": 30 },
+      { "id": "sl-3", "day": "2026-12-20", "type": "long_sleep", "bedtime_start": "2026-12-19T23:40:00+05:30", "bedtime_end": "2026-12-20T07:05:00+05:30", "total_sleep_duration": 23760, "average_heart_rate": 57.2, "lowest_heart_rate": 50, "average_hrv": 38 }
+    ],
+    "next_token": null
+  },
+  "daily_sleep": {
+    "data": [
+      { "id": "ds-1", "day": "2026-12-19", "score": 82, "contributors": { "deep_sleep": 90, "efficiency": 88 } },
+      { "id": "ds-2", "day": "2026-12-20", "score": 77, "contributors": { "deep_sleep": 70, "efficiency": 85 } }
+    ],
+    "next_token": null
+  },
+  "daily_activity": {
+    "data": [
+      { "id": "da-1", "day": "2026-12-18", "steps": 8214, "active_calories": 412, "total_calories": 2310 },
+      { "id": "da-2", "day": "2026-12-19", "steps": 10450, "active_calories": 538, "total_calories": 2480 },
+      { "id": "da-3", "day": "2026-12-20", "steps": 3120, "active_calories": 140, "total_calories": 1650 }
+    ],
+    "next_token": null
+  },
+  "workout": {
+    "data": [
+      { "id": "wk-walk-1", "activity": "walking", "day": "2026-12-19", "start_datetime": "2026-12-19T07:30:00+05:30", "end_datetime": "2026-12-19T08:15:00+05:30", "distance": 4210.4, "calories": 190.2, "intensity": "moderate", "source": "autodetected" },
+      { "id": "wk-run-1", "activity": "running", "day": "2026-12-20", "start_datetime": "2026-12-20T18:00:00+05:30", "end_datetime": "2026-12-20T18:32:00+05:30", "distance": 5003, "calories": 330, "intensity": "hard", "source": "manual" },
+      { "id": "wk-surf-1", "activity": "surfing", "day": "2026-12-20", "start_datetime": "2026-12-20T09:00:00+05:30", "end_datetime": "2026-12-20T10:00:00+05:30", "calories": 300, "intensity": "moderate", "source": "manual" }
+    ],
+    "next_token": null
+  },
+  "heartrate": {
+    "data": [
+      { "bpm": 61, "source": "awake", "timestamp": "2026-12-20T08:00:00+05:30" },
+      { "bpm": 64, "source": "awake", "timestamp": "2026-12-20T08:05:00+05:30" },
+      { "bpm": 58, "source": "rest", "timestamp": "2026-12-20T08:10:00+05:30" }
+    ],
+    "next_token": null
+  }
+}

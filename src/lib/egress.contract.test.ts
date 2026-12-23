@@ -136,7 +136,9 @@ describe('nothing leaves except through forEgress', () => {
     // glob silently resolved to nothing this assertion is what says so.
     const api = scannable.filter(([p]) => p.includes('/api/'))
     expect(api.map(([p]) => p.replace(/^.*\/api\//, 'api/')).sort())
-      .toEqual(['api/feedback.ts', 'api/sync.ts'])
+      // `health-token.ts` forwards provider tokens and GETs inbound health
+      // data; it is handed no journal, so it is not a carrier.
+      .toEqual(['api/feedback.ts', 'api/health-token.ts', 'api/sync.ts'])
   })
 
   it('has no caller of forNetwork except forEgress', () => {

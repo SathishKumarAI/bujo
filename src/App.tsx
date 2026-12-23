@@ -27,6 +27,7 @@ import { setPrimaryScope } from './lib/onePrimary'
 import { DeviceProvider, useDevice } from './components/shell/device'
 import { NavProvider } from './components/shell/nav'
 import { CaptureReceiptProvider } from './components/CaptureReceipt'
+import { useHealthAutoFetch } from './components/settings/useHealthConnect'
 import type { ViewId } from './components/shell/viewChrome'
 // All non-landing views are code-split so the initial bundle only ships Today +
 // Account (the gate). Each view (and its recharts/feature-card weight) loads on
@@ -80,6 +81,9 @@ const VIEWS: Record<ViewId, React.ComponentType> = {
 
 export default function App() {
   const { data, replaceAll } = useJournal()
+  // Connected devices: finish an OAuth return, fetch what is due. After the
+  // first paint, and only when something is connected (`useHealthConnect.ts`).
+  useHealthAutoFetch()
   // A failed Google redirect lands back on whatever view it left from, so this
   // belongs here and not in `AccountCard` — the card may not be mounted, and
   // the whole bug was a failure with nowhere to appear. Runs once; it clears

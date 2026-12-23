@@ -37,8 +37,10 @@ slash difference):
 |---|---|---|
 | 1.1 | Sign in at the Oura developer portal with the account that owns the ring (see `providers.md` for the current URL) | |
 | 1.2 | Create an API application. Name, description, privacy URL (0.2), redirect URIs (above) | |
-| 1.3 | Scopes: `daily`, `heartrate`, `workout`, `session`, `spo2`, `personal`. Add others only when a mapped field needs them | |
-| 1.4 | Copy client id and secret into Vercel as `OURA_CLIENT_ID`, `OURA_CLIENT_SECRET` | |
+| 1.3 | Scopes: `daily` and `workout`, exactly what the app asks for (`src/lib/import/providers.ts`). Add others only when a mapped field needs them | |
+| 1.4 | Copy client id and secret into Vercel as `OURA_CLIENT_ID`, `OURA_CLIENT_SECRET` (these exact names; `api/health-token.ts` reads them). Redeploy | |
+| 1.4a | Redirect URIs to register: `<app>/?health=oura` and, for a Preview deploy, that deploy's origin plus `/?health=oura`. Local dev cannot test it: `vite` serves no `api/` function | |
+| 1.4b | Check: Settings › Data › Connected devices shows "Connect Oura", not "Not set up" | |
 | 1.5 | Webhooks (transport c only): register `<app>/api/health-hook?provider=oura` and a verification token as `OURA_WEBHOOK_TOKEN` | |
 | 1.6 | Keep an active Oura membership: Gen3 and later rings without one cannot read data through the API | |
 
