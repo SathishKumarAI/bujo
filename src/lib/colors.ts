@@ -43,7 +43,7 @@ const THEME_PALETTES: Record<string, Record<string, string>> = {
   latte: {
     text: '#202124', subtext1: '#3c4043', subtext0: '#5f6368', overlay2: '#9aa0a6', overlay1: '#656a6e', overlay0: '#5f6368',
     surface2: '#dadce0', surface1: '#e8eaed', surface0: '#f1f3f4', base: '#f8f9fa', mantle: '#ffffff', crust: '#f1f3f4',
-    mauve: '#6c4cf0', lavender: '#7053e6', blue: '#165fc1', sapphire: '#1967d2', sky: '#165fc1', teal: '#006d62',
+    mauve: '#6c4cf0', lavender: '#7053e6', blue: '#165fc1', sapphire: '#1967d2', sky: '#006d91', teal: '#006d62',
     green: '#187232', red: '#b8291f', maroon: '#c5221f', peach: '#9b4c07', yellow: '#816c03', pink: '#d01884',
     rosewater: '#985f4b', flamingo: '#b54a58',
   },
@@ -90,9 +90,9 @@ const THEME_PALETTES: Record<string, Record<string, string>> = {
     rosewater: '#e9c7b5', flamingo: '#eba5a5',
   },
   cadence: {
-    text: '#16201d', subtext1: '#33403b', subtext0: '#53605b', overlay2: '#8a9692', overlay1: '#5d6a65', overlay0: '#53605b',
+    text: '#16201d', subtext1: '#33403b', subtext0: '#495651', overlay2: '#8a9692', overlay1: '#5d6a65', overlay0: '#495651',
     surface2: '#cfd8d4', surface1: '#e4e9e7', surface0: '#f1f4f3', base: '#f1f4f3', mantle: '#ffffff', crust: '#e4e9e7',
-    mauve: '#6c4cf0', lavender: '#7053e6', blue: '#165fc1', sapphire: '#1967d2', sky: '#165fc1', teal: '#006d62',
+    mauve: '#6c4cf0', lavender: '#7053e6', blue: '#165fc1', sapphire: '#1967d2', sky: '#006d91', teal: '#006d62',
     green: '#187232', red: '#b8291f', maroon: '#c5221f', peach: '#9b4c07', yellow: '#816c03', pink: '#d01884',
     rosewater: '#985f4b', flamingo: '#b54a58',
   },
@@ -117,11 +117,11 @@ export function setActiveTheme(theme: string): void {
  * thing (a habit color the person picked, a category).
  */
 export const SECTION_COLORS: Record<string, { deep: string; soft: string; mid: string }> = {
-  today: { deep: '#1f3a8a', soft: '#e8edfb', mid: '#8fa3dd' },
-  plan: { deep: '#7c3d00', soft: '#fbeedd', mid: '#c9996a' },
-  body: { deep: '#0b5a48', soft: '#e0f1ec', mid: '#6fae9b' },
-  mind: { deep: '#4a2a8a', soft: '#eee8fb', mid: '#a993d8' },
-  insights: { deep: '#20302b', soft: '#e7ecea', mid: '#8a9e97' },
+  today: { deep: '#2a448d', soft: '#e8effe', mid: '#6d85bd' },
+  plan: { deep: '#723905', soft: '#fdeade', mid: '#ae7853' },
+  body: { deep: '#075846', soft: '#e2f3ed', mid: '#539581' },
+  mind: { deep: '#4f368b', soft: '#efecfe', mid: '#887bba' },
+  insights: { deep: '#2f3e39', soft: '#eaf0ee', mid: '#768c84' },
 }
 /** The themes where sections.css uses the literals (its `:root:is(...)` rule). */
 const LIGHT_SECTION_THEMES = new Set(['latte', 'dawn', 'clay', 'cadence'])

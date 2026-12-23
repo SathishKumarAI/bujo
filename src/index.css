@@ -257,7 +257,11 @@ th {
    primitives had a visible ring; every hand-rolled button, link and input
    focused invisibly. :focus-visible keeps it off for mouse clicks. */
 :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-  outline: 2px solid var(--color-mauve);
+  /* `--ring`, not mauve: the same value in seven themes (`--ring` aliases
+     mauve), and in cadence the section's deep color, as the shadcn
+     primitives already drew it. Cadence's hand-rolled controls drew a
+     violet ring on a page whose accent is the section's blue or green. */
+  outline: 2px solid var(--color-ring);
   outline-offset: 2px;
   border-radius: 0.375rem;
 }
@@ -787,7 +791,7 @@ body.handwriting textarea {
   --color-lavender: #7053e6;
   --color-blue: #165fc1;    /* Google blue, darkened for AA as text */
   --color-sapphire: #1967d2;
-  --color-sky: #165fc1;
+  --color-sky: #006d91;     /* was blue's own #165fc1, so habit colours 8 and 9 were one colour (dE 0); a cyan-blue between teal and blue, 5.3:1 on the page */
   --color-teal: #006d62;
   --color-green: #187232;   /* success */
   --color-red: #b8291f;     /* destructive */
@@ -1137,6 +1141,10 @@ body.handwriting textarea {
   --fg-3: var(--color-subtext0);
   --brand-text: #9a4626;
   --danger-text: #ad1c1c;
+  /* White on the clay fill: crust (#ece9df) measured 4.49:1 on the phone's
+     Log workout and Add food buttons; white is 5.46. `npm run contrast`
+     checks this pair in every theme (section 5). */
+  --primary-foreground: #ffffff;
   /* Softer than the utility tier on every width: the Claude app's corners. */
   --radius-card: 0.875rem;
   --radius-control: 0.625rem;
@@ -1223,12 +1231,16 @@ body.handwriting textarea {
    the focus ring follow Today, Plan, Body, Mind or Insights.
    The other accents are latte's, which clear 4.5 on this page and card. */
 :root[data-theme='cadence'] {
+  /* Three text tiers with a real step between them (oklch L 0.233 / 0.44 /
+     0.512, on the card 16.7 / 7.7 / 5.7:1). subtext0 (fg-2) was #53605b,
+     L 0.476, only 0.036 from fg-3: two tiers that read as one. fg-3 cannot
+     go lighter, it is 4.61 on the hover ground already. */
   --color-text: #16201d;
   --color-subtext1: #33403b;
-  --color-subtext0: #53605b;
+  --color-subtext0: #495651;
   --color-overlay2: #8a9692;
   --color-overlay1: #5d6a65;
-  --color-overlay0: #53605b;
+  --color-overlay0: #495651;
   --color-surface2: #cfd8d4;
   --color-surface1: #e4e9e7;
   --color-surface0: #f1f4f3;
@@ -1239,7 +1251,7 @@ body.handwriting textarea {
   --color-lavender: #7053e6;
   --color-blue: #165fc1;
   --color-sapphire: #1967d2;
-  --color-sky: #165fc1;
+  --color-sky: #006d91; /* see latte: was identical to blue */
   --color-teal: #006d62;
   --color-green: #187232;
   --color-red: #b8291f;
@@ -1250,7 +1262,10 @@ body.handwriting textarea {
   --color-rosewater: #985f4b;
   --color-flamingo: #b54a58;
 
-  --border-hairline: #e4e9e7;
+  /* One step darker than the hover ground (#e4e9e7, oklch L 0.930), not equal
+     to it: a divider inside a hovered list row disappeared. L 0.91, 1.30:1 on
+     the card. */
+  --border-hairline: #dde3e0;
   --border: var(--border-hairline);
   /* The brief's field border: 3.9:1 on the white card, over the 3.0 floor. */
   --input: #76837e;

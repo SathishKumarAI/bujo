@@ -26,12 +26,20 @@
   5.5 to 9.0:1. `npm run contrast` checks every pair below in every theme; a
   new section or a new value here needs no other edit for that check.
 */
+/* Harmonised in OKLCH (2026-12-22, docs/redesign/design-audit.md): every
+   chromatic `deep` at L 0.41, every `soft` at L 0.95, every `mid` at L 0.62,
+   hue kept, chroma as high as the hue allows at that lightness. Insights is
+   the neutral one, its deep at L 0.35 so it reads as heavy as the four
+   colours beside it. Before, deep ran L 0.29 to 0.43 (Plan and Body read
+   lighter than Today and Mind) and mid L 0.68 to 0.72, which put every
+   chart bar at 2.3 to 2.8:1 on the card, under the 3:1 a graphic needs.
+   Now 3.2 to 3.4 on the cadence page, gated by `npm run contrast`. */
 :root {
-  --today-deep: #1f3a8a;    --today-soft: #e8edfb;    --today-mid: #8fa3dd;
-  --plan-deep: #7c3d00;     --plan-soft: #fbeedd;     --plan-mid: #c9996a;
-  --body-deep: #0b5a48;     --body-soft: #e0f1ec;     --body-mid: #6fae9b;
-  --mind-deep: #4a2a8a;     --mind-soft: #eee8fb;     --mind-mid: #a993d8;
-  --insights-deep: #20302b; --insights-soft: #e7ecea; --insights-mid: #8a9e97;
+  --today-deep: #2a448d;    --today-soft: #e8effe;    --today-mid: #6d85bd;
+  --plan-deep: #723905;     --plan-soft: #fdeade;     --plan-mid: #ae7853;
+  --body-deep: #075846;     --body-soft: #e2f3ed;     --body-mid: #539581;
+  --mind-deep: #4f368b;     --mind-soft: #efecfe;     --mind-mid: #887bba;
+  --insights-deep: #2f3e39; --insights-soft: #eaf0ee; --insights-mid: #768c84;
 
   --sec-deep: var(--today-deep);
   --sec-soft-light: var(--today-soft);
@@ -70,7 +78,7 @@
    White text on the section's deep color in every theme. Its tabs are 14%
    white over the deep color (20% on hover), the current one white with the
    deep color as text. `npm run contrast` checks white on the hover mix, the
-   lightest of the three: 5.01:1 at worst (Body). */
+   lightest of the three: 5.06:1 at worst (Body). */
 .page-banner {
   background: var(--sec-deep);
   color: #ffffff;

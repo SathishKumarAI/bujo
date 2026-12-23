@@ -349,7 +349,7 @@ if (Object.keys(SEC).length !== 5 || LIGHT.size === 0) problems.push(`sections.c
   if ([...LIGHT].sort().join() !== [...jsLight].sort().join()) problems.push(`light section themes: sections.css ${[...LIGHT]}, lib/colors.ts ${[...jsLight]}`)
 }
 console.log(`
-section colors, worst pair per theme — floor ${FLOOR}
+section colors, worst text pair / mid as a chart bar, per theme — floors ${FLOOR} / 3
 `)
 for (const theme of themes) {
   const p = { ...ts.mocha, ...ts[theme] }
@@ -365,9 +365,35 @@ for (const theme of themes) {
     r['header tab'] = ratio('#ffffff', mixOklab('#ffffff', deep, 20))
     const [pair, worst] = Object.entries(r).sort((a, b) => a[1] - b[1])[0]
     if (worst < FLOOR) problems.push(`${theme} · ${sec} section: ${pair} is ${worst.toFixed(2)}:1 — needs ${FLOOR}`)
-    cells.push(`${sec} ${worst.toFixed(2)}${worst < FLOOR ? '!' : ''}`)
+    // `mid` is a chart bar, a graphic: 3:1 (WCAG 1.4.11) against the card and
+    // the page it is drawn on. Before the 2026-12-22 harmonising pass the mids
+    // sat at 2.3 to 2.8 on a light card, so the bars were decoration.
+    const midWorst = Math.min(ratio(mid, card), ratio(mid, p.base))
+    if (midWorst < 3) problems.push(`${theme} · ${sec} section: mid ${mid} as a chart bar is ${midWorst.toFixed(2)}:1 — needs 3`)
+    cells.push(`${sec} ${worst.toFixed(2)}${worst < FLOOR ? '!' : ''}/${midWorst.toFixed(1)}${midWorst < 3 ? '!' : ''}`)
   }
   console.log(`  ${theme.padEnd(9)} ${cells.join('  ')}`)
+}
+
+// 5 · the filled main button (`.cta`, `bg-brand text-brand-ink`): the
+// `--primary-foreground` on `--primary`. Every theme but cadence aliases them
+// to crust on mauve unless its block sets a literal; cadence's are the
+// section pair, checked in 4. Clay shipped crust on clay-orange at 4.49.
+{
+  const rawCss = readFileSync(join(SRC, 'index.css'), 'utf8')
+  const fgOverride = {}
+  for (const b of rawCss.matchAll(/:root\[data-theme='([a-z]+)'\]\s*\{([\s\S]*?)\n\}/g)) {
+    const m = b[2].match(/--primary-foreground:\s*(#[0-9a-fA-F]{6})/)
+    if (m) fgOverride[b[1]] = m[1].toLowerCase()
+  }
+  const cells = []
+  for (const theme of themes.filter((t) => t !== 'cadence')) {
+    const p = { ...ts.mocha, ...ts[theme] }
+    const r = ratio(fgOverride[theme] ?? p.crust, p.mauve)
+    if (r < FLOOR) problems.push(`${theme} · filled button: ${fgOverride[theme] ?? p.crust} on ${p.mauve} is ${r.toFixed(2)}:1 — needs ${FLOOR}`)
+    cells.push(`${theme} ${r.toFixed(2)}${r < FLOOR ? '!' : ''}`)
+  }
+  console.log(`\nfilled button text on the brand fill — floor ${FLOOR}\n\n  ${cells.join('  ')}`)
 }
 
 if (problems.length) {
