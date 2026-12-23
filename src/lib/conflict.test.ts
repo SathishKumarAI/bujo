@@ -1,7 +1,11 @@
 import { generateDemoData } from './demo'
 import { describe, expect, it, vi } from 'vitest'
 import { resolveIncoming, mergeJournals } from './conflict'
-import { emptyJournal } from './storage'
+import { emptyJournal, exportJSON, importJSON } from './storage'
+import { stripSyncSecrets } from './csv'
+import { inlineImages } from './imageStore'
+import { plan, ofArray } from './ingest/plan'
+import type { ImportRecord } from './ingest/envelope'
 
 const at = (iso?: string) => ({ ...emptyJournal(), updatedAt: iso })
 const entry = (id: string, date = '2026-06-15', text = id) => ({
@@ -228,5 +232,31 @@ describe('a map-shaped collection survives a merge too', () => {
     const loser = { ...emptyJournal(), updatedAt: '2026-06-15T10:00:00.000Z', mindsetPractice: { d: ['l'] } }
     const out = mergeJournals(winner as never, loser as never) as unknown as { mindsetPractice: Record<string, string[]> }
     expect(out.mindsetPractice.d).toEqual(['w'])
+  })
+})
+
+describe('an imported workout keeps its srcSig (COD-708)', () => {
+  const rec = { kind: 'workout', date: '2026-09-01', activity: 'run', at: '2026-09-01T07:12:00+00:00', durationMin: 40 } as ImportRecord
+  const withSig = async () => (await plan(ofArray([rec]), emptyJournal(), { source: 'oura' })).next
+
+  it('survives the backup file and its restore', async () => {
+    const j = await withSig()
+    const sig = j.workouts[0].srcSig
+    expect(sig).toBeTruthy()
+    // the same three steps as settings/download.ts downloadBackup, then the import path
+    const text = exportJSON(stripSyncSecrets(await inlineImages(j)))
+    const back = importJSON(text)
+    expect(back.workouts[0].srcSig).toBe(sig)
+    expect(back.workouts[0].src).toBe(j.workouts[0].src)
+  })
+
+  it('survives the sync merge from either side', async () => {
+    const j = await withSig()
+    const sig = j.workouts[0].srcSig
+    const other = emptyJournal()
+    expect(mergeJournals(j, other).workouts[0].srcSig).toBe(sig) // winner
+    expect(mergeJournals(other, j).workouts[0].srcSig).toBe(sig) // loser-only row
+    const pulled = await resolveIncoming(other, j)
+    expect(pulled?.workouts[0].srcSig).toBe(sig)
   })
 })
