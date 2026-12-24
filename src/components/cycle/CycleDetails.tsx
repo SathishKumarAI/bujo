@@ -7,7 +7,7 @@ import { addDays, dayDiff } from '../../lib/date'
 import type { CyclePoint } from '../../lib/types'
 import type { CycleAnalysis } from '../../lib/ovulation'
 import { detectOvulation } from '../../lib/ovulation'
-import { driveByPhase, drivePeak, flagPatternByDay, phaseBands, phaseOf, type CycleSpan } from '../../lib/cycleInsights'
+import { driveByPhase, drivePeak, phaseBands, phaseOf, type CycleSpan } from '../../lib/cycleInsights'
 import { insights, moodByPhase, patternGrid, type Align, type AlignedCycle } from '../../lib/cyclePatterns'
 import { feelingNotes, feelingsByPhase } from '../../lib/cycleFeelings'
 import {
@@ -28,7 +28,6 @@ import { Manual } from './Manual'
 import { MoodByPhase } from './MoodByPhase'
 import { PatternGrid } from './PatternGrid'
 import { PhaseFoodCard } from './PhaseFoodCard'
-import { SymptomPattern } from './SymptomPattern'
 
 /**
  * CYCLE DETAILS · the panels the new page has no place for yet.
@@ -42,8 +41,9 @@ import { SymptomPattern } from './SymptomPattern'
  * here, listed for the owner: the phase ring, this phase's food, cycle
  * lengths, feelings and drive by phase, the fertile window explained, luteal
  * lengths, the pattern grid (it also aligns on ovulation), the full log, the
- * guide and the manual. The temperature chart, the symptom pattern and "What
- * you are tracking for" moved up and are no longer here.
+ * guide and the manual. The temperature chart (now Temperature this cycle),
+ * the symptom pattern (now Compare your cycles) and "What you are tracking
+ * for" (now I am tracking) moved up and are no longer here.
  *
  * `lib/cycleCards.ts` is the registry and `views/Cycle.test.tsx` binds it to
  * what renders, in both directions.
@@ -86,7 +86,6 @@ export function CycleDetails({ log, unit, today, track, phone, analysis, history
   const bands = useMemo(() => phaseBands(length, detectedDay, detectedTo), [length, detectedDay, detectedTo])
   const drive = useMemo(() => driveByPhase(log, today, length), [log, today, length])
   const peak = useMemo(() => drivePeak(drive), [drive])
-  const pattern = useMemo(() => flagPatternByDay(log, today), [log, today])
   const phase = day != null ? phaseOf(day, length, detectedDay, detectedTo) : null
   const finished = history.filter((c) => !c.current)
   const cycleDayOf = (date: string) => {
@@ -147,11 +146,6 @@ export function CycleDetails({ log, unit, today, track, phone, analysis, history
           <ul className="mb-3 space-y-1">{gridInsights.map((i) => <li key={i.key} className="text-body text-fg-1">{i.text}</li>)}</ul>
         )}
         <PatternGrid grid={grid} onAlign={setAlign} avgLength={length} />
-      </Card>
-    ),
-    symptoms: (
-      <Card band enlargeable title="Symptom pattern" subtitle="Which cycle day each flag tends to land on" hideInfo>
-        <SymptomPattern pattern={pattern} />
       </Card>
     ),
     log: (

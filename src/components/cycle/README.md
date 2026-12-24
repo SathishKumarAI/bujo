@@ -25,8 +25,10 @@ renders it. None of them reads the store, which is what keeps
 | Drive averages per phase | `DriveByPhase.tsx` |
 | Cravings, food and its sources | `PhaseNutrition.tsx` + `../../lib/cycleGuide.ts` |
 | Cycle-length bars, the normal band, the average line | `CycleHistoryChart.tsx` |
-| Temperature, coverline, period/ovulation shading | `BbtChart.tsx` |
-| Which cycle day each flag lands on | `SymptomPattern.tsx` |
+| Temperature this cycle: the line, gaps, fertile shading, test mark, hollow flagged dots, coverline, its table | `TempChart.tsx` |
+| Compare your cycles: rows, bars, dots, leave a cycle out, its table | `CompareCycles.tsx` |
+| The pattern rule (three full cycles, seven days) and Coming up | `../../lib/cycleCompare.ts` |
+| Print for my doctor | `DoctorPrint.tsx` (only the page prints: `../../styles/cycle.css`) |
 | Which days are drawn as estimates (fertile windows) | `../../lib/cycleInsights.ts` `calendarEstimates` |
 | Any number any of them shows | `../../lib/cycleInsights.ts` |
 

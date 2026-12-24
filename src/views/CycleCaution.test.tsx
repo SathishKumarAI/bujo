@@ -61,8 +61,8 @@ describe('Cycle · the caution comes first', () => {
     const saved = JSON.parse(localStorage.getItem('bujo:data')!)
     expect(saved.settings.cycleCaution).toEqual({ version: CYCLE_CAUTION_VERSION, on: todayISO() })
     expect(screen.queryByRole('heading', { name: 'Before you use this page' })).toBeNull()
-    expect(screen.getByText('Estimates only.')).toBeInTheDocument()
-    expect(screen.getByText(/Not medical advice\. Do not use as birth control\./)).toBeInTheDocument()
+    expect(screen.getAllByText('Estimates only.').length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/Not medical advice\. Do not use as birth control\./).length).toBeGreaterThan(0)
   })
 
   it('does not ask again for the same version', () => {
@@ -80,7 +80,7 @@ describe('Cycle · the caution comes first', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Read the full caution' }))
     expect(screen.getByRole('heading', { name: 'Before you use this page' })).toHaveFocus()
     await userEvent.click(screen.getByRole('button', { name: 'I understand' }))
-    expect(screen.getByText('Estimates only.')).toBeInTheDocument()
+    expect(screen.getAllByText('Estimates only.').length).toBeGreaterThan(0)
     const saved = JSON.parse(localStorage.getItem('bujo:data')!)
     expect(saved.settings.cycleCaution.on).toBe('2026-01-01')
   })

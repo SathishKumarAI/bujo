@@ -78,7 +78,7 @@ describe('Cycle · I am tracking', () => {
   })
 
   it('starts on My period for someone with no temperatures or tests', () => {
-    mount((d) => { d.cycle = d.cycle.map(({ temp: _t, lh: _l, ...e }) => e) })
+    mount((d) => { d.cycle = d.cycle.map((e) => ({ ...e, temp: undefined, lh: undefined })) })
     expect(screen.getByRole('button', { name: 'My period' })).toHaveAttribute('aria-pressed', 'true')
   })
 
@@ -87,7 +87,7 @@ describe('Cycle · I am tracking', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Changes near menopause' }))
     expect(saved().settings.cycleTrack).toBe('menopause')
     expect(document.body.textContent).toContain('Near menopause, cycles often change')
-    expect(screen.getByRole('button', { name: 'Hot flashes' })).toBeInTheDocument()
+    expect(within(day()).getByRole('button', { name: 'Hot flashes' })).toBeInTheDocument()
   })
 
   it('never shows a fertility question to someone tracking only their period', async () => {
@@ -114,7 +114,7 @@ describe('Cycle · today', () => {
     const e = saved().cycle.find((x) => x.date === todayISO())!
     expect(e.flags).toContain('period')
     expect(e.flow).toBe('light')
-    expect(screen.getByRole('status')).toHaveTextContent(`Saved for ${longDay(todayISO())}.`)
+    expect(within(day()).getByRole('status')).toHaveTextContent(`Saved for ${longDay(todayISO())}.`)
     // Again clears it.
     await userEvent.click(within(day()).getByRole('button', { name: /Light/ }))
     expect(saved().cycle.find((x) => x.date === todayISO())!.flags).not.toContain('period')
@@ -245,5 +245,57 @@ describe('Cycle · the leftover panels stay bound to the registry', () => {
     expect(rows.length).toBeGreaterThan(1)
     await userEvent.click(rows[1])
     expect(screen.queryByRole('heading', { name: /^Today, / })).toBeNull()
+  })
+})
+
+describe('Cycle · better views of the data', () => {
+  it('answers in a sentence first, then compares the cycles, and has a table', async () => {
+    mount()
+    const sec = screen.getByRole('heading', { name: 'Compare your cycles' }).closest('section')!
+    expect(sec.textContent).toMatch(/came between day \d+ and day \d+ in \d of your last \d full cycles\.|came on day \d+ in|came at different times|Three full cycles are needed|written down in your last/)
+    const rows = sec.querySelectorAll('[aria-roledescription="cycle row"]')
+    expect(rows.length).toBeGreaterThan(2)
+    expect(rows[0].getAttribute('aria-label')).toMatch(/^This cycle/)
+    await userEvent.click(within(sec).getByRole('button', { name: 'Show as a table' }))
+    expect(within(sec).getByRole('table')).toBeInTheDocument()
+  })
+
+  it('reads a day in words from the keyboard', async () => {
+    mount()
+    const row = document.querySelector<HTMLElement>('[aria-roledescription="cycle row"]')!
+    act(() => row.focus())
+    await userEvent.keyboard('{ArrowRight}')
+    const sec = row.closest('section')!
+    expect(within(sec).getByRole('status').textContent).toMatch(/^This cycle, day 1: /)
+  })
+
+  it('leaves a cycle out and puts it back', async () => {
+    mount()
+    await userEvent.click(screen.getAllByRole('button', { name: 'Leave out' })[0])
+    expect(saved().settings.cycleLeftOut).toHaveLength(1)
+    await userEvent.click(screen.getByRole('button', { name: 'Put back' }))
+    expect(saved().settings.cycleLeftOut).toEqual([])
+  })
+
+  it('prints sex and notes only when ticked', async () => {
+    mount((d) => { d.cycle = d.cycle.map((e, i) => (i === d.cycle.length - 3 ? { ...e, note: 'Private note here', intimacy: 'protected' } : e)) })
+    const page = screen.getByTestId('doctor-print')
+    expect(page.textContent).toContain('Summary for my doctor')
+    expect(page.textContent).toContain('Estimates only.')
+    expect(page.textContent).not.toContain('Private note here')
+    expect(page.textContent).not.toMatch(/sex, protected/)
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Add sex and notes to the printed page' }))
+    expect(page.textContent).toContain('Private note here')
+    expect(page.textContent).toMatch(/sex, protected/)
+    expect(page.querySelectorAll('tbody tr').length).toBeLessThanOrEqual(6)
+  })
+
+  it('draws the temperature with each reading said in words', () => {
+    mount()
+    const sec = screen.getByRole('heading', { name: 'Temperature this cycle' }).closest('section')!
+    expect(sec.textContent).toMatch(/You probably ovulated|Not enough temperatures to tell|No rise in temperature yet/)
+    const dots = sec.querySelectorAll('circle[tabindex="0"]')
+    expect(dots.length).toBeGreaterThan(5)
+    for (const d of dots) expect(d.getAttribute('aria-label')).toMatch(/^\w+ \d+, day \d+: /)
   })
 })

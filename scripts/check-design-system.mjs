@@ -225,6 +225,7 @@ const offGrid = new RegExp(
 )
 const rawMotion = /(?<![\w-])(?:duration-(?:\d+|\[[^\]]*\])|ease-(?:linear|in-out|in|out|\[[^\]]*\]))(?![\w-])|(?:transition|animation)(?:Duration)?:\s*[`'"][^`'"]*?(?:\b\d+(?:\.\d+)?m?s\b|cubic-bezier\()/
 const GRID_EXCEPTIONS = [
+  ['src/components/cycle/CompareCycles.tsx', 'grid self-center gap-px', 'one pixel between the days of a Compare row, so 40 days fit'],
   ['src/components/trackers/HabitDetail.tsx', 'grid grid-flow-col grid-rows-7 gap-0.5', 'heatmap: 2px is the cell gap'],
   ['src/components/trackers/HabitEditor.tsx', 'grid grid-flow-col grid-rows-7 gap-0.5', 'heatmap: 2px is the cell gap'],
   ['src/components/trackers/HabitEditor.tsx', 'flex h-8 flex-1 items-end gap-0.5', 'sparkline bars'],

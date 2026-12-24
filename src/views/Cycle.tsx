@@ -1,8 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useJournal } from '../store'
 import { addDays, todayISO } from '../lib/date'
-import { Abbr } from '../components/Abbr'
-import { Card } from '../components/ui'
 import { PageLayout } from '../components/page'
 import { DisclosureRow } from '../components/page/DisclosureRow'
 import { PageHeaderSlot } from '../components/shell/PageHeaderSlot'
@@ -11,16 +9,19 @@ import { FlatCards } from '../components/ui/flatCards'
 import { readDeepLink } from '../lib/deepLink'
 import { useConfirm } from '../components/ConfirmDialog'
 import { avgCycleLength, calendarEstimates, avgPeriodLength, cycleDay, cycleHistory, periodStarts } from '../lib/cycleInsights'
-import { analyseCycles, predict } from '../lib/ovulation'
+import { analyseCycles, predict, type OvulationResult } from '../lib/ovulation'
 import { CYCLE_CAUTION_VERSION, CYCLE_DOCTOR, CYCLE_DOCTOR_CLOSE } from '../lib/cycleGuide'
-import { bleedOf, dayWords, defaultTrack, feltSomething, longDay, monthDay, type Track } from '../lib/cycleDay'
+import { FEELINGS, bleedOf, dayWords, defaultTrack, feltSomething, longDay, monthDay, rangeText, type Track } from '../lib/cycleDay'
+import { compareRows } from '../lib/cycleCompare'
 import { CautionGate, CautionLine } from '../components/cycle/CycleCaution'
 import { CyclePrivacyLine } from '../components/cycle/CyclePrivacyLine'
 import { TrackPicker } from '../components/cycle/TrackPicker'
 import { DayEditor } from '../components/cycle/DayEditor'
 import { CycleMonth } from '../components/cycle/CycleMonth'
 import { CycleDetails } from '../components/cycle/CycleDetails'
-import { BbtChart, type BbtPoint } from '../components/cycle/BbtChart'
+import { TempChart, type TempPoint } from '../components/cycle/TempChart'
+import { CompareCycles } from '../components/cycle/CompareCycles'
+import { DoctorPrint } from '../components/cycle/DoctorPrint'
 
 /**
  * CYCLE · one page, top to bottom, as docs/Cadence-Cycle-Page-for-Claude-Code.md
@@ -74,6 +75,9 @@ export function Cycle() {
     [log, today, periodLen, fertileFrom, fertileTo],
   )
   const byDate = useMemo(() => new Map(log.map((e) => [e.date, e])), [log])
+  const rows = useMemo(() => compareRows(log, starts, today), [log, starts, today])
+  const leftOut = data.settings.cycleLeftOut ?? []
+  const questions = data.settings.cycleQuestions ?? []
   const entry = byDate.get(sel)
 
   const confirm = useConfirm()
@@ -131,10 +135,12 @@ export function Cycle() {
 
   // The running cycle's temperatures, by cycle day.
   const running = history[history.length - 1]
-  const bbt: BbtPoint[] = running ? Array.from({ length: Math.max(running.length, length ?? 28) }, (_, i) => {
-    const c = byDate.get(addDays(running.start, i))
-    return { day: i + 1, temp: c?.temp, flags: c?.flags ?? [], disturbed: c?.tempDisturbed }
+  const temps: TempPoint[] = running ? Array.from({ length: Math.max(running.length, length ?? 28) }, (_, i) => {
+    const date = addDays(running.start, i)
+    const c = byDate.get(date)
+    return { day: i + 1, date, temp: c?.temp, disturbed: c?.tempDisturbed, lh: c?.lh }
   }) : []
+  const fertile = fertileFrom != null && fertileTo != null ? { from: fertileFrom, to: fertileTo } : null
 
   return (
     <FlatCards.Provider value={phone}>
@@ -177,16 +183,23 @@ export function Cycle() {
               </div>
             </div>
 
-            {track === 'fertility' && !phone && (
+            {track === 'fertility' && (
               <section aria-labelledby="cycle-temp-title" className="border-t-[3px] border-fg-1 pt-4">
-                <h2 id="cycle-temp-title" className="mb-3 text-title font-bold text-fg-1">Temperature this cycle</h2>
-                <Card hideInfo title={<Abbr term="BBT">Basal temperature</Abbr>}>
-                  <BbtChart points={bbt} unit={unit} label={running ? `cycle day, from ${monthDay(running.start)}` : 'cycle day'}
-                    ovulationDay={analysis.current.earliestDay} ovulationTo={analysis.current.latestDay}
-                    fertileFrom={fertileFrom} fertileTo={fertileTo} confidence={analysis.current.confidence} />
-                </Card>
+                <h2 id="cycle-temp-title" className="text-title font-bold text-fg-1">Temperature this cycle</h2>
+                <p className="mt-3 max-w-[48ch] text-heading font-bold text-fg-1">{ovulationSentence(analysis.current)}</p>
+                {running && fertile && (
+                  <p className="mt-1 text-body text-fg-1">Fertile days, estimate: {rangeText(addDays(running.start, fertile.from - 1), addDays(running.start, fertile.to - 1))}.</p>
+                )}
+                <div className="mt-4">
+                  <TempChart points={temps} unit={unit} fertile={fertile} coverline={analysis.current.coverline} phone={phone} />
+                </div>
               </section>
             )}
+
+            <CompareCycles rows={rows} feelings={FEELINGS[track]} leftOut={leftOut} phone={phone}
+              onLeaveOut={(start, out) => setSettings({ cycleLeftOut: out ? [...leftOut, start] : leftOut.filter((x) => x !== start) })}>
+              <DoctorPrint rows={rows} questions={questions.map((q) => q.text)} />
+            </CompareCycles>
 
             <section aria-labelledby="cycle-doctor" className="border-t-[3px] border-fg-1 pt-4">
               <h2 id="cycle-doctor" className="text-title font-bold text-fg-1">When to talk to a doctor</h2>
@@ -211,4 +224,21 @@ export function Cycle() {
       />
     </FlatCards.Provider>
   )
+}
+
+/**
+ * The finding above the temperature chart, from the one detection result the
+ * calendar and the chart also use (`lib/ovulation.ts`).
+ */
+function ovulationSentence(r: OvulationResult): string {
+  if (r.earliestDate && r.latestDate) {
+    const when = r.earliestDate === r.latestDate
+      ? `on ${monthDay(r.earliestDate)}`
+      : r.latestDate === addDays(r.earliestDate, 1)
+        ? `on ${monthDay(r.earliestDate)} or ${monthDay(r.latestDate).replace(/^\w+ /, '')}`
+        : `between ${monthDay(r.earliestDate)} and ${monthDay(r.latestDate)}`
+    const gap = r.earliestDate !== r.latestDate ? ' Some mornings have no reading or were left out, so the exact day is not known.' : ''
+    return `You probably ovulated ${when}.${gap}${r.note ? ` ${r.note}` : ''}`
+  }
+  return r.note ?? 'No rise in temperature yet this cycle.'
 }
