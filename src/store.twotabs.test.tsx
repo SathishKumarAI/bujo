@@ -197,7 +197,7 @@ describe('with a passcode (bujo:enc)', { timeout: 40000 }, () => {
   const sealWithA = async () => {
     render(<JournalProvider><Tab name="A" /></JournalProvider>)
     await settle()
-    act(() => A().setPasscode('pw'))
+    act(() => { void A().setPasscode('pw') }) // async since the data key: not awaited by act
     await waitFor(() => expect(localStorage.getItem(STORAGE_ENC_KEY)).not.toBeNull(), SLOW)
     expect(localStorage.getItem(STORAGE_KEY)).toBeNull()
   }
@@ -275,9 +275,9 @@ describe('erase everything in one tab (COD-712)', () => {
 
   it('turning a passcode on and off in one tab does not freeze the other', async () => {
     await openTwoTabs()
-    act(() => A().setPasscode('pw'))
+    act(() => { void A().setPasscode('pw') }) // async since the data key: not awaited by act
     await waitFor(() => expect(localStorage.getItem(STORAGE_ENC_KEY)).not.toBeNull(), SLOW)
-    act(() => A().setPasscode(null))
+    act(() => { void A().setPasscode(null) }) // async since the data key: not awaited by act
     await waitFor(() => expect(localStorage.getItem(STORAGE_ENC_KEY)).toBeNull(), SLOW)
     await settle()
     act(() => B().toggleHabit(D, habitId(B(), 'Vitamins')))
