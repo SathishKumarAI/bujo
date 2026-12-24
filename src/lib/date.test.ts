@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  addDays, dayDiff, daysInMonth, monthDays, prettyMonth, toISODay, weekDaysOf, ymOf,
+  addDays, clockTime, dayDiff, daysInMonth, monthDays, prettyMonth, toISODay, weekDaysOf, ymOf,
 } from './date'
 
 describe('date helpers', () => {
@@ -57,5 +57,18 @@ describe('weekDaysOf', () => {
       expect(weekDaysOf(iso, 0)).toContain(iso)
       expect(weekDaysOf(iso, 1)).toContain(iso)
     }
+  })
+})
+
+describe('clockTime (COD-713)', () => {
+  it('writes the time the way the locale does, not always 24-hour', () => {
+    // \s: newer ICU puts a narrow no-break space before PM.
+    expect(clockTime('21:05', 'en-US')).toMatch(/^9:05\sPM$/)
+    expect(clockTime('09:00', 'en-US')).toMatch(/^9:00\sAM$/)
+    expect(clockTime('21:05', 'en-GB')).toBe('21:05')
+  })
+  it('returns a value that is not HH:MM unchanged', () => {
+    expect(clockTime('', 'en-US')).toBe('')
+    expect(clockTime('9pm', 'en-US')).toBe('9pm')
   })
 })

@@ -199,7 +199,7 @@ describe('a started task survives every way out and back in', () => {
   it('CSV names it, Markdown draws it half-ticked, the calendar feed says so', () => {
     expect(entriesCsv(started())).toContain('task,started,')
     expect(exportMarkdown(started())).toContain('- [/] write the report')
-    expect(tasksToICS(started())).toContain('write the report (started)')
+    expect(tasksToICS(started(), new Date())).toContain('write the report (started)')
   })
 })
 

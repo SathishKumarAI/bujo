@@ -131,10 +131,10 @@ export function useBackup() {
   }))
   const ics = (name: string, body: () => string) => () => download(`cadence-${name}-${todayISO()}.ics`, body(), 'text/calendar')
   const icsExports: { label: string; detail: string; run: () => void }[] = [
-    { label: 'Events & birthdays (.ics)', detail: 'Every dated event and birthday in the journal, as one calendar file.', run: ics('calendar', () => journalToICS(data)) },
-    { label: 'Habit reminders (.ics)', detail: `Adds each active habit to your calendar as a recurring reminder at ${s.reminderTime || '09:00'}.`, run: ics('habit-reminders', () => habitRemindersToICS(data)) },
-    { label: 'Open tasks (.ics)', detail: 'Puts your open, dated to-dos on the calendar as all-day deadlines.', run: ics('tasks', () => tasksToICS(data)) },
-    { label: 'Completions feed (.ics)', detail: 'Every completed habit and logged workout as an all-day “✓” event — see your wins in any external calendar.', run: ics('completions', () => completionsToICS(data)) },
+    { label: 'Events & birthdays (.ics)', detail: 'Every dated event and birthday in the journal, as one calendar file.', run: ics('calendar', () => journalToICS(data, new Date())) },
+    { label: 'Habit reminders (.ics)', detail: `Adds each active habit to your calendar as a recurring reminder at ${s.reminderTime || '09:00'}.`, run: ics('habit-reminders', () => habitRemindersToICS(data, new Date())) },
+    { label: 'Open tasks (.ics)', detail: 'Puts your open, dated to-dos on the calendar as all-day deadlines.', run: ics('tasks', () => tasksToICS(data, new Date())) },
+    { label: 'Completions feed (.ics)', detail: 'Every completed habit and logged workout as an all-day “✓” event — see your wins in any external calendar.', run: ics('completions', () => completionsToICS(data, new Date())) },
   ]
 
   return {

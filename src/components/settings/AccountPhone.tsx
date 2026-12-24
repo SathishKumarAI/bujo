@@ -1,7 +1,7 @@
 import { useJournal } from '../../store'
 import { Cell, Cells, ToggleCell } from '../ui/cells'
 import { dailyReminderToICS } from '../../lib/ics'
-import { todayISO } from '../../lib/date'
+import { clockTime, todayISO } from '../../lib/date'
 import { download } from './download'
 import { Seg } from '../ui/seg'
 import type { Gender } from '../../lib/types'
@@ -56,7 +56,7 @@ export function AboutYouCells({ setGender }: { setGender: (g: Gender) => void })
       </label>
       <Cell
         title="Add a daily reminder to my calendar"
-        subtitle={`Every day at ${s.reminderTime || '21:00'}, also when Cadence is closed`}
+        subtitle={`Every day at ${clockTime(s.reminderTime || '21:00')}, also when Cadence is closed`}
         chevron={false}
         // `finish=1` is not on main yet; link Today until that deep link lands.
         onPress={() => download('cadence-daily-reminder.ics', dailyReminderToICS(s.reminderTime, todayISO(), new URL('./?view=today', location.href).href), 'text/calendar')}
