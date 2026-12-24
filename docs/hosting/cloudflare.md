@@ -9,7 +9,8 @@ Vercel stays the main host. Cloudflare serves the same build without the `api/` 
 npm run deploy:cf
 ```
 
-This runs `vite build`, then `scripts/cf-headers.mjs`, then `wrangler deploy`. Wrangler must be
+This runs `vite build`, then `scripts/cf-headers.mjs`, then `npx wrangler deploy` (wrangler is not a
+dependency, so the script must call it through `npx`). Wrangler must be
 logged in to the owner's account (`npx wrangler whoami`).
 
 ## What runs where
