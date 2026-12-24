@@ -148,8 +148,9 @@ const MEMORIES = ['Saw a shooting star', 'Camp chased a lizard', 'First snow on 
    27: habit check-in times, so Insights' "When you check in" has data.
    28: Exercise, Read and Vitamins carry a `link`, and Deep Work a `pageOn`,
    so a logged workout stamps its habit on Today.
-   29: the Cycle caution is accepted, so the browser gates grade the page. */
-export const DEMO_VERSION = 29
+   29: the Cycle caution is accepted, so the browser gates grade the page.
+   30: each cycle's heavy day carries a pads or tampons count (`CyclePoint.pads`). */
+export const DEMO_VERSION = 30
 
 /** Notes on a pull-up session, for the third of rows that carry one. */
 const PULL_NOTES = [
@@ -1558,6 +1559,10 @@ export function generateDemoData(today = todayISO()): JournalData {
           ...(mucus && rand2() > 0.2 ? { mucus } : {}),
           ...(lh && rand2() > 0.35 ? { lh } : {}),
           ...(flags.includes('period') ? { flow: day === 1 ? 'medium' : day === 2 ? 'heavy' : 'light' } as const : {}),
+          // Pads or tampons on the heavy day, so the count, its words and the
+          // printed column render for the gates. From the cycle index, not a
+          // fresh `rand2()`, which would shift every later draw.
+          ...(flags.includes('period') && day === 2 ? { pads: 5 + (ci % 3) } : {}),
           ...(cravings.length ? { cravings } : {}),
           ...(symptoms.length ? { symptoms } : {}),
           ...(moodTags.length ? { moodTags } : {}),

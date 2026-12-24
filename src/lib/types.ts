@@ -439,6 +439,12 @@ export interface CyclePoint {
    * `nothing`. A record of what the person wrote, never a suggestion.
    */
   helped?: string[]
+  /**
+   * "How many pads or tampons today?", asked on a Heavy day only. A count the
+   * person wrote, printed per cycle for a doctor. Absent means not counted.
+   * Kept when the answer later changes from Heavy: a change never deletes it.
+   */
+  pads?: number
 }
 
 /** Where a book sits on the reading shelf. */

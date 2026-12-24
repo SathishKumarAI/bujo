@@ -8,6 +8,7 @@ import {
 } from '../../lib/cycleDay'
 import { Answers } from './Answers'
 import { DayMore } from './DayMore'
+import { PadsCount } from './PadsCount'
 
 /** Under the question when Heavy is pressed (the brief, Part 4), word for word. */
 export const HEAVY_LINE = 'If you soak a pad or tampon every hour for more than two hours, call a doctor now.'
@@ -76,6 +77,9 @@ export function DayEditor({ date, today, entry, track, unit, onPatch, onPrev, on
             )}
             {bleed === 'heavy' && (
               <p className="mt-3 max-w-[62ch] border-l-4 border-fg-1 py-1 pl-4 text-body text-fg-1">{HEAVY_LINE}</p>
+            )}
+            {bleed === 'heavy' && (
+              <PadsCount value={entry?.pads} today={isToday} onChange={(pads) => save({ pads })} />
             )}
           </>}
         />

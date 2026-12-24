@@ -246,6 +246,7 @@ export function dayWords(e: CyclePoint | undefined, unit: string): string[] {
   const b = bleedOf(e)
   if (b) out.push(e.flow === 'very-heavy' ? 'Very heavy bleeding' : BLEED_WORDS[b])
   if (f.includes('period') && f.includes('spotting')) out.push('Spotting')
+  if (e.pads != null) out.push(`Pads or tampons: ${e.pads}`)
   const felt = ALL_FEELINGS.filter((x) => x.has(e)).map((x) => x.label)
   if (e.fine && felt.length === 0) out.push('Felt fine')
   if (felt.length) out.push(`Felt: ${felt.join(', ').toLowerCase()}`)
