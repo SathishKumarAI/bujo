@@ -44,6 +44,13 @@
   font-weight: 500;
 }
 
+/* How to do it (Task 13): its own line under the actions, flush with the
+   name, so the action row keeps its width for the plan. */
+.ex-how {
+  margin-top: 0;
+  padding-left: 0;
+}
+
 /* Remove: small and quiet at the far edge, away from the counter. */
 .ex-del {
   display: grid;

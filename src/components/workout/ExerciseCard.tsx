@@ -71,12 +71,14 @@ export function ExerciseCard({ name, n, total, onTap, plan, onEdit, onTimer, onR
               <Icon as={Timer} size="sm" />Timer{' '}<span className="sr-only">for {name}</span>
             </button>
           )}
-          {card && (
-            <button type="button" className="ex-act" aria-expanded={how} onClick={() => setHow(!how)}>
-              How to do it<span className="sr-only">: {name}</span>
-            </button>
-          )}
         </div>
+        {/* Its own line: in the action row it squeezed the plan to 5px on a
+            390px phone (clipped-text, Pull-ups "8 rounds"). */}
+        {card && (
+          <button type="button" className="ex-act ex-how" aria-expanded={how} onClick={() => setHow(!how)}>
+            How to do it<span className="sr-only">: {name}</span>
+          </button>
+        )}
       </div>
       {onRemove && (
         <button type="button" className="ex-del" aria-label={`Remove ${name} from the session`} onClick={onRemove}>

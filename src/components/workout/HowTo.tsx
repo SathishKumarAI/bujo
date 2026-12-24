@@ -42,7 +42,9 @@ export function HowToBody({ card, onSwap, className }: { card: HowToCard; onSwap
       {card.easier && swap('Too hard?', card.easier)}
       {card.harder && swap('Too easy?', card.harder)}
       <VideoLink name={card.name} label="Watch a video (opens YouTube)" className="min-h-11" />
-      <a href={SAFETY_URL} target="_blank" rel="noreferrer" className="text-label">
+      {/* The section link colour, like `VideoLink`: the raw anchor blue fell to
+          3.94:1 on the current lift's `bg-sec-soft` (vscode, axe). */}
+      <a href={SAFETY_URL} target="_blank" rel="noreferrer" className="text-label text-sec-text underline underline-offset-2">
         {SAFETY_LINE}<span className="sr-only"> (opens the NHS website)</span>
       </a>
     </div>
