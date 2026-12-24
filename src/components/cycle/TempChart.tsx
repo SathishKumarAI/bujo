@@ -79,8 +79,9 @@ export function TempChart({ points, unit, fertile, coverline, phone = false }: {
           const low = i > 0 && p.day - tests[i - 1].day < 3 && i % 2 === 1
           return (
             <g key={`t${p.day}`} aria-hidden="true">
-              <line x1={x(p.day)} x2={x(p.day)} y1={T + (low ? 30 : 14)} y2={H - B} stroke="var(--color-fg-1)" strokeWidth={2} />
-              <text x={x(p.day)} y={T + (low ? 24 : 8)} textAnchor={low ? 'start' : 'end'} className="fill-fg-1 text-[14px]">{p.lh === 'peak' ? 'Peak test' : 'Positive test'}</text>
+              {/* Baselines a full line below the "Fertile days" label at T - 8 (measured: T + 8 overlapped it by 5px). */}
+              <line x1={x(p.day)} x2={x(p.day)} y1={T + (low ? 40 : 22)} y2={H - B} stroke="var(--color-fg-1)" strokeWidth={2} />
+              <text x={x(p.day)} y={T + (low ? 34 : 16)} textAnchor={low ? 'start' : 'end'} className="fill-fg-1 text-[14px]">{p.lh === 'peak' ? 'Peak test' : 'Positive test'}</text>
             </g>
           )
         })}
