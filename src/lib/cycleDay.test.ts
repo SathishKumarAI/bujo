@@ -63,7 +63,15 @@ describe('what helped', () => {
 })
 
 describe('a day in words', () => {
-  it('says every stored field, whatever the track hides', () => {
+  it('leaves the fertility signs out for My period and Changes near menopause', () => {
+    const e = day({ flags: ['period', 'ovulation'], flow: 'light', temp: 97.4, lh: 'peak', mucus: 'sticky', energy: 2 })
+    for (const t of ['period', 'menopause'] as const) {
+      expect(dayWords(e, 'F', t)).toEqual(['Light bleeding', 'Energy 2 of 5'])
+    }
+    expect(dayWords(e, 'F', 'fertility')).toContain('Ovulation test: peak')
+  })
+
+  it('says every stored field on Getting pregnant', () => {
     const w = dayWords(day({
       flags: ['period', 'pms', 'ovulation'], flow: 'very-heavy', temp: 97.4, tempDisturbed: true, lh: 'peak',
       mucus: 'egg-white', intimacy: 'protected', mood: 3, energy: 2, drive: 4, note: 'Saw the GP',

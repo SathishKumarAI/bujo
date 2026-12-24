@@ -1,8 +1,42 @@
 # Cycle
 
-`src/views/Cycle.tsx` · nav: Wellbeing → Cycle · `?view=cycle`
+`src/views/Cycle.tsx` · nav: Body → Cycle · `?view=cycle`
 
-## What this page is
+## The page now · the brief, 2026-12
+
+The page follows `docs/handoff/Cadence-Cycle-Page-for-Claude-Code.md`. From
+top to bottom: the caution line, I am tracking, Today and the calendar side
+by side, Coming up, Temperature this cycle (Getting pregnant only), Compare
+your cycles, Questions for my doctor, When to talk to a doctor. The old
+panels wait in the "Cycle details" fold at the bottom (see
+`docs/QUESTIONS.md`).
+
+### Change to file
+
+| Change | File |
+|---|---|
+| The order of the page, the sentence at the top, which track hides what | `src/views/Cycle.tsx` |
+| The caution notice, the one-line caution, where focus goes after it | `src/components/cycle/CycleCaution.tsx`, words in `src/lib/cycleGuide.ts` |
+| I am tracking | `src/components/cycle/TrackPicker.tsx` |
+| Today: bleeding, feelings, What helped, temperature, ovulation test, the saved line | `src/components/cycle/DayEditor.tsx` |
+| Add more about this day | `src/components/cycle/DayMore.tsx` |
+| What an answer stores, the feelings per track, a day in words | `src/lib/cycleDay.ts` |
+| The calendar, its five marks and its key | `src/components/cycle/CycleMonth.tsx`, marks in `src/styles/cycle.css` |
+| The three meaning colors | `src/components/cycle/marks.ts`, values in `src/index.css` and `src/lib/colors.ts` |
+| Coming up | `src/components/cycle/ComingUp.tsx`, rule in `src/lib/cycleCompare.ts` |
+| Temperature this cycle | `src/components/cycle/TempChart.tsx` |
+| Compare your cycles, leave a cycle out | `src/components/cycle/CompareCycles.tsx`, rule in `src/lib/cycleCompare.ts` |
+| Print for my doctor | `src/components/cycle/DoctorPrint.tsx` |
+| Questions for my doctor | `src/components/cycle/DoctorQuestions.tsx` |
+| The fold of old panels | `src/components/cycle/CycleDetails.tsx`, `src/lib/cycleCards.ts` |
+| The help popover words | `src/lib/guide.ts` (`cycle`) and `src/components/shell/viewChrome.ts` |
+
+### Rules
+
+- A day in words leaves out the fertility signs unless the track is Getting
+  pregnant. The journal keeps them.
+
+## What this page was, before the brief
 
 A menstrual-cycle log and the readings taken from it: a day editor
 (temperature, five flags, a drive rating), a month list, and a review zone that

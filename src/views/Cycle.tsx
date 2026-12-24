@@ -145,7 +145,7 @@ export function Cycle() {
     }
   }
 
-  const words = dayWords(entry, unit)
+  const words = dayWords(entry, unit, track)
   const summary = (
     <div aria-live="polite" className="mt-5 border-t border-line pt-4">
       <h3 className="text-body font-bold text-fg-1">{longDay(sel)}</h3>
