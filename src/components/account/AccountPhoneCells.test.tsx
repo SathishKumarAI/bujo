@@ -24,6 +24,8 @@ vi.mock('../../lib/supabase', () => ({
   currentUser: async () => mockState.user,
   onAuthChange: () => () => {},
   signInGoogle: async () => {},
+  passwordLogin: false,
+  signInPassword: async () => {},
   signOut: async () => {},
 }))
 

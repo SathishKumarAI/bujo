@@ -100,7 +100,13 @@ describe('sign-in is rendered in one place', () => {
     // credential this project then has to be trusted with. The sync passphrase
     // and the passcode legitimately use `type="password"` to mask a field, so
     // the match is on `autoComplete`, which only a real credential form sets.
+    //
+    // One exception, by owner decision 2026-12-24: the self-host stack signs in
+    // with an email and password against its own auth service (gotrue), and a
+    // password manager needs these two attributes to fill it. The form is one
+    // file, it has no sign-up, and it is only drawn when VITE_AUTH_PASSWORD=1.
     const offenders = scannable
+      .filter(([p]) => !p.endsWith('/PasswordSignInSheet.tsx'))
       .filter(([, src]) => /autoComplete=["'](current-password|new-password|email|username)["']/.test(src))
       .map(([p]) => p)
     expect(offenders).toEqual([])
