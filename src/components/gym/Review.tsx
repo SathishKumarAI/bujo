@@ -193,7 +193,7 @@ export function GymReview({ panel, onPanel, focusEx, setFocusEx, summary, onDism
                   hypertrophy landmark. The one chart here that says what to do
                   next rather than what happened. */}
               <div className="mt-4">
-                <MuscleVolumeBalance load={muscle.rows} sets={muscle.sets} unroled={muscle.unroled} setFocusEx={setFocusEx} />
+                <MuscleVolumeBalance load={muscle.rows} setFocusEx={setFocusEx} />
               </div>
               <div className="mt-4">
                 <VolumeTrendCard

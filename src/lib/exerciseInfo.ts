@@ -3,7 +3,7 @@
 // physio, not medical advice: generic, conservative cues only.
 //
 // OWNS: which exercise gets which tip. DOES NOT OWN: the muscles an exercise
-// works (`lib/exerciseMuscles.ts`, still keyword rules) or the home movements'
+// works (`lib/exerciseMuscles.ts`, exact names too, with this file's normalize and aliases) or the home movements'
 // own steps (`lib/homeExerciseData.ts`).
 //
 // **Exact names only, never parts of words.** This file used to match keywords

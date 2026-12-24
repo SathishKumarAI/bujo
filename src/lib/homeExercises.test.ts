@@ -117,11 +117,10 @@ describe('progression chains', () => {
 
 describe('muscles are delegated, never duplicated', () => {
   /**
-   * `lib/exerciseMuscles.ts` is the app's one keyword table for name → wger
-   * muscle ids, and its own docstring says a second table would drift inside a
-   * month. So this library has no muscle field and `musclesOf` delegates — which
-   * only works while every name here matches a rule there. This is that check.
-   * When it fails, the fix is a rule in `exerciseMuscles.ts`, not a field here.
+   * `lib/exerciseMuscles.ts` is the app's one table for exercise name → wger
+   * muscle ids. So this library has no muscle field and `musclesOf` delegates,
+   * which only works while every name here is listed there. This is that check.
+   * When it fails, the fix is the name in `exerciseMuscles.ts`, not a field here.
    */
   it('resolves every movement to primary muscles', () => {
     const unresolved = HOME_EXERCISES.filter((e) => {

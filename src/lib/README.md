@@ -57,7 +57,7 @@ names the one to open first.
 | Insights Habits: Steady / Okay / Low, one consistency score, the grid's four steps | `insightsHabits.ts` (mood split: `correlations.ts` `moodImpactSplit`) |
 | Insights Records: which months Browse by month lists | `insightsRecords.ts` |
 | **Training** | |
-| Muscles by exercise name; wger client and ids | `fitness.ts`, `exerciseMuscles.ts`, `muscleMap.ts`, `muscles.ts`, `wger.ts` |
+| Muscles by exact exercise name; wger client and ids | `exerciseMuscles.ts`, `muscles.ts`, `wger.ts` |
 | Lift cues; the rep over time; rest between sets; hold seconds | `exerciseInfo.ts`, `movement.ts`, `rest.ts`, `holdTime.ts` |
 | Built-in programs; the trainer plan; a session handoff to Strength | `programs.ts`, `trainerPlan.ts`, `pendingSession.ts` |
 | Cardio review; training load; one training history | `fitnessReview.ts`, `trainingLoad.ts`, `trainingHistory.ts` |

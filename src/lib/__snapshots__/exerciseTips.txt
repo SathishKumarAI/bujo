@@ -370,7 +370,136 @@ Sprints | run | Land softly mid-foot, knees soft, relaxed shoulders.
 Mountain climbers | core | Tuck the pelvis, brace abs, breathe — quality over duration.
 Hollow hold | core | Tuck the pelvis, brace abs, breathe — quality over duration.
 
+## Coach sessions (lib/coachSessions.ts)
+Bird dogs | none
+Superman back extension | none
+Squat jumps | squat | Brace your core, drive through mid-foot, knees tracking over toes.
+Pull-ups | pull-up | Start from a full dead-hang, pull elbows to ribs, chin clearly over the bar.
+Front lat pulldown | row | Pull with the elbows, drive them to your hips, squeeze the mid-back.
+Close-grip lat pulldown | row | Pull with the elbows, drive them to your hips, squeeze the mid-back.
+One-arm dumbbell row | row | Pull with the elbows, drive them to your hips, squeeze the mid-back.
+Mid rowing | none
+Abdominal crunches | none
+Plank | core | Tuck the pelvis, brace abs, breathe — quality over duration.
+Treadmill | none
+Cycle | none
+Legs warm-up | none
+Backward lunges | squat | Brace your core, drive through mid-foot, knees tracking over toes.
+Leg press | squat | Brace your core, drive through mid-foot, knees tracking over toes.
+Leg extension | none
+Glute bridges | none
+Calf raises | calf | Full stretch at the bottom, pause and squeeze at the top.
+Shoulder mobility stretches | none
+Burpees | run | Land softly mid-foot, knees soft, relaxed shoulders.
+Mountain climbers | core | Tuck the pelvis, brace abs, breathe — quality over duration.
+Side plank | core | Tuck the pelvis, brace abs, breathe — quality over duration.
+Shoulder dumbbell press | none
+Dumbbell lateral side raises | none
+Plate front raise | none
+Shrugs | none
+Tricep rope pushdown | triceps | Keep elbows tucked and still; only the forearm moves.
+Overhead dumbbell press | overhead press | Squeeze glutes, ribs down, press in a straight line; finish biceps by ears.
+Basic squats | squat | Brace your core, drive through mid-foot, knees tracking over toes.
+Outer thigh | none
+Weighted squats | squat | Brace your core, drive through mid-foot, knees tracking over toes.
+Lying hamstring curl | none
+Hanging leg raises | core | Tuck the pelvis, brace abs, breathe — quality over duration.
+Battle rope | none
+Alternating leg raises | core | Tuck the pelvis, brace abs, breathe — quality over duration.
+Pushups | none
+Flat bench press | chest press | Retract shoulder blades, slight arch, elbows ~45° from the torso.
+Incline dumbbell press | chest press | Retract shoulder blades, slight arch, elbows ~45° from the torso.
+Flat dumbbell press | chest press | Retract shoulder blades, slight arch, elbows ~45° from the torso.
+Cable crossover | none
+Overhead dumbbell extension | triceps | Keep elbows tucked and still; only the forearm moves.
+Tricep bench dips | none
+Shoulder mobility | none
+Seated cable rowing | none
+Side lateral raises | none
+T-bar row | row | Pull with the elbows, drive them to your hips, squeeze the mid-back.
+Bent-over flys with dumbbells | none
+Plate rotation | none
+Incline bench chest-supported dumbbell row | none
+Alternating face pulls | none
+Knee tucks | none
+Basic pushups | none
+Kettlebell swings | none
+Rope pushdown | triceps | Keep elbows tucked and still; only the forearm moves.
+Rod tricep extension | none
+Cross trainer | none
+Legs and shoulder warm-up | none
+Seated shoulder press | overhead press | Squeeze glutes, ribs down, press in a straight line; finish biceps by ears.
+Single lateral raises | none
+Walking lunges | squat | Brace your core, drive through mid-foot, knees tracking over toes.
+Dumbbell front raises | none
+Face pulls | none
+Lying leg curl | none
+Jumping jacks | run | Land softly mid-foot, knees soft, relaxed shoulders.
+Seated cable row | row | Pull with the elbows, drive them to your hips, squeeze the mid-back.
+Barbell bent-over row | row | Pull with the elbows, drive them to your hips, squeeze the mid-back.
+Reverse-grip lat pulldown | row | Pull with the elbows, drive them to your hips, squeeze the mid-back.
+Zig-zag rod close-grip bicep curl | none
+Incline dumbbell bicep curls | none
+Hammer curls | curl | Pin elbows to your sides, control the lowering, full range top and bottom.
+Side lateral | none
+Barbell bent-over flys | none
+Decline dumbbell press | chest press | Retract shoulder blades, slight arch, elbows ~45° from the torso.
+Incline dumbbell flys | chest press | Retract shoulder blades, slight arch, elbows ~45° from the torso.
+Seated hamstring curl | none
+Bench press | chest press | Retract shoulder blades, slight arch, elbows ~45° from the torso.
+Parallel bar | none
+Incline chest press, close grip | none
+Tricep dips | none
+Shoulder warm-up with 2 kg dumbbells | none
+Standing dumbbell front raises | none
+Upright row | none
+Flat bench dumbbell skull crusher | triceps | Keep elbows tucked and still; only the forearm moves.
+Bench tricep dips | none
+Superman extension | none
+Cable crunches | none
+Toe touches | none
+Shoulder taps | none
+Bulgarian split squats | squat | Brace your core, drive through mid-foot, knees tracking over toes.
+Pushups to failure | none
+Decline crunches | none
+Pushups and shoulder taps | none
+Zig-zag rod bicep curl | none
+Incline bicep curl | curl | Pin elbows to your sides, control the lowering, full range top and bottom.
+Bicep barbell curl | none
+Inner hammer curls | curl | Pin elbows to your sides, control the lowering, full range top and bottom.
+Preacher curl | curl | Pin elbows to your sides, control the lowering, full range top and bottom.
+Concentration curl | curl | Pin elbows to your sides, control the lowering, full range top and bottom.
+Back lat pulldown | none
+Arnold press | overhead press | Squeeze glutes, ribs down, press in a straight line; finish biceps by ears.
+Bent-over flys | none
+Incline cable flys | chest press | Retract shoulder blades, slight arch, elbows ~45° from the torso.
+Dumbbell skull crusher | triceps | Keep elbows tucked and still; only the forearm moves.
+Rope cable pushdown | triceps | Keep elbows tucked and still; only the forearm moves.
+Hip adduction machine, inner and outer thigh | none
+Goblet squats | squat | Brace your core, drive through mid-foot, knees tracking over toes.
+Hip thrust | none
+Seated dumbbell bicep curls | curl | Pin elbows to your sides, control the lowering, full range top and bottom.
+Zig-zag rod wide-grip bicep curl | none
+Cardio | none
+Cable lateral side raise | none
+Decline cable crossover | none
+Extension | none
+Sumo squats | squat | Brace your core, drive through mid-foot, knees tracking over toes.
+Thrusters | none
+Renegade row | row | Pull with the elbows, drive them to your hips, squeeze the mid-back.
+Straight-arm pulldown | none
+7-foot rod bicep curl | none
+Incline dumbbell curls | curl | Pin elbows to your sides, control the lowering, full range top and bottom.
+Rope hammer curls | curl | Pin elbows to your sides, control the lowering, full range top and bottom.
+Plate front raises | none
+Behind-neck smith machine press | none
+Cable lateral side raises | none
+Rope tricep extension | triceps | Keep elbows tucked and still; only the forearm moves.
+Single-hand dumbbell extension | none
+Single-hand cable pressdown | none
+Kickbacks | triceps | Keep elbows tucked and still; only the forearm moves.
+
 ## Count (each different name once)
 with a tip: 171
-none: 96
-total: 267
+none: 127
+total: 298
