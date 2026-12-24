@@ -19,14 +19,20 @@ import { WIPE_KEY, WIPE_EVENT } from './wipe'
 /** Replaceable so tests can watch the reload. */
 export const wipeHooks = { reload: () => window.location.reload() }
 
-async function readStored(passcode: string | null): Promise<JournalData | null> {
+/** `locked`: a sealed journal is stored and this tab's passcode does not open it. */
+async function readStored(passcode: string | null): Promise<{ data: JournalData | null; locked: boolean }> {
+  const blob = readEncryptedRaw()
+  if (blob && passcode) {
+    let json: string
+    try { json = await decryptString(blob, passcode) } catch { return { data: null, locked: true } }
+    try { return { data: migrate(JSON.parse(json)), locked: false } } catch { return { data: null, locked: false } }
+  }
   try {
-    const blob = readEncryptedRaw()
-    if (blob) return passcode ? migrate(JSON.parse(await decryptString(blob, passcode))) : null
+    if (blob) return { data: null, locked: false }
     const raw = localStorage.getItem(STORAGE_KEY)
-    return raw ? migrate(JSON.parse(raw)) : null
+    return { data: raw ? migrate(JSON.parse(raw)) : null, locked: false }
   } catch {
-    return null // unreadable: keep what this tab has, never replace memory with nothing
+    return { data: null, locked: false } // unreadable: keep what this tab has, never replace memory with nothing
   }
 }
 
@@ -63,6 +69,9 @@ export function useTabSync(
   const wiped = useRef(false)
   const queued = useRef('') // journal of the newest sealed write handed to the queue
   const inFlight = useRef(0)
+  // Another tab wrote the sealed journal. A `storage` event never reaches the
+  // tab that wrote, so the tab changing the passcode cannot freeze itself.
+  const foreignSeal = useRef(false)
   // An unmounted provider must not finish a slow encrypt and write over what a newer one stored.
   useEffect(() => { alive.current = true; return () => { alive.current = false } }, [])
   const [tick, setTick] = useState(0)
@@ -73,13 +82,23 @@ export function useTabSync(
       // Read again while storage moves under the read (often our own write):
       // a stale read merged in would only cause a second, identical write.
       let rev0 = readRev()
-      let theirs = await readStored(passcodeRef.current)
+      let read = await readStored(passcodeRef.current)
       for (let n = 0; n < 5 && readRev() !== rev0 && !wiped.current && alive.current; n++) {
         rev0 = readRev()
-        theirs = await readStored(passcodeRef.current)
+        read = await readStored(passcodeRef.current)
       }
       // Erased, or unmounted, while reading: merge nothing back, set no state.
       if (wiped.current || !alive.current) return
+      if (read.locked && foreignSeal.current) {
+        // Another tab changed the passcode. A write from here would seal the
+        // journal under the old one while the data key opens only with the
+        // new one: photos and tokens would not open after a reload.
+        wiped.current = true
+        notify.error('Another tab changed the passcode', 'Reload this tab and enter the new passcode. Changes made here are not saved until you do.')
+        return
+      }
+      if (!read.locked) foreignSeal.current = false
+      const theirs = read.data
       seenRev.current = rev0
       if (!theirs || !base.current) { setTick((n) => n + 1); return }
       const b = base.current
@@ -154,6 +173,7 @@ export function useTabSync(
     const on = (e: StorageEvent) => {
       // Only the marker's arrival counts. A removed journal key is a passcode change.
       if (e.key === WIPE_KEY && e.newValue !== null) { wiped.current = true; setTimeout(wipeHooks.reload, 0); return }
+      if (e.key === STORAGE_ENC_KEY && e.newValue !== null) foreignSeal.current = true
       if (e.key === STORAGE_KEY || e.key === STORAGE_ENC_KEY) void pull()
     }
     const own = () => { wiped.current = true } // this tab is the eraser: freeze, its caller reloads
