@@ -147,7 +147,7 @@ export default function App() {
       } catch { /* offline — try again on the next change */ }
     }, 4000)
     return () => clearTimeout(id)
-  }, [data])
+  }, [data, replaceAll]) // replaceAll is rebuilt with the journal and undo history; a rerun only restarts the 4s wait
   const urlView = readDeepLink().view
   const [view, setView] = useState<ViewId>((urlView && urlView in VIEWS ? urlView : 'today') as ViewId)
   // Back / Forward. `writeDeepLink` pushes entries now, so this is what makes
