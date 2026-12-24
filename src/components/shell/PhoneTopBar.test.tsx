@@ -76,7 +76,7 @@ describe('PhoneTopBar notifications', () => {
     d.settings.demoSeeded = true
     localStorage.setItem(STORAGE_KEY, JSON.stringify(d))
     mount()
-    await userEvent.click(screen.getByRole('button', { name: /^Menu · \d+ notifications$/ }))
+    await userEvent.click(screen.getByRole('button', { name: /^Menu \d+ notifications$/ }))
     expect(screen.getByRole('radio', { name: /^Notifications \d+$/ }).getAttribute('aria-checked')).toBe('true')
     expect(screen.getByText('You’re exploring sample data')).toBeTruthy()
     expect(screen.getByRole('button', { name: /Clear the demo/ })).toBeTruthy()

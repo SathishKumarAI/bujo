@@ -135,18 +135,24 @@ export function PhoneTopBar({ view, gates, onNavigate, onQuickAdd }: {
             name — the same rule the old account trigger was fixed for. */}
         <Button
           variant="ghost"
-          size="icon-lg"
-          aria-label={suggestions > 0 ? `Menu · ${suggestions} notifications` : 'Menu'}
+          aria-label={suggestions > 0 ? `Menu ${suggestions} notifications` : 'Menu'}
           aria-expanded={menuOpen}
           aria-haspopup="dialog"
           onClick={() => setMenuOpen(true)}
-          className="relative shrink-0"
+          className="relative h-11 shrink-0 gap-1 px-2"
         >
+          {/* The word, not only ☰: Settings and Help live in this menu, and an
+              icon alone was missed (owner, 2026-12-24: "not showing full menu"). */}
           <Icon as={List} size="md" />
+          {/* Under 360px the page title needs the room ("Settings" was cut
+              to 72 of 84px), so only the icon shows there; the name stays.
+              The space keeps "Menu" and the badge two painted words, "Menu 4",
+              which the name "Menu 4 notifications" contains (axe 2.5.3). */}
+          <span className="text-label max-[359px]:hidden">Menu</span>{' '}
           {suggestions > 0 ? (
-            <span className="absolute top-1 right-1 grid h-4 min-w-4 place-items-center rounded-pill bg-yellow px-1 text-micro font-medium text-crust">{suggestions}</span>
+            <span className="absolute top-0.5 left-4 grid h-4 min-w-4 place-items-center rounded-pill bg-yellow px-1 text-micro font-medium text-crust">{suggestions}</span>
           ) : (
-            !setUp && <span aria-hidden className="absolute top-2 right-2 h-2 w-2 rounded-pill bg-yellow" />
+            !setUp && <span aria-hidden className="absolute top-2 left-6 h-2 w-2 rounded-pill bg-yellow" />
           )}
         </Button>
 

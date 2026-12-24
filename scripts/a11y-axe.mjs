@@ -341,7 +341,7 @@ const UNITS = [
       theme,
       label: `${vp.name} · ${theme}`,
       // Minus Mind on a phone, which `runUnit` skips (not a phone destination).
-      scans: VIEWS.filter(([s]) => vp.name !== 'phone' || s !== 'Mind').length + COMPANIONS.length,
+      scans: VIEWS.length + COMPANIONS.length,
     })),
   ),
   // The receipt pass is desktop-only and always was — see `scanReceipt`.
@@ -1238,10 +1238,6 @@ async function runUnit(w, unit) {
   let phoneSheets = 0
   let pageHelp = 0
   for (const [section, tab] of VIEWS) {
-    // Mind is not a phone destination (owner, 2026-10-29; `PHONE_SECTIONS`):
-    // no bottom tab, no grid tile, so there is no door to walk through. Its
-    // four pages are still scanned at desktop width on every run.
-    if (w.viewport === 'phone' && section === 'Mind') continue
     const side = tab && typeof tab === 'object' && !Array.isArray(tab) ? tab[w.viewport === 'phone' ? 'phone' : 'desktop'] : tab
     // A per-viewport tab with no name on this side is not on this viewport.
     if (side === null && tab && typeof tab === 'object') continue
