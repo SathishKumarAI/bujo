@@ -216,6 +216,25 @@ describe('with a passcode (bujo:enc)', { timeout: 40000 }, () => {
     expect(localStorage.getItem(STORAGE_KEY)).toBeNull() // never a plaintext copy
   })
 
+  it('after the passcode changes in one tab, the other writes nothing under the old one', async () => {
+    await sealWithA()
+    await unlockB()
+    await act(async () => { await A().setPasscode('pw-new') })
+    await settle()
+    await sealsIdle()
+    act(() => B().toggleHabit(D, habitId(B(), 'Vitamins'))) // B still holds 'pw'
+    await settle()
+    await sealsIdle()
+    await settle()
+    // Still the new passcode's journal: a reload with 'pw-new' opens it, and the data key with it.
+    const journal = JSON.parse(await decryptString(readEncryptedRaw()!, 'pw-new'))
+    expect(journal.habitLog[D] ?? []).not.toContain(habitId(B(), 'Vitamins'))
+    await expect(decryptString(readEncryptedRaw()!, 'pw')).rejects.toThrow()
+    // A, the tab that changed it, keeps saving.
+    act(() => A().toggleHabit(D, habitId(A(), 'Vegetables')))
+    await waitFor(async () => expect(JSON.parse(await decryptString(readEncryptedRaw()!, 'pw-new')).habitLog[D]).toEqual([habitId(A(), 'Vegetables')]), SLOW)
+  })
+
   it('a locked tab never writes over memory or storage', async () => {
     await sealWithA()
     render(<JournalProvider><Tab name="B" /></JournalProvider>) // starts locked
