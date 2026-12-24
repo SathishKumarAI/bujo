@@ -5,6 +5,7 @@ import { guideViewFor } from '../../lib/guide'
 import { Cell, Cells } from '../ui/cells'
 import { Sheet } from '../ui/sheet'
 import { PageHelpPanel } from './PageHelp'
+import { PHONE_NO_ROOM } from './pageHelpRoom'
 import { PHONE_SECTIONS, sectionsShown, tabsOf, type SectionGates } from './sections'
 import type { ViewId } from './viewChrome'
 
@@ -22,10 +23,10 @@ import type { ViewId } from './viewChrome'
  * page. Now every page is one tap from anywhere, grouped under the same
  * section names the bottom bar uses.
  *
- * Its first row is "How this page helps" (`PageHelpPanel`), the phone's door
- * to the page's help: the bar has no room for a button beside the name, and a
- * row on the page itself would cost the one-screen log its height. The help
- * sheet opens over this one, so Escape lands back on the row.
+ * On the three day pages whose bar has no room for the "How this works" icon
+ * (`PHONE_NO_ROOM`), its first row opens the page's help (`PageHelpPanel`);
+ * every other page has the icon beside its name. The help sheet opens over
+ * this one, so Escape lands back on the row.
  */
 export function SectionSheet({ view, gates, open, onOpenChange, onNavigate }: {
   view: ViewId
@@ -37,10 +38,10 @@ export function SectionSheet({ view, gates, open, onOpenChange, onNavigate }: {
   const [help, setHelp] = useState(false)
   return (
     <Sheet open={open} onOpenChange={onOpenChange} title="All pages">
-      {guideViewFor(view) && (
+      {guideViewFor(view) && PHONE_NO_ROOM.includes(view) && (
         <div data-page-help-row="" className="mb-3">
           <Cells>
-            <Cell icon={Info} title="How this page helps" opensSheet onPress={() => setHelp(true)} />
+            <Cell icon={Info} title="How this works" opensSheet onPress={() => setHelp(true)} />
           </Cells>
           <PageHelpPanel view={view} open={help} onOpenChange={setHelp} guideOn={gates.shown?.('guides') ?? true} onNavigate={(id) => { onOpenChange(false); onNavigate(id) }} />
         </div>

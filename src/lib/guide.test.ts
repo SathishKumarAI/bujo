@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ENTRIES, GUIDE, TUTORIALS, UNGUIDED, guideByGroup, searchGuide } from './guide'
+import { ENTRIES, GUIDE, TUTORIALS, UNGUIDED, guideByGroup, plainStep, pressed, searchGuide } from './guide'
 import { SECTIONS } from '../components/shell/sections'
 import { VIEW_CHROME, type ViewId } from '../components/shell/viewChrome'
 
@@ -48,25 +48,40 @@ describe('guide coverage', () => {
 })
 
 describe('guide entries', () => {
-  it('gives every card a why and at least two how-steps', () => {
+  it('gives every card a why and at least two how-steps, with the [names] taken out', () => {
     for (const card of GUIDE) {
       expect(card.why.length, `${card.view} why`).toBeGreaterThan(20)
       expect(card.how.length, `${card.view} how`).toBeGreaterThanOrEqual(2)
-      for (const step of card.how) expect(step.length, `${card.view} step`).toBeGreaterThan(20)
+      for (const step of card.how) expect(step, `${card.view} step`).not.toMatch(/[[\]]/)
     }
   })
 
-  // "Points, not paragraphs" (CLAUDE.md), asserted the `pickleballAcademy.test.ts`
-  // way: a count, a floor per point, and no point that copies another field.
-  it('gives every entry one why, two to four how, one to three helps, each a real line', () => {
+  // Task 14: the panel is one screen, so the sections have ceilings. "Points,
+  // not paragraphs" (CLAUDE.md) asserted the `pickleballAcademy.test.ts` way: a
+  // count, a floor per point, and no point that copies another. The floor is 11
+  // characters, not 12: the task's own text has "Press Save." and "Try it once.".
+  it('gives every entry one sentence of why, two or three steps and four words at most', () => {
     for (const [view, e] of Object.entries(ENTRIES)) {
+      expect(e.why.trim().split(/(?<=[.!?])\s+/), `${view} why is one sentence`).toHaveLength(1)
       expect(e.how.length, `${view} how`).toBeGreaterThanOrEqual(2)
-      expect(e.how.length, `${view} how`).toBeLessThanOrEqual(4)
-      expect(e.helps.length, `${view} helps`).toBeGreaterThanOrEqual(1)
-      expect(e.helps.length, `${view} helps`).toBeLessThanOrEqual(3)
-      const points = [e.why, ...e.how, ...e.helps]
-      for (const p of points) expect(p.trim().length, `${view}: "${p}"`).toBeGreaterThanOrEqual(12)
+      expect(e.how.length, `${view} how`).toBeLessThanOrEqual(3)
+      expect((e.words ?? []).length, `${view} words`).toBeLessThanOrEqual(4)
+      const points = [e.why, ...e.how.map(plainStep)]
+      for (const p of points) expect(p.trim().length, `${view}: "${p}"`).toBeGreaterThanOrEqual(11)
       expect(new Set(points.map((p) => p.toLowerCase())).size, `${view} repeats a point`).toBe(points.length)
+      for (const [w, means] of e.words ?? []) {
+        expect(w.length, `${view} word`).toBeGreaterThan(1)
+        expect(means.length, `${view}: ${w}`).toBeGreaterThanOrEqual(8)
+      }
+    }
+  })
+
+  // The names gate (`scripts/page-help-names.mjs`) reads the names from the
+  // panel's bold text, so a broken bracket would hide a name from it.
+  it('marks each named control with a closed pair of brackets', () => {
+    expect(pressed('Press [Move to today], [Tomorrow] or [Drop selected].')).toEqual(['Move to today', 'Tomorrow', 'Drop selected'])
+    for (const [view, e] of Object.entries(ENTRIES)) {
+      for (const step of e.how) expect(plainStep(step), `${view}: "${step}"`).not.toMatch(/[[\]]/)
     }
   })
 
@@ -75,7 +90,7 @@ describe('guide entries', () => {
   // held to the same list. "Export JSON" too: the button says Save a copy now.
   it('names no control the screens no longer have (lib/guide.ts said "no checkbox" and an add bar)', () => {
     const banned = /checkbox|dot grid|glyph|Trackers|bullet grammar|"[ten] |\bt buy\b|Export JSON|\u2014|\u2013/
-    const entries = Object.values(ENTRIES).flatMap((e) => [e!.why, ...e!.how, ...e!.helps]).join(' ')
+    const entries = Object.values(ENTRIES).flatMap((e) => [e!.why, ...e!.how, ...(e!.words ?? []).flat()]).join(' ')
     const tutorials = TUTORIALS.flatMap((t) => [t.title, t.blurb, ...t.steps.flatMap((s) => [s.title, ...s.body])]).join(' ')
     expect(banned.test('Click the · glyph. Type "t buy milk".'), 'the pattern still matches a known bad line').toBe(true)
     expect(entries).not.toMatch(banned)

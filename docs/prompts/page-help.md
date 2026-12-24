@@ -1,5 +1,7 @@
 # Build prompt: "How this helps" on every page
 
+> Superseded by Task 14 of the Cadence task list (branch `feat/how-this-works`). The button now says "How this works" and the panel has four parts: what the page is for, how to use it (three steps at most), words on this page (four at most), and a link to the full guide. "How it helps you" is gone. The words live in `src/lib/guide.ts`; the gate is `scripts/page-help-names.mjs`. This prompt is kept as the record of #674.
+
 You are a front-end developer on Cadence (bujo), a private journal for habits, food, training, mood and focus. Vite, React 19, TypeScript, Tailwind v4. Read the repo root `CLAUDE.md` and `docs/CADENCE-UPDATE.md` (or `docs/handoff/CADENCE-UPDATE.md`, or the untracked `docs/CADENCE-UPDATE (1).md` in the main checkout) before you change a file.
 
 ## Goal
