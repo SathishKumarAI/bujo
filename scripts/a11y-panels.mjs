@@ -210,6 +210,12 @@ for (const vp of [
       continue
     }
 
+    // Cycle keeps its rail inside the "Cycle details" fold: open the page's
+    // folds once when the first row is not on screen yet.
+    const railShown = await page.evaluate((want) => [...document.querySelectorAll('#main nav button, #main nav select option')]
+      .some((b) => (b.textContent ?? '').trim().startsWith(want)), rows[0])
+    if (!railShown) { await openFolds(page); await settle(page) }
+
     for (const label of rows) {
       // A phone rail is one native select (`SectionRail`); pick the option the
       // way the iOS wheel would, which fires the same change React listens to.

@@ -58,6 +58,6 @@ describe('FlatCards', () => {
     expect(container.textContent).toMatch(/Stored on this device only/)
     expect(container.textContent).toMatch(/range 13 to 18 days/)
     expect(container.textContent).toMatch(/18 days/)
-    expect(CYCLE_CARDS.filter((c) => c.chart).map((c) => c.id).sort()).toEqual(['bbt', 'drivephase', 'grid', 'length', 'moodphase', 'symptoms', 'wheel'])
+    expect(CYCLE_CARDS.filter((c) => c.chart).map((c) => c.id).sort()).toEqual(['drivephase', 'grid', 'length', 'moodphase', 'wheel'])
   })
 })

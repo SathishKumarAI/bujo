@@ -486,7 +486,7 @@ export interface CycleStep {
  *
  * Nothing here predicts and nothing here diagnoses. `late` says the estimate
  * has run out; it does not say what that means, because this file cannot know
- * and `CYCLE_DISCLAIMER` says so on every row of the page.
+ * and the caution line (`CYCLE_CAUTION_LINE`) says so at the top of the page.
  */
 export function nextStep(entries: CyclePoint[], opts: {
   today?: string

@@ -3,7 +3,7 @@ import { challengeRuleKey } from './recordKeys'
 import { seedJournal, uid } from './storage'
 import { addDays, dayDiff, fromISODay, todayISO, ymOf } from './date'
 import { lapseDays } from './moodPatterns'
-import { CYCLE_DISCLAIMER_VERSION } from './cycleGuide'
+import { CYCLE_CAUTION_VERSION, CYCLE_DISCLAIMER_VERSION } from './cycleGuide'
 import { NO_PERIOD } from './cycleInsights'
 import { HOME_EXERCISES, homeSetRows } from './homeExercises'
 import { FOODS } from './foods'
@@ -147,8 +147,9 @@ const MEMORIES = ['Saw a shooting star', 'Camp chased a lizard', 'First snow on 
    and the history chart's cycle lengths are the ones the seed names (COD-703).
    27: habit check-in times, so Insights' "When you check in" has data.
    28: Exercise, Read and Vitamins carry a `link`, and Deep Work a `pageOn`,
-   so a logged workout stamps its habit on Today. */
-export const DEMO_VERSION = 28
+   so a logged workout stamps its habit on Today.
+   29: the Cycle caution is accepted, so the browser gates grade the page. */
+export const DEMO_VERSION = 29
 
 /** Notes on a pull-up session, for the third of rows that carry one. */
 const PULL_NOTES = [
@@ -1624,10 +1625,13 @@ export function generateDemoData(today = todayISO()): JournalData {
    * exactly the "an app that is never checked cannot fail" trap in CLAUDE.md,
    * one page down.
    *
-   * The welcome itself is covered by `CycleWelcome.test.tsx` instead, which is
+   * The notice itself is covered by `CycleCaution.test.tsx` instead, which is
    * the right instrument for a gate that is about state rather than pixels.
    */
   j.settings.cycleDisclaimerAck = CYCLE_DISCLAIMER_VERSION
+  // The caution too, for the same reason: the gates grade the page, not the
+  // notice. `CycleCaution.test.tsx` covers the notice itself.
+  j.settings.cycleCaution = { version: CYCLE_CAUTION_VERSION, on: today }
   j.settings.storageMode = 'local'
   // Marked here rather than at the three call sites (the welcome screen, the
   // Settings button, and the `?demo=1` boot path), because a flag that each

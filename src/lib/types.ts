@@ -429,6 +429,16 @@ export interface CyclePoint {
    * erases a temperature shift.
    */
   tempDisturbed?: boolean
+  /**
+   * "Fine" was the answer to "How do you feel?". Absent means not answered,
+   * never "not fine". Pressing it clears the other feelings (`lib/cycleDay.ts`).
+   */
+  fine?: boolean
+  /**
+   * "What helped?" on a day with a pain: `heat`, `rest`, `walk`, `medicine` or
+   * `nothing`. A record of what the person wrote, never a suggestion.
+   */
+  helped?: string[]
 }
 
 /** Where a book sits on the reading shelf. */
@@ -798,6 +808,22 @@ export interface Settings {
    * point: a changed promise needs a fresh acknowledgement.
    */
   cycleDisclaimerAck?: number
+  /**
+   * The Cycle caution ("Before you use this page"): the text version accepted
+   * and the ISO day it was accepted. Absent means never accepted. A version
+   * other than `CYCLE_CAUTION_VERSION` asks again. Optional and additive.
+   */
+  cycleCaution?: { version: number; on: string }
+  /**
+   * "I am tracking" on the Cycle page. Absent means not chosen yet: the page
+   * starts on Getting pregnant when temperatures or tests are logged, else on
+   * My period. Changing it hides questions; it never deletes an answer.
+   */
+  cycleTrack?: 'period' | 'fertility' | 'menopause'
+  /** Cycle start days left out of Compare your cycles and Coming up (illness, for example). */
+  cycleLeftOut?: string[]
+  /** Questions for my doctor, in the order they were added. */
+  cycleQuestions?: { id: string; text: string }[]
   /** ISO timestamp of the last cycle backup export, for the "last backup" line. */
   cycleLastBackup?: string
   /**

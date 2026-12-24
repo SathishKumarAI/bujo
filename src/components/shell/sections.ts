@@ -236,7 +236,7 @@ export const SECTIONS: Section[] = [
       { view: 'coaching', label: 'Coaching', viaPickleball: true },
       { view: 'nutrition', label: 'Nutrition', hint: 'Log what you ate' },
       { view: 'recovery', label: 'Recovery', gate: 'nofap', hint: 'Urges and streaks' },
-      { view: 'cycle', label: 'Cycle', gate: 'cycle', hint: 'Cycle and fertility' },
+      { view: 'cycle', label: 'Cycle', gate: 'cycle', hint: 'Your diary' },
       // Round two 8.6: past entries and reading, gathered from the training
       // pages' tabs. Body members so the header is Body's color and a phone
       // reaches them from Body's strip; on a desktop the training row links

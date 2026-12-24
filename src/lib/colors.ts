@@ -33,6 +33,11 @@ export const CAT: Record<string, string> = {
   base: '#1a1a1f',
   mantle: '#141419',
   crust: '#0e0e12',
+  // The Cycle page's three meanings and the text on them (`index.css`).
+  bleed: '#f27a8f',
+  fertile: '#3cc7a6',
+  felt: '#b49cf0',
+  onmark: '#141419',
 }
 
 // Per-theme palettes (mirrors the `--color-*` blocks in index.css). Charts need
@@ -46,12 +51,14 @@ const THEME_PALETTES: Record<string, Record<string, string>> = {
     mauve: '#6c4cf0', lavender: '#7053e6', blue: '#165fc1', sapphire: '#1967d2', sky: '#006d91', teal: '#006d62',
     green: '#187232', red: '#b8291f', maroon: '#c5221f', peach: '#9b4c07', yellow: '#816c03', pink: '#d01884',
     rosewater: '#985f4b', flamingo: '#b54a58',
+    bleed: '#b4233f', fertile: '#00836b', felt: '#6d4bb5', onmark: '#ffffff',
   },
   neon: {
     text: '#e6e6ff', subtext1: '#c4c4e8', subtext0: '#a3a4d5', overlay2: '#8585b8', overlay1: '#6f6fa0', overlay0: '#585883',
     surface2: '#2e2e52', surface1: '#20203c', surface0: '#15152a', base: '#0a0a16', mantle: '#0c0c1c', crust: '#050509',
     mauve: '#c77dff', lavender: '#a78bfa', blue: '#4cc9f0', sapphire: '#36c5f0', sky: '#7df9ff', teal: '#2ee6c8',
     green: '#5dff9d', red: '#ff5d8f', maroon: '#ff7eb6', peach: '#ffb86c', yellow: '#ffe66d', pink: '#ff8ad8',
+    bleed: '#f27a8f', fertile: '#3cc7a6', felt: '#b49cf0', onmark: '#141419',
   },
   vscode: {
     text: '#d4d4d4', subtext1: '#cccccc', subtext0: '#bfbfbf', overlay2: '#9d9d9d', overlay1: '#9b9b9b', overlay0: '#979ca4',
@@ -67,6 +74,7 @@ const THEME_PALETTES: Record<string, Record<string, string>> = {
     // `--color-red` in index.css) kept painting the original while `cat('red')`
     // painted this. `npm run contrast` fails on that now — edit both files.
     green: '#89d185', red: '#f57979', maroon: '#f48771', peach: '#ce9178', yellow: '#dcdcaa', pink: '#d374a3',
+    bleed: '#f27a8f', fertile: '#3cc7a6', felt: '#b49cf0', onmark: '#141419',
   },
   dawn: {
     text: '#3a322a', subtext1: '#574d40', subtext0: '#635749', overlay2: '#8a7d6b', overlay1: '#6a6154', overlay0: '#6f6354',
@@ -74,6 +82,7 @@ const THEME_PALETTES: Record<string, Record<string, string>> = {
     mauve: '#974608', lavender: '#7c3aed', blue: '#235edf', sapphire: '#1e40af', sky: '#0369a1', teal: '#0d6962',
     green: '#126c33', red: '#b21f1f', maroon: '#9f1239', peach: '#a13d08', yellow: '#7c6803', pink: '#be185d',
     rosewater: '#8c5d45', flamingo: '#ac4654',
+    bleed: '#b4233f', fertile: '#00836b', felt: '#6d4bb5', onmark: '#ffffff',
   },
   clay: {
     text: '#29261b', subtext1: '#4a463c', subtext0: '#625e54', overlay2: '#827d72', overlay1: '#67635a', overlay0: '#625e54',
@@ -81,6 +90,7 @@ const THEME_PALETTES: Record<string, Record<string, string>> = {
     mauve: '#a8502c', lavender: '#6d5a8f', blue: '#235edf', sapphire: '#1e40af', sky: '#0369a1', teal: '#0d6962',
     green: '#126c33', red: '#b21f1f', maroon: '#9f1239', peach: '#a13d08', yellow: '#7c6803', pink: '#be185d',
     rosewater: '#8c5d45', flamingo: '#ac4654',
+    bleed: '#b4233f', fertile: '#00836b', felt: '#6d4bb5', onmark: '#ffffff',
   },
   claydark: {
     text: '#eeece4', subtext1: '#d6d3c9', subtext0: '#d0ccc0', overlay2: '#a7a397', overlay1: '#9e9a8e', overlay0: '#9c988c',
@@ -88,6 +98,7 @@ const THEME_PALETTES: Record<string, Record<string, string>> = {
     mauve: '#e08a68', lavender: '#b3a6cf', blue: '#7aa7e8', sapphire: '#6cc0f0', sky: '#93d0f0', teal: '#6fc9b4',
     green: '#8fcf8a', red: '#f08080', maroon: '#ea7fa3', peach: '#e3a37c', yellow: '#dcc985', pink: '#e08ab4',
     rosewater: '#e9c7b5', flamingo: '#eba5a5',
+    bleed: '#f27a8f', fertile: '#3cc7a6', felt: '#b49cf0', onmark: '#141419',
   },
   cadence: {
     text: '#16201d', subtext1: '#33403b', subtext0: '#495651', overlay2: '#8a9692', overlay1: '#5d6a65', overlay0: '#495651',
@@ -95,6 +106,7 @@ const THEME_PALETTES: Record<string, Record<string, string>> = {
     mauve: '#6c4cf0', lavender: '#7053e6', blue: '#165fc1', sapphire: '#1967d2', sky: '#006d91', teal: '#006d62',
     green: '#187232', red: '#b8291f', maroon: '#c5221f', peach: '#9b4c07', yellow: '#816c03', pink: '#d01884',
     rosewater: '#985f4b', flamingo: '#b54a58',
+    bleed: '#b4233f', fertile: '#00836b', felt: '#6d4bb5', onmark: '#ffffff',
   },
 }
 

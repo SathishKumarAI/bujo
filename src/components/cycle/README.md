@@ -6,22 +6,33 @@ renders it. None of them reads the store, which is what keeps
 
 | Change | File |
 |---|---|
-| Which rail group a zone-3 card sits in, or its order | `../../lib/cycleCards.ts` |
+| The page's order, the sentence under the title, which track hides what | `../../views/Cycle.tsx` |
+| The caution notice and the one-line caution | `CycleCaution.tsx` (words in `../../lib/cycleGuide.ts`) |
+| "I am tracking" | `TrackPicker.tsx` |
+| Today: bleeding, feelings, temperature, ovulation test, the saved line | `DayEditor.tsx` |
+| "Add more about this day" | `DayMore.tsx` |
+| What an answer stores, the seven feelings, a day in words | `../../lib/cycleDay.ts` |
+| How an answer row is drawn (square, pressed, check mark) | `Answers.tsx` |
+| The meaning colors (bleeding, fertile, feelings) as classes | `marks.ts`, and `../../styles/cycle.css` for the marks a class cannot draw; values are `--color-bleed`, `--color-fertile`, `--color-felt`, `--color-onmark` in `../../index.css` and `../../lib/colors.ts` (this page only) |
+| The month calendar, its five marks and its key | `CycleMonth.tsx` |
+| The leftover panels under "Cycle details", and which are kept | `CycleDetails.tsx` + `../../lib/cycleCards.ts` |
 | A guide card's title, subtitle or width | `Guide.tsx` |
 | The phase list, the temperature rules, the logging tips | `../../lib/cycleGuide.ts` |
-| The desktop's phase bar and the Now / Next rows (Where you are) | `WhereYouAre.tsx` |
-| A flag, its colour, its full name (`FLAG_NAME`, the name a desktop chip announces) or what the mark means | `flags.ts` |
-| The hue and mark key, under Your log in Cycle details, and whether the meanings fold | `FlagLegend.tsx` |
+| A flag, its colour, its full name, what the mark means (Your log only) | `flags.ts` |
+| The hue and mark key under Your log | `FlagLegend.tsx` |
 | The ring, phase arcs, the "you are here" marker | `CycleWheel.tsx` |
 | The ovulation / fertile-window timeline | `FertileWindow.tsx` |
 | Drive averages per phase | `DriveByPhase.tsx` |
 | Cravings, food and its sources | `PhaseNutrition.tsx` + `../../lib/cycleGuide.ts` |
 | Cycle-length bars, the normal band, the average line | `CycleHistoryChart.tsx` |
-| Temperature, coverline, period/ovulation shading | `BbtChart.tsx` |
-| Which cycle day each flag lands on | `SymptomPattern.tsx` |
-| The temperature field, the bleeding answer (Period, Spotting, No period), flow, the other signs, Clear this day | `DayEditor.tsx` |
-| The month as a calendar: the period run, the marks, the selection, the estimate outlines and the day-state key | `CycleMonth.tsx` |
-| Which days are drawn as estimates (next period, fertile windows) | `../../lib/cycleInsights.ts` `calendarEstimates` |
+| Temperature this cycle: the line, gaps, fertile shading, test mark, hollow flagged dots, coverline, its table | `TempChart.tsx` |
+| Compare your cycles: rows, bars, dots, leave a cycle out, its table | `CompareCycles.tsx` |
+| The pattern rule (three full cycles, seven days) and Coming up | `../../lib/cycleCompare.ts` |
+| Coming up | `ComingUp.tsx` (the rule: `../../lib/cycleCompare.ts` `comingUp`) |
+| Questions for my doctor | `DoctorQuestions.tsx` |
+| What helped? and how often it helped | `DayEditor.tsx` + `../../lib/cycleDay.ts` `helpedSummary` |
+| Print for my doctor | `DoctorPrint.tsx` (only the page prints: `../../styles/cycle.css`) |
+| Which days are drawn as estimates (fertile windows) | `../../lib/cycleInsights.ts` `calendarEstimates` |
 | Any number any of them shows | `../../lib/cycleInsights.ts` |
 
 ## Rules

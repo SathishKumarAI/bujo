@@ -17,6 +17,7 @@ what it owns and what it does not.
 | The phone Help page | `phone-help.css` |
 | Rest clock and interval timer controls | `phone-timer.css` |
 | Tap feedback and reveal motion | `touch-motion.css` |
+| The Cycle page's calendar marks, its meaning colors as page variables, and Print for my doctor | `cycle.css` |
 | A duration or easing curve (`--dur-quick`, `--ease-standard`), Tailwind's default transition | `../index.css` (the motion block); rationale in `docs/redesign/design-audit.md` |
 
 `npm run contrast` checks `index.css`, `lib/colors.ts` and `sections.css`

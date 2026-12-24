@@ -84,7 +84,7 @@ export function CycleDataCard() {
       cycle: [],
       // Clearing the acknowledgement returns the user to the first-run screen,
       // which is the honest end state: they have opted out of the whole feature.
-      settings: { ...data.settings, cycleDisclaimerAck: undefined, cycleLastBackup: undefined },
+      settings: { ...data.settings, cycleDisclaimerAck: undefined, cycleCaution: undefined, cycleLastBackup: undefined },
     })
     setConfirmDelete(false)
     setMsg(null)

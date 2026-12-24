@@ -456,6 +456,37 @@ for (const theme of themes) {
   console.log(`\nquiet text, worst of page / card / ink-2 / ink-3, floor ${FLOOR}, tiers dE ${TIER_DE} apart\n\n  ${cells.join('\n  ')}`)
 }
 
+/**
+ * ── THE CYCLE PAGE'S THREE MEANINGS ──────────────────────────────────────────
+ *
+ * `bleed`, `fertile` and `felt` (the brief's #b4233f, #00836b and #6d4bb5 in the
+ * light themes, lighter in the dark ones) are drawn as FILLS with `onmark`
+ * text on them and as MARKS on the page: a solid day, a dashed line, a dot.
+ * So the checks are the two that use makes: the text on the fill at 4.5, and
+ * the fill against every ground at 3, the floor for a graphic. Text drawn IN
+ * the color is reported, not enforced, because the page never does it: the
+ * light green is 4.26 on the cadence page ground, under 4.5.
+ */
+{
+  const MARKS = ['bleed', 'fertile', 'felt']
+  const cells = []
+  for (const theme of themes) {
+    const p = { ...ts.mocha, ...ts[theme] }
+    if (!p.onmark || MARKS.some((m) => !p[m])) { problems.push(`${theme}: a cycle mark token is missing (bleed, fertile, felt, onmark)`); continue }
+    const grounds = [p.base, p.mantle, p.surface0, cardOf(p, theme)].filter(Boolean)
+    const out = []
+    for (const m of MARKS) {
+      const on = ratio(p.onmark, p[m])
+      const ground = Math.min(...grounds.map((g) => ratio(p[m], g)))
+      if (on < FLOOR) problems.push(`${theme} · cycle ${m} (${p[m]}): onmark text on it is ${on.toFixed(2)}:1, needs ${FLOOR}`)
+      if (ground < 3) problems.push(`${theme} · cycle ${m} (${p[m]}) as a mark is ${ground.toFixed(2)}:1 on its worst ground, needs 3`)
+      out.push(`${m} ${on.toFixed(2)}/${ground.toFixed(2)}${on < FLOOR || ground < 3 ? '!' : ''}`)
+    }
+    cells.push(`${theme.padEnd(9)} ${out.join('  ')}`)
+  }
+  console.log(`\ncycle marks, onmark text on the fill / the fill on its worst ground, floors ${FLOOR} / 3\n\n  ${cells.join('\n  ')}`)
+}
+
 if (problems.length) {
   console.error(`\n${problems.length} problem${problems.length === 1 ? '' : 's'}:`)
   for (const p of problems) console.error(`  - ${p}`)
