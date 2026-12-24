@@ -36,6 +36,14 @@ describe('PageHelp', () => {
     },
   )
 
+  it('a hidden Cycle page has no help button, since its words would name the page', () => {
+    const { unmount } = render(<PageHelp view="cycle" onNavigate={noop} covered />)
+    expect(screen.queryByRole('button', { name: /^How this works/ })).toBeNull()
+    unmount()
+    render(<PageHelp view="cycle" onNavigate={noop} />)
+    expect(screen.getByRole('button', { name: /^How this works/ })).toBeTruthy()
+  })
+
   it('draws each named control in bold, without the brackets, and Close puts focus back', async () => {
     render(<PageHelp view="today" onNavigate={noop} />)
     const btn = screen.getByRole('button', { name: /^How this works/ })

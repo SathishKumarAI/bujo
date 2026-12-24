@@ -595,7 +595,7 @@ Features 4, 5 and 6 of the brief's "Later, in this order" list
 ### Not covered
 
 - The top bar names the section (Body), not the page, so it needs nothing.
-- "How this works" beside the title still opens the Cycle help text
-  (`shell/viewChrome.ts`). It shows only when pressed.
+- "How this works" is not drawn while covered (`PageHelp` `covered`), since its
+  words name the page.
 - The browser gates load `?demo=1`, which is never hidden, so axe has not
   scanned the cover. It was checked by a browser probe only.

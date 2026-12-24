@@ -30,16 +30,18 @@ export const PAGE_HELP_LABEL = 'How this works'
  * `PHONE_NO_ROOM`, the first row of the title's page sheet. Nothing opens on
  * its own.
  */
-export function PageHelp({ view, onNavigate, guideOn, iconOnly }: {
+export function PageHelp({ view, onNavigate, guideOn, iconOnly, covered }: {
   view: ViewId
   onNavigate: (id: ViewId) => void
   guideOn?: boolean
   /** The phone bar: the icon alone, its words as the accessible name. */
   iconOnly?: boolean
+  /** `gates.covered`: a hidden Cycle page has no help, which would name it. */
+  covered?: boolean
 }) {
   const [open, setOpen] = useState(false)
   const button = useRef<HTMLButtonElement>(null)
-  if (!guideViewFor(view)) return null
+  if (!guideViewFor(view) || (covered && view === 'cycle')) return null
   return (
     <>
       <button
