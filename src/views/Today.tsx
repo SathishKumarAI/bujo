@@ -100,7 +100,7 @@ function TodayFocused({ tab }: { tab: TodayTab }) {
     <Page width="wide">
       {/* The backup ask is TodayHeader's Next up here, not a row. */}
       <TodayHeader />
-      {shown === 'day' && <HabitLinkOffer />}
+      {shown === 'day' && on('insights-habits') && <HabitLinkOffer />}
       {shown === 'day' && (
         <TwoColumns
           left={on('insights-habits') && <HabitsSurface slot="capture" />}

@@ -26,9 +26,10 @@ import { VIEW_CHROME, type ViewId } from './viewChrome'
  * its first row, so no phone page gains height (owner rule: the phone log is
  * one screen). Nothing opens on its own.
  */
-export function PageHelp({ view, onNavigate }: {
+export function PageHelp({ view, onNavigate, guideOn }: {
   view: ViewId
   onNavigate: (id: ViewId) => void
+  guideOn?: boolean
 }) {
   const [open, setOpen] = useState(false)
   const button = useRef<HTMLButtonElement>(null)
@@ -51,7 +52,7 @@ export function PageHelp({ view, onNavigate }: {
         <span className="page-help-long">How this helps</span>
         <span className="page-help-short">Help<span className="sr-only">, how this page helps</span></span>
       </button>
-      <PageHelpPanel view={view} open={open} onOpenChange={setOpen} onNavigate={onNavigate} returnTo={button} />
+      <PageHelpPanel view={view} open={open} onOpenChange={setOpen} onNavigate={onNavigate} returnTo={button} guideOn={guideOn} />
     </>
   )
 }
@@ -60,13 +61,16 @@ export function PageHelp({ view, onNavigate }: {
  * The panel alone: a dialog on a desktop, a `Sheet` on a phone. Opened by the
  * header button above, or by the first row of `SectionSheet` on a phone.
  */
-export function PageHelpPanel({ view, open, onOpenChange, onNavigate, returnTo }: {
+export function PageHelpPanel({ view, open, onOpenChange, onNavigate, returnTo, guideOn = true }: {
   view: ViewId
   open: boolean
   onOpenChange: (open: boolean) => void
   onNavigate: (id: ViewId) => void
   /** Where focus goes on close. A `Sheet` remembers its opener by itself. */
   returnTo?: RefObject<HTMLElement | null>
+  /** The full guide is the Guides page, which Exercise can switch off
+   *  (`gates.shown('guides')`): no link to a page that is off. */
+  guideOn?: boolean
 }) {
   const phone = useDevice() === 'mobile'
   const page = guideViewFor(view)
@@ -93,7 +97,7 @@ export function PageHelpPanel({ view, open, onOpenChange, onNavigate, returnTo }
       </section>
     </div>
   )
-  const link = (
+  const link = guideOn && (
     <a
       href={hrefFor('guides', undefined, { topic: page })}
       onClick={(e) => { e.preventDefault(); onOpenChange(false); openView(onNavigate, 'guides', { topic: page }) }}
@@ -103,7 +107,7 @@ export function PageHelpPanel({ view, open, onOpenChange, onNavigate, returnTo }
     </a>
   )
 
-  if (phone) return <Sheet open={open} onOpenChange={onOpenChange} title={title} icon={icon}>{body}<div className="mt-2">{link}</div></Sheet>
+  if (phone) return <Sheet open={open} onOpenChange={onOpenChange} title={title} icon={icon}>{body}{link && <div className="mt-2">{link}</div>}</Sheet>
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent

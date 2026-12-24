@@ -42,7 +42,7 @@ export function SectionSheet({ view, gates, open, onOpenChange, onNavigate }: {
           <Cells>
             <Cell icon={Info} title="How this page helps" opensSheet onPress={() => setHelp(true)} />
           </Cells>
-          <PageHelpPanel view={view} open={help} onOpenChange={setHelp} onNavigate={(id) => { onOpenChange(false); onNavigate(id) }} />
+          <PageHelpPanel view={view} open={help} onOpenChange={setHelp} guideOn={gates.shown?.('guides') ?? true} onNavigate={(id) => { onOpenChange(false); onNavigate(id) }} />
         </div>
       )}
       {/* A GRID, not a list of rows. As rows, Body's eleven filled the sheet

@@ -40,7 +40,7 @@ export type NextUp = {
 
 /** The page each `does` belongs to, for the What to track rule. */
 const DOES_PAGE: Record<NonNullable<NextUp['action']['does']>, ViewId> = {
-  backup: 'settings', storage: 'settings', 'end-fast': 'nutrition', 'check-in': 'today-checkin',
+  backup: 'settings', storage: 'settings', folder: 'settings', 'end-fast': 'nutrition', 'check-in': 'today-checkin',
   'sort-tasks': 'today-tasks', 'show-log': 'today-tasks', 'weekly-review': 'insights',
 }
 
