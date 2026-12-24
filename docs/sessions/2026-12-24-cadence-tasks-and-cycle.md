@@ -27,7 +27,24 @@ to 5). All of it is merged, #670 to #702, plus device encryption in the last PR.
 | #696, #701 | Cycle Parts 1 to 5: ovulation as a range, the new page, caution first, compare, print for a doctor |
 | #679 | Health Auto Export (iPhone) JSON import |
 | #702 | `docs/` sorted into folders, 46 files moved, links fixed (41 to 31 broken, all old) |
-| (this PR) | DATA-1, DATA-2, DATA-6: photos, health tokens and backups sealed under the passcode |
+| #703 | DATA-1, DATA-2, DATA-6: photos, health tokens and backups sealed under the passcode |
+| #704 | Cycle temperature chart: test labels no longer overlap "Fertile days" |
+| #705 | COD-719: after a passcode change, other open tabs stop writing |
+| #706 | Cycle "Later" 4 to 6: period is late, hide this page, pads and tampons count |
+| (this PR) | Cycle brief audit: every line measured; day words, doctor questions, caution focus, help text and printed cycles fixed |
+
+## Cycle brief audit: what failed and was fixed
+
+| Requirement | Was | Fix |
+|---|---|---|
+| My period never shows a fertility question | a pressed day listed temperature and mucus | `dayWords` takes the track |
+| Questions for my doctor: remove | two questions added in one millisecond shared an id; Remove deleted both | ids from `storage.uid()` |
+| Keyboard alone | focus fell to `<body>` after "I understand" | focus goes to "Read the full caution" |
+| Help matches the page | named "Period" and "No period" buttons that are gone | `lib/guide.ts` rewritten |
+| Print for my doctor: six cycles | the running cycle took a row, so five full cycles | running cycle plus six full cycles |
+| Bleeding with one press, no scroll | fails at 200% zoom only (535px of 400) | open, COD-721 |
+
+The full measured table is in `docs/pages/cycle.md`.
 
 ## Device encryption: the decision
 
