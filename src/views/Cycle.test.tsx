@@ -13,6 +13,7 @@ import { addDays, todayISO } from '../lib/date'
 import { longDay } from '../lib/cycleDay'
 import type { JournalData } from '../lib/types'
 import { SECTIONS } from '../components/shell/sections'
+import { VIEW_CHROME } from '../components/shell/viewChrome'
 
 /**
  * THE CYCLE PAGE, as a person meets it: the brief's Part 2 list, top to
@@ -362,5 +363,12 @@ describe('Cycle · the Part 5 features', () => {
       await userEvent.click(screen.getByRole('button', { name: 'Remove: Second' }))
       expect(saved().settings.cycleQuestions?.map((q) => q.text)).toEqual(['First'])
     } finally { Date.now = now }
+  })
+})
+
+describe('Cycle · the help words match the page', () => {
+  it('names no fertility sign and promises no "nothing predicted" in the bar or help', () => {
+    const { subtitle, help } = VIEW_CHROME.cycle
+    expect(`${subtitle} ${help}`).not.toMatch(/temperature|fertil|ovulat|predicted/i)
   })
 })
