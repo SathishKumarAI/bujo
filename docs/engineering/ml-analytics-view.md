@@ -29,7 +29,7 @@ Per user, longitudinal and multi-modal — a rich training set if/when desired:
 1. **Adaptive coach** — replace the static heuristics in `coach.ts` with a
    personalised model: predict habit-slip risk (logistic/gradient-boosted on the
    per-day features) and surface the highest-leverage action. Biggest product win
-   (see [`../WHY.md`](../WHY.md)).
+   (see [`../product/WHY.md`](../product/WHY.md)).
 2. **Correlation → causation hints** — beyond Pearson: lagged correlations
    (does poor sleep predict *next-day* mood?), simple Granger-style checks.
 3. **Forecasting** — exponential-smoothing / Prophet-style projection of weight,

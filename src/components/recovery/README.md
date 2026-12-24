@@ -132,6 +132,6 @@ split breaks silently, so it is commented at both ends.
 **`CardGrid`, never `MasonryGrid`, in this page's review zone.** It measures
 **722px** at `tier={1180}`, which is under masonry's `@3xl` (768px) container
 step — a masonry there resolves every group to a single column and the class
-list cannot tell you. `docs/PAGE-WORKFLOW.md` also records the measurement
+list cannot tell you. `docs/design/PAGE-WORKFLOW.md` also records the measurement
 against going `tier={1440}` + `stacked` to buy the width: it works, and it costs
 1.7 → 3.3 screens.

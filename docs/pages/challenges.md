@@ -32,14 +32,14 @@ Three faults, one shape:
 **1 · `challengeNotes` was write-only.** Its only reader was `RuleNote`, which
 the view rendered for `today` and for no other day — so a note written this
 morning could never be read back, corrected or removed. That is
-`docs/USER-CONTROL.md`'s rule that add without edit is a bug, in the same
+`docs/design/USER-CONTROL.md`'s rule that add without edit is a bug, in the same
 shape as the Home Workout history the doc was written for, and `lib/demo.ts`
 had been seeding **fourteen notes across nine days** that nothing on the page
 could show.
 
 **2 · Seventy-five day cells reached nothing.** They were `<li>`. Measured in
 the browser: `clickable in review: 1` — the only interactive thing in the
-whole zone was the New-challenge button, and `docs/PAGE-ROLLOUT.md` step 7
+whole zone was the New-challenge button, and `docs/handoff/PAGE-ROLLOUT.md` step 7
 (every grouped figure opens the rows behind it) had no implementation here.
 
 **3 · The review column was mostly empty.** The calendar is 262px wide and sat

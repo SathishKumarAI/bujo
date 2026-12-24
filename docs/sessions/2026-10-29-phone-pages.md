@@ -2,8 +2,8 @@
 
 Written to be read cold. What shipped, what it measured, what the owner said,
 and what is still open. The rules this produced live in `CLAUDE.md` ("A phone
-logs, a desktop reads"); the reusable pieces in `docs/REUSABLE-PATTERNS.md`
-§28–§33; the prompt for the next phone page in `docs/MOBILE-BRIEF.md`; the
+logs, a desktop reads"); the reusable pieces in `docs/design/REUSABLE-PATTERNS.md`
+§28–§33; the prompt for the next phone page in `docs/handoff/MOBILE-BRIEF.md`; the
 step-by-step in `.claude/skills/phone-page/SKILL.md`.
 
 ## The ask, in the owner's words

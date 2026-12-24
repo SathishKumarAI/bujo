@@ -17,7 +17,7 @@ import { useEffect } from 'react'
  *
  * **ALL `.app-header` elements, not the first.** There are two now and they are
  * breakpoint-exclusive: `TopBar` below `md`, `PageHeader` above it, since the
- * top bar came down on desktop (`docs/SHELL-ONE-CHROME.md`). `querySelector`
+ * top bar came down on desktop (`docs/handoff/SHELL-ONE-CHROME.md`). `querySelector`
  * returns the first in DOM order, which is `TopBar` — so on a desktop this
  * would have measured the *hidden* one, published 0, and put every sticky
  * element that reads the variable underneath the 59px strip it was supposed to

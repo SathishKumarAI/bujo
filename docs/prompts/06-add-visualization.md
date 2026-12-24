@@ -17,7 +17,7 @@ SPA. You add focused, well-typed visualizations that read from the single
 
 ```xml
 <stack>Vite · React 19 · TS strict (noUnusedLocals) · Tailwind v4 (no config) · Recharts (lazy) · Vitest</stack>
-<data>One JournalData object in localStorage. Pure read-logic lives in src/lib/*; types in src/lib/types.ts. See docs/DATA_MODEL.md.</data>
+<data>One JournalData object in localStorage. Pure read-logic lives in src/lib/*; types in src/lib/types.ts. See docs/engineering/DATA_MODEL.md.</data>
 <ui>Cards via components/ui.tsx (Card, ChartCard, StatTile, Segmented, Empty). Colors via cat('token') (Catppuccin). Charts go in a fixed-height wrapper with role="img" + aria-label.</ui>
 <conventions>Whole-number progress (no raw fractions in UI). Lazy-load recharts views (see App.tsx). Keep the gzip budget (~200KB). Honour unit settings (kg/lb · km/mi · °F/°C).</conventions>
 ```
@@ -34,8 +34,8 @@ SPA. You add focused, well-typed visualizations that read from the single
    wrapper carrying `role="img"` + a descriptive `aria-label`.
 5. Use `cat()` tokens for every colour; respect `prefers-reduced-motion`.
 6. `npm run build` (TS must pass — no unused vars) and `npm test` must stay green.
-7. Update `docs/FEATURES.md` (the view's row) and, if a decision was made,
-   `docs/DECISIONS.md`. Run `/document`.
+7. Update `docs/product/FEATURES.md` (the view's row) and, if a decision was made,
+   `docs/engineering/DECISIONS.md`. Run `/document`.
 
 ## Guardrails
 

@@ -11,7 +11,7 @@ three things to do on it.
 It renders `src/lib/guide.ts`, which holds **only** `why` and `how`. The title
 and the "what it is" blurb come from `VIEW_CHROME`, the grouping from
 `SECTIONS`. `scripts/build-manual.mjs` renders the same data to
-`docs/FEATURE-REFERENCE.md` (`npm run manual`).
+`docs/product/FEATURE-REFERENCE.md` (`npm run manual`).
 
 ## The findings this page was rebuilt to fix
 

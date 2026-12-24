@@ -105,7 +105,7 @@ secret.
 7. Copy the client id and secret into Vercel as `GOOGLE_HEALTH_CLIENT_ID`
    and `GOOGLE_HEALTH_CLIENT_SECRET` (Production and Preview). These names do
    not clash with Drive sync, which takes its client id in the app, not from
-   Vercel (`docs/GOOGLE_DRIVE.md`). Redeploy.
+   Vercel (`docs/engineering/GOOGLE_DRIVE.md`). Redeploy.
 8. Check: Settings, Data, Connected devices shows "Connect Google Health".
    Before the keys are in Vercel the row is not shown. Tap it, accept on Google's page (it warns that the app
    is unverified; that is Testing mode), and the app fetches 30 days.

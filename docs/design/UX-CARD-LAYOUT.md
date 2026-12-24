@@ -50,7 +50,7 @@ Grid, not CSS multi-column, and the second column exists **only when
 than once, so an unconditional two-column layout left ~800px empty for most
 journals. Full-width Migration takes a third column of task cards at `xl`.
 Setup dropped its fold: page *configuration* sits under page *content* rather
-than competing for a column. See `docs/COLLAPSE-PATTERN.md` (D-44).
+than competing for a column. See `docs/design/COLLAPSE-PATTERN.md` (D-44).
 
 ### Monthly
 

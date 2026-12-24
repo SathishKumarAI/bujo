@@ -359,7 +359,7 @@ Deferred: CSV import (⊘ — JSON import already restores; generic CSV is schem
 
 Structural: ✅ **Merged Fitness + Gym** into one tabbed hub (Cardio | Strength),
 dropping a duplicate nav item; Gym lazy-loads per tab and stays deep-linkable.
-Also: ✅ comprehensive `docs/FEATURE_GUIDE.md` (every view/sub-feature, 5+ lines).
+Also: ✅ comprehensive `docs/product/FEATURE_GUIDE.md` (every view/sub-feature, 5+ lines).
 
 ADV-2 tally: 8/10 charts (2 covered by existing UI), 9/10 features (1 deferred).
 
@@ -506,7 +506,7 @@ view smoke) and deployed live to bujo-journal.vercel.app.
 | BUJO-226 | View smoke tests — `npm run smoke` boots all 23 views in headless Chrome | ✅ (#56) |
 | BUJO-227 | Typing-practice tracker in Focus (WPM, 1hr weekday goal, streak, trend, practice-site links) + habit preset | ✅ (#57) |
 | BUJO-228 | 4× production deploys via `ship.sh`, each verified live (HTTP 200 + smoke) | ✅ |
-| BUJO-229 | UX/IA card-arrangement recommendation → `docs/UX-CARD-LAYOUT.csv` (+ .md) | ✅ |
+| BUJO-229 | UX/IA card-arrangement recommendation → `docs/design/UX-CARD-LAYOUT.csv` (+ .md) | ✅ |
 | BUJO-231 | Implement the BUJO-229 card-layout across all 23 views (three-tier order: primary-action → this-week → collapsed deep-analytics); `CollapsibleSection` for progressive disclosure | ✅ (PR #59) |
 | BUJO-230 | Reusable prompt playbooks: `prompts/08-backlog-fanout-and-build.md`, `prompts/feature-prompt-template.md` | ✅ |
 | BUJO-232 | Drag-to-reorder habits in the **activity** layout (BUJO-151/175 closeout) + audit pass marking stale-but-done tickets (R2-5, R2-11, P-6, V3-D) | ✅ |
@@ -529,7 +529,7 @@ quick-open.
 
 ## Epic SETTINGS — page audit & UX overhaul (2026-06-24, appended)
 
-Full audit + backlog: `docs/SETTINGS-AUDIT.md`. The Data tab carried ~10 cards;
+Full audit + backlog: `docs/design/SETTINGS-AUDIT.md`. The Data tab carried ~10 cards;
 the tab nav was a cramped vertical rail.
 
 | ID | Title | Status |
@@ -544,7 +544,7 @@ the tab nav was a cramped vertical rail.
 ## Epic A11Y-FONT — feature/card audit + global text size (2026-06-24, appended)
 
 Panel audit (3 reviewers) → verified by hand (~60% were false-positive/by-design;
-see `docs/FEATURE-CARD-AUDIT.md`), then fixed the survivors + built a text-size control.
+see `docs/product/FEATURE-CARD-AUDIT.md`), then fixed the survivors + built a text-size control.
 
 | ID | Title | Status |
 |---|---|---|
@@ -571,7 +571,7 @@ see `docs/FEATURE-CARD-AUDIT.md`), then fixed the survivors + built a text-size 
 ## Epic COMPETITIVE — features mined from other habit apps (2026-06-24, appended)
 
 Research + gap-fill vs HabitKit and the web-highlights top-apps comparison. Full
-audit: `docs/COMPETITIVE-FEATURES.md`. **Additive only — nothing removed.** bujo
+audit: `docs/product/COMPETITIVE-FEATURES.md`. **Additive only — nothing removed.** bujo
 already matched ~12/14 of HabitKit and ~26/30 of the comparison; built the real gaps.
 
 | ID | Title | Status |

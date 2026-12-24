@@ -20,7 +20,7 @@ having passed it.
 
 ## What shipped · COD-334, 2026-10-16
 
-The last page on `docs/PAGE-ROLLOUT.md`. Measured at `?demo=1`, mocha, with the
+The last page on `docs/handoff/PAGE-ROLLOUT.md`. Measured at `?demo=1`, mocha, with the
 served bundle hash checked against `dist/index.html` every time, **per rail row
 and at four widths** — a rail page's single number is whichever row it opens
 on, which is COD-237.
@@ -72,7 +72,7 @@ above them.
 
 Only one of those two faults is length. The row carried **three navigations**
 — the rail, the contents list, the scroll — for one subject, where
-`docs/PAGE-SHAPE.md` allows a review zone one. So the manual took a row of its
+`docs/design/PAGE-SHAPE.md` allows a review zone one. So the manual took a row of its
 own and became a `CardDeck` (§30): one section on screen, eight a swipe away,
 and the deck's count, arrows and dots **are** the contents list, so the `<nav>`
 went with the grid rather than surviving as a second way to do the same thing.

@@ -11,7 +11,7 @@ import { Cell, Cells, FieldCell } from './ui/cells'
 
 /**
  * Optional Google Drive sync card. Requires a Google OAuth Client ID
- * (see docs/GOOGLE_DRIVE.md). Local-first stays default; this is opt-in.
+ * (see docs/engineering/GOOGLE_DRIVE.md). Local-first stays default; this is opt-in.
  */
 export function DriveSync() {
   const confirm = useConfirm()

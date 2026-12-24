@@ -63,7 +63,7 @@ export function CloudSyncCard() {
    * background task needs while nobody is watching.
    *
    * That is a fair trade on an unlocked journal and a **false promise on a
-   * locked one.** `docs/AUTH.md` calls the passcode "the only control here
+   * locked one.** `docs/engineering/AUTH.md` calls the passcode "the only control here
    * that actually restricts access", and with both switched on the measured
    * localStorage is:
    *

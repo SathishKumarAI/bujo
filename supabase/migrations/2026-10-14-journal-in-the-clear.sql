@@ -12,7 +12,7 @@
 -- server unable to read a journal, and it made a lost passphrase a lost
 -- journal, and it meant a second device could not get your data without you
 -- carrying a secret to it. The trade was taken deliberately and is being
--- reversed deliberately: `docs/AUTH.md` and `docs/security/account-sync-plan.md`
+-- reversed deliberately: `docs/engineering/AUTH.md` and `docs/security/account-sync-plan.md`
 -- are rewritten in the same commit, because a schema that contradicts its own
 -- documentation is worse than either.
 --

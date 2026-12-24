@@ -131,7 +131,7 @@ export function FitnessPhone({ mode, onMode, sessions, unit, day, onDay, mark }:
 
 /**
  * Edit or delete one logged session — the whole session, in a sheet. Done
- * saves; Delete asks first and names what it removes (docs/USER-CONTROL.md).
+ * saves; Delete asks first and names what it removes (docs/design/USER-CONTROL.md).
  */
 function WorkoutSheet({ w, mode, unit, onClose }: { w: Workout; mode: Mode; unit: DistanceUnit; onClose: () => void }) {
   const { updateWorkout, removeWorkout } = useJournal()

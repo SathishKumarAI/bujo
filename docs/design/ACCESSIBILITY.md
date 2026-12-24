@@ -62,7 +62,7 @@ Radix confirm dialogs that portal outside the trapped node.
 **Rule for new folds:** the caret is a real `<button>` with `aria-expanded`, and
 it stays the control even though the whole header is clickable — the header
 click is a pointer convenience, never a `role="button"` div standing in for it.
-Full pattern and inventory: `docs/COLLAPSE-PATTERN.md`.
+Full pattern and inventory: `docs/design/COLLAPSE-PATTERN.md`.
 
 > ⚠️ **The gate cannot see inside a closed fold.** `npm run a11y` scans the
 > rendered page, so anything behind a collapsed section is simply not checked.

@@ -375,7 +375,7 @@ export function PickleballReview({ panel: asked, onPanel }: {
             on the page where you record that you played.
 
             Three things changed and each is a rule from
-            `docs/REUSABLE-PATTERNS.md`:
+            `docs/design/REUSABLE-PATTERNS.md`:
 
             §12, the drill says WHAT IT FIXES. `DRILL_FIXES` is keyed on the
             group and written as the complaint you arrive with ("your dinks sit

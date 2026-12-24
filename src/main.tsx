@@ -1,7 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
-// Day ink last, so it wins over the Cadence theme it restyles (docs/CADENCE-PROMPT.md).
+// Day ink last, so it wins over the Cadence theme it restyles (docs/handoff/CADENCE-PROMPT.md).
 import './styles/cadence-day-ink.css'
 import { inkDay } from './lib/dayInk.ts'
 import { todayISO } from './lib/date.ts'

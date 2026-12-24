@@ -140,7 +140,7 @@ read as a stray purple on ivory.
 
 ## Cadence, the round two redesign (2026-12-22)
 
-Phase 2, step 1 of `docs/cadence-redesign.zip`: the color, type and spacing
+Phase 2, step 1 of `docs/handoff/cadence-redesign.zip`: the color, type and spacing
 values, as an eighth theme (`cadence`), the default for new journals. A
 journal that chose a theme keeps it. The pages themselves change in the
 later steps.

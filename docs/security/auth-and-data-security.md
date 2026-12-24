@@ -8,7 +8,7 @@ assume the threat model of a privacy app, not a todo list.
 
 Most of the hard security is **already in place** — keep it, don't rebuild it:
 
-- Supabase **Row-Level Security** scopes every row to `auth.uid()` (`docs/supabase.sql`).
+- Supabase **Row-Level Security** scopes every row to `auth.uid()` (`docs/engineering/supabase.sql`).
   A user can only ever read/write their own `journals` row. This is the core control.
 - **Anonymous guest** sessions already exist (`signInGuest` → `signInAnonymously`).
 - **Local client-side encryption** already exists (`src/lib/crypto.ts`: PBKDF2 →

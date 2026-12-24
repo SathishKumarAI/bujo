@@ -60,7 +60,7 @@ export const GROUP_LABEL: Record<Group, string> = {
  * One line per group, shown under its heading in zone 3 — the same words the
  * rail offers, because a page that names six things in a control row and
  * structures itself around nine others is the fault this instrument exists to
- * fix (`docs/PAGE-SHAPE.md`).
+ * fix (`docs/design/PAGE-SHAPE.md`).
  *
  * `plan` and `reference` keep the retired folds' own subtitles verbatim.
  */
@@ -170,7 +170,7 @@ export const CARDS: CardMeta[] = [
 
   /* The paired "urges logged vs resets" sparkline is NOT here. It is zone 3's
      signature visual and sits above the rail, on screen whichever group is
-     selected — `docs/PAGE-SHAPE.md`: "Summary, the signature visual, then the
+     selected — `docs/design/PAGE-SHAPE.md`: "Summary, the signature visual, then the
      list". A registry row for it would put the page's one always-visible chart
      inside a group you have to pick. */
   { id: 'urgetrend', title: 'Urge trend', group: 'patterns', chart: true, words: 'urge frequency trend per week rising falling bars' , facet: 'urges' },

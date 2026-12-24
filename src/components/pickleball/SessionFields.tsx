@@ -31,7 +31,7 @@ const numOrUndef = (v: string): number | undefined => (v.trim() === '' ? undefin
  * nine unreachable fields survived untouched — which is what made the cheap
  * fix possible. The editor did not need a migration, it needed the real form,
  * and the only way a form stays the real one is that there is exactly one of
- * it. `docs/USER-CONTROL.md`: an edit rewrites every stored shape, not the
+ * it. `docs/design/USER-CONTROL.md`: an edit rewrites every stored shape, not the
  * one the list renders.
  *
  * Third time this shape has been fixed this week — Challenges' rule notes had
@@ -60,7 +60,7 @@ export function SessionFields({ f, set, recentPartners, allPartners, recentVenue
    * Leave the date out: the new-session log picks its day with the page's
    * `DayStrip`, and one day gets one picker. The history editor omits this —
    * moving a logged session to another day is an edit it must still offer
-   * (`docs/USER-CONTROL.md`).
+   * (`docs/design/USER-CONTROL.md`).
    */
   noDate?: boolean
   /** Draw the details unfolded: the caller's own "more" link already opened them. */

@@ -28,7 +28,7 @@ import { CYCLE_MANUAL } from '../../lib/cycleManual'
  * Two faults, and the second is the one no pixel count can see. The length is
  * the obvious one. The other is that the row carried **three navigations** —
  * the rail, this contents list, and the scroll — for one subject;
- * `docs/PAGE-SHAPE.md`'s rule is that a review zone has one. The deck is both
+ * `docs/design/PAGE-SHAPE.md`'s rule is that a review zone has one. The deck is both
  * answers at once: it shows one section, keeps the other eight a swipe away,
  * and its count/arrows/dots ARE the contents list, so the `<nav>` went with
  * the grid rather than being kept beside a second way to do the same thing.

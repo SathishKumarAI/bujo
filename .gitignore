@@ -63,3 +63,7 @@ docs/life-schedule-v3-final.html
 *.env.*
 *-backup.*
 *.20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]*
+
+# The Cadence redesign bundles (about 44 MB). They live in the main checkout
+# only; docs/README.md says where they are.
+docs/handoff/*.zip

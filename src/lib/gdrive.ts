@@ -4,7 +4,7 @@
 // reference images/docs. Local-first remains the default; this only runs when
 // the user pastes a Google OAuth Client ID in Settings and connects.
 //
-// Requires a Google Cloud OAuth 2.0 Client ID (Web). See docs/GOOGLE_DRIVE.md.
+// Requires a Google Cloud OAuth 2.0 Client ID (Web). See docs/engineering/GOOGLE_DRIVE.md.
 
 import { inlineImages, externalizeImages } from './imageStore'
 

@@ -138,7 +138,7 @@ Signifiers stack: `* t book the campsite #travel`.
   **The whole header folds it**, not just the caret — the caret stays a real button
   with `aria-expanded`. One caret rotates rather than two glyphs swapping, and bodies
   fade in on open. 42 cards and 30 sections, all through two primitives. Full pattern:
-  `docs/COLLAPSE-PATTERN.md`.
+  `docs/design/COLLAPSE-PATTERN.md`.
 - **Today's plan** (`TodayPlanCard`) — one daily command-centre on Today: habits
   left · workout status · tasks due · pull-up day, plus a 7-day coverage strip;
   summary-and-link (no duplicate UIs). Replaced the separate coverage card.
@@ -294,7 +294,7 @@ the four largest views had their analytics cards extracted into components and
 grouped under accessible collapsible sections so daily-use controls stay on top.
 A `npm run smoke` test boots every view in headless Chrome to catch render breaks.
 
-See `docs/UX-CARD-LAYOUT.csv` for the per-card arrangement recommendation.
+See `docs/design/UX-CARD-LAYOUT.csv` for the per-card arrangement recommendation.
 
 ## Utility shell, Clay, and research-led features (appended 2026-12-13)
 

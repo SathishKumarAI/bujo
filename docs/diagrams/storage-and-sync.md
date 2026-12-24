@@ -129,7 +129,7 @@ Two version numbers are load-bearing here and neither may be edited in place:
 Worth stating plainly, because it is the part people get wrong when reasoning
 about this design: **the passphrase is the only copy of the key.** There is no
 recovery, by construction. Lose it and the blob is noise. The same is true of
-the local `bujo:enc` passcode — `docs/PRODUCT_GAPS.md` lists recovery as an open
+the local `bujo:enc` passcode — `docs/product/PRODUCT_GAPS.md` lists recovery as an open
 gap, and it is open on purpose rather than by omission.
 
 Note also that `b64()` chunks its byte-to-char conversion at `0x8000`. That is
@@ -229,5 +229,5 @@ remain the real safety net. A local-first app has nothing to re-fetch from.
 
 - [Data model and state](data-model.md) — what is being written, and `migrate()`
 - [Verification pipeline](verification-pipeline.md) — which gates cover this, and which cannot
-- `docs/PRODUCT_GAPS.md` — the ranked list, including passcode recovery
-- `docs/DATA-STORE-DECISION.md` — why localStorage rather than IndexedDB for the journal itself
+- `docs/product/PRODUCT_GAPS.md` — the ranked list, including passcode recovery
+- `docs/engineering/DATA-STORE-DECISION.md` — why localStorage rather than IndexedDB for the journal itself

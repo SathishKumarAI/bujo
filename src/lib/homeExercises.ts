@@ -42,7 +42,7 @@ export type Difficulty = 'beginner' | 'intermediate' | 'advanced'
  * Cues belong to a family, not to a variation: the set-up for a push-up is the
  * set-up for a decline push-up and for a dumbbell floor press, and writing it
  * out three times is how three copies come to disagree. Nine families, which
- * is why the manual is a rail rather than nine folds (`docs/PAGE-SHAPE.md`).
+ * is why the manual is a rail rather than nine folds (`docs/design/PAGE-SHAPE.md`).
  */
 export type Family = 'push' | 'overhead' | 'pull' | 'row' | 'squat' | 'lunge' | 'hinge' | 'core' | 'conditioning'
 

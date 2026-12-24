@@ -162,7 +162,7 @@ export function setActiveSection(section: string): void {
  * the section with no new prop.
  */
 /**
- * DAY INK (`docs/CADENCE-PROMPT.md`): under the Cadence theme the page has one
+ * DAY INK (`docs/handoff/CADENCE-PROMPT.md`): under the Cadence theme the page has one
  * colour, the weekday's, set on `<html data-day>` by the stylesheet. These are
  * the same seven inks for `cat()`, which inline styles and charts read and a
  * stylesheet cannot reach (prompt item 7). Change one here and in

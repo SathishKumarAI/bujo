@@ -79,7 +79,7 @@ in the UI is the palette's own footer row.
 
 ## Accessibility
 
-- [ ] Skip-to-content link (`docs/ACCESSIBILITY.md:39` already lists it as a known gap).
+- [ ] Skip-to-content link (`docs/design/ACCESSIBILITY.md:39` already lists it as a known gap).
 - [ ] Global `:focus-visible` ring. The one in `App.css:14` is scoped to the unused Vite demo `.counter`; every other ring is a per-component Tailwind utility.
 - [ ] Trap focus inside dialogs and restore it on close (quick-add, palette, SOS overlay).
 - [ ] Chart / heatmap accessible fallback (text summary of the same data).

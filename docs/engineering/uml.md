@@ -13,7 +13,7 @@
 ## Why this file is a pointer
 
 There were two UML documents in this repo — this one, linked from `README.md`,
-and `docs/diagrams/uml.mdx`, linked from four rows of `docs/RULES.md` that each
+and `docs/diagrams/uml.mdx`, linked from four rows of `docs/engineering/RULES.md` that each
 said "update in the same PR". Both were hand-maintained, both carried five
 diagrams, and they covered overlapping subjects with different claims.
 

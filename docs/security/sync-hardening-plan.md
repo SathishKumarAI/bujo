@@ -22,7 +22,7 @@ does not get re-asked without the reasons attached.
 
 | Fact | Where |
 |---|---|
-| Accounts were removed on purpose, 2026-09-11 | [`../AUTH.md`](../AUTH.md) § "Why accounts were removed" |
+| Accounts were removed on purpose, 2026-09-11 | [`../engineering/AUTH.md`](../engineering/AUTH.md) § "Why accounts were removed" |
 | `@supabase/supabase-js`, `lib/supabase.ts`, `lib/legacyAccount.ts` all deleted | not in `package.json`, not on disk |
 | The project does not resolve | `ueahhgqxshfvkjgcwtnh.supabase.co` → NXDOMAIN, measured 2026-08-02 and again 2026-09-15 |
 | Re-adding it fails a test | `src/lib/auth.contract.test.ts` — 4 assertions, **zero exceptions**, green at `f186152` |
@@ -43,7 +43,7 @@ A login screen over an encrypted blob is a login screen for its own sake.
 `auth.uid() = owner`, the journal column still `encryptString`-ed client-side,
 `onAuthStateChange` feeding the existing `resolveIncoming` merge, and
 `auth.contract.test.ts` rewritten rather than exempted. Plus the copy: `AUTH.md`
-bans the words "sign in" for this app, and `docs/PRODUCT_GAPS.md` commits to
+bans the words "sign in" for this app, and `docs/product/PRODUCT_GAPS.md` commits to
 Path A. Both change first, in the same PR. That is a product reversal across
 roughly six surfaces, not an integration — which is why it is §0 and not a phase.
 
@@ -286,7 +286,7 @@ backgrounded, per `CLAUDE.md`.
 
 ## See also
 
-- [`../AUTH.md`](../AUTH.md) — what each secret is, and the words this app will not use
+- [`../engineering/AUTH.md`](../engineering/AUTH.md) — what each secret is, and the words this app will not use
 - [`../diagrams/storage-and-sync.md`](../diagrams/storage-and-sync.md) — every write path with its crypto parameters
 - [`postgrest-hardening.md`](postgrest-hardening.md) — the self-host tier's JWT/RLS/TLS model
 - [`auth-and-data-security.md`](auth-and-data-security.md)

@@ -1,5 +1,5 @@
 /**
- * Writes `docs/FEATURE-REFERENCE.md` from `src/lib/guide.ts`.
+ * Writes `docs/product/FEATURE-REFERENCE.md` from `src/lib/guide.ts`.
  *
  * The manual needs a per-feature reference and the app already has one. Typing
  * it a second time in Markdown would recreate exactly the bug the guide module
@@ -22,7 +22,7 @@ import { dirname, resolve } from 'node:path'
 import { createServer } from 'vite'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const out = resolve(root, 'docs/FEATURE-REFERENCE.md')
+const out = resolve(root, 'docs/product/FEATURE-REFERENCE.md')
 
 const server = await createServer({ root, server: { middlewareMode: true }, appType: 'custom', logLevel: 'error' })
 const { GUIDE, TUTORIALS, guideByGroup } = await server.ssrLoadModule('/src/lib/guide.ts')

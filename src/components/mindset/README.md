@@ -49,4 +49,4 @@ measured: 3.8 → 4.2 shipped screens at 1440, which is the padding.
 let it be, and the page contract spends the accent on one thing: the
 principles actually in focus. That is what makes them findable in a wall of
 forty-six, and a rainbow of category colours would take it away. See
-`docs/PAGE-SHAPE.md`.
+`docs/design/PAGE-SHAPE.md`.

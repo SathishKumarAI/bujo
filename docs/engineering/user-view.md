@@ -40,4 +40,4 @@ the ⓘ on each card say the short version; this is the full list.)
 
 ## Privacy promise
 Local-first. Nothing leaves your device unless you opt into a sync method. See
-[backend-view.md](backend-view.md) and [`../SECURITY.md`](../SECURITY.md).
+[backend-view.md](backend-view.md) and [`SECURITY.md`](SECURITY.md).

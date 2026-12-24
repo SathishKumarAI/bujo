@@ -12,7 +12,7 @@ opt-in and none is required — but a reader planning a change needs to know the
 exist. Nor is all state in `localStorage`: photos live in IndexedDB, because
 they are the one thing that blows past its quota.
 
-**The diagrams are in [`docs/diagrams/`](diagrams/README.md).**
+**The diagrams are in [`docs/diagrams/`](../diagrams/README.md).**
 
 ## Stack
 
@@ -30,8 +30,8 @@ they are the one thing that blows past its quota.
 ## Data flow
 
 Drawn, with the numbers, in
-[`docs/diagrams/data-model.md`](diagrams/data-model.md) and
-[`docs/diagrams/storage-and-sync.md`](diagrams/storage-and-sync.md) — the
+[`docs/diagrams/data-model.md`](../diagrams/data-model.md) and
+[`docs/diagrams/storage-and-sync.md`](../diagrams/storage-and-sync.md) — the
 reducer's five action types, the eight write paths and their debounces, the
 conflict branch, and the echo guard.
 

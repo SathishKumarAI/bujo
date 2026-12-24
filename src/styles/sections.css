@@ -5,7 +5,7 @@
   theme. Does NOT own the theme palettes (`index.css`) or what a color is for
   elsewhere (`tokens.css`).
 
-  From the round two redesign (`docs/cadence-redesign.zip`, design-tokens.css):
+  From the round two redesign (`docs/handoff/cadence-redesign.zip`, design-tokens.css):
   the selected section, the page header and the main button use the section's
   color. `AppShell` writes `<html data-section>` from `sectionOf(view)`;
   Settings and every page outside the five sections use the Insights color,

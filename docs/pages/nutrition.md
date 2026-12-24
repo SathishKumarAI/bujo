@@ -148,7 +148,7 @@ invisible on a phone.
 
 ### Every logged food can be corrected
 
-`docs/USER-CONTROL.md` rule 1, which this page failed outright: it took input
+`docs/design/USER-CONTROL.md` rule 1, which this page failed outright: it took input
 and gave nothing back.
 
 | affordance | does |

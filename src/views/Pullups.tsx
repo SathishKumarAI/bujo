@@ -928,7 +928,7 @@ function Review(rest: ChapterProps) {
       {/* Container on the outer div, grid on the inner: an element cannot
           query itself. Phone column spelled out, or the chip row's
           min-content sizes the only implicit track and the page scrolls
-          sideways. Both in docs/PAGE-SHAPE.md. */}
+          sideways. Both in docs/design/PAGE-SHAPE.md. */}
       <div className="@container/page">
       {/* One column: the bar is a row of the grid, not a column of it. */}
       <div className="grid grid-cols-[minmax(0,1fr)] gap-y-3">

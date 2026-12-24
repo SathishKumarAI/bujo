@@ -12,7 +12,7 @@ wholly after, and the only one that does not evict the user's undo history.
 Scope: the format research for Apple Health lives in
 `docs/import/apple-health-research.md` (written separately). This document
 names what the pipeline needs from that adapter and does not restate it.
-The storage decision it sits on top of is `docs/DATA-STORE-DECISION.md` —
+The storage decision it sits on top of is `docs/engineering/DATA-STORE-DECISION.md` —
 `localStorage["bujo:data"]` stays canonical; nothing here adds a store.
 
 ---

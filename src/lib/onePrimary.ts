@@ -36,7 +36,7 @@ function report() {
       console.warn(
         `[one-primary] "${view}" has ${count} primary buttons mounted. ` +
           `A screen with two primaries has none — demote all but the action the ` +
-          `user came to this view to take (docs/ICON-BUTTON-SYSTEM.md).`,
+          `user came to this view to take (docs/design/ICON-BUTTON-SYSTEM.md).`,
       )
     }
   }

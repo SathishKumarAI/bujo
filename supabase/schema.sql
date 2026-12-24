@@ -36,7 +36,7 @@
 --
 -- One domain is still never here at all: the cycle log. `lib/cyclePrivacy.ts`
 -- strips it from every network path and `egress.contract.test.ts` fails the
--- build if a new sync target forgets. See `docs/AUTH.md`.
+-- build if a new sync target forgets. See `docs/engineering/AUTH.md`.
 
 -- ── Converge an existing `journals` table, or refuse ───────────────────────
 --

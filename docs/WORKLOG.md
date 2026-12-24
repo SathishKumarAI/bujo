@@ -905,7 +905,7 @@ labels now, measured at 180px in 180px.
 
 ## 2026-10-16 — Fitness and Strength onto the contract, and four defects the pages were hiding (COD-329, PR #410 · #411)
 
-Two pages off `docs/PAGE-ROLLOUT.md`, in two stacked PRs, driven from the
+Two pages off `docs/handoff/PAGE-ROLLOUT.md`, in two stacked PRs, driven from the
 running app rather than from the source. Sixteen commits. Everything below was
 measured against a local preview of each branch's own build at `?demo=1`, with
 the served bundle hash checked against `dist/index.html`.
@@ -1467,7 +1467,7 @@ scans, green.
 ### "Erase everything" did not, and a key was leaving the device (COD-299)
 
 Asked directly: where does local data live, and does a Google login write a key
-to this device. The answer is in `docs/AUTH.md` and it is the good one — one
+to this device. The answer is in `docs/engineering/AUTH.md` and it is the good one — one
 `sb-<ref>-auth-token` in `localStorage` holding the JWT and refresh token,
 written by `@supabase/supabase-js`, and **no key material of our own**. The
 journal's encryption key is derived from the passphrase at use time and never
@@ -1646,7 +1646,7 @@ Google issues a code (`4/0A…`) **only after** validating the client ID and
 matching the redirect URI against that client's registered list. A code came
 back. So both are provably correct — and the exchange sends exactly those two
 plus the **client secret**. One variable left, with no secret handled and none
-requested. Taxonomy written up in `docs/AUTH.md`.
+requested. Taxonomy written up in `docs/engineering/AUTH.md`.
 
 ### The expensive part: a correct fix that looked broken
 
@@ -2615,8 +2615,8 @@ groups stopped rendering.
   that were a *swap* — a single-open accordion shows one panel in either
   snapshot. Always check the reverse direction.
 
-**New docs:** `docs/PAGE-SHAPE.md` (the zones, the tiers, the grouping rule)
-and `docs/PAGE-WORKFLOW.md` (the method, in the order that matters).
+**New docs:** `docs/design/PAGE-SHAPE.md` (the zones, the tiers, the grouping rule)
+and `docs/design/PAGE-WORKFLOW.md` (the method, in the order that matters).
 
 **Mistakes worth recording:** `git add -A` twice swept in files that were not
 mine — a stray `undefined/` directory from a probe script with an unset env
@@ -2796,7 +2796,7 @@ div was a scroll region with no tab stop, unpannable by keyboard at 390px.
   that was equally uninformative, and it cost more than any of them. Filed
   **COD-208** for its sibling: a crash that swallows the summary table cannot
   tell you whether it checked nothing or everything.
-- **A generated doc with no gate is a stale doc.** `docs/FEATURE-REFERENCE.md`
+- **A generated doc with no gate is a stale doc.** `docs/product/FEATURE-REFERENCE.md`
   says "Generated — do not edit", and nothing regenerated it: it still described
   **Tracking** and **Stats**, both retired pages (#250, #236). Regenerating took
   one command and dropped it 24 → 22 features. Worth a CI check
@@ -2844,14 +2844,14 @@ mid-session request that turned into a third.
   *how* steps. Title and the "what it is" blurb are read from `VIEW_CHROME`;
   the grouping from `SECTIONS`. Three readers off that: the rebuilt guide page
   (search over twenty-four folded cards, each with an *Open* button), the
-  generated `docs/FEATURE-REFERENCE.md` (`npm run manual`), and the top-bar "?"
+  generated `docs/product/FEATURE-REFERENCE.md` (`npm run manual`), and the top-bar "?"
   that already read `VIEW_CHROME`.
 
   `guide.test.ts` is the part that makes it worth having: coverage asserted in
   both directions, and `what` asserted **byte-identical** to the chrome blurb.
   A paraphrase there is the drift the module exists to prevent.
 
-  `docs/MANUAL.md` is hand-written and deliberately not a feature list: why the
+  `docs/product/MANUAL.md` is hand-written and deliberately not a feature list: why the
   product exists, the first five minutes, the daily/weekly/monthly ritual and
   why migration is the load-bearing loop, and the honest cost of local-first —
   nobody is backing you up.
@@ -3669,7 +3669,7 @@ root causes, all fixed as causes:
    there its output was applied for green/red/peach and skipped for yellow and
    pink. vscode's `red` failed its own wash at 3.97 and was solved by hand.
 
-`docs/ACCESSIBILITY.md` had recorded `complete ? crust : overlay0` as the
+`docs/design/ACCESSIBILITY.md` had recorded `complete ? crust : overlay0` as the
 **correct** pattern. That single expression is both bugs at once.
 
 The gate now **asserts** its seed landed and exits 1 if not — a gate that
@@ -3992,11 +3992,11 @@ keyed on how something is drawn misses anything drawn another way.
 - `src/lib/demo.ts` — the generator never migrated anything, so "Chronically deferred"
   was invisible in the demo. Three migration threads at 4/3/2 hops, so the badge shows
   all three of its colours.
-- `docs/COLLAPSE-PATTERN.md` (new) — the pattern, the two primitives, the CSS, a full
-  inventory of every fold in the app, and the two traps. `docs/DECISIONS.md` D-42/43/44,
-  `docs/ACCESSIBILITY.md` (closed gaps + the gate's blind spot),
-  `docs/ICON-BUTTON-SYSTEM.md` Stage 7, `docs/UX-CARD-LAYOUT.md`, `docs/FEATURES.md`,
-  `docs/FEATURE_GUIDE.md`, `TASKS.md` §K, `STATUS.md`, `CLAUDE.md` (four new traps).
+- `docs/design/COLLAPSE-PATTERN.md` (new) — the pattern, the two primitives, the CSS, a full
+  inventory of every fold in the app, and the two traps. `docs/engineering/DECISIONS.md` D-42/43/44,
+  `docs/design/ACCESSIBILITY.md` (closed gaps + the gate's blind spot),
+  `docs/design/ICON-BUTTON-SYSTEM.md` Stage 7, `docs/design/UX-CARD-LAYOUT.md`, `docs/product/FEATURES.md`,
+  `docs/product/FEATURE_GUIDE.md`, `TASKS.md` §K, `STATUS.md`, `CLAUDE.md` (four new traps).
 
 **Verification:** `npx tsc -b` 0 · `npx vitest run` 1416 passed · `npx eslint .` 0
 errors, 2 pre-existing warnings · `npm run build` clean · `npm run design` pass ·
@@ -4033,7 +4033,7 @@ it stops reading like a template. 5 commits, all green.
 - ~80 files — copy pass. `·` was standing in for every punctuation mark (555 uses);
   converted to real punctuation in prose, kept for genuine metadata (`12 reps · 3 sets`).
   Stripped emoji status prefixes and the redundant uppercase `show` micro-labels.
-- `docs/UIUX-CRAFT-BACKLOG.md` — closed out; corrected stale entries (ErrorBoundary,
+- `docs/design/UIUX-CRAFT-BACKLOG.md` — closed out; corrected stale entries (ErrorBoundary,
   Toaster and Skeleton already shipped).
 - `archive/` — the three duplicate `CollapsibleSection` files were orphaned dead code;
   moved out of the TS program and commented out (couldn't `rm`, deletion is deny-listed).
@@ -4158,7 +4158,7 @@ both to `max-w-[1400px]`. (Settings tabs + Welcome stay intentionally narrow.)
 **Summary:** Ran a 3-reviewer panel audit over the feature views/cards, **verified
 every finding by hand**, fixed the survivors, and built a global text-size control.
 
-**Audit (`docs/FEATURE-CARD-AUDIT.md`):** dispatched Correctness / UI-consistency /
+**Audit (`docs/product/FEATURE-CARD-AUDIT.md`):** dispatched Correctness / UI-consistency /
 UX-a11y reviewers in parallel, then read each cited line and classified it. ~60% of
 raw findings were **false positives or by-design** — e.g. the "P0 streak bug" was
 correct per the data model (a relapse resets `startedOn`, so no relapse is after it);
@@ -4187,7 +4187,7 @@ CSS vars), save/confirmation toasts, Focus custom charts → `ChartCard`.
 
 ## 2026-06-24 — Settings page audit & UX overhaul (Epic SETTINGS)
 
-**Summary:** Audited the Settings page (`docs/SETTINGS-AUDIT.md`), wrote a
+**Summary:** Audited the Settings page (`docs/design/SETTINGS-AUDIT.md`), wrote a
 dedicated backlog, and rebuilt the worst parts. Mid-build the user steered twice:
 drop the search box and kill the stacked tab rail — both done.
 
@@ -4278,7 +4278,7 @@ P-7 custom-collections UI; BUJO-176 same-unit combined totals (unclear intent).
 ## 2026-06-24 — Implement UX card-layout across all views (BUJO-231, PR #59)
 
 **Summary:** Implemented the BUJO-229 card-arrangement recommendation
-(`docs/UX-CARD-LAYOUT.md`) across all 23 views. Every view now leads with its
+(`docs/design/UX-CARD-LAYOUT.md`) across all 23 views. Every view now leads with its
 primary logging/action + today's glance, keeps one "this week" trend expanded,
 and folds deep analytics + reference behind default-collapsed
 `CollapsibleSection`s. Committed the in-progress sweep, fixed a build break,
@@ -4320,13 +4320,13 @@ doc), and updated the ticket list + feature docs. Merged PR #58, deployed.
 **Changes:**
 - Trackers: "Typing practice" timer habit preset (60-min) — daily typing now also
   shows on the habit grid (complements the Focus-view typing tracker).
-- `docs/UX-CARD-LAYOUT.csv` (+ `.md`): per-card IA plan — tier, recommended
+- `docs/design/UX-CARD-LAYOUT.csv` (+ `.md`): per-card IA plan — tier, recommended
   placement, action (keep/promote/move/collapse/merge/cut), default state,
   **priority P0:23 / P1:60 / P2:89 / P3:100**, effort, rationale + per-view ideal
   order. Built from a 7-agent inventory (269 cards) + design synthesis; +3 auth/gate
   rows for full 25-view coverage. **Nothing implemented yet — awaiting your review.**
 - `docs/TICKETS.md`: Epic BACKLOG-BUILD (BUJO-221..230).
-- `docs/FEATURES.md`: backlog-build + typing + perf/UX section.
+- `docs/product/FEATURES.md`: backlog-build + typing + perf/UX section.
 
 **Top P0/P1 themes in the recommendation:** kill cross-view metric redundancy
 (weekday/mood/streak duplicated in domain views AND Insights/Stats), promote
@@ -4432,7 +4432,7 @@ Verified: HTTP 200, title correct, Supabase env inlined (bundle index-CHjM6dtx.j
 - [ ] Practical end of the locally-buildable backlog. Remaining items need a real
   backend (account-delete, multi-device server sync), Tauri-native plugins (tray,
   notifications, autostart, native fs), or new deps (Apple-Health/Obsidian import).
-  These are held, not skipped — listed in `docs/FEATURE-BACKLOG-500.md`.
+  These are held, not skipped — listed in `docs/product/FEATURE-BACKLOG-500.md`.
 
 ## 2026-06-23 16:20 — Backlog batch 4: 33 features + PRODUCTION DEPLOY (PR #54)
 
@@ -4604,7 +4604,7 @@ reusable per-feature prompt template. Merged PR #49.
 provider in Supabase; hard account deletion (needs backend — app is local-first).
 
 **Follow-ups:**
-- [ ] Building the rest of `docs/FEATURE-BACKLOG-500.md` in verified batches
+- [ ] Building the rest of `docs/product/FEATURE-BACKLOG-500.md` in verified batches
   (buildable-now only; backend/dep/large-refactor items skipped).
 
 ## 2026-06-22 23:05 — 572-feature backlog + built top 10 (multi-agent), merged 2 PRs
@@ -4615,8 +4615,8 @@ ran two background Workflows: a 10-agent fan-out that generated a ranked
 features. All verified (tsc/vitest/eslint/build) and shipped as PR #48 (merged).
 
 **Changes:**
-- `docs/FEATURE-BACKLOG-500.md` (new) — 572 ranked features (value/effort/risk),
-  category counts, top-10 build table; pointer appended to `docs/FEATURES.md`.
+- `docs/product/FEATURE-BACKLOG-500.md` (new) — 572 ranked features (value/effort/risk),
+  category counts, top-10 build table; pointer appended to `docs/product/FEATURES.md`.
 - Fitness — `isNewPR()` + ephemeral PR-celebration banner; `PlateStack.tsx`
   per-side plate visualizer; `bodyweightSeries()` + bodyweight chart; `lastSetFor`
   ghost-prefill tests.
@@ -4643,7 +4643,7 @@ features. All verified (tsc/vitest/eslint/build) and shipped as PR #48 (merged).
 - [ ] Add `goalWeight?: number` to Settings + a UI control to light up the
   bodyweight-chart goal line (reads defensively until then).
 - [ ] 561 backlog features remain unbuilt — pick the next batch from
-  `docs/FEATURE-BACKLOG-500.md` when ready.
+  `docs/product/FEATURE-BACKLOG-500.md` when ready.
 - [ ] Still-deferred: R2-7 (unified `Goal` model), R2-10 (server-backed sync).
 
 ## 2026-06-22 15:10 — Cleared the entire open-ticket board (BUJO-193…220)
@@ -4730,7 +4730,7 @@ mobile view on its own branch and a GitHub Pages deploy wired up.
   a11y labels; accent picker (earlier).
 - `index.css` — `prose-doc` GitHub-pages typography; Help expanded.
 - `shell/BottomNav.tsx` (branch `feat/mobile-view`) — mobile bottom tab bar + FAB.
-- `.github/workflows/deploy.yml`, `docs/DATA_MODEL.md` — static hosting + schema map.
+- `.github/workflows/deploy.yml`, `docs/engineering/DATA_MODEL.md` — static hosting + schema map.
 
 **Decisions:** Personal coaching PDF encoded as *generic* training structure only
 (no name/coach/stats); PDF gitignored. Pull-up program lives in the Pull-ups view,
@@ -5000,7 +5000,7 @@ per-section CSV export, and the first Path-A item (storage-quota guard + gaps do
   moving average, session RPE trend. Nutrition — 14-day calorie trend + macro rings.
 - `lib/coverage.ts` + `CoverageCard` — yesterday done/missed + 7-day status (tested).
 - `lib/csv.ts` + Settings buttons — entries/habits/metrics/workouts CSV (tested).
-- `docs/PRODUCT_GAPS.md` — Path A roadmap; Settings storage-quota meter/guard.
+- `docs/product/PRODUCT_GAPS.md` — Path A roadmap; Settings storage-quota meter/guard.
 
 **Decisions:** Path A (local-first + own-cloud) chosen over a backend. Per-habit
 year heatmap and PR timeline deferred (existing drawer heatmap + PR card cover them).
@@ -5105,7 +5105,7 @@ full Supabase accounts (guest + email) with per-user RLS storage.
 - Fix: recharts `manualChunks` (D-39) — resolved blank chart views in prod.
 - Vercel Blob sync (`api/sync.ts`, `lib/bujocloud.ts`) — one-passphrase E2E,
   push/pull + auto-sync + a sync-status pill. SPA rewrite excludes `/api/`.
-- Supabase (`lib/supabase.ts`, Account card, `docs/supabase.sql`) — guest+email
+- Supabase (`lib/supabase.ts`, Account card, `docs/engineering/supabase.sql`) — guest+email
   auth, `journals` table + RLS, auto pull/push. Provisioned table/RLS/auth via
   the Management API; live round-trip verified.
 - Mobile: charts deferred to the bottom on phones (`Card defer`, flex-col Page).

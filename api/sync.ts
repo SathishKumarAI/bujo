@@ -10,7 +10,7 @@ import { clientIp, take, tooMany } from './_limit.js'
 // is unauthenticated by design, so before COD-266 a single POST replaced a
 // journal permanently: `allowOverwrite: true`, in place, no history, no way
 // back. The path being unguessable is not the same as the write being safe, and
-// "sync is not a backup" (docs/AUTH.md) is a statement about version history,
+// "sync is not a backup" (docs/engineering/AUTH.md) is a statement about version history,
 // not a licence to have none at all.
 //
 // So each overwrite now leaves the previous payload behind at

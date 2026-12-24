@@ -1,7 +1,7 @@
 # Frontend Specification
 
 How the `bujo` UI is built: stack, design system, component contracts, state,
-performance budgets, and conventions. Pairs with `docs/ARCHITECTURE.md`.
+performance budgets, and conventions. Pairs with `docs/engineering/ARCHITECTURE.md`.
 
 ## 1. Stack & profile
 
@@ -83,7 +83,7 @@ Help, Settings` — one file each in `src/views/`. Trackers & Cycle are
 
 ## 8. Accessibility & responsiveness
 
-See `docs/ACCESSIBILITY.md`. Layout is mobile-first: sidebar collapses to a top
+See `docs/design/ACCESSIBILITY.md`. Layout is mobile-first: sidebar collapses to a top
 bar + toggle under `md`; content is a single column that becomes multi-column
 grids at `lg`.
 
@@ -93,4 +93,4 @@ grids at `lg`.
 - Inline styles only for runtime-dynamic color; everything else Tailwind.
 - Comments explain *why*, not *what*; match surrounding density.
 - Tests: pure logic in `src/lib/*.test.ts`; one provider integration test.
-- New UI must update `Help` view + `docs/FEATURES.md`.
+- New UI must update `Help` view + `docs/product/FEATURES.md`.

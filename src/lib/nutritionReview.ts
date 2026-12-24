@@ -23,7 +23,7 @@ import type { JournalData, Settings } from './types'
  *    fortnight was made of — the page could say 2,000 kcal and not that 600 of
  *    them were biryani. A field written and never read is the same defect as a
  *    data module nothing imports, which this repo has shipped before.
- * 3. **Nothing on the page said what to do next.** `docs/PAGE-ROLLOUT.md` named
+ * 3. **Nothing on the page said what to do next.** `docs/handoff/PAGE-ROLLOUT.md` named
  *    it: "the page has no sentence at all, not even a `StatBar`".
  */
 

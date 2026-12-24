@@ -199,7 +199,7 @@ TypeScript. The data outlives the app only if the queries can be asked without i
 
 | Criterion | Result |
 |---|---|
-| Readable in 10 years | JSON, UTF-8, one file, `JournalData` documented in `src/lib/types.ts` and `docs/DATA_MODEL.md`. Readable by `jq`, Python, a text editor |
+| Readable in 10 years | JSON, UTF-8, one file, `JournalData` documented in `src/lib/types.ts` and `docs/engineering/DATA_MODEL.md`. Readable by `jq`, Python, a text editor |
 | One canonical store | Already true for the journal; §1 change #1 makes it true for photos |
 | Offline | No change — nothing added to the runtime |
 | Ad-hoc queries | SQLite file, built from a backup on the desktop. Full SQL, joins, window functions |

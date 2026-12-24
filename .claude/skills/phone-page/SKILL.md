@@ -9,8 +9,8 @@ The owner's rule, 2026-10-28: **a phone logs, a desktop reads.** On a phone:
 no charts, the log is first and fits one screen without scrolling, iOS look,
 and the desktop does not change at all. Decided by `useDevice()` (width), never
 a mode. Background: `CLAUDE.md` "A phone logs, a desktop reads", the
-prompt in `docs/MOBILE-BRIEF.md`, the accepted pieces in
-`docs/REUSABLE-PATTERNS.md` §28–37, the history in
+prompt in `docs/handoff/MOBILE-BRIEF.md`, the accepted pieces in
+`docs/design/REUSABLE-PATTERNS.md` §28–37, the history in
 `docs/sessions/2026-10-29-phone-pages.md`.
 
 ## 1 · Measure before touching anything

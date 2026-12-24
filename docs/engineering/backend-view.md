@@ -45,9 +45,9 @@ local-first users have explicit escapes. See sequence in [uml.md](uml.md).
   the user's own RLS-scoped row).
 - Strict CSP, HSTS, COOP/CORP, no-sniff, framing denied (`vercel.json`).
 - At-rest passcode encryption (AES-GCM, `lib/crypto.ts`) for the local copy.
-- Full model in [`../SECURITY.md`](../SECURITY.md).
+- Full model in [`SECURITY.md`](SECURITY.md).
 
 ## Deploy
 Not Git-connected; ship via `scripts/ship.sh` (prebuilt `--prod` + re-alias).
 `VITE_SUPABASE_*` live in the Production env and are **sensitive** → ship.sh
-re-injects them before the build or login breaks. See [`../PIPELINE.md`](../PIPELINE.md).
+re-injects them before the build or login breaks. See [`PIPELINE.md`](PIPELINE.md).

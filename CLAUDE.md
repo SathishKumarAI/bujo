@@ -140,7 +140,7 @@ in the tap handler and read through a derived `Math.min` (`IntervalTimer`
 has none, and nor does an old browser, so an unguarded `new` broke Start.
 
 The full page-by-page record: `docs/sessions/2026-10-29-phone-pages.md`. The
-prompt for the next phone page: `docs/MOBILE-BRIEF.md`. The procedure, as a
+prompt for the next phone page: `docs/handoff/MOBILE-BRIEF.md`. The procedure, as a
 skill: `.claude/skills/phone-page/SKILL.md`.
 
 ## Settings is one drawing (2026-11-01…07, #524–#536)
@@ -262,14 +262,14 @@ in mocha, neon and vscode — measured, not assumed — so the segmented thumb i
 
 ## Two documents to read before changing a page
 
-- **`docs/USER-CONTROL.md`** — what a person must always be able to do with
+- **`docs/design/USER-CONTROL.md`** — what a person must always be able to do with
   anything they record. `add` without `edit` is a bug; delete asks first and
   names what it removes; an edit rewrites *every* stored shape, not the one the
   list renders; every chip row has an escape hatch; a shortened label is still
   announced in full. Written after Home Workout shipped a history whose only
   affordance was a `×` that deleted on the first click — while `updateWorkout`
   had been in the store the whole time with two call sites.
-- **`docs/REUSABLE-PATTERNS.md`** — the six pieces Pull-ups and Home Workout
+- **`docs/design/REUSABLE-PATTERNS.md`** — the six pieces Pull-ups and Home Workout
   left behind, each with the measurement that decided its shape: the shared
   panel card, one bar per review zone, draw-short/announce-long chips, the
   record editor, links built from a name rather than pinned, and the capped

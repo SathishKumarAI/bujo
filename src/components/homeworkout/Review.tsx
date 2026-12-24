@@ -23,7 +23,7 @@ import { plain } from '../../lib/plain'
  *
  * It was four peer sections — Analytics, History, the catalogue, and a Manual
  * that carried **its own twelve-row `SectionRail`** at the bottom of the page.
- * Two navigations on one page, which `docs/PAGE-SHAPE.md` and the Pull-ups pass
+ * Two navigations on one page, which `docs/design/PAGE-SHAPE.md` and the Pull-ups pass
  * both arrive at the same answer for: **a review zone has one navigation in
  * it.** A section next to a rail is a rail row, or it belongs on another page.
  *
@@ -177,7 +177,7 @@ export function Review({ sessions, history, heat, totalExercises, onAdd, onRemov
       {/* Container on the outer div, grid on the inner: an element cannot query
           itself. Phone column spelled out, or the chip row's min-content sizes
           the only implicit track and the page scrolls sideways. Both traps are
-          in docs/PAGE-SHAPE.md and both have been hit on this page before. */}
+          in docs/design/PAGE-SHAPE.md and both have been hit on this page before. */}
       <div className="@container/page">
         {/* One column: the bar is a ROW of this grid, not a column of it. */}
         <div className="grid grid-cols-[minmax(0,1fr)] gap-y-3">

@@ -95,7 +95,7 @@ export function forNetwork<T extends JournalData>(data: T): T {
  * five *export* paths already stripped secrets; no *sync* path did. So a GitHub
  * PAT was written into the gist it authenticates to, and POSTed in cleartext to
  * a self-hosted Postgres row — and since two people sharing one sync passphrase
- * is a supported setup (see `docs/AUTH.md`), they also shared each other's
+ * is a supported setup (see `docs/engineering/AUTH.md`), they also shared each other's
  * tokens.
  *
  * Stripping cannot break a round trip: `mergeJournals` spreads

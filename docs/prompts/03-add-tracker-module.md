@@ -37,7 +37,7 @@ nutrition), name it + its public API + license. Otherwise omit.}}
 6. Register the view in `App.tsx` NAV under the right pipeline group.
 7. Credit any data source in `CREDITS.md` + README; document setup if it needs
    keys (a `docs/<SOURCE>.md`).
-8. Update `Help`, `docs/FEATURES.md`, `docs/TICKETS.md`. `npm test` + `npm run
+8. Update `Help`, `docs/product/FEATURES.md`, `docs/TICKETS.md`. `npm test` + `npm run
    build` must pass.
 
 ## Guardrails

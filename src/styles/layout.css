@@ -57,7 +57,7 @@
       exactly as before.
 
    Widening is not the whole answer and was never meant to be — see
-   `docs/PAGE-WORKFLOW.md`, where flipping ten pages to `tier={1440}` *on a 1440
+   `docs/design/PAGE-WORKFLOW.md`, where flipping ten pages to `tier={1440}` *on a 1440
    screen* moved eight page heights by zero. That experiment asked what a page
    should do with room it did not have. This asks what it should do with room it
    does: past 1440 the growth goes to the review column and to card columns (the

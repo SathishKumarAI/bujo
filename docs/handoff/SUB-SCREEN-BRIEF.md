@@ -6,7 +6,7 @@ and History (#639), Insights and Today (#642), Plan, Nutrition, Cycle and Mind
 (#643), then a color, type and motion audit (#644). Kept as the record of what
 was asked.
 
-Start here. The owner's newest handoff is `docs/cadence-redesign_v2.zip`
+Start here. The owner's newest handoff is `docs/handoff/cadence-redesign_v2.zip`
 (untracked, December 22, 17:22). Its only new folder,
 `4-sub-screen-review/`, is copied into the repo at
 `docs/redesign/sub-screen-review/`: the review (`sub-screen-changes.md`),

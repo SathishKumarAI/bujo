@@ -10,7 +10,7 @@ You are a senior frontend engineer working in the existing `bujo` codebase
 ## Context
 
 <architecture>
-Read docs/ARCHITECTURE.md. Single `JournalData` in localStorage via
+Read docs/engineering/ARCHITECTURE.md. Single `JournalData` in localStorage via
 `src/store.tsx`. Pure logic in `src/lib/`. One view per screen in `src/views/`.
 Catppuccin theme tokens; inline styles for dynamic colors (`src/lib/colors.ts`).
 </architecture>
@@ -29,7 +29,7 @@ Catppuccin theme tokens; inline styles for dynamic colors (`src/lib/colors.ts`).
 4. Build the UI as a new file in `src/views/` (or a component in
    `src/components/`), reusing the `ui.tsx` kit and `cat()` colors.
 5. Register the view in `App.tsx` `NAV` + `VIEWS` (gate with `show` if optional).
-6. Update `docs/FEATURES.md` and the in-app `Help` view.
+6. Update `docs/product/FEATURES.md` and the in-app `Help` view.
 7. `npm test` and `npm run build` must pass.
 
 ## Guardrails

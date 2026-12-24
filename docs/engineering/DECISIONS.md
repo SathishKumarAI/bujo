@@ -457,7 +457,7 @@ empty journal prints the same reassuring zero as a working one, which is
 indistinguishable from success.
 *Trade-off:* empty states are no longer scanned — they are genuinely different
 UI and want their own pass. Recorded as a known gap in
-`docs/ACCESSIBILITY.md` rather than quietly dropped.
+`docs/design/ACCESSIBILITY.md` rather than quietly dropped.
 *Consequence worth knowing:* this is the **third** way this gate has been caught
 grading something other than the app — after "cannot see inside a closed fold"
 and "cannot see a page missing from `VIEWS`". Assume there is a fourth. When a
@@ -476,7 +476,7 @@ the better neutral per theme and pushes it to 4.6. Its partner mistake —
 10px — takes `subtext0`.
 *Trade-off:* a function call per fill rather than a constant, and Stats'
 `moodColor` had to emit hex rather than `hsl()` so `onAccent` could parse it.
-*Consequence worth knowing:* `docs/ACCESSIBILITY.md` had recorded
+*Consequence worth knowing:* `docs/design/ACCESSIBILITY.md` had recorded
 `complete ? crust : overlay0` as the **correct** pattern. That one expression is
 both bugs at once, which is why the rule is stated as: when a ternary picks a
 foreground per state, **both branches are a decision**.

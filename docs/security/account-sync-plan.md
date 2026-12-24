@@ -5,7 +5,7 @@ use Gmail, access the data from mobile and desktop, like a SaaS application"*,
 and *"something which we need to securely save this data… let the user know
 what security practices we have practised."*
 
-This reverses a decision. [`AUTH.md`](../AUTH.md) says the app has no accounts
+This reverses a decision. [`../engineering/AUTH.md`](../engineering/AUTH.md) says the app has no accounts
 and `src/lib/auth.contract.test.ts` fails the build on any attempt to add one.
 Both change here, deliberately and in the same work — a mechanism that
 contradicts its own documentation is worse than either alone.
@@ -126,7 +126,7 @@ worth protecting:
 ## 5. Setup, which only the owner can do
 
 1. Create a Supabase project. Copy **Project URL** and **anon key**.
-2. SQL Editor → paste [`supabase/schema.sql`](../../supabase/schema.sql) → Run.
+2. SQL Editor → paste [`../../supabase/schema.sql`](../../supabase/schema.sql) → Run.
 3. Authentication → Providers → Google → enable, with a Google OAuth client ID
    and secret from Google Cloud Console.
 4. Authentication → URL Configuration → add the site URL and
@@ -155,7 +155,7 @@ nobody has tested.
 
 ## See also
 
-- [`../AUTH.md`](../AUTH.md) — what each secret is; its words table changes with increment 2
+- [`../engineering/AUTH.md`](../engineering/AUTH.md) — what each secret is; its words table changes with increment 2
 - [`sync-hardening-plan.md`](sync-hardening-plan.md) — §0 is the decision this reverses, and why it stood until now
 - [`postgrest-hardening.md`](postgrest-hardening.md) — the same RLS shape on the self-host tier
 - `src/lib/cyclePrivacy.ts` — the egress boundary this path is bound by

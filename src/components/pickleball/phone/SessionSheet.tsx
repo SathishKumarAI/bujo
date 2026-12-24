@@ -14,7 +14,7 @@ import { draftFrom, sessionPatch, type SessionDraft } from '../sessionDraft'
  *
  * OWNS: the edit draft and the two outcomes (save, delete).
  * DOES NOT OWN: the fields — the ONE `SessionFields`, every section, so an
- * edit rewrites every stored shape (`docs/USER-CONTROL.md`). Delete asks
+ * edit rewrites every stored shape (`docs/design/USER-CONTROL.md`). Delete asks
  * first and names the session it removes, per the same document.
  */
 export function SessionSheet({ session, onClose, partnerNames, venueNames }: {

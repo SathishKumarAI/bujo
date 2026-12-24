@@ -21,7 +21,7 @@ behind every number.
 
 ## The shape
 
-Three zones, per `docs/PAGE-SHAPE.md`.
+Three zones, per `docs/design/PAGE-SHAPE.md`.
 
 | Zone | Holds |
 |---|---|

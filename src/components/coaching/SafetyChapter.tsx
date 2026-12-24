@@ -30,7 +30,7 @@ import {
  *
  * **Capped, not folded.** Six scenarios at full height measured well past a
  * phone screen each, and a fold would have hidden them from `npm run a11y`,
- * which walks the rendered page (`docs/REUSABLE-PATTERNS.md` §6). Two are
+ * which walks the rendered page (`docs/design/REUSABLE-PATTERNS.md` §6). Two are
  * shown and the affordance carries the total.
  *
  * **Two rows, not one — and that is a reversal.** Play safe was folded into

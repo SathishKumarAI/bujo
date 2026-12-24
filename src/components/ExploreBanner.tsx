@@ -12,7 +12,7 @@ import { useSampleData } from './useSampleData'
  *
  * It used to say "Sign up to start your own journal · it syncs across your
  * devices" with a "Continue with Google" button that redirected straight to
- * OAuth. There are no accounts any more (`docs/AUTH.md`), and more to the
+ * OAuth. There are no accounts any more (`docs/engineering/AUTH.md`), and more to the
  * point that sentence was never true of what the button did: signing in did
  * not start a journal, it replaced one.
  *
