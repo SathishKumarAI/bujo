@@ -300,13 +300,13 @@ const VIEWPORTS = [
 const browser = await chromium.launch()
 const page = await browser.newPage({ viewport: VIEWPORTS[0] })
 
-// A fresh profile lands on the storage-mode start screen, which swallows
-// `?view=` entirely and leaves every page unmeasured. "Explore the demo" both
+// A fresh profile lands on the first-run question, which swallows `?view=`
+// entirely and leaves every page unmeasured. "Explore with sample data" both
 // picks a mode and seeds the journal — and the journal matters: half the
 // defects this repo has found were invisible on an empty one.
 await page.goto(BASE, { waitUntil: 'networkidle' })
 await page.waitForTimeout(600)
-const explore = page.locator('button', { hasText: /Explore the demo/ })
+const explore = page.locator('button', { hasText: /Explore with sample data/ })
 if (await explore.count()) {
   await explore.first().click()
   await page.waitForTimeout(1500)

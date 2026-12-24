@@ -2,7 +2,7 @@ import { isOpenStatus } from '../../lib/bullets'
 import { CaretLeft, CaretRight } from '@/components/icons'
 import { Icon } from '@/components/Icon'
 import { useJournal } from '../../store'
-import { addDays, fromISODay, todayISO } from '../../lib/date'
+import { addDays, dayDiff, fromISODay, todayISO } from '../../lib/date'
 import { hrefFor } from '../../lib/deepLink'
 import { dayHabitSummary } from '../../lib/streak'
 import { useState } from 'react'
@@ -16,6 +16,7 @@ import { useDevice } from '../../components/shell/device'
 import { nextUps, type NextUp } from './nextUp'
 import { useBackupNudge } from '../../components/useBackupNudge'
 import { useFolderBackup } from '../../components/useFolderBackup'
+import { useStickyState } from '../../lib/useStickyState'
 
 /**
  * TODAY'S PART OF THE COLORED HEADER (redesign brief, Today and 8.2).
@@ -35,6 +36,10 @@ import { useFolderBackup } from '../../components/useFolderBackup'
  * dismissed suggestion stays hidden until tomorrow and the next one shows.
  * Plain localStorage, not `useStickyState`, which restores only values from
  * a fixed list. A view preference, never journal data.
+ *
+ * The storage offer: a journal kept on this device for 7 days or more is
+ * offered a cloud folder ONCE, as Next up. "Not now" or the button ends it
+ * for good on this device (`bujo.ui.today.storageOffer`).
  */
 const NOT_NOW_KEY = 'bujo.ui.today.nextUp'
 
@@ -83,12 +88,30 @@ export function TodayHeader() {
       action: { label: 'Allow saving to your folder', does: 'folder' },
     })
   }
+  const [offer, setOffer] = useStickyState('today.storageOffer', 'show', ['show', 'done'])
+  const s = data.settings
+  // Not offered once a weekly backup folder is set: a folder was chosen.
+  if (isToday && offer === 'show' && s.storageMode === 'local' && !s.demoSeeded && !folder.folderName && dayDiff(s.startedOn, todayISO()) >= 7) {
+    // After the folder ask, a running fast and a due backup; before the rest.
+    ups.splice(ups.filter((u) => u.key === 'folder' || u.key === 'fast' || u.key === 'backup').length, 0, {
+      key: 'storage',
+      title: 'Keep your journal in your own cloud folder too',
+      reason: 'It is on this device only. A folder in Drive, Dropbox or OneDrive keeps a copy as you go.',
+      action: { label: 'Choose a folder', does: 'storage' },
+    })
+  }
   const next = ups.find((n) => n.key !== 'rec-backup' && !dismissed.includes(n.key))
 
   const act = () => {
     if (!next) return
     if (next.action.does === 'backup') void backup.save()
     else if (next.action.does === 'folder') void folder.allow()
+    else if (next.action.does === 'storage') {
+      setOffer('done')
+      // Settings opens a tab only from the URL (`readDeepLink().tab`), and
+      // `open=folder` opens the fold that holds the folder control.
+      window.location.assign('?view=settings&tab=sync&open=folder')
+    }
     else if (next.action.does === 'end-fast') endFast()
     else if (next.action.does === 'check-in') {
       const card = document.getElementById('today-checkin')
@@ -108,7 +131,7 @@ export function TodayHeader() {
       navigate('plan')
     } else if (next.action.to) navigate(next.action.to)
   }
-  const notNow = () => next && (next.key === 'backup' ? backup.later() : setHidden(`${todayISO()}|${[...dismissed, next.key].filter(Boolean).join(',')}`))
+  const notNow = () => next && (next.key === 'backup' ? backup.later() : next.key === 'storage' ? setOffer('done') : setHidden(`${todayISO()}|${[...dismissed, next.key].filter(Boolean).join(',')}`))
 
   const step = (delta: number, label: string, glyph: typeof CaretLeft) => (
     <a

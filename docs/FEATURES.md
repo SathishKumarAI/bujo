@@ -233,9 +233,9 @@ is no second database to keep in step.
   by **time of day** (morning → evening → anytime) as a "run your day" timeline
   with cues, streaks, and a "now" marker. Toggle in the tracker's layout switch
   (grid / activity / routine); set a habit's time of day in its detail panel.
-- **Onboarding tour**: a one-time, dismissable first-run guide (4 steps:
-  capture → track → coach → ⌘K) shown after you pick a storage mode; never nags
-  again (`bujo:onboarded`).
+- **First run** (replaced the four-step tour, 2026-12-23): one question, "What
+  do you want to keep track of?", then Today with a starter habit to mark.
+  The journal stays on this device; Today offers a folder after a week.
 - **Fitness charts to the bottom**: calorie trend (cardio) and body-weight /
   training-volume / effort-trend (strength) now `defer` below the logging tools
   and are ⛶-enlargeable.

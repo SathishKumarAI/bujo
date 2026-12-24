@@ -15,7 +15,7 @@ wrote. Typing does the same thing through the same pipeline.
 > that date use the old name and are left alone: a session log is a record, not
 > a description.
 
-**▶ Live demo: <https://bujo-journal.vercel.app>** — pick *“This device only”*
+**▶ Live demo: <https://bujo-journal.vercel.app>**. Press *Start*
 to try it instantly, no account, then add `?demo=1` for a month of sample data.
 The host name still says `bujo`; that was the product's name until 2026-09-15
 and is not worth breaking links over.

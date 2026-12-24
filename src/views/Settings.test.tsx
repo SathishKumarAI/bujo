@@ -124,3 +124,21 @@ describe('Settings tabs on a phone', () => {
     expect(screen.getByRole('tab', { name: 'Sync and privacy' })).toBeTruthy()
   })
 })
+
+// Task 4: Today's storage offer links here. The failure: landing on a closed
+// "Advanced sync" fold, with the folder control nowhere on screen.
+describe('?tab=sync&open=folder', () => {
+  it('opens Advanced sync on the folder control', () => {
+    window.history.replaceState(null, '', '/?view=settings&tab=sync&open=folder')
+    mount()
+    expect(screen.getByRole('button', { name: /Advanced sync/ }).getAttribute('aria-expanded')).toBe('true')
+    expect(document.getElementById('folder-storage')?.textContent).toMatch(/Cloud-synced folder/)
+  })
+
+  it('stays shut without it', () => {
+    window.history.replaceState(null, '', '/?view=settings&tab=sync')
+    mount()
+    expect(screen.getByRole('button', { name: /Advanced sync/ }).getAttribute('aria-expanded')).toBe('false')
+    expect(document.getElementById('folder-storage')).toBeNull()
+  })
+})

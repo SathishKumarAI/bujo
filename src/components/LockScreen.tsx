@@ -24,29 +24,35 @@ export function LockScreen({ onUnlock }: { onUnlock: (passcode: string) => Promi
     }
   }
 
+  // The page ground and theme tokens, like the welcome (`views/Welcome.tsx`):
+  // no gradient and no raised card. A black outline is where you type.
   return (
-    <div className="aurora flex min-h-screen items-center justify-center p-4">
-      <form onSubmit={submit} className="card-3d w-full max-w-sm rounded-card border border-line-strong bg-ink-1 p-6 text-center">
-        <div className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-pill bg-ink-2">
-          <Icon as={Lock} size="lg" className="text-sec-text" />
+    <main className="mx-auto flex min-h-screen w-full max-w-sm flex-col justify-center px-4 py-10 text-fg-1">
+      <form onSubmit={submit} className="border-t-[3px] border-fg-1 pt-5">
+        <h1 className="flex items-center gap-2 font-display text-title font-medium">
+          <Icon as={Lock} size="md" /> Journal locked
+        </h1>
+        {/* Task 11's pattern: a visible label under Cadence (`.field-label`),
+            the aria-label and placeholder in the other themes. */}
+        <div className="mt-4">
+          <label htmlFor="lock-passcode" className="field-label">Passcode</label>
+          <input
+            id="lock-passcode"
+            type="password"
+            autoFocus
+            value={passcode}
+            onChange={(e) => setPasscode(e.target.value)}
+            placeholder="Passcode"
+            aria-label="Passcode"
+            className="h-11 w-full rounded-control border border-fg-1 bg-transparent px-3 text-body text-fg-1 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          />
         </div>
-        <h1 className="font-display text-title font-medium text-fg-1">Journal locked</h1>
-        <p className="mt-1 text-body text-fg-2">Enter your passcode to unlock.</p>
-        <input
-          type="password"
-          autoFocus
-          value={passcode}
-          onChange={(e) => setPasscode(e.target.value)}
-          placeholder="Passcode"
-          aria-label="Passcode"
-          className="mt-4 w-full rounded-control border border-ctl-ring bg-ink-2 px-3 py-2 text-center text-body text-fg-1 focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
-        />
-        {error && <p className="mt-2 text-body text-red">{error}</p>}
-        <Button type="submit" disabled={busy || !passcode} className="press-3d mt-4 w-full">
+        {error && <p role="alert" className="mt-2 text-body text-red">{error}</p>}
+        <Button type="submit" variant="primary" size="lg" disabled={busy || !passcode} className="mt-4 w-full">
           {busy ? 'Unlocking…' : 'Unlock'}
         </Button>
-        <p className="mt-3 text-label text-fg-2">Your passcode never leaves this device. Lost it = the data can’t be recovered.</p>
+        <p className="mt-3 text-body text-fg-2">Your passcode never leaves this device. If you lose it, the journal cannot be recovered.</p>
       </form>
-    </div>
+    </main>
   )
 }

@@ -8,6 +8,8 @@ import { ConnectionsCard } from './ConnectionsCard'
 import { VoiceModelCard } from './VoiceModelCard'
 import { SecurityCard } from '../account/SecurityCard'
 import { SyncStatusBar } from './SyncStatusBar'
+import { useEffect, useState } from 'react'
+import { readDeepLink } from '../../lib/deepLink'
 
 /**
  * Does the journal leave this device, what else does the app talk to, and is
@@ -25,6 +27,12 @@ import { SyncStatusBar } from './SyncStatusBar'
  * it was shared with is retired (`?view=account` redirects here, COD-297).
  */
 export function SyncTab() {
+  // `?open=folder` (Today's storage offer) lands with the folder control open
+  // and on screen, not inside a closed fold at the foot of the tab.
+  const [toFolder] = useState(() => readDeepLink().open === 'folder')
+  useEffect(() => {
+    if (toFolder) document.getElementById('folder-storage')?.scrollIntoView?.({ block: 'start' })
+  }, [toFolder])
   return (
     <>
           {/* Zone 1, which this view had nowhere: the tab row was the only
@@ -60,9 +68,9 @@ export function SyncTab() {
               with no link between them. The second card is not optional — a
               page that lists only the protections is marketing. */}
           <SecurityCard />
-          <Disclosure title="Advanced sync" subtitle="self-host & bring-your-own storage" defaultOpen={false}>
+          <Disclosure title="Advanced sync" subtitle="self-host & bring-your-own storage" defaultOpen={toFolder}>
             <SelfHostCard />
-            <CloudStorage />
+            <div id="folder-storage" className="scroll-mt-24"><CloudStorage /></div>
             <DriveSync />
           </Disclosure>
     </>

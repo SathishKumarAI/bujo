@@ -1,5 +1,5 @@
 // Capture app screenshots for the README. Drives a running build with Playwright,
-// bypasses the first-run gate ("This device only"), and saves desktop + mobile
+// bypasses the first-run question ("Start"), and saves desktop + mobile
 // shots of a curated set of views to docs/screenshots/.
 //
 // Usage: BUJO_URL=http://localhost:4173 node scripts/capture-screenshots.mjs
@@ -30,7 +30,7 @@ async function enter(page) {
   await page.goto(BASE, { waitUntil: 'load' })
   await page.waitForTimeout(2500)
   try {
-    await page.locator('button', { hasText: 'This device only' }).first().click({ timeout: 8000 })
+    await page.getByRole('button', { name: 'Start', exact: true }).click({ timeout: 8000 })
   } catch { /* already past the gate */ }
   await page.waitForTimeout(2000)
 }

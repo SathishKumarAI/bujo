@@ -16,7 +16,6 @@ import { SkeletonView } from './components/Skeleton'
 import { OfflineBanner } from './components/OfflineBanner'
 import { StorageBanner } from './components/StorageBanner'
 import { CommandPalette } from './components/CommandPalette'
-import { Onboarding, onboarded } from './components/Onboarding'
 import { Welcome } from './views/Welcome'
 import { hasFolder, restoreFolder, saveToFolder, loadFromFolder } from './lib/fscloud'
 import { AppShell } from './components/shell/AppShell'
@@ -161,8 +160,6 @@ export default function App() {
     [],
   )
   const [paletteOpen, setPaletteOpen] = useState(false)
-  // First-run tour: show once after a storage mode is chosen (skips when exploring demo).
-  const [showTour, setShowTour] = useState(() => !onboarded())
   // Names the current screen in the dev-only one-primary-per-screen warning.
   setPrimaryScope(view)
   const gated: SectionGates = { cycle: data.settings.cycleTrackerEnabled, nofap: data.settings.nofapEnabled, focused: (data.settings.layout ?? 'focused') === 'focused' }
@@ -208,7 +205,7 @@ export default function App() {
     return () => clearTimeout(id)
   }, [data, mode]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // First run → show the login/welcome gate.
+  // First run: the one question (`views/Welcome.tsx`), then Today.
   if (!mode) return <Welcome />
 
 
@@ -224,7 +221,6 @@ export default function App() {
         open={paletteOpen}
         onOpenChange={setPaletteOpen}
       />
-      {showTour && !data.settings.explore && <Onboarding onClose={() => setShowTour(false)} />}
       <StorageBanner />
       <OfflineBanner />
       <ExploreBanner />

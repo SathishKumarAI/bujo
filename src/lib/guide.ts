@@ -539,9 +539,10 @@ export interface Tutorial {
  * is not "I could not find the button" — it is abandonment in week two.
  *
  * Every step names a control by the words on its button today, the same rule
- * as `ENTRIES`. The first-run tour (`components/Onboarding.tsx`) shows four
- * cards once and is dismissed forever. These stay, and can be picked up on day nine when the
- * question is no longer "what is this" but "what do I do with it now".
+ * as `ENTRIES`. First run asks one question and opens Today
+ * (`views/Welcome.tsx`); there is no tour. These stay, and can be picked up on
+ * day nine when the question is no longer "what is this" but "what do I do
+ * with it now".
  */
 export const TUTORIALS: Tutorial[] = [
   {

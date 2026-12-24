@@ -30,7 +30,7 @@ One file per page. A view composes and decides; its cards live under
 | Guides: every guide and library on one shelf | `Guides.tsx` |
 | Guide: the page a stuck user opens (text in `../lib/guide.ts`) | `Help.tsx` |
 | Settings: the tab shell (panels in `../components/settings/`) | `Settings.tsx` |
-| The first-run choice: your own cloud folder, this device only, or the demo | `Welcome.tsx` |
+| The first-run question (what to keep track of) and the sample-data link | `Welcome.tsx` |
 | The design-system sample page (`?view=kitchen-sink`) | `KitchenSink.tsx` |
 | Which view an id loads, lazily | `../App.tsx` |
 

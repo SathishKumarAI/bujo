@@ -12,7 +12,7 @@ import { useNav } from '../components/shell/nav'
  * The view id stays, and stays reachable, because **fifteen places navigate to
  * it**: the Today plan card's "3 habits left", two coach tips, two guide
  * steps, `captureLanding` for every metric and habit record, `recommend`,
- * Goals, Onboarding and the `h` shortcut. Retiring the id would have meant
+ * Goals, the first-run tour (since removed) and the `h` shortcut. Retiring the id would have meant
  * rewriting all of those to a navigation API that can carry a surface, which
  * is a lot of churn to avoid one redirect — and every one of them would still
  * be pointing at the same content.
