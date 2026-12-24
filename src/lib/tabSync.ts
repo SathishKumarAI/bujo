@@ -30,7 +30,7 @@ async function readStored(passcode: string | null): Promise<JournalData | null> 
   }
 }
 
-/** Sealed writes still running in any provider. Tests await this before reading storage. */
+/** Sealed writes and pulls still running in any provider. Tests await this before reading storage. */
 const allSeals = new Set<Promise<void>>()
 export const sealsIdle = async () => { while (allSeals.size) await Promise.all([...allSeals]) }
 
@@ -67,29 +67,36 @@ export function useTabSync(
   useEffect(() => { alive.current = true; return () => { alive.current = false } }, [])
   const [tick, setTick] = useState(0)
 
-  const pull = useCallback(async () => {
-    if (wiped.current) return
-    // Read again while storage moves under the read (often our own write):
-    // a stale read merged in would only cause a second, identical write.
-    let rev0 = readRev()
-    let theirs = await readStored(passcodeRef.current)
-    for (let n = 0; n < 5 && readRev() !== rev0 && !wiped.current; n++) {
-      rev0 = readRev()
-      theirs = await readStored(passcodeRef.current)
+  const pull = useCallback(() => {
+    const run = async () => {
+      if (wiped.current || !alive.current) return
+      // Read again while storage moves under the read (often our own write):
+      // a stale read merged in would only cause a second, identical write.
+      let rev0 = readRev()
+      let theirs = await readStored(passcodeRef.current)
+      for (let n = 0; n < 5 && readRev() !== rev0 && !wiped.current && alive.current; n++) {
+        rev0 = readRev()
+        theirs = await readStored(passcodeRef.current)
+      }
+      // Erased, or unmounted, while reading: merge nothing back, set no state.
+      if (wiped.current || !alive.current) return
+      seenRev.current = rev0
+      if (!theirs || !base.current) { setTick((n) => n + 1); return }
+      const b = base.current
+      base.current = theirs
+      lastJson.current = JSON.stringify(theirs)
+      if (!inFlight.current) queued.current = lastJson.current
+      mergeIn((mine) => {
+        const r = merge3(b, mine, theirs)
+        pending.current = r.conflicts
+        return r.value
+      })
+      setTick((n) => n + 1) // run the save effect even when the merge changed nothing here
     }
-    if (wiped.current) return // erased while reading: merge nothing back
-    seenRev.current = rev0
-    if (!theirs || !base.current) { setTick((n) => n + 1); return }
-    const b = base.current
-    base.current = theirs
-    lastJson.current = JSON.stringify(theirs)
-    if (!inFlight.current) queued.current = lastJson.current
-    mergeIn((mine) => {
-      const r = merge3(b, mine, theirs)
-      pending.current = r.conflicts
-      return r.value
-    })
-    setTick((n) => n + 1) // run the save effect even when the merge changed nothing here
+    const p = run()
+    allSeals.add(p)
+    void p.finally(() => allSeals.delete(p))
+    return p
   }, [passcodeRef, mergeIn])
 
   // The one write path: the effect below and `setPasscode` both come through
