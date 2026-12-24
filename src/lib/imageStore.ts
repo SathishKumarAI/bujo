@@ -4,6 +4,8 @@
 // by id. Back-compat: a "photo" value that still starts with "data:" is a legacy
 // inline image and is returned as-is.
 
+import { dataKeyOpen, isSealedText, openText, sealText } from './dataKey'
+
 const DB = 'bujo-images'
 const STORE = 'images'
 
@@ -40,15 +42,25 @@ export function newImageId(): string {
   return `img:${Date.now().toString(36)}-${(_seq++).toString(36)}-${Math.floor(performance.now() % 1e6).toString(36)}`
 }
 
+/**
+ * DATA-1: while the data key is open (a passcode is set and unlocked) a stored
+ * value is sealed text (`dataKey.ts`, `{"v":3,...}`), not a `data:` URL. A plain
+ * value is a photo saved before the passcode; it keeps working and is sealed
+ * by `sealPhotos`.
+ */
+const sealValue = (dataUrl: string): Promise<string> => (dataKeyOpen() ? sealText(dataUrl) : Promise.resolve(dataUrl))
+// Locked or wrong key: undefined, never a half-photo.
+const openValue = (v: string): Promise<string | undefined> => (isSealedText(v) ? openText(v) : Promise.resolve(v))
+
+function req<T>(r: IDBRequest<T>): Promise<T> {
+  return new Promise((resolve, reject) => { r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error) })
+}
+
 /** Store a data-URL, returning a stable id to reference it by. */
 export async function putImage(dataUrl: string): Promise<string> {
   const id = newImageId()
-  const store = await tx('readwrite')
-  await new Promise<void>((resolve, reject) => {
-    const r = store.put(dataUrl, id)
-    r.onsuccess = () => resolve()
-    r.onerror = () => reject(r.error)
-  })
+  const value = await sealValue(dataUrl)
+  await req((await tx('readwrite')).put(value, id))
   return id
 }
 
@@ -57,12 +69,42 @@ export async function getImage(idOrDataUrl: string | undefined): Promise<string 
   if (!idOrDataUrl) return undefined
   if (!isImageId(idOrDataUrl)) return idOrDataUrl // legacy inline image
   const store = await tx('readonly')
-  return new Promise((resolve) => {
+  const v = await new Promise<string | undefined>((resolve) => {
     const r = store.get(idOrDataUrl)
     r.onsuccess = () => resolve(r.result as string | undefined)
     r.onerror = () => resolve(undefined)
   })
+  return v === undefined ? undefined : openValue(v)
 }
+
+/**
+ * Seal every plain stored photo under the open data key, or write every sealed
+ * one back as plain. One photo at a time: convert, check it reads back equal,
+ * and only then overwrite the old value under the same key. A stop at any point
+ * leaves each photo either old or new, both readable, so running it again
+ * finishes the job. Throws on the first photo it cannot convert, so a caller
+ * never drops a passcode over photos it could not decrypt.
+ */
+async function convertPhotos(to: 'sealed' | 'plain'): Promise<number> {
+  const keys = (await req((await tx('readonly')).getAllKeys())) as string[]
+  let n = 0
+  for (const k of keys) {
+    const v = (await req((await tx('readonly')).get(k))) as string | undefined
+    if (typeof v !== 'string') continue
+    if (isSealedText(v) === (to === 'sealed')) continue
+    const plain = await openValue(v)
+    if (plain === undefined) throw new Error('A stored photo could not be decrypted.')
+    const next = to === 'sealed' ? await sealText(plain) : plain
+    if (to === 'sealed' && (await openText(next)) !== plain) throw new Error('A sealed photo failed its check.')
+    await req((await tx('readwrite')).put(next, k))
+    n++
+  }
+  return n
+}
+/** Encrypt every plain stored photo. Idempotent. */
+export const sealPhotos = () => convertPhotos('sealed')
+/** Decrypt every sealed photo back to plain. Idempotent. */
+export const releasePhotos = () => convertPhotos('plain')
 
 /**
  * Return a deep copy of the journal with every IndexedDB image id replaced by its

@@ -57,6 +57,7 @@
 // staring at a blank app right after they pressed the scary red button.
 import { clearSyncPassphrase } from './syncSecret'
 import { disconnectAll, type RevokeOutcome } from './import/connect'
+import { lockDataKey } from './dataKey'
 
 /** Written so the UI can report what actually happened instead of asserting it. */
 export interface WipeReport {
@@ -145,6 +146,7 @@ export async function eraseDevice(now = Date.now()): Promise<WipeReport> {
     const ss = typeof sessionStorage === 'undefined' ? null : sessionStorage
     for (const k of Object.keys(ss ?? {})) if (k.startsWith('bujo:')) ss?.removeItem(k)
   } catch { /* blocked: it dies with the tab */ }
+  lockDataKey() // photos and tokens cannot be re-sealed after a wipe
 
   const databases: string[] = []
   for (const name of DATABASES) {

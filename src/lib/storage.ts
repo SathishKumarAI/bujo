@@ -370,7 +370,11 @@ export function exportJSON(data: JournalData): string {
 
 /** Parse and migrate an imported JSON backup. Throws on invalid JSON. */
 export function importJSON(text: string): JournalData {
-  return migrate(JSON.parse(text))
+  const raw = JSON.parse(text)
+  // An encrypted backup has none of a journal's keys: `migrate` would turn it
+  // into an EMPTY journal that then replaces the real one. Refuse instead.
+  if (raw?.format === 'cadence-encrypted-backup') throw new Error('This backup is encrypted. Open it with its passcode.')
+  return migrate(raw)
 }
 
 /** Render the whole journal to portable Markdown (Obsidian / Logseq friendly). */

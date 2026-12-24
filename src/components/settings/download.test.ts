@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { emptyJournal } from '../../lib/storage'
 import { downloadBackup } from './download'
+import { encryptedBackupOf, openBackup, sealBackup } from '../../lib/backupFile'
 
 /**
  * COD-570: the Apple Health "back up first" wrote its own copy of the backup
@@ -28,5 +29,21 @@ describe('downloadBackup', () => {
     const text = await blob!.text()
     expect(text).toContain('data:image/png;base64,AAAA')
     expect(text).not.toContain('"img:1"')
+  })
+
+  it('with a seal function writes an .encrypted.json whose text holds no journal content', async () => {
+    let blob: Blob | undefined
+    let name = ''
+    vi.spyOn(URL, 'createObjectURL').mockImplementation((b) => { blob = b as Blob; return 'blob:x' })
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {})
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) { name = this.download })
+    const data = { ...emptyJournal(), entries: [{ id: 'e', date: '2026-12-23', type: 'note', text: 'PRIVATE-NOTE' }] }
+
+    await downloadBackup(data as Parameters<typeof downloadBackup>[0], (json) => sealBackup(json, 'pass-1234'))
+
+    const text = await blob!.text()
+    expect(name).toMatch(/\.encrypted\.json$/)
+    expect(text).not.toContain('PRIVATE-NOTE')
+    expect(await openBackup(encryptedBackupOf(text)!, 'pass-1234')).toContain('PRIVATE-NOTE')
   })
 })
