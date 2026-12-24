@@ -85,7 +85,7 @@ describe('the data key', () => {
       expect(withOld, `stop ${stop} old`).toEqual(expected[stop].old ? OK : null)
       expect(withNew, `stop ${stop} new`).toEqual(expected[stop].new ? OK : null)
     }
-  })
+  }, 30_000) // four set-ups and eight unlocks, each a PBKDF2 derivation: over 5s on a CI runner
 
   it('unlocking after a change stopped before its last write drops the old wrap', async () => {
     await setUp()
