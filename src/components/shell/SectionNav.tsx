@@ -1,7 +1,7 @@
 import { SlidersHorizontal, type Icon as IconGlyph } from '@/components/icons'
 import { Icon } from '@/components/Icon'
 import { hrefFor } from '../../lib/deepLink'
-import { SECTIONS, landingOf, sectionOf, type SectionGates } from './sections'
+import { landingOf, sectionOf, sectionsShown, type SectionGates } from './sections'
 import type { ViewId } from './viewChrome'
 
 /**
@@ -30,7 +30,7 @@ export function SectionNav({
 }) {
   const current = sectionOf(view)
   const items: { id: string; label: string; icon: IconGlyph; target: ViewId; active: boolean }[] = [
-    ...SECTIONS.map((s) => ({ id: s.id, label: s.label, icon: s.icon, target: landingOf(s.id, gates), active: current === s.id })),
+    ...sectionsShown(gates).map((s) => ({ id: s.id, label: s.label, icon: s.icon, target: landingOf(s.id, gates), active: current === s.id })),
     { id: 'settings', label: 'Settings', icon: SlidersHorizontal, target: 'settings', active: view === 'settings' },
   ]
 

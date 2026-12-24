@@ -1,7 +1,7 @@
 import { getSyncPassphrase } from './lib/syncSecret'
 import { consumeAuthError } from './lib/supabase'
 import { notify } from './lib/notify'
-import { lazy, Suspense, useState, useEffect, useRef, useCallback, type ReactNode } from 'react'
+import { lazy, Suspense, useState, useEffect, useRef, useCallback, useMemo, type ReactNode } from 'react'
 import { migrate } from './lib/storage'
 import { resolveIncoming, CONFLICT_PROMPT } from './lib/conflict'
 import { useConfirm } from './components/ConfirmDialog'
@@ -21,7 +21,8 @@ import { hasFolder, restoreFolder, saveToFolder, loadFromFolder } from './lib/fs
 import { AppShell } from './components/shell/AppShell'
 import { CursorProvider, DeepLinkSync } from './components/shell/cursor'
 import { readDeepLink, onRouteChange } from './lib/deepLink'
-import { SECTIONS, tabsOf, type SectionGates } from './components/shell/sections'
+import { SECTIONS, gatesOf, tabsOf } from './components/shell/sections'
+import { isViewShown } from './lib/trackChoices'
 import { setPrimaryScope } from './lib/onePrimary'
 import { DeviceProvider, useDevice } from './components/shell/device'
 import { NavProvider } from './components/shell/nav'
@@ -162,11 +163,15 @@ export default function App() {
   const [paletteOpen, setPaletteOpen] = useState(false)
   // Names the current screen in the dev-only one-primary-per-screen warning.
   setPrimaryScope(view)
-  const gated: SectionGates = { cycle: data.settings.cycleTrackerEnabled, nofap: data.settings.nofapEnabled, focused: (data.settings.layout ?? 'focused') === 'focused' }
+  const gated = useMemo(() => gatesOf(data.settings), [data.settings])
   // Every tab of every section, not the five section landings. The palette is
   // the one surface with room for all of them, and when the rail went it became
   // the only way to reach Nutrition or Goals without going via their section.
   const destinations = SECTIONS.flatMap((s) => tabsOf(s.id, gated).map((t) => ({ id: t.view as string, label: t.label })))
+  // A page whose pick is off (Settings › What to track) draws Settings with
+  // that switch marked, never a blank page. The URL keeps the page asked for,
+  // so turning the switch on shows it at once.
+  const blocked = !isViewShown(view, data.settings)
   const Current = VIEWS[view]
   const zoom = data.settings.zoom ?? 1
   const mode = data.settings.storageMode
@@ -232,7 +237,7 @@ export default function App() {
       <AuthReturnReport />
       <AppShell
         gates={gated}
-        view={view}
+        view={blocked ? 'settings' : view}
         onNavigate={setView}
         onCommand={() => setPaletteOpen(true)}
       >
@@ -243,7 +248,7 @@ export default function App() {
             One token, read in both places. */}
         <div className="mx-auto max-w-[var(--container-max)]" style={{ zoom }}>
           <Suspense fallback={<SkeletonView />}>
-            <ViewFrame view={view}><Current /></ViewFrame>
+            <ViewFrame view={blocked ? 'settings' : view}>{blocked ? <Settings turnOn={view} /> : <Current />}</ViewFrame>
           </Suspense>
         </div>
       </AppShell>

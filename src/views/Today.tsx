@@ -24,6 +24,16 @@ import { OneLineCard } from './today/OneLineCard'
 import { HabitsSurface } from '../components/today/HabitsSurface'
 import { useDevice } from '../components/shell/device'
 import { FinishDay, FinishDayButton } from './today/FinishDay'
+import { isViewShown } from '../lib/trackChoices'
+import type { ViewId } from '../components/shell/viewChrome'
+
+/** A card is drawn only while the page it belongs to is on (Settings › What
+ *  to track): the habits are `insights-habits`, the check-in `today-checkin`,
+ *  the log `today-tasks`, the fast `nutrition`, make-up work `fitness`. */
+function useShown() {
+  const { data } = useJournal()
+  return (v: ViewId) => isViewShown(v, data.settings)
+}
 
 /**
  * TODAY · two shapes, one set of cards.
@@ -84,16 +94,17 @@ function TodayFocused({ tab }: { tab: TodayTab }) {
   // neither half scrolls; a desktop's Day holds both, so Check-in draws Day.
   const phone = useDevice() === 'mobile'
   const shown = phone ? (tab === 'trends' ? 'day' : tab) : tab === 'checkin' ? 'day' : tab
+  const on = useShown()
 
   return (
     <Page width="wide">
       {/* The backup ask is TodayHeader's Next up here, not a row. */}
       <TodayHeader />
-      {shown === 'day' && <HabitLinkOffer />}
+      {shown === 'day' && on('insights-habits') && <HabitLinkOffer />}
       {shown === 'day' && (
         <TwoColumns
-          left={<HabitsSurface slot="capture" />}
-          right={!phone && <CheckInCard key={`w-${date}`} date={date} />}
+          left={on('insights-habits') && <HabitsSurface slot="capture" />}
+          right={!phone && on('today-checkin') && <CheckInCard key={`w-${date}`} date={date} />}
         />
       )}
       {shown === 'checkin' && <CheckInCard key={`w-${date}`} date={date} />}
@@ -108,7 +119,7 @@ function TodayFocused({ tab }: { tab: TodayTab }) {
         <TwoColumns
           left={<OneLineCard date={date} />}
           // A future day has no fast to run.
-          right={!future && <FastingCard date={date} />}
+          right={!future && on('nutrition') && <FastingCard date={date} />}
         />
       )}
       {shown === 'trends' && <HabitsSurface slot="review" />}
@@ -118,7 +129,10 @@ function TodayFocused({ tab }: { tab: TodayTab }) {
 
 // `gap-4` below `sm` (a phone) so each tab fits 390x844; a right column
 // with nothing in it draws no box, or the grid gap stays behind it.
-function TwoColumns({ left, right }: { left: ReactNode; right: ReactNode }) {
+function TwoColumns({ left: l, right: r }: { left: ReactNode; right: ReactNode }) {
+  // A left card that is off (What to track) gives its place to the right one.
+  const left = l || r
+  const right = l ? r : null
   return (
     <div className="@container/today">
       <div className="grid grid-cols-1 items-start gap-4 sm:gap-5 @min-[52rem]/today:grid-cols-[minmax(0,1fr)_380px]">
@@ -137,6 +151,7 @@ function TodayClassic() {
   const hidden = data.settings.hideToday ?? []
   const hasFlash = flashbacks.entries.length + flashbacks.memories.length > 0
   const isToday = date === todayISO()
+  const on = useShown()
 
   /**
    * WHICH SIDE A CARD GOES ON
@@ -166,9 +181,9 @@ function TodayClassic() {
     <>
       {!hidden.includes('plan') && <TodayPlanCard date={date} />}
       <CoachCard />
-      {!hidden.includes('penalty') && <PenaltyCard />}
-      <FastingCard date={date} />
-      <WeeklyGoalRings date={date} />
+      {!hidden.includes('penalty') && on('fitness') && <PenaltyCard />}
+      {on('nutrition') && <FastingCard date={date} />}
+      {on('insights-habits') && <WeeklyGoalRings date={date} />}
       {hasFlash && !hidden.includes('onThisDay') && (
         <Card band title="On this day" subtitle="From earlier in your journal" hideInfo collapsible>
           <ul className="space-y-2 text-body">
@@ -210,17 +225,17 @@ function TodayClassic() {
       {/* Capture first. This is a bullet journal; writing a line is the point
           of the page, so the log leads and everything that summarises it
           follows. */}
-      <DayLogCard date={date} />
+      {on('today-tasks') && <DayLogCard date={date} />}
 
       {/* Daily actions: one unified habit block — boolean check-offs,
           count/timer steppers, and at-risk streak chips sit together. */}
       <section className="flex flex-col gap-3">
-        {!hidden.includes('habits') && <TodayHabits date={date} />}
-        {!hidden.includes('habits') && <TodayCountHabits date={date} />}
-        <AtRiskNudge date={date} />
+        {!hidden.includes('habits') && on('insights-habits') && <TodayHabits date={date} />}
+        {!hidden.includes('habits') && on('insights-habits') && <TodayCountHabits date={date} />}
+        {on('insights-habits') && <AtRiskNudge date={date} />}
       </section>
 
-      <CheckInCard key={date} date={date} />
+      {on('today-checkin') && <CheckInCard key={date} date={date} />}
       <OneLineCard date={date} />
     </Page>
   )

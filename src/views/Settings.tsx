@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs'
 import { Page } from '../components/shell/Page'
 import { readDeepLink } from '../lib/deepLink'
+import type { ViewId } from '../components/shell/viewChrome'
 import { AsPhone, useDevice } from '../components/shell/device'
 import { useHeaderSlot } from '../components/shell/barSlot'
 import {
@@ -67,7 +68,9 @@ const LABEL: Record<string, string> = {
   data: 'Data',
 }
 
-export function Settings() {
+/** `turnOn`: a page whose switch is off was asked for (`App.tsx`). Settings
+ *  opens on Account, where What to track names that switch. */
+export function Settings({ turnOn }: { turnOn?: ViewId } = {}) {
   /**
    * `?view=settings&tab=sync` opens that section. Two reasons, and the second
    * is load-bearing: "Settings → Sync & privacy" becomes a link people can
@@ -78,6 +81,7 @@ export function Settings() {
    * `tab` must land on the default, not on an empty panel.
    */
   const [tab, setTab] = useState(() => {
+    if (turnOn) return 'account'
     const wanted = readDeepLink().tab
     return wanted && TABS.includes(wanted) ? wanted : 'account'
   })
@@ -145,7 +149,7 @@ export function Settings() {
           {/* `AsPhone`: each card already has a grouped-row drawing for a
               phone, and this makes every one of them choose it here. */}
           <AsPhone>
-            <TabsContent value="account"><section aria-label={LABEL.account} className="settings-body"><AccountTab /></section></TabsContent>
+            <TabsContent value="account"><section aria-label={LABEL.account} className="settings-body"><AccountTab turnOn={turnOn} /></section></TabsContent>
             <TabsContent value="feel"><section aria-label={LABEL.feel} className="settings-body"><AppearanceTab /></section></TabsContent>
             <TabsContent value="sync"><section aria-label={LABEL.sync} className="settings-body"><SyncTab /></section></TabsContent>
             <TabsContent value="data"><section aria-label={LABEL.data} className="settings-body"><DataTab /></section></TabsContent>

@@ -7,10 +7,13 @@ import { PageLayout } from '../components/page/PageLayout'
 import { StatBar } from '../components/page/StatBar'
 import { SectionRail } from '../components/page/SectionRail'
 import { useNav } from '../components/shell/nav'
+import { useJournal } from '../store'
+import { isViewShown } from '../lib/trackChoices'
+import type { ViewId } from '../components/shell/viewChrome'
 import { useDevice } from '../components/shell/device'
 import { BULLET_LEGEND, QUICK_CAPTURE } from '../lib/bullets'
 import { onRaised } from '../lib/colors'
-import { GUIDE, TUTORIALS, guideByGroup, searchGuide, type GuideCard, type Tutorial } from '../lib/guide'
+import { TUTORIALS, guideByGroup, searchGuide, type GuideCard, type Tutorial } from '../lib/guide'
 import { glossaryByDomain, GLOSSARY } from '../lib/glossary'
 import { HelpPhone } from '../components/help/HelpPhone'
 
@@ -35,14 +38,18 @@ export function Help() {
   const [query, setQuery] = useState('')
   const [track, setTrack] = useState(TUTORIALS[0].id)
 
-  const results = useMemo(() => searchGuide(query), [query])
+  const { data } = useJournal()
+  // Settings › What to track: a page that is off has no card here.
+  const shown = useMemo(() => (v: ViewId) => isViewShown(v, data.settings), [data.settings])
+  const results = useMemo(() => searchGuide(query, shown), [query, shown])
+  const onCount = searchGuide('', shown).length
   const searching = query.trim().length > 0
   /* Every group, with its live count — the rail's rows. Computed from the
      search results, so a query renumbers the rail rather than emptying it. */
   const allGroups = useMemo(() => guideByGroup(results), [results])
   /* One group at a time, `null` for All. Defaults to the first — landing on
      all twenty-five features is the 10.9-screen page this replaces. */
-  const [group, setGroup] = useState<string | null>(guideByGroup()[0]?.id ?? null)
+  const [group, setGroup] = useState<string | null>(() => guideByGroup(searchGuide('', shown))[0]?.id ?? null)
   // A phone gets its own drawing of this page (`components/help/HelpPhone.tsx`):
   // one select for everything, rows that open in place. Decided after every hook.
   const phone = useDevice() === 'mobile'
@@ -68,7 +75,7 @@ export function Help() {
       zone1={
         <StatBar
           facts={[
-            { label: 'Features', value: searching ? `${results.length} / ${GUIDE.length}` : String(GUIDE.length) },
+            { label: 'Features', value: searching ? `${results.length} / ${onCount}` : String(onCount) },
             { label: 'Tutorials', value: String(TUTORIALS.length) },
             {
               label: 'Your journal',

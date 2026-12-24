@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { gatesOf } from '../components/shell/sections'
 import { useJournal } from '../store'
 import { useNav } from '../components/shell/nav'
 import { PageHeaderSlot } from '../components/shell/PageHeaderSlot'
@@ -34,7 +35,7 @@ export function Guides() {
     const t = readDeepLink().topic
     return t && t in VIEW_CHROME ? (t as ViewId) : null
   })
-  const all = guidesFor({ cycle: data.settings.cycleTrackerEnabled, nofap: data.settings.nofapEnabled, focused: (data.settings.layout ?? 'focused') === 'focused' })
+  const all = guidesFor(gatesOf(data.settings))
   const lead = guideFor(topic)
   /* "For today": today's planned workout's guides come next, after the page
      that asked for help (`todaysGuides`). */

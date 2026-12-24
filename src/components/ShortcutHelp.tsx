@@ -1,11 +1,11 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from './ui/dialog'
 import { Kbd } from './Kbd'
-import { EXTRA_JUMPS, SECTIONS } from './shell/sections'
+import { EXTRA_JUMPS, sectionsShown, type SectionGates } from './shell/sections'
 import { VIEW_CHROME } from './shell/viewChrome'
 import { MOD } from '../lib/platform'
 
 
-const GROUPS: { title: string; items: { keys: string[]; desc: string }[] }[] = [
+const groupsFor = (gates: SectionGates): { title: string; items: { keys: string[]; desc: string }[] }[] => [
   {
     title: 'Anywhere',
     items: [
@@ -23,13 +23,14 @@ const GROUPS: { title: string; items: { keys: string[]; desc: string }[] }[] = [
     // and Mind missing (round two brief, "Keyboard shortcuts list").
     title: 'Go to',
     items: [
-      ...SECTIONS.map((s) => ({ keys: ['g', s.jump], desc: s.label })),
-      ...Object.entries(EXTRA_JUMPS).map(([k, v]) => ({ keys: ['g', k], desc: VIEW_CHROME[v].title })),
+      // Only the pages that are on (Settings › What to track), as `AppShell` binds them.
+      ...sectionsShown(gates).map((s) => ({ keys: ['g', s.jump], desc: s.label })),
+      ...Object.entries(EXTRA_JUMPS).filter(([, v]) => gates.shown?.(v) ?? true).map(([k, v]) => ({ keys: ['g', k], desc: VIEW_CHROME[v].title })),
     ],
   },
 ]
 
-export function ShortcutHelp({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function ShortcutHelp({ open, onClose, gates }: { open: boolean; onClose: () => void; gates: SectionGates }) {
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o) onClose() }}>
       <DialogContent className="max-w-md">
@@ -37,7 +38,7 @@ export function ShortcutHelp({ open, onClose }: { open: boolean; onClose: () => 
           <DialogTitle>Keyboard shortcuts</DialogTitle>
         </DialogHeader>
         <div className="flex flex-col gap-4">
-          {GROUPS.map((g) => (
+          {groupsFor(gates).map((g) => (
             <div key={g.title}>
               <div className="mb-2 font-mono text-micro uppercase tracking-widest text-fg-2">
                 {g.title}

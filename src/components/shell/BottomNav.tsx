@@ -1,7 +1,7 @@
 import { Icon as AppIcon } from '@/components/Icon'
 import { hrefFor } from '../../lib/deepLink'
 import { useEffect, useState } from 'react'
-import { PHONE_SECTIONS, sectionOf, type SectionGates, type SectionId } from './sections'
+import { PHONE_SECTIONS, sectionOf, sectionsShown, type SectionGates, type SectionId } from './sections'
 import { lastPageOf, rememberPage } from './lastPage'
 import { SectionSheet } from './SectionSheet'
 import type { ViewId } from './viewChrome'
@@ -48,7 +48,7 @@ export function BottomNav({
       className="fixed inset-x-0 bottom-0 z-30 flex items-stretch border-t border-line bg-card/95 backdrop-blur md:hidden"
       style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
     >
-      {PHONE_SECTIONS.map((s) => {
+      {sectionsShown(gates, PHONE_SECTIONS, true).map((s) => {
         const active = current === s.id
         // Where you left this section (`lastPage.ts`), else its first
         // *visible* tab — a gated-off Cycle is never a destination.

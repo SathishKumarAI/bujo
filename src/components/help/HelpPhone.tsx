@@ -5,6 +5,8 @@ import { Input } from '../ui'
 import { Cell, Cells } from '../ui/cells'
 import { SectionRail } from '../page/SectionRail'
 import { useNav } from '../shell/nav'
+import { useJournal } from '../../store'
+import { isViewShown } from '../../lib/trackChoices'
 import { VIEW_CHROME, type ViewId } from '../shell/viewChrome'
 import { BULLET_LEGEND, QUICK_CAPTURE, RAPID_LOG_HOW } from '../../lib/bullets'
 import { GUIDE, TUTORIALS, asPoints, guideByGroup, searchGuide, type GuideCard } from '../../lib/guide'
@@ -29,9 +31,12 @@ export function HelpPhone() {
   const nav = useNav()
   const [query, setQuery] = useState('')
   const [panel, setPanel] = useState('start')
-  const results = useMemo(() => searchGuide(query), [query])
+  const { data } = useJournal()
+  // Settings › What to track: a page that is off has no card here.
+  const shown = useMemo(() => (v: ViewId) => isViewShown(v, data.settings), [data.settings])
+  const results = useMemo(() => searchGuide(query, shown), [query, shown])
   const searching = query.trim().length > 0
-  const groups = useMemo(() => guideByGroup(), [])
+  const groups = useMemo(() => guideByGroup(searchGuide('', shown)), [shown])
 
   const rows = [
     { id: 'start', label: 'Start here' },

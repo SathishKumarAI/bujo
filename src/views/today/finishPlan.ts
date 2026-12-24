@@ -3,6 +3,7 @@ import { habitsDueOn } from '../../lib/schedule'
 import { todayISO } from '../../lib/date'
 import type { Habit, JournalData } from '../../lib/types'
 import { SCALES, type Scale } from './checkIn'
+import { isViewShown } from '../../lib/trackChoices'
 
 /**
  * FINISH THE DAY · which questions to ask, and when the button shows.
@@ -28,6 +29,11 @@ import { SCALES, type Scale } from './checkIn'
  * "Not yet marked" is a value of 0. `habitValueOn` reads a linked habit's
  * stamp too (`lib/habitLink.ts`), so a workout that stamped Exercise is not
  * asked again, and a count at 3 of 8 was marked, so it is not blank.
+ *
+ * Settings › What to track (`isViewShown`): the habit steps are asked only
+ * while Habits is on, the scales and sleep only while Mood is on (the
+ * Check-in). The line is Today's Notes, which is always on. No step left
+ * means no button and no flow (`FinishDay.tsx`).
  */
 export type FinishStep =
   | { kind: 'habit'; habit: Habit }
@@ -43,13 +49,15 @@ export function finishHabits(data: JournalData, date: string): Habit[] {
 }
 
 export function finishSteps(data: JournalData, date: string): FinishStep[] {
+  const habitsOn = isViewShown('insights-habits', data.settings)
+  const moodOn = isViewShown('today-checkin', data.settings)
   const metric = data.metrics.find((m) => m.date === date)
-  const keys = SCALES.map((s) => s.key).filter((k) => metric?.[k] == null)
+  const keys = moodOn ? SCALES.map((s) => s.key).filter((k) => metric?.[k] == null) : []
   const line = data.memories.find((m) => m.date === date)?.text?.trim()
   return [
-    ...finishHabits(data, date).map((habit) => ({ kind: 'habit' as const, habit })),
+    ...(habitsOn ? finishHabits(data, date) : []).map((habit) => ({ kind: 'habit' as const, habit })),
     ...(keys.length ? [{ kind: 'scales' as const, keys }] : []),
-    ...(metric?.sleep == null ? [{ kind: 'sleep' as const }] : []),
+    ...(moodOn && metric?.sleep == null ? [{ kind: 'sleep' as const }] : []),
     ...(line ? [] : [{ kind: 'line' as const }]),
   ]
 }
