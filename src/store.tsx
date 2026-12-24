@@ -34,9 +34,13 @@ import type {
   Weather,
   Workout,
 } from './lib/types'
-import { useTabSync } from './lib/tabSync'
+import { useTabSync, sealsIdle } from './lib/tabSync'
 import { load, uid, emptyJournal, migrate, hasEncrypted, readEncryptedRaw, clearEncrypted } from './lib/storage'
 import { decryptString } from './lib/crypto'
+import { sealBackup } from './lib/backupFile'
+import { openDataKey, prepareRewrap, discardDataKey } from './lib/dataKey'
+import { sealPhotos, releasePhotos } from './lib/imageStore'
+import { sealConnections, releaseConnections } from './lib/import/connect'
 import { setSyncPassphrase, resealForNewPasscode, unsealSyncPassphrase } from './lib/syncSecret'
 import { LockScreen } from './components/LockScreen'
 import { isOpenStatus, parseQuickCapture, parseTags } from './lib/bullets'
@@ -321,7 +325,14 @@ interface Store {
   // bulk
   replaceAll: (data: JournalData, opts?: { stamp?: boolean }) => void
   // passcode / encryption
-  setPasscode: (passcode: string | null) => void
+  /**
+   * Resolves once photos and health tokens are re-sealed or released. Removing
+   * the passcode REJECTS, and keeps it, if any photo or token cannot be
+   * decrypted: a passcode is never dropped over data only it can open.
+   */
+  setPasscode: (passcode: string | null) => Promise<void>
+  /** Seal backup JSON under the live passcode (DATA-6). Null when no passcode is set. */
+  sealBackupText: ((json: string) => Promise<string>) | null
   /**
    * Store the cloud sync passphrase, sealed under the passcode when there is
    * one. Lives here because the store is the only thing that holds the live
@@ -1201,7 +1212,34 @@ export function JournalProvider({ children }: { children: ReactNode }) {
 
       // Enable (passcode string) → encrypt + drop plaintext. Disable (null) →
       // write plaintext + drop the encrypted blob. Data in memory is untouched.
-      setPasscode: (pc) => {
+      setPasscode: async (pc) => {
+        const was = passcodeRef.current
+        if (pc == null) {
+          // Decrypt photos and tokens FIRST. A throw leaves the passcode on.
+          if (was) { await releasePhotos(); await releaseConnections(); discardDataKey() }
+        } else if (was && pc !== was) {
+          // CHANGE (`dataKey.ts` has the order). Photos and tokens stay sealed
+          // under the data key; only its wrap and the journal blob move, and
+          // either passcode opens everything at every stop between the writes.
+          await sealsIdle() // a journal write still sealing under the OLD passcode must land first
+          const rewrap = await prepareRewrap(pc) // verified in memory, nothing written yet
+          rewrap.overlap() // 1. the key opens with either passcode
+          passcodeRef.current = pc
+          persist(data, true) // 2. the journal blob under the new passcode (the one flip)
+          let flipped = false
+          for (let i = 0; i < 3 && !flipped; i++) {
+            await sealsIdle()
+            const blob = readEncryptedRaw()
+            flipped = !!blob && await decryptString(blob, pc).then(() => true, () => false)
+          }
+          if (!flipped) {
+            // The journal did not move: keep the old passcode, drop the new wrap, say so.
+            passcodeRef.current = was
+            rewrap.abort()
+            throw new Error('The journal could not be re-sealed under the new passcode.')
+          }
+          rewrap.finish() // 3. drop the old wrap
+        }
         passcodeRef.current = pc
         // An existing auto-sync key was written in plaintext under the old
         // setting. Setting a passcode has to re-seal it and clearing one has
@@ -1210,7 +1248,18 @@ export function JournalProvider({ children }: { children: ReactNode }) {
         if (!pc) clearEncrypted()
         persist(data, true) // seals or unseals, and updates this tab's base and the revision
         setEncrypted(pc != null)
+        if (pc && !was) {
+          // Seal what is already on the device (DATA-1, DATA-2). Idempotent;
+          // the next unlock repeats it if this stops part way.
+          await openDataKey(pc)
+          await sealConnections()
+          void sealPhotos().catch((e) => console.error('bujo: could not seal photos', e))
+        }
       },
+      sealBackupText: encrypted ? (json) => {
+        const pc = passcodeRef.current
+        return pc ? sealBackup(json, pc) : Promise.reject(new Error('No passcode is set.'))
+      } : null,
 
       saveSyncPassphrase: (passphrase) => setSyncPassphrase(passphrase, passcodeRef.current),
       encrypted,
@@ -1236,6 +1285,14 @@ export function JournalProvider({ children }: { children: ReactNode }) {
     // session. Before the journal is unlocked there is deliberately no
     // way to reach it, which is the whole point of COD-228.
     await unsealSyncPassphrase(pc)
+    // Photos and health tokens (DATA-1, DATA-2): open the sealed ones, and seal
+    // any still plain from before the passcode. A failure here must not lock
+    // the person out of a journal that decrypted fine.
+    try {
+      await openDataKey(pc)
+      await sealConnections()
+      void sealPhotos().catch((e) => console.error('bujo: could not seal photos', e))
+    } catch (e) { console.error('bujo: could not open the data key', e) }
     setEncrypted(true)
     dispatch({ type: 'silent', fn: () => decrypted })
     setUnlocked(true)

@@ -1,4 +1,6 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
+import { encryptedBackupOf, openBackup } from '../../lib/backupFile'
+import type { EncryptedBlob } from '../../lib/crypto'
 import { useJournal } from '../../store'
 import { notify } from '../../lib/notify'
 import { todayISO } from '../../lib/date'
@@ -23,7 +25,10 @@ import { dataSummary } from '../../lib/csv'
  * DOES NOT OWN: markup — `BackupCard.tsx`.
  */
 export function useBackup() {
-  const { data, setSettings, replaceAll, setMetric } = useJournal()
+  const { data, setSettings, replaceAll, setMetric, sealBackupText } = useJournal()
+  /** An encrypted file picked for restore, waiting for its passcode. */
+  const [locked, setLocked] = useState<{ blob: EncryptedBlob; name: string } | null>(null)
+  const [lockedErr, setLockedErr] = useState('')
   const confirm = useConfirm()
   const s = data.settings
   const fileRef = useRef<HTMLInputElement>(null)
@@ -66,6 +71,12 @@ export function useBackup() {
     setSettings({ lastBackup: todayISO() })
   }
 
+  async function doEncryptedExport() {
+    if (!sealBackupText) return
+    await downloadBackup(data, sealBackupText)
+    setSettings({ lastBackup: todayISO() })
+  }
+
   async function doRedactedExport() {
     // Privacy-safe share copy (BUJO-308): inline photos, strip sync secrets, then
     // redact the sensitive domains (Recovery, Cycle) and free-text entry bodies.
@@ -90,24 +101,47 @@ export function useBackup() {
     const reader = new FileReader()
     reader.onload = async () => {
       input.value = '' // the same file can be picked again after a Cancel
-      let next
-      try {
-        next = importJSON(String(reader.result))
-      } catch {
-        notify.error('Could not read that file', 'Is it a valid Cadence backup?')
-        return
-      }
-      const now = dataSummary(data).totalRecords
-      const incoming = dataSummary(next).totalRecords
-      if (!await confirm({
-        title: `Replace ${now} records with the file’s ${incoming}?`,
-        description: `Everything in this journal is overwritten by ${file.name}. Export a backup first if you might want it back.`,
-        confirmLabel: 'Replace journal', destructive: true, onBackup: doExport,
-      })) return
-      replaceAll(next, { stamp: true })
-      notify.success('Backup imported')
+      const text = String(reader.result)
+      const blob = encryptedBackupOf(text)
+      if (blob) { setLockedErr(''); setLocked({ blob, name: file.name }); return } // asks for the passcode, below
+      await restoreText(text, file.name)
     }
     reader.readAsText(file)
+  }
+
+  /** Parse, then ask, then replace. A bad file never reaches the dialog. */
+  async function restoreText(text: string, name: string) {
+    let next
+    try {
+      next = importJSON(text)
+    } catch {
+      notify.error('Could not read that file', 'Is it a valid Cadence backup?')
+      return
+    }
+    const now = dataSummary(data).totalRecords
+    const incoming = dataSummary(next).totalRecords
+    if (!await confirm({
+      title: `Replace ${now} records with the file’s ${incoming}?`,
+      description: `Everything in this journal is overwritten by ${name}. Export a backup first if you might want it back.`,
+      confirmLabel: 'Replace journal', destructive: true, onBackup: doExport,
+    })) return
+    replaceAll(next, { stamp: true })
+    notify.success('Backup imported')
+  }
+
+  /** The passcode typed for an encrypted file. Wrong: say so, change nothing, keep the file waiting. */
+  async function openLocked(passcode: string) {
+    if (!locked) return
+    let text: string
+    try {
+      text = await openBackup(locked.blob, passcode)
+    } catch {
+      setLockedErr('Wrong passcode. Nothing was changed.')
+      return
+    }
+    const { name } = locked
+    setLocked(null); setLockedErr('')
+    await restoreText(text, name)
   }
 
   // Bodies are built on the tap, not on every render.
@@ -139,7 +173,8 @@ export function useBackup() {
 
   return {
     s, fileRef, csvRef, verifyRef,
-    onVerifyBackup, onMetricsCsv, onImport, doExport, doRedactedExport, doChecksummed, doMarkdown,
+    onVerifyBackup, onMetricsCsv, onImport, doExport, doEncryptedExport,
+    canEncryptBackup: sealBackupText != null, locked, lockedErr, openLocked, cancelLocked: () => { setLocked(null); setLockedErr('') }, doRedactedExport, doChecksummed, doMarkdown,
     csvExports, collectionExports, icsExports,
   }
 }

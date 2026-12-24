@@ -1,0 +1,59 @@
+# 2026-12-23 to 12-24: Cadence task list, the Cycle page, device encryption
+
+The owner asked to complete every task in `docs/handoff/Cadence-Task-List-for-Claude-Code.md`
+(Tasks 1 to 14) and the Cycle brief (`docs/handoff/Cadence-Cycle-Page-for-Claude-Code.md`, Parts 1
+to 5). All of it is merged, #670 to #702, plus device encryption in the last PR.
+
+## What merged
+
+| PR | What |
+|---|---|
+| #671, #680, #689, #692 | Two tabs no longer erase each other; erase in one tab freezes the others; one sealed write per tab; a late pull after unmount does nothing |
+| #672, #675, #682, #669 | Security audit; self-host passwords and CSP; API limits and 8-character passcodes (DATA-3); erase revokes health access at the provider |
+| #673 | Task 2: backups remind sooner, save weekly to a folder, check every copy |
+| #677 | Task 3: one entry fills the habit it belongs to |
+| #686 | Task 4: one question, then Today |
+| #691 | Task 5: show only the sections you use |
+| #688, #694 | Task 6: Finish the day asks only what is blank; the calendar reminder opens it |
+| #687 | Task 7: Skip this day; new habits forgive one miss |
+| #676, #681 | Task 8: an honest reminder, plus a daily calendar event |
+| #674, #678 | Task 9: "How this helps" and plain words (old words still found by search) |
+| #685, #690 | Task 10: what disagrees (duplicate habits, 75 Hard rule, repeated tasks, one consistency) |
+| #683 | Task 11: one solid button per page, square routine cards, labels |
+| #695 | Task 12: exercise tips match exact names (267 names, 171 with a tip) |
+| #699 | Task 13: "How to do it" cards; 205 of 276 exercises; 642 draft lines wait for approval |
+| #697 | Task 14: "How this works" side panel on every page |
+| #698, #700 | COD-716 muscles and COD-717 poses by exact name |
+| #696, #701 | Cycle Parts 1 to 5: ovulation as a range, the new page, caution first, compare, print for a doctor |
+| #679 | Health Auto Export (iPhone) JSON import |
+| #702 | `docs/` sorted into folders, 46 files moved, links fixed (41 to 31 broken, all old) |
+| (this PR) | DATA-1, DATA-2, DATA-6: photos, health tokens and backups sealed under the passcode |
+
+## Device encryption: the decision
+
+| Question | Answer |
+|---|---|
+| What seals photos and tokens | One random AES-GCM data key, stored only wrapped by the passcode in `bujo:dk` (`lib/dataKey.ts`) |
+| Why not re-seal everything on a change | A change then rewrites every photo; a closed tab mid-way leaves some under each passcode |
+| What a change writes | `bujo:dk` = [old, new] wrap, then `bujo:enc` under the new passcode, then `bujo:dk` = [new] |
+| Crash between any two writes | Old or new passcode opens everything (`dataKey.test.ts`, one stop per write) |
+| A wrap left by a crash | The next unlock keeps only the wrap the typed passcode opened |
+| Saved format | `bujo:enc` unchanged; `bujo:dk` is a new key; sealed values are `{"v":3,iv,data}` |
+| If `bujo:dk` is lost | Sealed photos cannot be opened; the passcode card already says there is no recovery |
+
+## Traps
+
+- A subagent's report can arrive only in its output file. Read the last long assistant text, not
+  only the last `SubagentHandback`: the handback here was a round old.
+- Weekly muscle counts must use primary and secondary muscles. Primary-only changed 248 names and
+  was reverted.
+- After a parent PR squash-merges, rebase the child with `git rebase --onto origin/main <old-base>`.
+- The Bash safety check blocks `rm "$VAR/..."`; use literal paths.
+
+## Owner decisions open
+
+- Cycle: a medical review of the copy; which "Cycle details" items to keep.
+- Phones: the Cycle calendar; Today step 3 ("press the arrows").
+- Task 13: approve draft lines in `docs/exercise-drafts.md` (`d('text','Name','YYYY-MM-DD')`).
+- Carried over: run `supabase/migrations/2026-12-23-update-policy-pins-id.sql`; set the self-host
+  `POSTGRES_PASSWORD` and `AUTHENTICATOR_PASSWORD`; Q6 (Google keys stay off).

@@ -21,6 +21,8 @@ What is already good:
 
 ## DATA-1 · Medium · Photos stay in plaintext in IndexedDB under a passcode
 
+**Status: Fixed in `1848abf7`.** Photos are sealed under the data key (`lib/dataKey.ts`; `imageStore.ts` `sealPhotos`). A photo cannot be shown until unlock. Photos stored before the passcode are sealed on set and on each unlock. Removing the passcode decrypts them first. Change passcode re-wraps the data key only: photos are not rewritten, so a crash mid-change never strands one.
+
 **Evidence**
 
 - `src/lib/imageStore.ts:48`: `store.put(dataUrl, id)` writes the photo as a
@@ -47,6 +49,8 @@ What is already good:
   The value starts with `{"v":2,"salt"`, not `data:image/`.
 
 ## DATA-2 · Medium · Health tokens and the Garmin passphrase stay in plaintext
+
+**Status: Fixed in `1848abf7`.** Health tokens, and the Garmin owner passphrase kept as `refreshToken`, are sealed under the same data key (`import/connect.ts` `sealConnections`). The plain token exists only in memory while unlocked. Live import runs only after unlock. Removing the passcode decrypts them first. The audit asked Garmin to stop keeping the passphrase; the owner chose to seal it instead (2026-12-23).
 
 **Evidence**
 
@@ -182,6 +186,8 @@ The summary says "Disconnected Oura." or names the place to do it by hand.
   `action: 'revoke'` once per connected provider.
 
 ## DATA-6 · Low · A backup file is plaintext under a passcode
+
+**Status: Fixed in `1848abf7`.** "Save an encrypted copy" (`downloadBackup(data, seal)`) writes `cadence-backup-DATE.encrypted.json`, sealed with the journal passcode. Restore detects the kind (`lib/backupFile.ts`), asks for the passcode only for the encrypted kind, and a wrong passcode changes nothing. The plain copy stays.
 
 **Evidence**
 
