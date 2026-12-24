@@ -231,7 +231,6 @@ const GRID_EXCEPTIONS = [
   ['src/components/insights/StatsPanels.tsx', "gap-1.5 text-label' : 'gap-0.5 text-micro'", 'month calendar grid, two densities'],
   ['src/components/insights/StatsPanels.tsx', "large ? 'gap-1.5' : 'gap-0.5'", 'month calendar grid, two densities'],
   ['src/components/insights/StatsPanels.tsx', 'flex gap-[2px]', 'heatmap squares'],
-  ['src/components/cycle/CycleMonth.tsx', 'flex h-3.5 items-center justify-center gap-0.5', 'marker dots inside a day cell'],
   ['src/components/insights/HabitsCards.tsx', 'items-end gap-px', '24-bar chart, When you check in'],
   ['src/views/Monthly.tsx', 'items-end gap-px', 'per-day bar chart'],
   ['src/components/fields/SegmentScale.tsx', 'gap-[2px]', 'segments of one meter'],

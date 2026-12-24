@@ -1,0 +1,45 @@
+/* The Cycle page's marks: the calendar's five symbols, the chart marks and the
+   printed summary for a doctor.
+
+   Owns: the meaning colors as page variables (`--cyc-*`), the symbols a class
+   cannot draw (a dashed line under a number, a dot in a corner), and print.
+   Does not own: the values (theme blocks in `index.css`), layout or type.
+
+   Color never works alone: a period is solid, an expected period is a dashed
+   outline, a fertile day is a dashed line, a feeling is a dot. */
+
+.cyc-page {
+  --cyc-bleed: var(--color-red);
+  --cyc-fertile: var(--color-green);
+  --cyc-felt: var(--color-mauve);
+  --cyc-on: var(--color-crust);
+}
+
+.cyc-day { position: relative; }
+.cyc-day.is-period { background: var(--cyc-bleed); color: var(--cyc-on); font-weight: 700; }
+.cyc-day.is-expected { border: 2px dashed var(--cyc-bleed); }
+.cyc-day.is-fertile::after,
+.cyc-key-fertile::after {
+  content: ""; position: absolute; left: 5px; right: 5px; bottom: 5px; height: 5px;
+  background: repeating-linear-gradient(90deg, var(--cyc-fertile) 0 6px, transparent 6px 10px);
+}
+.cyc-key-fertile::after { left: 0; right: 0; bottom: 4px; }
+.cyc-day.is-felt::before {
+  content: ""; position: absolute; top: 5px; right: 6px; width: 9px; height: 9px; border-radius: 50%;
+  background: var(--cyc-felt);
+}
+.cyc-day.is-period.is-felt::before { background: var(--cyc-on); }
+.cyc-day.is-today { box-shadow: 0 0 0 2px var(--color-fg-1); }
+.cyc-day.is-shown { outline: 3px solid var(--color-primary); outline-offset: 2px; }
+
+.cyc-dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: var(--cyc-felt); }
+/* The feeling dot at the top of a Compare cell, ringed in the card so it reads over a bar. */
+.cyc-dot-top { position: absolute; left: 50%; top: 4px; margin-left: -6px; box-shadow: 0 0 0 2px var(--color-card); }
+
+/* PRINT FOR MY DOCTOR. While `body.cyc-printing` is set, only the summary
+   prints; everything else in the app is left off the page. */
+.cyc-print { display: none; }
+@media print {
+  body.cyc-printing > *:not(.cyc-print) { display: none !important; }
+  body.cyc-printing > .cyc-print { display: block; color: black; background: white; font-size: 11pt; }
+}

@@ -63,11 +63,11 @@ export const GROUP_LABEL: Record<CycleGroup, string> = {
  */
 export const GROUP_BLURB: Record<CycleGroup, string> = {
   cycle: 'The phase ring, this phase’s food focus, and your cycle lengths',
-  fertility: 'The window explained, your luteal lengths, and the temperature chart',
+  fertility: 'The window explained, and your luteal lengths',
   feelings: 'Mood, energy, drive and cravings, each averaged by phase',
   patterns: 'Every cycle folded onto one axis — which day each symptom lands on',
   log: 'Every day you logged, with everything you put on it — tap one to correct it',
-  guide: 'The four phases, food by phase, what you track for, and your data',
+  guide: 'The four phases, food by phase, and your data',
   manual: 'Nine short sections: how to log, how to read a chart, what this cannot tell you',
 }
 
@@ -143,7 +143,6 @@ export const CYCLE_CARDS: CycleCardMeta[] = [
 
   { id: 'fertile', title: 'Ovulation & the fertile window', group: 'fertility' },
   { id: 'luteal', title: 'Your luteal length', group: 'fertility' },
-  { id: 'bbt', title: 'Basal temperature', group: 'fertility', wide: true, chart: true },
 
   { id: 'symptoms', title: 'Symptom pattern', group: 'patterns', wide: true, chart: true },
   { id: 'grid', title: 'What lands on which day', group: 'patterns', wide: true, chart: true },
@@ -167,7 +166,6 @@ export const CYCLE_CARDS: CycleCardMeta[] = [
 
   { id: 'phases', title: 'The four phases', group: 'guide', wide: true },
   { id: 'food', title: 'Cravings & food, phase by phase', group: 'guide', wide: true },
-  { id: 'goal', title: 'What you are tracking for', group: 'guide' },
   { id: 'data', title: 'Your cycle data', group: 'guide', wide: true },
 
   /**

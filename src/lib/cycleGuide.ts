@@ -255,6 +255,17 @@ export const CYCLE_CAUTION: { text: string; strong?: true }[] = [
 export const CYCLE_CAUTION_RISK = 'You use this page at your own risk.'
 /** The one line that stays under the title, and on the printed page. */
 export const CYCLE_CAUTION_LINE = { strong: 'Estimates only.', rest: 'Not medical advice. Do not use as birth control.' }
+/** "When to talk to a doctor", word for word from the brief (Part 4). */
+export const CYCLE_DOCTOR: string[] = [
+  'Your period lasts more than 7 days, or you pass clots the size of a quarter or larger.',
+  'You bleed between periods or after sex.',
+  'Your cycles keep running shorter than 21 days or longer than 35.',
+  'You bleed at all after menopause.',
+  'Pain stops you doing normal things.',
+]
+/** The closing line under that list. `strong` is drawn in bold. */
+export const CYCLE_DOCTOR_CLOSE = { rest: 'These estimates are a guide, not medical advice.', strong: 'Do not use them as birth control.' }
+
 /**
  * Raise when the caution's TEXT changes. `settings.cycleCaution` stores the
  * version and the day it was accepted; a different version asks again.
@@ -269,14 +280,3 @@ export const CYCLE_CAUTION_VERSION = 1
  */
 export const CYCLE_DISCLAIMER_VERSION = 1
 
-/**
- * The page's standing caveat, as points (owner, 2026-10-31: "make them into
- * points"). Ordered by what costs most to miss: the two things this page is
- * NOT, then when to see someone.
- */
-export const CYCLE_DISCLAIMER: string[] = [
-  'Educational only — not medical advice',
-  'Temperature tracking is not contraception',
-  'See a clinician for pain or heavy bleeding',
-  'Also if cycles keep running under 21 or over 35 days',
-]

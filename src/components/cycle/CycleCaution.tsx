@@ -29,11 +29,11 @@ export function CautionGate({ onAccept, again = false }: {
       </h2>
       <ul className="mt-3 list-disc space-y-2 pl-6 text-body text-fg-1">
         {CYCLE_CAUTION.map((p) => (
-          <li key={p.text}>{p.strong ? <strong className="font-bold">{p.text}</strong> : p.text}</li>
+          <li key={p.text}>{p.strong ? <span className="font-bold">{p.text}</span> : p.text}</li>
         ))}
       </ul>
       <p className="mt-4 text-body text-fg-1">{CYCLE_CAUTION_RISK}</p>
-      <Button onClick={onAccept} className="mt-5 min-h-12 px-6">I understand</Button>
+      <Button variant="primary" size="lg" onClick={onAccept} className="mt-5">I understand</Button>
       <CyclePrivacyLine />
     </section>
   )
@@ -43,7 +43,7 @@ export function CautionGate({ onAccept, again = false }: {
 export function CautionLine({ onRead }: { onRead?: () => void }) {
   return (
     <p className="flex flex-wrap items-center gap-x-4 gap-y-1 border-l-4 border-fg-1 py-1 pl-4 text-body text-fg-1">
-      <span><strong className="font-bold">{CYCLE_CAUTION_LINE.strong}</strong> {CYCLE_CAUTION_LINE.rest}</span>
+      <span><span className="font-bold">{CYCLE_CAUTION_LINE.strong}</span> {CYCLE_CAUTION_LINE.rest}</span>
       {onRead && (
         <button type="button" onClick={onRead} className="inline-flex min-h-11 items-center font-bold text-sec-text underline underline-offset-4">
           Read the full caution

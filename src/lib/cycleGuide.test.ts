@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { BBT_RULES, CYCLE_DISCLAIMER, CYCLE_PHASES, TRACKING_TIPS } from './cycleGuide'
+import { BBT_RULES, CYCLE_CAUTION, CYCLE_DOCTOR, CYCLE_DOCTOR_CLOSE, CYCLE_PHASES, TRACKING_TIPS } from './cycleGuide'
 
 /**
  * Counts, because nothing else will fail if a pass rewrites the view's lists
@@ -38,14 +38,15 @@ describe('cycle guide holds what the page promises', () => {
     expect(TRACKING_TIPS.length).toBe(4)
   })
 
-  it('never ships without the medical disclaimer', () => {
-    expect(CYCLE_DISCLAIMER.join(' ')).toMatch(/not medical advice/i)
-    expect(CYCLE_DISCLAIMER.join(' ')).toMatch(/not contraception/i)
+  it('never ships without the medical caution', () => {
+    expect(`${CYCLE_DOCTOR_CLOSE.rest} ${CYCLE_DOCTOR_CLOSE.strong}`).toBe('These estimates are a guide, not medical advice. Do not use them as birth control.')
+    expect(CYCLE_CAUTION.map((p) => p.text)).toContain('No medical professional has checked these estimates yet.')
+    expect(CYCLE_CAUTION.map((p) => p.text)).toContain('Do not use them to prevent pregnancy.')
   })
 
-  it('draws the disclaimer as real points, not a split sentence', () => {
-    expect(CYCLE_DISCLAIMER.length).toBeGreaterThanOrEqual(2)
-    for (const p of CYCLE_DISCLAIMER) expect(p.length, p).toBeGreaterThanOrEqual(12)
+  it('lists when to talk to a doctor as real points, five of them', () => {
+    expect(CYCLE_DOCTOR).toHaveLength(5)
+    for (const p of CYCLE_DOCTOR) expect(p.length, p).toBeGreaterThanOrEqual(12)
   })
 })
 
