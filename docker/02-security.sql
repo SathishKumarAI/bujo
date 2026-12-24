@@ -69,3 +69,39 @@ create policy journals_owner_isolation on journals
 -- Don't auto-grant new tables to web_anon; do for bujo_user is left explicit on
 -- purpose (each new table opts in via its own GRANT + RLS policy).
 alter default privileges in schema public revoke all on tables from web_anon;
+
+-- 6) Local account login (gotrue) ─────────────────────────────────────────────
+-- The `auth` service (supabase/gotrue, see docker-compose.yml) signs a JWT with
+-- the SAME secret PostgREST checks: {"role":"authenticated","sub":"<user uuid>"}.
+-- supabase-js then talks to `/rest/v1/journals` with that token. The policy
+-- above names only bujo_user, so it is replaced to name both roles. `owner` is
+-- text and its default reads the `sub` claim, so a uuid `sub` needs no change.
+do $$ begin
+  if not exists (select 1 from pg_roles where rolname = 'authenticated') then
+    create role authenticated nologin;
+  end if;
+end $$;
+grant authenticated to authenticator;
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on journals to authenticated;
+
+drop policy if exists journals_owner_isolation on journals;
+create policy journals_owner_isolation on journals
+  for all
+  to bujo_user, authenticated
+  using  (owner = (current_setting('request.jwt.claims', true)::json ->> 'sub'))
+  with check (owner = (current_setting('request.jwt.claims', true)::json ->> 'sub'));
+
+-- The account sync path (`lib/supabase.ts` pushAccount) compares `updated_at`
+-- to detect a write from another device. A client can send any timestamp, so
+-- the server stamps it, as supabase/schema.sql does for the cloud project.
+create or replace function touch_journals_updated_at()
+returns trigger language plpgsql as $$
+begin
+  new.updated_at = now();
+  return new;
+end $$;
+drop trigger if exists journals_touch_updated_at on journals;
+create trigger journals_touch_updated_at
+  before update on journals
+  for each row execute function touch_journals_updated_at();
