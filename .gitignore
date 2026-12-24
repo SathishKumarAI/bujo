@@ -67,3 +67,6 @@ docs/life-schedule-v3-final.html
 # The Cadence redesign bundles (about 44 MB). They live in the main checkout
 # only; docs/README.md says where they are.
 docs/handoff/*.zip
+
+# Cloudflare (wrangler) local state
+.wrangler/
