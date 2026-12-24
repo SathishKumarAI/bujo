@@ -50,7 +50,7 @@ export interface BbtPoint {
  * failure mode of breaking a line is a chart that looks empty, and dots are
  * what stop that.
  */
-export function BbtChart({ points, unit, label, ovulationDay, fertileFrom, fertileTo, confidence }: {
+export function BbtChart({ points, unit, label, ovulationDay, ovulationTo, fertileFrom, fertileTo, confidence }: {
   points: BbtPoint[]
   /** 'F' or 'C', the user's setting. */
   unit: string
@@ -58,6 +58,8 @@ export function BbtChart({ points, unit, label, ovulationDay, fertileFrom, ferti
   label: string
   /** Detected ovulation, from `lib/ovulation`. Null when nothing was detected. */
   ovulationDay?: number | null
+  /** Last possible day when ovulation is a range; the chart shades the range instead of drawing a line. */
+  ovulationTo?: number | null
   fertileFrom?: number | null
   fertileTo?: number | null
   confidence?: 'confirmed' | 'likely' | 'estimated'
@@ -116,7 +118,18 @@ export function BbtChart({ points, unit, label, ovulationDay, fertileFrom, ferti
             {/* THE DETECTED DAY. Dashed while only the temperature supports it,
                 solid once a second sign agrees — the same estimated / likely /
                 confirmed ladder the phase pill uses, drawn instead of worded. */}
-            {ovulationDay != null && (
+            {ovulationDay != null && ovulationTo != null && ovulationTo > ovulationDay && (
+              <ReferenceArea
+                x1={ovulationDay}
+                x2={ovulationTo}
+                fill={cat('green')}
+                fillOpacity={0.2}
+                stroke={cat('green')}
+                strokeDasharray="4 3"
+                label={{ value: 'ovulation, one of these days', position: 'insideTop', fill: cat('subtext0'), fontSize: 13 }}
+              />
+            )}
+            {ovulationDay != null && (ovulationTo == null || ovulationTo === ovulationDay) && (
               <ReferenceLine
                 x={ovulationDay}
                 stroke={cat('green')}

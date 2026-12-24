@@ -27,10 +27,13 @@ import { FlatCards } from '../ui/flatCards'
  * Inline SVG, no dependency. Presentation only — it takes the same `phaseBands`
  * the wheel does, so the boundaries here and there cannot disagree.
  */
-export function FertileWindow({ bands, length }: {
+export function FertileWindow({ bands, length, fertileFrom: measuredFrom, fertileTo: measuredTo }: {
   bands: PhaseBand[]
   /** Cycle length the bands were built for. */
   length: number
+  /** Measured fertile days (cycle days) from `detectOvulation`; absent means the textbook estimate. */
+  fertileFrom?: number | null
+  fertileTo?: number | null
 }) {
   // A diagram: not drawn on a phone (COD-590); the card's sentences stay.
   if (useContext(FlatCards)) return null
@@ -48,8 +51,9 @@ export function FertileWindow({ bands, length }: {
   const ovDay = ov ? Math.round((ov.from + ov.to) / 2) : Math.max(1, length - 14)
   // The fertile window: the five days before ovulation through the day after.
   // Sperm survive up to seven days (NHS), which is why it opens well before.
-  const fertileFrom = Math.max(1, ovDay - 5)
-  const fertileTo = Math.min(length, ovDay + 1)
+  const measured = measuredFrom != null && measuredTo != null
+  const fertileFrom = measured ? measuredFrom : Math.max(1, ovDay - 5)
+  const fertileTo = Math.min(length, measured ? measuredTo : ovDay + 1)
 
   const tick = (d: number) => d % 5 === 0 || d === 1
 
@@ -72,7 +76,7 @@ export function FertileWindow({ bands, length }: {
           <path d={`M ${x(fertileFrom - 1)} 26 v -8 H ${x(fertileTo)} v 8`} />
         </g>
         <text x={x(fertileFrom - 1)} y={12} fontSize={13} fill={cat('subtext0')}>
-          fertile window · ~6 days
+          fertile window · {measured ? "" : "~"}{fertileTo - fertileFrom + 1} days
         </text>
 
         {/* The phases, same widths and hues as the wheel. */}

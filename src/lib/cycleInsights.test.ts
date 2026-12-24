@@ -36,28 +36,31 @@ describe('calendarEstimates marks estimates, never records', () => {
   const log = [...cyc('2026-01-01', 28), ...cyc('2026-01-29', 5)]
 
   it('draws nothing until two periods give an average', () => {
-    expect(calendarEstimates(cyc('2026-01-01', 5), '2026-01-10', { periodLen: 5, ovulationDay: null }).size).toBe(0)
+    expect(calendarEstimates(cyc('2026-01-01', 5), '2026-01-10', { periodLen: 5, fertileFrom: null, fertileTo: null }).size).toBe(0)
   })
 
   it('puts the next period on days still to come, and the fertile windows around length - 14', () => {
-    const est = calendarEstimates(log, '2026-02-10', { periodLen: 4, ovulationDay: null })
+    const est = calendarEstimates(log, '2026-02-10', { periodLen: 4, fertileFrom: null, fertileTo: null })
     // Average 28 from Jan 29: next period Feb 26 to Mar 1.
     expect(['2026-02-26', '2026-02-27', '2026-02-28', '2026-03-01'].map((d) => est.get(d))).toEqual(['period', 'period', 'period', 'period'])
     expect(est.get('2026-03-02')).toBeUndefined()
-    // This cycle's ovulation is day 14 (Feb 11): window Feb 6 to Feb 11.
+    // This cycle's ovulation is day 14 (Feb 11): fertile days Feb 6 to Feb 12,
+    // five days before through the day after, as the guide says.
+    expect(est.get('2026-02-05')).toBeUndefined()
     expect(est.get('2026-02-06')).toBe('fertile')
-    expect(est.get('2026-02-11')).toBe('fertile')
-    expect(est.get('2026-02-12')).toBeUndefined()
+    expect(est.get('2026-02-12')).toBe('fertile')
+    expect(est.get('2026-02-13')).toBeUndefined()
   })
 
-  it('uses the measured ovulation when the chart found one', () => {
-    const est = calendarEstimates(log, '2026-02-20', { periodLen: 5, ovulationDay: 17 })
-    expect(est.get('2026-02-14')).toBe('fertile') // day 17
+  it('uses the measured fertile days when the chart found them', () => {
+    const est = calendarEstimates(log, '2026-02-20', { periodLen: 5, fertileFrom: 12, fertileTo: 18 })
+    expect(est.get('2026-02-15')).toBe('fertile') // day 18, the day after ovulation
+    expect(est.get('2026-02-16')).toBeUndefined() // day 19
     expect(est.get('2026-02-08')).toBeUndefined() // day 11, before day 12
   })
 
   it('draws no period estimate once the date has passed', () => {
-    const est = calendarEstimates(log, '2026-03-03', { periodLen: 5, ovulationDay: null })
+    const est = calendarEstimates(log, '2026-03-03', { periodLen: 5, fertileFrom: null, fertileTo: null })
     expect([...est.values()].includes('period')).toBe(false)
   })
 })

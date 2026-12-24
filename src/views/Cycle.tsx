@@ -191,7 +191,7 @@ export function Cycle() {
   // fake "day 0" would be the `count ? x : 0` trap.
   const day = cycleDay(log, today)
   const length = avgCycleLength(log)
-  const phase = day != null ? phaseOf(day, length, analysis.current.day) : null
+  const phase = day != null ? phaseOf(day, length, analysis.current.earliestDay, analysis.current.latestDay) : null
   const nextPeriod = nextPeriodEstimate(log, today)
   const untilNext = daysUntilNextPeriod(log, today)
 
@@ -210,12 +210,15 @@ export function Cycle() {
     today,
     fertileFrom: analysis.current.fertileFrom,
     fertileTo: analysis.current.fertileTo,
-    ovulationDay: analysis.current.day,
+    ovulationDay: analysis.current.earliestDay,
+    ovulationTo: analysis.current.latestDay,
+    ovulationNote: analysis.current.note,
     spread: prediction.spread,
   })
 
   const goal: CycleGoal = data.settings.cycleGoal ?? 'understand'
-  const detectedDay = analysis.current.day
+  const detectedDay = analysis.current.earliestDay
+  const detectedTo = analysis.current.latestDay
   const history = useMemo(() => cycleHistory(log, today), [log, today])
 
   /**
@@ -241,8 +244,8 @@ export function Cycle() {
   const phaseOfDate = useMemo(() => (date: string) => {
     const start = [...starts].reverse().find((sx) => sx <= date)
     if (!start) return null
-    return phaseOf(dayDiff(start, date) + 1, length, detectedDay).label
-  }, [starts, length, detectedDay])
+    return phaseOf(dayDiff(start, date) + 1, length, detectedDay, detectedTo).label
+  }, [starts, length, detectedDay, detectedTo])
 
   const feelings = useMemo(
     () => feelingsByPhase(log, phaseOfDate, ['Menstrual', 'Follicular', 'Ovulation window', 'Luteal']),
@@ -254,7 +257,7 @@ export function Cycle() {
   // The ring follows the MEASURED ovulation when the chart found one, and falls
   // back to the calendar estimate when it did not. The legend's day ranges move
   // with it, which is the intended Stage 4 snapshot change.
-  const bands = useMemo(() => phaseBands(length, detectedDay), [length, detectedDay])
+  const bands = useMemo(() => phaseBands(length, detectedDay, detectedTo), [length, detectedDay, detectedTo])
   const pattern = useMemo(() => flagPatternByDay(log, today), [log, today])
   const drive = useMemo(() => driveByPhase(log, today, length), [log, today, length])
   const peak = useMemo(() => drivePeak(drive), [drive])
@@ -321,9 +324,10 @@ export function Cycle() {
   const periodLen = avgPeriodLength(history)
   const shift = coverline(bbt)
   /** What the calendars draw as estimates — the same numbers the header says. */
+  const { fertileFrom, fertileTo } = analysis.current
   const estimates = useMemo(
-    () => calendarEstimates(log, today, { periodLen, ovulationDay: detectedDay }),
-    [log, today, periodLen, detectedDay],
+    () => calendarEstimates(log, today, { periodLen, fertileFrom, fertileTo }),
+    [log, today, periodLen, fertileFrom, fertileTo],
   )
 
   function toggleFlag(date: string, flag: string) {
@@ -460,7 +464,7 @@ export function Cycle() {
        it from opposite sides. */
     fertile: (
       <Card band title="Ovulation & the fertile window" subtitle="Where the window sits, and what each of the two signs tells you" hideInfo>
-        <FertileWindow bands={bands} length={length ?? 28} />
+        <FertileWindow bands={bands} length={length ?? 28} fertileFrom={analysis.current.fertileFrom} fertileTo={analysis.current.fertileTo} />
       </Card>
     ),
 
@@ -473,7 +477,8 @@ export function Cycle() {
           points={bbt}
           unit={unit}
           label={bbtLabel}
-          ovulationDay={analysis.current.day}
+          ovulationDay={analysis.current.earliestDay}
+          ovulationTo={analysis.current.latestDay}
           fertileFrom={analysis.current.fertileFrom}
           fertileTo={analysis.current.fertileTo}
           confidence={analysis.current.confidence}

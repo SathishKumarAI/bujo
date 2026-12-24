@@ -78,7 +78,7 @@ export const CYCLE_MANUAL: ManualSection[] = [
       { label: 'Cervical mucus', text: 'Turns watery, or stretchy and clear — “egg-white” — in the days before ovulation. The most fertile sign, and it appears before the event.' },
       { label: 'LH test', text: 'Detects a surge that usually happens 24–36 hours before ovulation. It predicts.' },
       { label: 'Temperature', text: 'Confirms, afterwards. Neither alone is as good as both together.' },
-      { label: 'The fertile window', text: 'The five days before ovulation plus ovulation day — wide because sperm survive up to five days and the egg about one.' },
+      { label: 'The fertile window', text: 'The five days before the first possible ovulation day through the day after the last — wide because sperm survive up to five days and the egg about one.' },
       { label: 'It is not contraception', text: 'An estimate from your own data, and nothing more than that.' },
     ],
   },
