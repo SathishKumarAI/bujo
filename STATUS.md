@@ -1,5 +1,27 @@
 # STATUS
 
+**Stopped:** 2026-12-24. Every task in the Cadence task list (Tasks 1 to 14) and
+every part of the Cycle brief (Parts 1 to 5) is merged, #670 to #702, and device
+encryption (DATA-1, DATA-2, DATA-6) is the last PR. Record:
+`docs/sessions/2026-12-24-cadence-tasks-and-cycle.md`.
+
+**Next action:** none queued. Read the owner decisions below first.
+
+**Owner decisions open:**
+- Cycle: a medical review of the copy; which "Cycle details" items to keep.
+- Phones: the Cycle calendar; Today step 3 ("press the arrows").
+- Task 13: approve draft lines in `docs/exercise-drafts.md`.
+- Run `supabase/migrations/2026-12-23-update-policy-pins-id.sql`; set the
+  self-host `POSTGRES_PASSWORD` and `AUTHENTICATOR_PASSWORD`; Q6.
+
+**Traps:**
+- Photos and tokens open only with the data key in `bujo:dk`. Lose that key and
+  sealed photos are gone. Never clear it outside Remove passcode or Erase.
+- The main checkout has untracked copies of the handoff docs (`docs/handoff/`
+  and the old top-level briefs). They block `git pull` there; the owner removes them.
+
+## Before 2026-12-24
+
 **Stopped:** 2026-12-23. The redesign is complete through the owner's
 sub-screen review (handoff v2, `docs/handoff/SUB-SCREEN-BRIEF.md`, every step done)
 and a color, type and motion audit (`docs/redesign/design-audit.md`).
