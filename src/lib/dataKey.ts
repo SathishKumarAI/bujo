@@ -81,7 +81,14 @@ export async function openDataKey(pc: string): Promise<void> {
     return
   }
   for (const w of wraps) {
-    try { await adopt(unb64(await decryptString(w, pc))); return } catch { /* try the next wrap */ }
+    let raw: Uint8Array
+    try { raw = unb64(await decryptString(w, pc)) } catch { continue /* try the next wrap */ }
+    await adopt(raw)
+    // A change that stopped between its last two writes leaves the other
+    // passcode's wrap behind. Callers open the journal with `pc` first, so
+    // `pc` is the live passcode and the other wrap can go.
+    if (wraps.length > 1) writeWraps([w])
+    return
   }
   throw new Error('This passcode does not open the stored data key.')
 }

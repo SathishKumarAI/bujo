@@ -71,7 +71,8 @@ passcode is removed.
 
 **Change passcode** re-wraps the data key (`bujo:dk`) and re-seals the journal blob; photos and
 tokens are never rewritten. The order is overlap wrap, journal flip, drop old wrap, so a
-crash at any point opens with the old or the new passcode.
+crash at any point opens with the old or the new passcode. The next unlock drops a wrap that
+the crash left behind.
 
 **Backup files.** `cadence-backup-DATE.json` is plain. `cadence-backup-DATE.encrypted.json`
 is `{"format":"cadence-encrypted-backup",v,salt,iv,data}`: the same JSON sealed with the

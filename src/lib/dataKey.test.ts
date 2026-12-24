@@ -87,6 +87,18 @@ describe('the data key', () => {
     }
   })
 
+  it('unlocking after a change stopped before its last write drops the old wrap', async () => {
+    await setUp()
+    const rewrap = await prepareRewrap(NEW)
+    rewrap.overlap()
+    writeEncrypted(await encryptString('JOURNAL', NEW)) // stop 2: the tab dies here
+    expect(JSON.parse(localStorage.getItem(DATA_KEY_STORE)!).wraps).toHaveLength(2)
+    expect(await everythingWith(NEW)).toEqual(OK)
+    expect(JSON.parse(localStorage.getItem(DATA_KEY_STORE)!).wraps).toHaveLength(1)
+    lockDataKey()
+    await expect(openDataKey(OLD)).rejects.toThrow()
+  })
+
   it('a failed re-wrap write changes nothing: the old passcode still opens everything', async () => {
     await setUp()
     const before = localStorage.getItem(DATA_KEY_STORE)
