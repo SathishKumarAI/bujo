@@ -2,10 +2,15 @@ import type { JournalData, Routine, Split } from './types'
 import { allMusclesForExercise, muscleWorkFor } from './exerciseMuscles'
 
 /* Every muscle an exercise works, by exact name (`lib/exerciseMuscles.ts`,
-   COD-716). The name is kept because many modules import it from here. It
-   used to be a second keyword table (`lib/muscleMap.ts`, now deleted) that
-   gave "Lying hamstring curls" the biceps. */
+   COD-716), for the muscle map views. The name is kept because many modules
+   import it from here. It used to be a second keyword table (`lib/muscleMap.ts`,
+   now deleted) that gave "Lying hamstring curls" the biceps. */
 export const musclesForExercise = allMusclesForExercise
+
+/* The muscles a logged set COUNTS toward: primary only. The old flat table was
+   close to that shape, so the weekly, neglected, recovery and radar counts move
+   only where the old mapping was wrong (a squat does not add a Core set). */
+const countedMuscles = (name: string): number[] => muscleWorkFor(name)?.primary ?? []
 
 /** PPL split metadata: label + accent color token + emoji. */
 // Icons live in `components/glyphs.ts` (SPLIT_GLYPHS); this stays pure data.
@@ -309,7 +314,7 @@ export interface MuscleSetCount {
 /**
  * Hard (working) sets per muscle group over the last `days`, attributing every
  * non-warm-up logged set to each muscle its exercise trains (via
- * musclesForExercise). A set that works three muscles counts once toward each —
+ * countedMuscles, primary only). A set that works three muscles counts once toward each —
  * the standard "sets per muscle" volume convention. Sorted by set count desc,
  * then muscle id for stable ties. Reads structured setRows first, falling back
  * to parsed legacy `sets` strings so older sessions still count. Pure.
@@ -318,7 +323,7 @@ export function weeklySetsPerMuscle(data: JournalData, today = todayISO(), days 
   const inWindow = (date: string) => { const diff = dayDiff(date, today); return diff >= 0 && diff < days }
   const counts = new Map<number, number>()
   const add = (exercise: string, n = 1) => {
-    for (const id of musclesForExercise(exercise)) counts.set(id, (counts.get(id) ?? 0) + n)
+    for (const id of countedMuscles(exercise)) counts.set(id, (counts.get(id) ?? 0) + n)
   }
   for (const w of data.workouts) {
     if (!inWindow(w.date)) continue
@@ -571,7 +576,7 @@ export interface NeglectedMuscle {
 export function neglectedMuscles(data: JournalData, today = todayISO(), days = 10): NeglectedMuscle[] {
   // Every muscle id reachable from the known library is a candidate.
   const candidates = new Set<number>()
-  for (const ex of EXERCISE_LIBRARY) for (const id of musclesForExercise(ex)) candidates.add(id)
+  for (const ex of EXERCISE_LIBRARY) for (const id of countedMuscles(ex)) candidates.add(id)
   const inWindow = (date: string) => { const diff = dayDiff(date, today); return diff >= 0 && diff < days }
   const trainedInWindow = new Set<number>()
   const lastTrained = new Map<number, string>() // muscle → latest date ever trained
@@ -581,7 +586,7 @@ export function neglectedMuscles(data: JournalData, today = todayISO(), days = 1
       ? rows.filter((r) => r.kind !== 'warmup' && r.exercise.trim()).map((r) => r.exercise)
       : w.sets.map((line) => parseSet(line)?.exercise).filter((e): e is string => !!e)
     for (const ex of exercises) {
-      for (const id of musclesForExercise(ex)) {
+      for (const id of countedMuscles(ex)) {
         if (inWindow(w.date)) trainedInWindow.add(id)
         const cur = lastTrained.get(id)
         if (!cur || w.date > cur) lastTrained.set(id, w.date)
@@ -729,7 +734,7 @@ export interface CategoryVolume {
  * Weekly working-set volume split across the four movement categories
  * (Push / Pull / Legs / Core) — a quadrant view for spotting imbalances, ideal
  * for a radar chart. Each set's volume is attributed to a category when any of
- * its trained muscles (via musclesForExercise) belongs to that category; a set
+ * its trained muscles (via countedMuscles, primary only) belongs to that category; a set
  * spanning two categories counts toward both (e.g. a deadlift hits Pull + Legs),
  * matching how lifters reason about movement balance. Always returns all four
  * categories in fixed order so the radar shape is stable. Warm-ups excluded.
@@ -741,7 +746,7 @@ export function volumeByCategory(data: JournalData, today = todayISO(), days = 7
   const totals = new Map<MovementCategory, number>(order.map((c) => [c, 0]))
   const add = (exercise: string, vol: number) => {
     if (!(vol > 0)) return
-    const muscles = musclesForExercise(exercise)
+    const muscles = countedMuscles(exercise)
     for (const cat of order) {
       if (CATEGORY_MUSCLES[cat].some((m) => muscles.includes(m))) {
         totals.set(cat, (totals.get(cat) ?? 0) + vol)
@@ -797,7 +802,7 @@ export function recoveryState(daysSince: number | null): RecoveryState {
  */
 export function muscleRecovery(data: JournalData, today = todayISO()): MuscleRecovery[] {
   const candidates = new Set<number>()
-  for (const ex of EXERCISE_LIBRARY) for (const id of musclesForExercise(ex)) candidates.add(id)
+  for (const ex of EXERCISE_LIBRARY) for (const id of countedMuscles(ex)) candidates.add(id)
   const lastTrained = new Map<number, string>()
   for (const w of data.workouts) {
     const rows = w.setRows ?? []
@@ -805,7 +810,7 @@ export function muscleRecovery(data: JournalData, today = todayISO()): MuscleRec
       ? rows.filter((r) => r.kind !== 'warmup' && r.exercise.trim()).map((r) => r.exercise)
       : w.sets.map((line) => parseSet(line)?.exercise).filter((e): e is string => !!e)
     for (const ex of exercises) {
-      for (const id of musclesForExercise(ex)) {
+      for (const id of countedMuscles(ex)) {
         const cur = lastTrained.get(id)
         if (!cur || w.date > cur) lastTrained.set(id, w.date)
       }

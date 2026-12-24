@@ -320,36 +320,44 @@ describe('warmupRamp (auto warm-up generator)', () => {
 
 
 describe('weeklySetsPerMuscle (#158 muscle volume balance)', () => {
-  it('counts a working set toward every muscle its exercise trains', () => {
+  it('counts a working set toward the primary muscles of its exercise only', () => {
     const d = emptyJournal()
     d.workouts = [
       { id: '1', date: '2026-06-11', activity: 'push', sets: [], setRows: [
-        { exercise: 'Bench Press', weight: 60, reps: 5, kind: 'working' }, // 4,2,5
+        { exercise: 'Bench Press', weight: 60, reps: 5, kind: 'working' }, // primary: chest(4)
         { exercise: 'Bench Press', weight: 60, reps: 5, kind: 'working' },
         { exercise: 'Bench Press', weight: 40, reps: 10, kind: 'warmup' }, // excluded
       ], notes: '' },
     ]
     const counts = weeklySetsPerMuscle(d, '2026-06-11')
-    // chest(4)/shoulders(2)/triceps(5) each get 2 working sets; warm-up ignored.
-    expect(counts.find((c) => c.muscle === 4)?.sets).toBe(2)
-    expect(counts.find((c) => c.muscle === 2)?.sets).toBe(2)
-    expect(counts.find((c) => c.muscle === 5)?.sets).toBe(2)
+    // Chest gets 2 working sets; warm-up ignored. Triceps and shoulders are
+    // secondary on a bench press, so they are not counted (COD-716).
+    expect(counts).toEqual([{ muscle: 4, sets: 2 }])
+  })
+  it('does not add a Core (abs) set for a squat', () => {
+    const d = emptyJournal()
+    d.workouts = [{ id: '1', date: '2026-06-11', activity: 'legs', sets: [], setRows: [
+      { exercise: 'Squat', weight: 100, reps: 5, kind: 'working' },
+    ], notes: '' }]
+    // Abs (6) is a secondary muscle of a squat. The counts take primary only.
+    expect(weeklySetsPerMuscle(d, '2026-06-11').map((c) => c.muscle)).not.toContain(6)
+    expect(volumeByCategory(d, '2026-06-11', 7).find((c) => c.category === 'Core')!.volume).toBe(0)
   })
   it('only counts sets inside the window and sorts by count desc', () => {
     const d = emptyJournal()
     d.workouts = [
       { id: '1', date: '2026-06-11', activity: 'pull', sets: [], setRows: [
-        { exercise: 'Bicep Curl', weight: 15, reps: 10 }, // 1,13
+        { exercise: 'Bicep Curl', weight: 15, reps: 10 }, // primary: biceps(1)
         { exercise: 'Bicep Curl', weight: 15, reps: 10 },
-        { exercise: 'Pull-up', weight: 0, reps: 8 }, // 12,1,9
+        { exercise: 'Pull-up', weight: 0, reps: 8 }, // primary: lats(12)
       ], notes: '' },
       { id: '2', date: '2026-06-01', activity: 'strength', sets: [], setRows: [
         { exercise: 'Squat', weight: 100, reps: 5 }, // outside 7-day window
       ], notes: '' },
     ]
     const counts = weeklySetsPerMuscle(d, '2026-06-11')
-    // Biceps(1) hit by both curls + the pull-up = 3 → ranks first.
-    expect(counts[0]).toEqual({ muscle: 1, sets: 3 })
+    // Biceps(1) hit by both curls = 2 → ranks first, then lats(12) = 1.
+    expect(counts.slice(0, 2)).toEqual([{ muscle: 1, sets: 2 }, { muscle: 12, sets: 1 }])
     // The out-of-window squat (quads=10) must not appear.
     expect(counts.find((c) => c.muscle === 10)).toBeUndefined()
   })
@@ -476,12 +484,11 @@ describe('neglectedMuscles (#297 alert)', () => {
     const d = emptyJournal()
     // Only a push session this week → pull/leg muscles are neglected.
     d.workouts = [{ id: '1', date: '2026-06-11', activity: 'push', sets: [], setRows: [
-      { exercise: 'Bench Press', weight: 60, reps: 5, kind: 'working' }, // 4,2,5
+      { exercise: 'Bench Press', weight: 60, reps: 5, kind: 'working' }, // primary: chest(4)
     ], notes: '' }]
     const neglected = neglectedMuscles(d, '2026-06-11', 10).map((n) => n.muscle)
     expect(neglected).not.toContain(4) // chest trained
-    expect(neglected).not.toContain(2)
-    expect(neglected).not.toContain(5)
+    expect(neglected).toContain(5) // triceps are secondary on a bench, so not counted
     expect(neglected).toContain(11) // hamstrings untrained
     expect(neglected).toContain(12) // lats untrained
   })
