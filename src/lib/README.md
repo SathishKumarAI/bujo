@@ -59,6 +59,8 @@ names the one to open first.
 | **Training** | |
 | Muscles by exercise name; wger client and ids | `fitness.ts`, `exerciseMuscles.ts`, `muscleMap.ts`, `muscles.ts`, `wger.ts` |
 | Lift cues; the rep over time; rest between sets; hold seconds | `exerciseInfo.ts`, `movement.ts`, `rest.ts`, `holdTime.ts` |
+| The How to do it card: which lines show, the approval rule, the safety line | `howTo.ts` (lines and `d()` in `howToLine.ts`) |
+| A new or approved How to do it line (drafts; approve with a name and a date) | `howToDraftsHome.ts`, `howToDraftsGym.ts`; the list to read is `docs/exercise-drafts.md` |
 | Built-in programs; the trainer plan; a session handoff to Strength | `programs.ts`, `trainerPlan.ts`, `pendingSession.ts` |
 | Cardio review; training load; one training history | `fitnessReview.ts`, `trainingLoad.ts`, `trainingHistory.ts` |
 | Home workout: movements, library, manual, programming, progress, sets | `homeExerciseData.ts`, `homeExercises.ts`, `homeManual.ts`, `homeProgramming.ts`, `homeProgress.ts`, `homeSets.ts` |
