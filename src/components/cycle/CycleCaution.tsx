@@ -45,7 +45,7 @@ export function CautionLine({ onRead }: { onRead?: () => void }) {
     <p className="flex flex-wrap items-center gap-x-4 gap-y-1 border-l-4 border-fg-1 py-1 pl-4 text-body text-fg-1">
       <span><span className="font-bold">{CYCLE_CAUTION_LINE.strong}</span> {CYCLE_CAUTION_LINE.rest}</span>
       {onRead && (
-        <button type="button" onClick={onRead} className="inline-flex min-h-11 items-center font-bold text-sec-text underline underline-offset-4">
+        <button id="cycle-caution-read" type="button" onClick={onRead} className="inline-flex min-h-11 items-center font-bold text-sec-text underline underline-offset-4">
           Read the full caution
         </button>
       )}

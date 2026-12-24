@@ -117,6 +117,9 @@ export function Cycle() {
         zone1={<CautionGate again={rereading} onAccept={() => {
           if (!rereading) setSettings({ cycleCaution: { version: CYCLE_CAUTION_VERSION, on: today } })
           setRereading(false)
+          // The gate unmounts with the button that had focus: put focus on the
+          // caution line at the top of the page, not on <body>.
+          requestAnimationFrame(() => document.getElementById('cycle-caution-read')?.focus())
         }} />}
       />
     )

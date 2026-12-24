@@ -7,7 +7,7 @@
  * is STATE (an estimate drawn before the caution is accepted), not pixels.
  */
 import { afterEach, describe, expect, it } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { JournalProvider } from '../store'
 import { ConfirmProvider } from '../components/ConfirmDialog'
@@ -41,6 +41,15 @@ afterEach(() => localStorage.clear())
 const ESTIMATE = /next period|likely between|fertile|ovulat|Day \d+ of|estimate/i
 
 describe('Cycle · the caution comes first', () => {
+  it('puts focus on the caution line after I understand, first time and after a reread', async () => {
+    mount(undefined)
+    await userEvent.click(screen.getByRole('button', { name: 'I understand' }))
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Read the full caution' })))
+    await userEvent.click(screen.getByRole('button', { name: 'Read the full caution' }))
+    await userEvent.click(screen.getByRole('button', { name: 'I understand' }))
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Read the full caution' })))
+  })
+
   it('draws only the caution, with every point, and no estimate, calendar or question', () => {
     const { container } = mount(undefined)
     expect(screen.getByRole('heading', { name: 'Before you use this page' })).toBeInTheDocument()
