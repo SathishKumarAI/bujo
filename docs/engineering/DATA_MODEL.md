@@ -59,6 +59,21 @@ One object, versioned by `SCHEMA_VERSION`, migrated forward on load by
 | `devSessions` | `DevSession[]` | Developer focus/coding sessions |
 | `settings` | `Settings` | Units, theme, accent, reminders, storage mode, … |
 
+### Optional Cycle fields
+
+Every field here is optional and additive. Absent means not answered. No
+existing entry changes meaning.
+
+| Field | On | What it holds |
+|---|---|---|
+| `pads` | `CyclePoint` | "How many pads or tampons today?", asked on a Heavy day only. A whole number, 0 to 99. Printed per cycle on Print for my doctor. Kept if the answer later changes from Heavy |
+| `cycleHidden` | `Settings` | "Hide this page" is on. The Cycle page and its tab show a plain cover named Notes until the passcode is typed. Cleared by Erase cycle data |
+
+Merge: the cycle log never leaves the device (`lib/cyclePrivacy.ts`
+`forEgress`), so `pads` needs no merge rule. The cycle backup file carries
+whole entries, so `pads` is in it. `cycleHidden` is a plain setting and takes
+the shallow settings merge, last write wins.
+
 Images (memory photos, monthly photos, progress photos) are downscaled to a
 ≤1024px JPEG data-URL (`lib/image.ts`, quality 0.72), then **stored in IndexedDB
 `bujo-images`** with only an `img:<id>` reference left in the journal

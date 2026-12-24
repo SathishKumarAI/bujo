@@ -539,3 +539,63 @@ filing `cravings` under `"nowhere"`.
 - **COD-336** — the `maxBarSize` sweep over the other nine bar charts.
 - **Seeding a journal per `nextStep` branch**, so the other six tones are
   rendered by a gate rather than only asserted.
+
+## Later features
+
+Features 4, 5 and 6 of the brief's "Later, in this order" list
+(`docs/handoff/Cadence-Cycle-Page-for-Claude-Code.md`, Part 5).
+
+| Change | File |
+|---|---|
+| When a period is late, the late sentence, what "Log my period for today" writes | `src/lib/cycleLate.ts` |
+| Where the late sentence and its button are drawn (the header) | `src/views/Cycle.tsx` |
+| "Hide this page", the cover and its passcode field | `src/components/cycle/CycleCover.tsx` |
+| The plain name of a covered page in every menu | `src/components/shell/sections.ts` `COVER_TITLE`, `tabsOf` |
+| Whether a typed passcode is the right one | `src/store.tsx` `checkPasscode` |
+| The pads or tampons stepper | `src/components/cycle/PadsCount.tsx`, drawn by `DayEditor.tsx` under Heavy |
+| Its limits and how a cycle's counts are printed | `src/lib/cyclePads.ts` |
+| The pads column on the printed page | `src/components/cycle/DoctorPrint.tsx` |
+| The tests | `src/views/CycleLater.test.tsx` |
+
+### 4 · Period is late
+
+- After the last day of the expected range, the sentence under the title is
+  "Your period is N days later than expected. This can happen."
+- N counts from the LAST day of the range. The last day itself is not late.
+  One day is "1 day".
+- The header button "Log my period for today" writes the period flag for
+  today with no amount. That is the write the bleeding answer makes. The day
+  editor then offers the amount.
+- It does not guess why.
+- Not for Changes near menopause, which has no estimate.
+
+### 5 · Hide this page
+
+- "Hide this page" sits under the privacy line. One press stores
+  `settings.cycleHidden`, so the cover survives a reload.
+- The cover is a plain card: "Nothing to show", a Passcode field and Open. The
+  page header and the page's tab in every menu say "Notes". The tab title
+  never named the page.
+- The app's passcode opens it. A wrong one says "That passcode did not open
+  it." and the page stays covered.
+- With no passcode set, the control says "Hiding this page needs a passcode."
+  and links to Settings, Sync and privacy.
+- If the passcode is removed while the page is hidden, Open opens it with no
+  field, so nobody is locked out of their own page.
+
+### 6 · Pads and tampons
+
+- "How many pads or tampons today?" shows under Heavy only, with a minus, a
+  number and a plus, each 44px.
+- It is optional. Clearing the number removes the count.
+- Print for my doctor adds a "Pads or tampons" column per cycle ("14 on 3
+  days"), only when a shown cycle has a count.
+- The day in words says "Pads or tampons: N".
+
+### Not covered
+
+- The top bar names the section (Body), not the page, so it needs nothing.
+- "How this works" beside the title still opens the Cycle help text
+  (`shell/viewChrome.ts`). It shows only when pressed.
+- The browser gates load `?demo=1`, which is never hidden, so axe has not
+  scanned the cover. It was checked by a browser probe only.

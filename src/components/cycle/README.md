@@ -32,6 +32,9 @@ renders it. None of them reads the store, which is what keeps
 | Questions for my doctor | `DoctorQuestions.tsx` |
 | What helped? and how often it helped | `DayEditor.tsx` + `../../lib/cycleDay.ts` `helpedSummary` |
 | Print for my doctor | `DoctorPrint.tsx` (only the page prints: `../../styles/cycle.css`) |
+| Period is late: the sentence and "Log my period for today" | `../../lib/cycleLate.ts`, drawn in `../../views/Cycle.tsx` |
+| Hide this page and its cover | `CycleCover.tsx` (the plain name: `../shell/sections.ts` `COVER_TITLE`) |
+| Pads or tampons on a Heavy day | `PadsCount.tsx` + `../../lib/cyclePads.ts` |
 | Which days are drawn as estimates (fertile windows) | `../../lib/cycleInsights.ts` `calendarEstimates` |
 | Any number any of them shows | `../../lib/cycleInsights.ts` |
 

@@ -830,6 +830,12 @@ export interface Settings {
   cycleLeftOut?: string[]
   /** Questions for my doctor, in the order they were added. */
   cycleQuestions?: { id: string; text: string }[]
+  /**
+   * "Hide this page": the Cycle page is covered by a plain page until the
+   * passcode is typed. Absent or false means shown. Stored so the cover
+   * survives a reload.
+   */
+  cycleHidden?: boolean
   /** ISO timestamp of the last cycle backup export, for the "last backup" line. */
   cycleLastBackup?: string
   /**

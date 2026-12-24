@@ -24,7 +24,11 @@ import { CompareCycles } from '../components/cycle/CompareCycles'
 import { DoctorPrint } from '../components/cycle/DoctorPrint'
 import { ComingUp } from '../components/cycle/ComingUp'
 import { DoctorQuestions } from '../components/cycle/DoctorQuestions'
+import { CycleCover, HidePage } from '../components/cycle/CycleCover'
+import { COVER_TITLE } from '../components/shell/sections'
 import { Button } from '../components/ui/button'
+import { useNav } from '../components/shell/nav'
+import { openView } from '../lib/deepLink'
 import { lateDays, lateSentence, periodTodayPatch } from '../lib/cycleLate'
 
 /**
@@ -50,7 +54,8 @@ import { lateDays, lateSentence, periodTodayPatch } from '../lib/cycleLate'
  * the arrows move between days and the day's words are under the form.
  */
 export function Cycle() {
-  const { data, setCycle, removeCycleDay, setSettings } = useJournal()
+  const { data, setCycle, removeCycleDay, setSettings, encrypted, checkPasscode } = useJournal()
+  const nav = useNav()
   const unit = data.settings.tempUnit === 'C' ? 'C' : 'F'
   const today = todayISO()
   const log = data.cycle
@@ -92,6 +97,17 @@ export function Cycle() {
       confirmLabel: 'Clear day',
       destructive: true,
     })) removeCycleDay(date)
+  }
+
+  // Hide this page (`CycleCover.tsx`): before the caution, so nothing of the
+  // page draws, and the header title is plain too.
+  if (data.settings.cycleHidden) {
+    return (
+      <>
+        <PageHeaderSlot title={COVER_TITLE} />
+        <PageLayout tier={1180} zone1={<CycleCover hasPasscode={encrypted} check={checkPasscode} onOpen={() => setSettings({ cycleHidden: undefined })} />} />
+      </>
+    )
   }
 
   if (data.settings.cycleCaution?.version !== CYCLE_CAUTION_VERSION || rereading) {
@@ -161,6 +177,8 @@ export function Cycle() {
             <div>
               <CautionLine onRead={() => setRereading(true)} />
               <CyclePrivacyLine />
+              <HidePage hasPasscode={encrypted} onHide={() => setSettings({ cycleHidden: true })}
+                onSetPasscode={() => openView(nav, 'settings', { tab: 'sync' })} />
             </div>
             <TrackPicker value={track} onChange={(t) => setSettings({ cycleTrack: t })} />
 

@@ -14,6 +14,8 @@ import type { CyclePoint, JournalData } from '../lib/types'
  * `store()` is the live store, for setting a passcode as Settings does.
  */
 let live: ReturnType<typeof useJournal>
+// A test harness, never fast-refreshed; the outer variable is how a test reads the live store.
+// eslint-disable-next-line react-refresh/only-export-components, react-hooks/globals
 function Grab() { live = useJournal(); return null }
 export const store = () => live
 
