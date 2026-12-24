@@ -30,6 +30,10 @@ async function readStored(passcode: string | null): Promise<JournalData | null> 
   }
 }
 
+/** Sealed writes still running in any provider. Tests await this before reading storage. */
+const allSeals = new Set<Promise<void>>()
+export const sealsIdle = async () => { while (allSeals.size) await Promise.all([...allSeals]) }
+
 const noun = (cs: MergeConflict[]) => (cs.some((c) => c.path.startsWith('.entries')) ? 'task or note' : 'item')
 function conflictTitle(cs: MergeConflict[]): string {
   if (cs.some((c) => c.kind === 'copy')) return `Two tabs changed the same ${noun(cs)}`
@@ -57,18 +61,29 @@ export function useTabSync(
   const alive = useRef(true)
   // Set once an erase is heard. From then on this tab writes nothing (COD-712).
   const wiped = useRef(false)
+  const queued = useRef('') // journal of the newest sealed write handed to the queue
+  const inFlight = useRef(0)
   // An unmounted provider must not finish a slow encrypt and write over what a newer one stored.
   useEffect(() => { alive.current = true; return () => { alive.current = false } }, [])
   const [tick, setTick] = useState(0)
 
   const pull = useCallback(async () => {
     if (wiped.current) return
-    const theirs = await readStored(passcodeRef.current)
-    seenRev.current = readRev()
+    // Read again while storage moves under the read (often our own write):
+    // a stale read merged in would only cause a second, identical write.
+    let rev0 = readRev()
+    let theirs = await readStored(passcodeRef.current)
+    for (let n = 0; n < 5 && readRev() !== rev0 && !wiped.current; n++) {
+      rev0 = readRev()
+      theirs = await readStored(passcodeRef.current)
+    }
+    if (wiped.current) return // erased while reading: merge nothing back
+    seenRev.current = rev0
     if (!theirs || !base.current) { setTick((n) => n + 1); return }
     const b = base.current
     base.current = theirs
     lastJson.current = JSON.stringify(theirs)
+    if (!inFlight.current) queued.current = lastJson.current
     mergeIn((mine) => {
       const r = merge3(b, mine, theirs)
       pending.current = r.conflicts
@@ -82,12 +97,14 @@ export function useTabSync(
   const persist = useCallback((d: JournalData, force = false) => {
     if (wiped.current) return
     const json = JSON.stringify(d)
-    if (!force && json === lastJson.current) return
+    if (!force && (json === lastJson.current || json === queued.current)) return
     const done = () => { lastJson.current = json; base.current = d; seenRev.current = bumpRev() }
     const pc = passcodeRef.current
     if (pc) {
       // One at a time, in order: key derivation time varies, and an older
       // journal finishing after a newer one would overwrite it in storage.
+      queued.current = json
+      inFlight.current++
       sealing.current = sealing.current
         .then(() => encryptString(json, pc))
         .then((blob) => {
@@ -100,6 +117,10 @@ export function useTabSync(
           done()
         })
         .catch((e) => console.error('bujo: encrypt failed', e))
+        .finally(() => { inFlight.current-- })
+      const job = sealing.current
+      allSeals.add(job)
+      void job.finally(() => allSeals.delete(job))
     } else if (hasEncrypted()) {
       // Another tab turned on a passcode. A plaintext write here would sit
       // beside the sealed copy and be ignored at the next start: silent loss.
