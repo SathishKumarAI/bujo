@@ -4,6 +4,7 @@ import { Cell, Cells, FieldCell } from '../ui/cells'
 import { Sheet } from '../ui/sheet'
 import { SYNCED, WITHHELD } from '../../lib/account'
 import { useAccountSession } from './useAccountSession'
+import { PasswordSignInSheet } from './PasswordSignInSheet'
 import { EMOJI, useLocalProfile } from './useLocalProfile'
 
 /**
@@ -69,8 +70,9 @@ export function YouCells() {
 }
 
 export function SyncAccountCells() {
-  const { configured, who, copy, busy, connect, disconnect } = useAccountSession()
+  const { configured, who, copy, busy, connect, disconnect, passwordLogin, login } = useAccountSession()
   const [info, setInfo] = useState(false)
+  const [signing, setSigning] = useState(false)
   if (!configured) return null
 
   return (
@@ -89,11 +91,15 @@ export function SyncAccountCells() {
           </>
         ) : (
           <>
-            <Cell icon={SignIn} tone="blue" title={busy ? 'Opening Google…' : 'Continue with Google'} subtitle="Your journal on every device" chevron={false} onPress={busy ? undefined : connect} />
+            {passwordLogin
+              ? <Cell icon={SignIn} tone="blue" title="Sign in" subtitle="The account on your own server" opensSheet onPress={() => setSigning(true)} />
+              : <Cell icon={SignIn} tone="blue" title={busy ? 'Opening Google…' : 'Continue with Google'} subtitle="Your journal on every device" chevron={false} onPress={busy ? undefined : connect} />}
             <Cell icon={ShieldCheck} tone="overlay1" title="What is uploaded" subtitle="Private to your account, not secret from the server" opensSheet onPress={() => setInfo(true)} />
           </>
         )}
       </Cells>
+
+      {passwordLogin && <PasswordSignInSheet open={signing} onOpenChange={setSigning} busy={busy} onLogin={login} />}
 
       <Sheet open={info} onOpenChange={setInfo} title="What is uploaded" description="Private to your account, not secret from the server">
         <div className="flex flex-col gap-4">

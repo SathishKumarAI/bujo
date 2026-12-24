@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { isConfigured, signInGoogle, signOut } from '../../lib/supabase'
+import { isConfigured, passwordLogin, signInGoogle, signInPassword, signOut } from '../../lib/supabase'
 import { useAuthUser } from '../../lib/authUser'
 import { useAccountStatus } from '../../lib/accountStatus'
 import { identityOf, phaseCopy, type AccountPhase } from '../../lib/account'
@@ -33,6 +33,20 @@ export function useAccountSession() {
     }
   }
 
+  /** Email and password (self-host). True on success; the error is shown here. */
+  async function login(email: string, password: string): Promise<boolean> {
+    setBusy(true)
+    try {
+      await signInPassword(email, password)
+      return true
+    } catch (e) {
+      notify.error('Could not sign in', (e as Error).message)
+      return false
+    } finally {
+      setBusy(false)
+    }
+  }
+
   async function disconnect() {
     setBusy(true)
     try {
@@ -47,5 +61,5 @@ export function useAccountSession() {
     }
   }
 
-  return { configured, who, copy, busy, connect, disconnect }
+  return { configured, who, copy, busy, connect, disconnect, passwordLogin, login }
 }

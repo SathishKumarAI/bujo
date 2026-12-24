@@ -17,6 +17,8 @@ coverage
 docker/certs
 .claude
 src-tauri
+# csp.contract.test.ts imports this one file, and `tsc -b` in the build reads it
+!src-tauri/tauri.conf.json
 archive
 **/.env
 **/.env.*

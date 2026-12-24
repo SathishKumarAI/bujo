@@ -23,6 +23,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "type-census": "node scripts/type-census.mjs",
+    "selfhost:secrets": "node scripts/selfhost-secrets.mjs",
+    "selfhost:user": "node scripts/selfhost-create-user.mjs",
     "verify": "tsc -b && vitest run && eslint . && vite build",
     "columns": "node scripts/column-audit.mjs",
     "density": "node scripts/check-visual-density.mjs",

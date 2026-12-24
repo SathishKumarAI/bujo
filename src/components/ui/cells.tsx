@@ -87,16 +87,18 @@ export function Cell({ icon, tone = 'sec', lead, title, subtitle, trail, onPress
  * inline form row. `suggestions` are one-tap names under the field (the last
  * few you used), so a phone rarely needs its keyboard at all.
  */
-export function FieldCell({ label, value, onChange, placeholder, type = 'text', inputMode, suggestions, list }: {
+export function FieldCell({ label, value, onChange, placeholder, type = 'text', inputMode, suggestions, list, autoComplete }: {
   label: string
   value: string
   onChange: (v: string) => void
   placeholder?: string
-  type?: 'text' | 'number' | 'password' | 'url'
+  type?: 'text' | 'number' | 'password' | 'url' | 'email'
   inputMode?: 'text' | 'numeric' | 'decimal'
   suggestions?: string[]
   /** A `<datalist>` id: every value ever used, in the field's own dropdown. */
   list?: string
+  /** Only the sign-in sheet sets this (`auth.contract.test.ts` allows that one file). */
+  autoComplete?: string
 }) {
   const picks = (suggestions ?? []).filter((s) => s && s !== value).slice(0, 4)
   return (
@@ -110,6 +112,7 @@ export function FieldCell({ label, value, onChange, placeholder, type = 'text', 
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
           list={list}
+          autoComplete={autoComplete}
           className="cell-input"
         />
       </label>

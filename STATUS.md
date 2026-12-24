@@ -1,5 +1,31 @@
 # STATUS
 
+## Self-host local login (branch `feat/selfhost-local-login`, not merged)
+
+**Stopped:** 2026-12-24. The Docker stack has a local email and password login
+(`supabase/gotrue`, one user, no Google). Setup per OS: `docs/hosting/self-host-local-login.md`.
+Record: `docs/sessions/2026-12-24-cadence-tasks-and-cycle.md`.
+
+**Next action:** the owner allows the image pulls, then runs the live test:
+`node scripts/selfhost-secrets.mjs`, mkcert, `docker compose up -d --build`,
+`node scripts/selfhost-create-user.mjs`, sign in under Settings. Run live on 2026-12-24: sign-in, sync, the row rules and the 429 all pass (`docs/hosting/self-host-local-login.md`, "Measured").
+Untested by design: `read_only` on `auth` and `api-proxy`, the nginx config syntax,
+the SQL in `docker/02-security.sql` and `docker/03-auth.sh`, the gotrue migrations on this database.
+
+**Also true now:** #709 is merged. The app runs on Cloudflare at
+<https://bujo.sathishkumar786-ml.workers.dev> (static only; `npm run deploy:cf`;
+`docs/hosting/cloudflare.md`). `/api/*` does not run there, and Supabase sign-in there needs the
+owner to add the URL to the redirect allow-list. #437 was closed as superseded; main holds every other branch.
+
+**Traps:**
+- gotrue needs a role named `postgres`; `docker/03-auth.sh` creates an empty one.
+- Two sync paths write the self-host `journals` table (`lib/serverSync.ts` and the account path).
+- `docker/*.sql` and `03-auth.sh` run only on an empty volume. An old stack needs the manual steps in the doc.
+- The Tauri CSP still names `https://localhost:8443`, not `https://127.0.0.1:8443`.
+- No change-password or reset step exists yet.
+
+## Before the self-host login
+
 **Stopped:** 2026-12-24. Every task in the Cadence task list (Tasks 1 to 14) and
 every part of the Cycle brief (Parts 1 to 5) is merged, #670 to #702, and device
 encryption (DATA-1, DATA-2, DATA-6) is #703. After it: #704 (chart labels),

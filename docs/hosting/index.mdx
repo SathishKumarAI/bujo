@@ -20,7 +20,7 @@ So the host must do: **serve static files + SPA fallback rewrite** (all routes �
 | **[Netlify](./netlify.mdx)** | ✅ | ✅ Functions | ✅ `_redirects` | Free | Same as Vercel, alternative ecosystem |
 | **[Cloudflare Pages](./cloudflare-pages.mdx)** | ✅ | ✅ Pages Functions | ✅ `_redirects` | Free | Cheapest at scale, fastest edge, Workers |
 | **[Static CDN / AWS](./static-cdn-aws.mdx)** | ✅ | ⚠️ separate (Lambda) | ⚠️ manual | ~$0–1/mo | Full control, already on AWS |
-| **[Self-host (Docker/nginx)](./self-host-docker.mdx)** | ✅ | ⚠️ bring your own | ⚠️ nginx `try_files` | VPS cost | Air-gapped, own the box, no third party |
+| **[Self-host (Docker/nginx)](./self-host-docker.mdx)** (with a [local login](./self-host-local-login.md)) | ✅ | ⚠️ bring your own | ⚠️ nginx `try_files` | VPS cost | Air-gapped, own the box, no third party |
 | **GitHub Pages** | ✅ | ❌ none | ⚠️ 404-hack | Free | Pure static demo; **feedback API won't work** |
 
 ## Recommendation

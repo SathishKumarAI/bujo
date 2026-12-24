@@ -245,6 +245,21 @@ export async function signInGoogle(): Promise<void> {
   if (error) { clearSignInPending(); throw error }
 }
 
+/** True when this build signs in with an email and password, the self-host auth service (VITE_AUTH_PASSWORD=1). */
+export const passwordLogin = import.meta.env.VITE_AUTH_PASSWORD === '1'
+
+/**
+ * Sign in against the self-host auth service. Throws on a refusal; the message
+ * is the server's own ("Invalid login credentials"). Nothing is kept here: the
+ * session is the SDK's, under an `sb-` key, as for Google.
+ */
+export async function signInPassword(email: string, password: string): Promise<void> {
+  const c = await sb()
+  if (!c) throw new Error('Sign-in is not configured in this build.')
+  const { error } = await c.auth.signInWithPassword({ email, password })
+  if (error) throw error
+}
+
 /**
  * Read an OAuth failure off the return URL, and clear it. Null when the
  * current URL carries no failure, which is the overwhelmingly common case.

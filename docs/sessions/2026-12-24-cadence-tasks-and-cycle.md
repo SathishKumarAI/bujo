@@ -68,6 +68,29 @@ The full measured table is in `docs/pages/cycle.md`.
 - After a parent PR squash-merges, rebase the child with `git rebase --onto origin/main <old-base>`.
 - The Bash safety check blocks `rm "$VAR/..."`; use literal paths.
 
+## Self-host local login (branch `feat/selfhost-local-login`)
+
+Owner decision 2026-12-24: a login for the Docker stack, one person, no Google, no Supabase cloud.
+
+| Part | What |
+|---|---|
+| `auth` service | `supabase/gotrue:v2.200.0`, pinned by digest, users in the `auth` schema of the same Postgres |
+| Routing | `api-proxy` sends `/auth/v1/` to `auth` and `/rest/v1/` to PostgREST; CORS is set once in nginx |
+| One user | Sign-up off, mail auto-confirm, no SMTP, account made by `scripts/selfhost-create-user.mjs` |
+| Secrets | `scripts/selfhost-secrets.mjs` writes `.env`, refuses to replace one; `.env.example` has placeholders |
+| App | `VITE_AUTH_PASSWORD=1` shows `PasswordSignInSheet` in Settings in place of Google |
+| Schema | `journals` stays `text` id and owner; role `authenticated` is added beside `bujo_user`; the server stamps `updated_at` |
+
+Found on the way:
+
+- gotrue migration `20240612123726` grants to a role named `postgres`. This stack has none, so `03-auth.sh` makes an empty one. Without it the first boot of `auth` fails.
+- The app had no password form. `auth.contract.test.ts` forbade a credential `autoComplete`; it now allows `PasswordSignInSheet.tsx` only.
+- `.gitignore` ignored `.env.example`. A `!.env.example` line fixes it.
+- Two sync paths write the self-host `journals` table: `lib/serverSync.ts` (pasted token) and the account path. Both need the same row rule, so the table kept its shape.
+- PostgREST 12.2.3 has no shell and no `--ready` flag, so `api` has no healthcheck.
+
+Run live on 2026-12-24 (images pulled with the owner's permission): every check passes; the measured table is in `docs/hosting/self-host-local-login.md`. Fixed on that run: the image build lacked `src-tauri/tauri.conf.json`, the web healthcheck asked `localhost` (`::1`), and an account could insert a row under another id (now a restrictive policy, `id = sub`).
+
 ## Owner decisions open
 
 - Cycle: a medical review of the copy; which "Cycle details" items to keep.

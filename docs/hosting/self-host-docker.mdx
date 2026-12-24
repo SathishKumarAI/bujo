@@ -60,5 +60,9 @@ docker run -p 8080:80 bujo
 ## The optional feedback API
 nginx is static only. If you want in-app feedback, run a tiny sidecar (Node/Express implementing the `api/feedback.ts` logic) and `proxy_pass /api/ → http://feedback:3000/`. Otherwise the feature degrades gracefully (returns 503) and the rest of the app is unaffected.
 
+## A full stack with a local login
+
+For the database, the API and a sign-in on your own machine (Windows, macOS, Linux), see [self-host-local-login.md](./self-host-local-login.md).
+
 ## Trade-off
 Maximum control and privacy; you own TLS, CDN, updates, and uptime. No preview deploys.
