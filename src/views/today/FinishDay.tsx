@@ -9,7 +9,7 @@ import { HabitRows } from '../../components/trackers/HabitRows'
 import { useCursor } from '../../components/shell/Page'
 import { useDevice } from '../../components/shell/device'
 import { readDeepLink } from '../../lib/deepLink'
-import { habitDoneOn, habitTarget } from '../../lib/stats'
+import { habitDoneOn, habitSkippedOn, habitTarget } from '../../lib/stats'
 import { dayHabitSummary } from '../../lib/streak'
 import { isScheduledOn } from '../../lib/schedule'
 import { prettyDay, todayISO } from '../../lib/date'
@@ -221,7 +221,8 @@ function Summary({ date, title, onClose }: { date: string; title: Title; onClose
       <ul className="sr-only">
         {habits.filter((h) => isScheduledOn(h, date)).map((h) => {
           const on = habitDoneOn(data, h, date)
-          return <li key={h.id}>{h.name}: {h.avoid ? (on ? 'slipped' : 'kept so far') : on ? 'done' : 'not done'}</li>
+          const state = h.avoid ? (on ? 'slipped' : 'kept so far') : on ? 'done' : habitSkippedOn(data, h, date) ? 'skipped this day' : 'not done'
+          return <li key={h.id}>{h.name}: {state}</li>
         })}
       </ul>
       <div><Button variant="primary" size="lg" onClick={onClose}>Finish</Button></div>

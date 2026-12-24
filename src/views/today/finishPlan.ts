@@ -1,4 +1,4 @@
-import { habitValueOn } from '../../lib/stats'
+import { habitSkippedOn, habitValueOn } from '../../lib/stats'
 import { habitsDueOn } from '../../lib/schedule'
 import { todayISO } from '../../lib/date'
 import type { Habit, JournalData } from '../../lib/types'
@@ -11,6 +11,9 @@ import { SCALES, type Scale } from './checkIn'
  * document, Task 6) and the open request. Does NOT own the drawing
  * (`FinishDay.tsx`) or any write (the store's own helpers, called there).
  *
+ * The flow's own Skip is not "Skip this day": it writes nothing, not even
+ * `habitSkips`, because skipping a question costs nothing (update, Task 6).
+ *
  * The plan is taken ONCE, when the flow opens. A question you answer does not
  * remove the next one, and a question you skip does not come back.
  *
@@ -19,6 +22,8 @@ import { SCALES, type Scale } from './checkIn'
  * - a habit you avoid and a `limit`: it settles by itself (a kept day is
  *   kept without an answer, see `limitKeptOn`)
  * - a `rating`: a 1 to 5 answer, not Done or Skip
+ * - a habit skipped for the day ("Skip this day" on its tile): it is not due
+ *   (`habitSkippedOn`, the same rule as `dayHabitSummary`)
  *
  * "Not yet marked" is a value of 0. `habitValueOn` reads a linked habit's
  * stamp too (`lib/habitLink.ts`), so a workout that stamped Exercise is not
@@ -34,7 +39,7 @@ const ASKED_TYPES = new Set(['check', 'count', 'timer'])
 
 export function finishHabits(data: JournalData, date: string): Habit[] {
   return habitsDueOn(data, date, { includeArchived: data.settings.trackerShowArchived })
-    .filter((h) => !h.avoid && ASKED_TYPES.has(h.type ?? 'check') && habitValueOn(data, h, date) === 0)
+    .filter((h) => !h.avoid && ASKED_TYPES.has(h.type ?? 'check') && !habitSkippedOn(data, h, date) && habitValueOn(data, h, date) === 0)
 }
 
 export function finishSteps(data: JournalData, date: string): FinishStep[] {

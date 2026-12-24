@@ -80,6 +80,13 @@ describe('Finish the day · only what is still blank', () => {
     expect(finishSteps(d, today).flatMap((s) => (s.kind === 'habit' ? [s.habit.name] : []))).toEqual(['Read', 'Water', 'Exercise'])
   })
 
+  it('does not ask a habit skipped for the day ("Skip this day" on its tile)', () => {
+    const d = journal()
+    d.habitSkips = { read: [today] }
+    const names = finishSteps(d, today).flatMap((s) => (s.kind === 'habit' ? [s.habit.name] : []))
+    expect(names).toEqual(['Water'])
+  })
+
   it('asks nothing when the day is full, and goes straight to the stamps', () => {
     const d = journal()
     d.habitLog[today] = ['read', 'walk']
@@ -150,6 +157,19 @@ describe('Finish the day · the stamps', () => {
     expect(screen.getAllByText('2 of 5 done').length).toBe(2)
     // Read only: the tiles take no tap.
     expect(dialog.querySelector('[inert]')?.querySelector('button')).not.toBeNull()
+  })
+})
+
+describe('Finish the day · a day-skipped habit', () => {
+  it('the flow\'s Skip never writes habitSkips, and "N of M done" still equals the Habits card', () => {
+    const d = journal()
+    d.habitSkips = { read: [today] }
+    const dialog = mount(d)
+    for (let i = 0; i < 4; i++) fireEvent.click(within(dialog).getByRole('button', { name: 'Skip' }))
+    expect(saved().habitSkips).toEqual({ read: [today] })
+    // Walk of Walk, Water, Coffee, Energy: Read is skipped for the day, so not due.
+    expect(within(dialog).getByText('1 of 4 done')).toBeTruthy()
+    expect(screen.getAllByText('1 of 4 done').length).toBe(2)
   })
 })
 
