@@ -566,7 +566,9 @@ export function JournalProvider({ children }: { children: ReactNode }) {
       addHabit: (h) =>
         patch((d) => ({
           ...d,
-          habits: [...d.habits, { id: uid('habit'), startedOn: todayISO(), ...h }],
+          // "Never miss twice" is on for a new habit you build (Task 7); a
+          // caller that says otherwise wins. Existing habits are not changed.
+          habits: [...d.habits, { id: uid('habit'), startedOn: todayISO(), ...(h.avoid ? {} : { grace: true }), ...h }],
         })),
 
       removeHabit: (id) =>

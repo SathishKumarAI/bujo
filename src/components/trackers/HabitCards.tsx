@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { Check, Minus, Plus, Warning } from '@/components/icons'
 import { Icon } from '@/components/Icon'
 import { prettyDay, todayISO } from '../../lib/date'
-import { habitDoneOn, habitTarget, habitValueOn, isNumericHabit, isSteppableHabit, limitStatus, nextHabitValue, weeklyHabitCount } from '../../lib/stats'
+import { habitDoneOn, habitSkippedOn, habitTarget, habitValueOn, isNumericHabit, isSteppableHabit, limitStatus, nextHabitValue, weeklyHabitCount } from '../../lib/stats'
 import { stampOn } from '../../lib/habitLink'
 import { HABIT_KEY } from '../../lib/recordKeys'
 import { justCapturedProps, useJustCaptured } from '../CaptureReceipt'
@@ -24,6 +24,11 @@ import type { Habit, JournalData } from '../../lib/types'
  * count). A future day is "Not yet". A tap still logs or removes the slip.
  * An avoid habit with a `weeklyGoal` is a CAP and keeps its count instead:
  * "2 of 5 this week", a warning only once over. So a check means success.
+ * A MISSED day (a past day, a habit you build, not done) shows "Skip this
+ * day" under the tile; one press skips it and the same place then says "Undo
+ * skip" (Cadence update, Task 7). A skipped day is not due, so it draws no
+ * stamp and "N of M done" leaves it out (`habitSkippedOn`). It writes the
+ * editor's own `habitSkips`, through `onSkip`.
  * DOES NOT OWN: which habits are drawn or how many (`HabitRows`), or what a
  * tap writes (its props, the same helpers every reader uses).
  *
@@ -35,12 +40,14 @@ import type { Habit, JournalData } from '../../lib/types'
  * Accessible names keep the old wording ("Read — mark done today"), which
  * starts with the tile's name (axe 2.5.3).
  */
-export function HabitCards({ habits, data, today, onToggle, onSetValue }: {
+export function HabitCards({ habits, data, today, onToggle, onSetValue, onSkip }: {
   habits: Habit[]
   data: JournalData
   today: string
   onToggle: (date: string, id: string) => void
   onSetValue: (date: string, id: string, value: number) => void
+  /** Skip or un-skip a missed day (`toggleHabitSkip`). No button without it. */
+  onSkip?: (id: string, day: string) => void
 }) {
   const justCaptured = useJustCaptured()
   const [editing, setEditing] = useState<string | null>(null)
@@ -71,6 +78,9 @@ export function HabitCards({ habits, data, today, onToggle, onSetValue }: {
         // tile never shows done while "N of M done" leaves it out (Day ink, item 1).
         const past = today < todayISO()
         const win = h.avoid ? past && limitKeptOn(data, h, today) : on
+        const skipped = habitSkippedOn(data, h, today)
+        const missed = !!onSkip && past && !h.avoid && !on && today >= h.startedOn
+        const skip = missed && <SkipDay name={h.name} skipped={skipped} onPress={() => onSkip(h.id, today)} />
         const tile = `flex h-full min-h-[5.5rem] w-full flex-col justify-between gap-2 rounded-[1rem] p-4 text-left ${
           win ? 'bg-sec-sel text-sec-on-sel' : 'bg-sec-soft text-sec-text'
         }`
@@ -88,7 +98,7 @@ export function HabitCards({ habits, data, today, onToggle, onSetValue }: {
               ) : (
                 <button type="button" className="-mx-1 min-h-11 rounded-control px-1 text-left text-body tabular-nums" onClick={() => setEditing(h.id)}>
                   {/* Extra words BEFORE the visible ones (axe 2.5.3). */}
-                  <span className="sr-only">Set {h.name}:</span>{' '}{val} of {target}{unit}{over ? ', over the limit' : on ? ', done' : ''}
+                  <span className="sr-only">Set {h.name}:</span>{' '}{val} of {target}{unit}{over ? ', over the limit' : on ? ', done' : skipped ? ', skipped' : ''}
                 </button>
               )}
               <span className="flex items-center justify-between gap-1">
@@ -109,12 +119,13 @@ export function HabitCards({ habits, data, today, onToggle, onSetValue }: {
                   }}
                 ><Icon as={Plus} size="sm" /></button>
               </span>
+              {skip}
             </li>
           )
         }
 
         return (
-          <li key={h.id} {...justCapturedProps(fresh)} className="flex">
+          <li key={h.id} {...justCapturedProps(fresh)} className={skip ? 'flex flex-col gap-1' : 'flex'}>
             <button
               type="button"
               className={`${tile} motion-safe:transition-transform motion-safe:active:scale-[0.97]`}
@@ -129,7 +140,7 @@ export function HabitCards({ habits, data, today, onToggle, onSetValue }: {
               <span className="text-body">
                 {cap ? `${used} of ${cap} this week${used > cap ? ', over' : ''}`
                   : h.avoid ? (on ? 'Slipped' : future ? 'Not yet' : past ? 'Kept' : 'Kept so far')
-                  : on ? (stampOn(data, h, today) ?? 'Done') : 'Tap when done'}
+                  : on ? (stampOn(data, h, today) ?? 'Done') : skipped ? 'Skipped' : 'Tap when done'}
               </span>
               {h.avoid && <span className="sr-only">, {on ? 'tap to remove the slip' : 'tap if you had some'}</span>}
               {/* The visible words are the name (axe label-content-name-
@@ -137,10 +148,20 @@ export function HabitCards({ habits, data, today, onToggle, onSetValue }: {
                   theme); the day is said after them, never instead. */}
               <span className="sr-only">, {when}</span>
             </button>
+            {skip}
           </li>
         )
       })}
     </ul>
+  )
+}
+
+/** "Skip this day", or "Undo skip" once skipped. The name is said after the visible words (axe 2.5.3). */
+function SkipDay({ name, skipped, onPress }: { name: string; skipped: boolean; onPress: () => void }) {
+  return (
+    <button type="button" onClick={onPress} className="min-h-11 self-start rounded-control px-1 text-left text-body font-semibold text-sec-text hover:underline">
+      {skipped ? 'Undo skip' : 'Skip this day'}<span className="sr-only">, {name}</span>
+    </button>
   )
 }
 

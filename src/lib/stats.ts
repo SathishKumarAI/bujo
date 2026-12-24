@@ -33,6 +33,16 @@ export function habitDoneOn(data: JournalData, h: Habit, day: string): boolean {
   return v >= habitTarget(h)
 }
 
+/**
+ * Was this day skipped ("Skip this day", or the editor's "Skip today")? A
+ * skipped day counts neither as done nor as missed: it is not due. A done day
+ * wins over a skip, so a tile never shows a stamp that the count leaves out.
+ * A quit habit is never skipped: its day is kept or slipped.
+ */
+export function habitSkippedOn(data: JournalData, h: Habit, day: string): boolean {
+  return !h.avoid && (data.habitSkips?.[h.id] ?? []).includes(day) && !habitDoneOn(data, h, day)
+}
+
 /** Every day a check habit reads done: hand ticks in `habitLog` plus linked stamps. */
 export function habitCheckDays(data: JournalData, h: Habit): string[] {
   const days = new Set(stampDays(data, h))
@@ -209,6 +219,7 @@ export function habitConsistency(
   for (let i = 0; i < window; i++) {
     const day = addDays(today, -i)
     if (dayDiff(startedOn, day) < 0) continue // before tracking began
+    if (h && habitSkippedOn(data, h, day)) continue // skipped: not due
     possible += 1
     if (h ? habitDoneOn(data, h, day) : (data.habitLog[day] ?? []).includes(habitId)) hit += 1
   }
@@ -221,7 +232,7 @@ export function habitConsistency(
  * three is a streak of 3, and the Tuesday between is neutral. It used to walk
  * calendar days and break on every unscheduled one, so that habit read 1
  * forever (measured 2026-12-13). Days in `habitSkips` are neutral too
- * (planned rest). With `habit.grace`, one missed scheduled day is forgiven
+ * (planned rest), unless the day was done anyway (`habitSkippedOn`). With `habit.grace`, one missed scheduled day is forgiven
  * and two in a row break it ("never miss twice"); the forgiven day does not
  * count. The most recent miss is forgiven while today can still repair it.
  */
@@ -232,7 +243,7 @@ export function habitStreak(
 ): number {
   const h = habitById(data, habitId)
   const done = (d: string) => (h ? habitDoneOn(data, h, d) : (data.habitLog[d] ?? []).includes(habitId))
-  const skipped = (d: string) => (data.habitSkips?.[habitId] ?? []).includes(d)
+  const skipped = (d: string) => (data.habitSkips?.[habitId] ?? []).includes(d) && !done(d)
   const due = (d: string) => !h || isScheduledOn(h, d)
   let cursor = done(today) ? today : addDays(today, -1)
   let streak = 0

@@ -17,6 +17,7 @@ import { HABIT_CATEGORIES as CATEGORIES, HABIT_CATEGORY_LABEL, type Habit, type 
 import { useConfirm } from '../ConfirmDialog'
 import { useFocusTrap } from '../../lib/useFocusTrap'
 import { HabitLinkSetting } from './HabitLinkSetting'
+import { GraceOffer } from './GraceOffer'
 
 /**
  * HABIT EDITOR · every per-habit setting, in a modal, plus the stats that make
@@ -162,10 +163,11 @@ export function HabitEditor({ habit, onClose }: { habit: Habit; onClose: () => v
               forgiven slip is not a thing a quit habit should offer. */}
           {!habit.avoid && (
             <label className="flex items-center justify-between rounded-card bg-ink-2 px-3 py-2 text-body text-fg-1">
-              <span>Never miss twice <span className="text-fg-2">(one missed day keeps the streak; two in a row end it)</span></span>
+              <span>Never miss twice <span className="text-fg-2">(one missed day will not break your streak)</span></span>
               <input type="checkbox" checked={!!habit.grace} onChange={(e) => set({ grace: e.target.checked || undefined })} className="accent-sec-text" aria-label="Never miss twice" />
             </label>
           )}
+          {!habit.avoid && <GraceOffer />}
           <HabitLinkSetting habit={habit} set={set} />
           <label className="block text-body text-fg-1">Weekly goal <span className="text-fg-2">(times/week, optional)</span><div className="mt-1"><Stepper value={habit.weeklyGoal ?? undefined} onChange={(v) => set({ weeklyGoal: v })} step={1} min={0} aria-label="Weekly goal" /></div></label>
 

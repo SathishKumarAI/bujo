@@ -28,6 +28,7 @@ export function HabitRows({
   today,
   onToggle,
   onSetValue,
+  onSkip,
   first = FIRST,
 }: {
   /** Tiles before "Show N more"; Today's phone Habits tab shows six. */
@@ -37,6 +38,8 @@ export function HabitRows({
   today: string
   onToggle: (date: string, id: string) => void
   onSetValue: (date: string, id: string, value: number) => void
+  /** "Skip this day" on a missed day (`toggleHabitSkip`). */
+  onSkip?: (id: string, day: string) => void
 }) {
   const [all, setAll] = useState(false)
   const todays = habits.filter((h) => isScheduledOn(h, today))
@@ -46,7 +49,7 @@ export function HabitRows({
 
   return (
     <div className="@container/habits">
-      <HabitCards habits={all ? todays : todays.slice(0, first)} data={data} today={today} onToggle={onToggle} onSetValue={onSetValue} />
+      <HabitCards habits={all ? todays : todays.slice(0, first)} data={data} today={today} onToggle={onToggle} onSetValue={onSetValue} onSkip={onSkip} />
       {rest > 0 && (
         <button
           type="button"

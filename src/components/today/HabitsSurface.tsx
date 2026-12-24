@@ -116,7 +116,7 @@ const HABIT_PRESETS: { name: string; emoji: string; category: HabitCategory; col
  * `PageLayout` was indirection with no reader.
  */
 export function HabitsSurface({ slot }: { slot: 'capture' | 'review' }) {
-  const { data, toggleHabit, setHabitValue, addHabit, setSettings, updateHabit } = useJournal()
+  const { data, toggleHabit, setHabitValue, toggleHabitSkip, addHabit, setSettings, updateHabit } = useJournal()
   const phone = useDevice() === 'mobile'
   const [adding, setAdding] = useState(false)
 
@@ -328,7 +328,7 @@ export function HabitsSurface({ slot }: { slot: 'capture' | 'review' }) {
               (`views/today/TodayHeader`) and the count beside the title
               already say it (redesign brief, Today). */}
           {/* Six tiles on a phone, so the Habits tab is one screen at 390x844. */}
-          <HabitRows habits={visibleHabits} data={data} today={day} onToggle={toggleHabit} onSetValue={setHabitValue} first={phone ? 6 : undefined} />
+          <HabitRows habits={visibleHabits} data={data} today={day} onToggle={toggleHabit} onSetValue={setHabitValue} onSkip={toggleHabitSkip} first={phone ? 6 : undefined} />
           {/* On a phone a row that opens a sheet, not a fold in the card
               (owner, 2026-11-13: nothing that opens in place). COD-594. */}
           {phone ? (

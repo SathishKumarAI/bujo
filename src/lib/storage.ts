@@ -20,6 +20,9 @@ export function defaultSettings(): Settings {
     // 2026-12-22). `migrate` keeps them off for a journal that never stored
     // the switch, so nobody's screen changes under them.
     discreetRecovery: true,
+    // Make-up work starts OFF for a new journal (Cadence update, Task 7).
+    // `migrate` keeps it on for a journal that never stored the list.
+    hideToday: ['penalty'],
     // Latte, not mocha. Only shapes a FRESH journal — `migrate` merges a
     // stored `settings` over these defaults, so nobody's saved theme flips.
     // Clay since 2026-12-13 (owner: "like the Claude app"), Cadence since
@@ -128,7 +131,8 @@ export function seedJournal(): JournalData {
     id: uid('habit'),
     startedOn: today,
     ...h,
-    ...(QUIT_STARTERS.includes(h.name as (typeof QUIT_STARTERS)[number]) ? { avoid: true } : {}),
+    // A quit habit is kept or slipped; a habit you build forgives one missed day.
+    ...(QUIT_STARTERS.includes(h.name as (typeof QUIT_STARTERS)[number]) ? { avoid: true } : { grace: true }),
     // A new journal starts with these filled by what you log (`lib/habitLink.ts`).
     ...(h.name === 'Exercise' ? { link: 'exercise' } : h.name === 'Read' ? { link: 'reading' } : {}),
   }))
@@ -217,6 +221,7 @@ export function migrate(raw: unknown): JournalData {
   // A journal from before private labels defaulted on keeps its old behaviour
   // (names shown) until the switch is used: the new default is for new journals.
   if (data.settings && !('discreetRecovery' in data.settings)) settings.discreetRecovery = false
+  if (data.settings && !('hideToday' in data.settings)) settings.hideToday = []
   // Activity normalisation is idempotent (a key maps to itself), so it runs on
   // every load and stays the tolerant reader for anything arriving from an old
   // client via cloud sync. The distance conversion is NOT idempotent — running

@@ -36,6 +36,13 @@ elsewhere). Item 1 done: a limit earns its stamp once its day is over and
 kept, and the counter counts it then (stamps equal the count). Items 2 to 8
 are next, one at a time.
 
+Cadence update, Task 7 (branch `feat/forgive-a-missed-day`): a missed day's
+tile on Today shows "Skip this day", then "Undo skip". A skipped day is not
+due: it is out of "N of M done", the streak, and both consistency figures,
+and it draws no stamp (`habitSkippedOn`, `lib/stats.ts`). A done day wins
+over a skip. Never miss twice is on for new habits, with a one-time offer
+for old ones (`GraceOffer.tsx`). Make-up work is off for new journals only.
+
 **Open:**
 - Insights Habits: the old all-logging activity heatmap is gone (the new
   grid counts habits only, per the brief). Training minutes now count

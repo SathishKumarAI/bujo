@@ -1,6 +1,6 @@
 import type { Habit, HabitCategory, JournalData } from './types'
 import { addDays, fromISODay, todayISO } from './date'
-import { habitDoneOn, habitTarget, habitValueOn } from './stats'
+import { habitDoneOn, habitSkippedOn, habitTarget, habitValueOn } from './stats'
 import { dayIntensity } from './habitIntensity'
 import { isScheduledOn } from './schedule'
 
@@ -73,7 +73,8 @@ export function habitCellFill(data: JournalData, habit: Habit, day: string): Cel
  * than old ones via a linear weight ramp (today's scheduled day weighs `window`,
  * the oldest weighs 1), so a habit you've nailed *lately* scores higher than one
  * you only did well a month ago — it captures momentum, not just an average.
- * Pure; returns 0 when nothing was scheduled in the window (never NaN). Each
+ * Pure; returns 0 when nothing was scheduled in the window (never NaN). A
+ * skipped day (`habitSkippedOn`) is not scheduled here. Each
  * scheduled day contributes its done-ness (1 for done, 0 for missed) weighted by
  * recency; the score is the weighted-done fraction of the weighted-scheduled
  * total, ×100, rounded.
@@ -88,7 +89,7 @@ export function consistencyScore(
   let weightedTotal = 0
   for (let i = 0; i < window; i++) {
     const day = addDays(today, -i)
-    if (!isScheduledOn(habit, day)) continue
+    if (!isScheduledOn(habit, day) || habitSkippedOn(data, habit, day)) continue
     const weight = window - i // today = window, oldest in window = 1
     weightedTotal += weight
     if (habitDoneOn(data, habit, day)) weightedDone += weight
