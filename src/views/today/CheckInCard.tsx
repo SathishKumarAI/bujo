@@ -7,13 +7,8 @@ import { Stepper } from '../../components/fields/Stepper'
 import { ChipPick } from '../../components/ui/quickpick'
 import { MOOD_REASONS, MOOD_REASON_LABEL } from '../../lib/moodPatterns'
 import type { MoodReason } from '../../lib/types'
+import { SCALES, usualSleepBefore, type Scale } from './checkIn'
 
-type Scale = 'mood' | 'stress' | 'energy'
-const SCALES: { key: Scale; label: string; low: string; high: string }[] = [
-  { key: 'mood', label: 'Mood', low: 'Low', high: 'Great' },
-  { key: 'stress', label: 'Stress', low: 'Calm', high: 'High' },
-  { key: 'energy', label: 'Energy', low: 'Drained', high: 'Energized' },
-]
 
 /**
  * HOW ARE YOU? · three sliders, one Save, then the optional questions.
@@ -49,7 +44,7 @@ export function CheckInCard({ date }: { date: string }) {
   const valueOf = (k: Scale) => draft[k] ?? metric?.[k]
   const touched = Object.keys(draft).length > 0
   const answered = SCALES.some((s) => metric?.[s.key] != null)
-  const usualSleep = [...data.metrics].reverse().find((m) => m.date < date && m.sleep != null)?.sleep ?? 7
+  const usualSleep = usualSleepBefore(data.metrics, date)
   const showSleep = sleepOpen || metric?.sleep != null
 
   const reasons = metric?.moodReasons ?? []
@@ -73,33 +68,9 @@ export function CheckInCard({ date }: { date: string }) {
             and this is its taller column; on a phone it is the Check-in tab,
             one screen at 390x844 with `gap-2`. The 44px slider box stays. */}
         <div className="flex flex-col gap-2 sm:gap-3">
-          {SCALES.map(({ key, label, low, high }) => {
-            const v = valueOf(key)
-            const set = (n: number) => setDraft((d) => ({ ...d, [key]: n }))
-            return (
-              <div key={key}>
-                <div className="flex items-baseline justify-between gap-3">
-                  <label htmlFor={`checkin-${key}`} className="text-body font-semibold text-fg-1">{label}</label>
-                  <span className="text-body tabular-nums text-fg-2">{v == null ? 'Not set' : `${v} of 10`}</span>
-                </div>
-                <input
-                  id={`checkin-${key}`}
-                  type="range"
-                  min={0}
-                  max={10}
-                  step={1}
-                  value={v ?? 5}
-                  aria-valuetext={v == null ? 'Not set' : `${v} of 10`}
-                  onChange={(e) => set(Number(e.target.value))}
-                  onPointerUp={(e) => { if (v == null) set(Number(e.currentTarget.value)) }}
-                  className={`h-11 w-full cursor-pointer accent-sec-fill`}
-                />
-                <div className="-mt-1 flex justify-between text-label text-fg-2" aria-hidden>
-                  <span>{low}</span><span>{high}</span>
-                </div>
-              </div>
-            )
-          })}
+          {SCALES.map((scale) => (
+            <ScaleRow key={scale.key} scale={scale} value={valueOf(scale.key)} onSet={(n) => setDraft((d) => ({ ...d, [scale.key]: n }))} />
+          ))}
 
           <Button size="lg" disabled={!touched && !saved} onClick={save} className="w-full">
             {saved ? 'Saved' : 'Save check-in'}
@@ -168,6 +139,42 @@ export function CheckInCard({ date }: { date: string }) {
           )}
         </div>
       </Card>
+    </div>
+  )
+}
+
+/**
+ * One 0 to 10 scale. Also drawn by Finish the day (`FinishDay.tsx`), which
+ * passes its own `idPrefix` so the two never share an id while both are open.
+ */
+export function ScaleRow({ scale, value: v, onSet: set, idPrefix = 'checkin' }: {
+  scale: (typeof SCALES)[number]
+  value: number | undefined
+  onSet: (n: number) => void
+  idPrefix?: string
+}) {
+  const { key, label, low, high } = scale
+  return (
+    <div>
+      <div className="flex items-baseline justify-between gap-3">
+        <label htmlFor={`${idPrefix}-${key}`} className="text-body font-semibold text-fg-1">{label}</label>
+        <span className="text-body tabular-nums text-fg-2">{v == null ? 'Not set' : `${v} of 10`}</span>
+      </div>
+      <input
+        id={`${idPrefix}-${key}`}
+        type="range"
+        min={0}
+        max={10}
+        step={1}
+        value={v ?? 5}
+        aria-valuetext={v == null ? 'Not set' : `${v} of 10`}
+        onChange={(e) => set(Number(e.target.value))}
+        onPointerUp={(e) => { if (v == null) set(Number(e.currentTarget.value)) }}
+        className={`h-11 w-full cursor-pointer accent-sec-fill`}
+      />
+      <div className="-mt-1 flex justify-between text-label text-fg-2" aria-hidden>
+        <span>{low}</span><span>{high}</span>
+      </div>
     </div>
   )
 }

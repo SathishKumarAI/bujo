@@ -161,6 +161,9 @@ export function readDeepLink(search = typeof window === 'undefined' ? '' : windo
     /** `?guide=1`: open the page's own guide or record on arrival (Guides,
      *  History's questions). Read once by the page; see `PAGE_PARAMS`. */
     guide: params.get('guide') === '1',
+    /** `?finish=1`: open Today's Finish the day on arrival (the daily
+     *  reminder's action). Read once by `views/today/FinishDay.tsx`. */
+    finish: params.get('finish') === '1',
     /** Guides: the page whose help to lead with ("Help with this page"). */
     topic: params.get('topic'),
     /** History: the kind to filter by on arrival (`lib/trainingHistory.ts`). */
@@ -180,7 +183,7 @@ export function readDeepLink(search = typeof window === 'undefined' ? '' : windo
  * changes, or `?guide=1` set for Pull-ups would reopen its guides the next
  * time any link led back there (`hrefFor` keeps every other param).
  */
-const PAGE_PARAMS = ['guide', 'topic', 'kind', 'on', 'open']
+const PAGE_PARAMS = ['guide', 'topic', 'kind', 'on', 'open', 'finish']
 
 /**
  * Go to a view with page params (`guide`, `topic`, `kind`, `tab`). Pushes

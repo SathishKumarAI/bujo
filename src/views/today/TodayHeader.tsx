@@ -17,6 +17,8 @@ import { nextUps, type NextUp } from './nextUp'
 import { useBackupNudge } from '../../components/useBackupNudge'
 import { useFolderBackup } from '../../components/useFolderBackup'
 import { useStickyState } from '../../lib/useStickyState'
+import { FinishDayButton } from './FinishDay'
+import { finishShows } from './finishPlan'
 
 /**
  * TODAY'S PART OF THE COLORED HEADER (redesign brief, Today and 8.2).
@@ -158,14 +160,23 @@ export function TodayHeader() {
       {next ? <> · <span className="font-semibold">Next up: {next.title}</span></> : isToday && <> · You are up to date</>}
     </>
   )
+  // One solid button per page: from 6 pm Finish the day is it, and Next up
+  // draws as an underlined link beside its "Not now" (owner, Task 6).
+  const finishing = finishShows(day, new Date())
+  const nextProps = { onClick: act, title: next?.reason || undefined, 'aria-describedby': next?.reason ? 'today-next-why' : undefined }
   const action = (
         <span className="flex flex-wrap items-center gap-3">
           {!phone && due > 0 && <HabitRing done={done} due={due} />}
+          <FinishDayButton date={day} />
           {next && (
             <>
-              <Button variant="primary" size="lg" onClick={act} title={next.reason || undefined} aria-describedby={next.reason ? 'today-next-why' : undefined}>
-                {next.action.label}
-              </Button>
+              {finishing ? (
+                <button type="button" {...nextProps} className="banner-quiet min-h-11 px-1 font-semibold underline underline-offset-4">
+                  {next.action.label}
+                </button>
+              ) : (
+                <Button variant="primary" size="lg" {...nextProps}>{next.action.label}</Button>
+              )}
               {next.reason && <span id="today-next-why" className="sr-only">{next.reason}</span>}
               {/* A quiet link, not a second white button (`.banner-quiet`). */}
               <button type="button" onClick={notNow} className="banner-quiet min-h-11 px-1 font-semibold underline underline-offset-4">

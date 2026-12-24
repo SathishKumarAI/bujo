@@ -23,6 +23,7 @@ import { CheckInCard } from './today/CheckInCard'
 import { OneLineCard } from './today/OneLineCard'
 import { HabitsSurface } from '../components/today/HabitsSurface'
 import { useDevice } from '../components/shell/device'
+import { FinishDay, FinishDayButton } from './today/FinishDay'
 
 /**
  * TODAY · two shapes, one set of cards.
@@ -44,7 +45,13 @@ export type TodayTab = 'day' | 'checkin' | 'tasks' | 'notes' | 'trends'
 
 export function Today({ tab = 'day' }: { tab?: TodayTab }) {
   const { data } = useJournal()
-  return (data.settings.layout ?? 'focused') === 'focused' ? <TodayFocused tab={tab} /> : <TodayClassic />
+  // Finish the day is one flow for both shapes (`today/FinishDay.tsx`).
+  return (
+    <>
+      {(data.settings.layout ?? 'focused') === 'focused' ? <TodayFocused tab={tab} /> : <TodayClassic />}
+      <FinishDay />
+    </>
+  )
 }
 
 /**
@@ -195,6 +202,9 @@ function TodayClassic() {
           (a prop on `DayLogCard` toggling its own header) is two shapes of the
           same page. */}
       <DayHeader date={date} />
+      {/* Its own row: a `right` on the masthead swaps it to the band shape,
+          which drops the desktop's date stepper. */}
+      <div className="empty:hidden"><FinishDayButton date={date} /></div>
       <BackupNudge />
 
       {/* Capture first. This is a bullet journal; writing a line is the point
