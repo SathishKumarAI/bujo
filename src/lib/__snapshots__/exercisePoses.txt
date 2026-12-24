@@ -1,0 +1,505 @@
+# Rep animation pattern, every built-in exercise
+#
+# Written by src/lib/movement.test.ts. Do not edit by hand.
+# Update with: npx vitest run src/lib/movement.test.ts -u
+# Each line: exercise name | pattern id | label ("none" = no animation).
+# A superset row is listed as its two moves. "Warm-up:" and
+# "Finisher:" labels are taken off.
+
+## Program: Starting From Zero — Pull-up Program
+Pull-up assessment | pull-v | Vertical pull
+Hollow Rocks | brace | Isometric brace
+Scapular retractions | scap | Scapular control
+Dead hangs | pull-v | Vertical pull
+Planks (Tabata 20s/10s) | brace | Isometric brace
+Body-weight negatives | pull-v | Vertical pull
+Jumping pull-ups | pull-v | Vertical pull
+Modified L-Sits | brace | Isometric brace
+Burpees (Tabata 20s/10s) | jump | Triple extension
+Partner assisted pull-ups | pull-v | Vertical pull
+Partial ROM pull-ups (bottom) | pull-v | Vertical pull
+Hanging leg raises | hang-flex | Hanging flexion
+Sprints | gait | Running gait
+Air squats (Tabata 20s/10s) | squat | Knee-dominant
+400 m max-effort run | gait | Running gait
+800 m max-effort run | gait | Running gait
+1600 m max-effort run | gait | Running gait
+
+## Program: 12-Week Build Muscle Block
+Machine chest press | press-h | Horizontal press
+Incline dumbbell press | press-h | Horizontal press
+Pec deck / decline cable flys | none
+Tricep pushdown | extension | Elbow extension
+Cable tricep ext (rope) | extension | Elbow extension
+Seated shoulder press | press-v | Vertical press
+Lateral raises | raise | Shoulder abduction
+Barbell rows | pull-h | Horizontal pull
+Machine rows | pull-h | Horizontal pull
+Wide-grip lat pulldown | pull-v | Vertical pull
+Smith machine shrugs | raise | Shoulder abduction
+Barbell curls | curl | Elbow flexion
+Dumbbell curls | curl | Elbow flexion
+Reverse cable curls | curl | Elbow flexion
+Barbell squats | squat | Knee-dominant
+Leg press | squat | Knee-dominant
+Bulgarian split squats | squat | Knee-dominant
+Lying hamstring curls | none
+Leg extensions | none
+Seated calf raises | calf | Ankle extension
+Overhead press | press-v | Vertical press
+Flat barbell bench | press-h | Horizontal press
+Cable rear-delt fly | pull-h | Horizontal pull
+Triceps dips / French press | press-h | Horizontal press
+Pull-ups | pull-v | Vertical pull
+Rack pulls / dumbbell shrugs | raise | Shoulder abduction
+Cable curls | curl | Elbow flexion
+Stiff-leg deadlift | hinge | Hip hinge
+Pec deck flys | none
+Chest dips / close-grip bench | press-h | Horizontal press
+Triceps pushdown | extension | Elbow extension
+Triceps DB overhead ext | extension | Elbow extension
+Machine shoulder press | press-v | Vertical press
+Cable lateral raises | raise | Shoulder abduction
+Single-arm machine rows | pull-h | Horizontal pull
+Narrow-stance leg press | squat | Knee-dominant
+Dumbbell lateral raises | raise | Shoulder abduction
+Rear-delt cable flys | pull-h | Horizontal pull
+Triceps skull crusher | extension | Elbow extension
+Triceps rope extensions | extension | Elbow extension
+Conventional deadlift | hinge | Hip hinge
+Front squats | squat | Knee-dominant
+Bulgarian split squat | squat | Knee-dominant
+EZ-bar walking lunges | squat | Knee-dominant
+Standing calf raises | calf | Ankle extension
+Incline bench press | press-h | Horizontal press
+Pec deck / machine chest press | press-h | Horizontal press
+Dumbbell shoulder press | press-v | Vertical press
+V-bar lat pulldown | pull-v | Vertical pull
+Supine-grip barbell rows | pull-h | Horizontal pull
+DB pullover | none
+diamond push-ups | press-h | Horizontal press
+Close-grip bench press | press-h | Horizontal press
+Zottman curls | curl | Elbow flexion
+tri skull crusher | extension | Elbow extension
+bi hammer curls | curl | Elbow flexion
+EZ-bar curls | curl | Elbow flexion
+tri overhead cable | extension | Elbow extension
+Front raise w/ plate | none
+Cable upright rows | raise | Shoulder abduction
+Unilateral leg press | squat | Knee-dominant
+Dumbbell walking lunges | squat | Knee-dominant
+Decline barbell bench press | press-h | Horizontal press
+Flat dumbbell flys | none
+Tricep skull crusher | extension | Elbow extension
+EZ-bar upright row | raise | Shoulder abduction
+barbell rows | pull-h | Horizontal pull
+hyperextension | hinge | Hip hinge
+Seated cable rows | pull-h | Horizontal pull
+Wide-grip lat pull-down | pull-v | Vertical pull
+Barbell shrugs | raise | Shoulder abduction
+
+## Program: Gym Trainer Plan
+Bird dogs | anti-rotation | Anti-rotation hold
+Superman back extension | extend | Trunk extension
+Squat jumps | jump | Triple extension
+Pull-ups | pull-v | Vertical pull
+Front lat pulldown | pull-v | Vertical pull
+Close-grip lat pulldown | pull-v | Vertical pull
+One-arm dumbbell row | pull-h | Horizontal pull
+Mid row | pull-h | Horizontal pull
+Abdominal crunches | flex | Trunk flexion
+Plank | brace | Isometric brace
+Treadmill | steady | Steady state
+Cycle | none
+Leg warm-up | none
+Backward lunges | squat | Knee-dominant
+Leg press | squat | Knee-dominant
+Leg extension | none
+Glute bridges | hinge | Hip hinge
+Calf raises | calf | Ankle extension
+General warm-up | none
+Shoulder mobility stretches | none
+Burpees | jump | Triple extension
+Mountain climbers | flex | Trunk flexion
+Side plank | anti-rotation | Anti-rotation hold
+Dumbbell shoulder press | press-v | Vertical press
+Dumbbell lateral raises | raise | Shoulder abduction
+Plate front raise | none
+Shrugs | raise | Shoulder abduction
+Tricep rope pushdown | extension | Elbow extension
+Overhead dumbbell press | press-v | Vertical press
+Basic squats | squat | Knee-dominant
+Outer thigh (hip abduction) | hip-abd | Hip abduction
+Weighted squats | squat | Knee-dominant
+Lying hamstring curl | none
+Hanging leg raises | hang-flex | Hanging flexion
+Battle rope | steady | Steady state
+Alternating leg raises | flex | Trunk flexion
+Push-ups | press-h | Horizontal press
+Flat bench press | press-h | Horizontal press
+Incline dumbbell press | press-h | Horizontal press
+Flat dumbbell press | press-h | Horizontal press
+Cable crossover | none
+Overhead dumbbell extension | extension | Elbow extension
+Tricep bench dips | press-h | Horizontal press
+Shoulder mobility | none
+Seated cable row | pull-h | Horizontal pull
+side lateral raises | raise | Shoulder abduction
+dumbbell shoulder press | press-v | Vertical press
+T-bar row | pull-h | Horizontal pull
+dumbbell bent-over flys | pull-h | Horizontal pull
+plate rotation | none
+Chest-supported incline dumbbell row | pull-h | Horizontal pull
+alternating face pulls | pull-h | Horizontal pull
+Knee tucks | none
+Basic push-ups | press-h | Horizontal press
+Kettlebell swings | ballistic-hinge | Ballistic hinge
+Rope pushdown | extension | Elbow extension
+Bar tricep extension | extension | Elbow extension
+Cross trainer | steady | Steady state
+Leg and shoulder warm-up | none
+Seated shoulder press | press-v | Vertical press
+Single-arm lateral raises | raise | Shoulder abduction
+Walking lunges | squat | Knee-dominant
+Dumbbell front raises | none
+Face pulls | pull-h | Horizontal pull
+Lying leg curl | none
+Jumping jacks | none
+Barbell bent-over row | pull-h | Horizontal pull
+Reverse-grip lat pulldown | pull-v | Vertical pull
+EZ-bar close-grip curl | curl | Elbow flexion
+Incline dumbbell curls | curl | Elbow flexion
+Hammer curls | curl | Elbow flexion
+Side lateral raises | raise | Shoulder abduction
+Barbell bent-over flys | pull-h | Horizontal pull
+Decline dumbbell press | press-h | Horizontal press
+Incline dumbbell flys | none
+Seated hamstring curl | none
+Bench press | press-h | Horizontal press
+Parallel bar dips | press-h | Horizontal press
+Close-grip incline chest press | press-h | Horizontal press
+Tricep dips | press-h | Horizontal press
+Shoulders with 2 kg dumbbells | none
+Standing dumbbell front raises | none
+rope pushdown | extension | Elbow extension
+Plate rotation | none
+Upright row | raise | Shoulder abduction
+Flat bench dumbbell skull crusher | extension | Elbow extension
+Bench tricep dips | press-h | Horizontal press
+Superman extension | extend | Trunk extension
+Cable crunches | flex | Trunk flexion
+Toe touches | none
+Shoulder taps | none
+Bulgarian split squats | squat | Knee-dominant
+Push-ups to failure | press-h | Horizontal press
+Decline crunches | flex | Trunk flexion
+shoulder taps | none
+EZ-bar bicep curl | curl | Elbow flexion
+Incline bicep curl | curl | Elbow flexion
+Barbell bicep curl | curl | Elbow flexion
+Inner hammer curls | curl | Elbow flexion
+Preacher curl | curl | Elbow flexion
+Concentration curl | curl | Elbow flexion
+Behind-the-neck lat pulldown | pull-v | Vertical pull
+Arnold press | press-v | Vertical press
+Bent-over flys | pull-h | Horizontal pull
+Incline cable flys | none
+Dumbbell skull crusher | extension | Elbow extension
+Rope cable pushdown | extension | Elbow extension
+Hip adduction + abduction machine | hip-abd | Hip abduction
+Leg press ladder | squat | Knee-dominant
+leg extension | none
+Goblet squats, heavy | squat | Knee-dominant
+Hip thrust | hinge | Hip hinge
+Seated dumbbell bicep curls | curl | Elbow flexion
+EZ-bar wide-grip curl | curl | Elbow flexion
+Cardio | none
+Cable lateral raise | raise | Shoulder abduction
+Decline cable crossover | none
+Sumo squats | squat | Knee-dominant
+Thrusters | thruster | Squat to press
+Renegade row | pull-h | Horizontal pull
+Straight-arm pulldown | pull-v | Vertical pull
+Long-bar bicep curl | curl | Elbow flexion
+Rope hammer curls | curl | Elbow flexion
+Plate front raises | none
+Behind-the-neck Smith machine press | press-v | Vertical press
+Cable lateral raises | raise | Shoulder abduction
+Rope tricep extension | extension | Elbow extension
+Single-arm dumbbell extension | extension | Elbow extension
+Single-arm cable pushdown | extension | Elbow extension
+Kickbacks | extension | Elbow extension
+
+## Home workout movements (lib/homeExerciseData.ts)
+Wall push-ups | press-h | Horizontal press
+Incline push-ups | press-h | Horizontal press
+Knee push-ups | press-h | Horizontal press
+Push-ups | press-h | Horizontal press
+Wide push-ups | press-h | Horizontal press
+Diamond push-ups | press-h | Horizontal press
+Decline push-ups | press-h | Horizontal press
+Archer push-ups | press-h | Horizontal press
+Dumbbell floor press | press-h | Horizontal press
+Dumbbell bench press | press-h | Horizontal press
+Dumbbell fly | none
+Band chest press | press-h | Horizontal press
+Incline pike push-ups | press-v | Vertical press
+Pike push-ups | press-v | Vertical press
+Elevated pike push-ups | press-v | Vertical press
+Wall handstand push-ups | press-v | Vertical press
+Dumbbell shoulder press | press-v | Vertical press
+Arnold press | press-v | Vertical press
+Lateral raises | raise | Shoulder abduction
+Band overhead press | press-v | Vertical press
+Kettlebell press | press-v | Vertical press
+Dead hang | pull-v | Vertical pull
+Scapular pulls | scap | Scapular control
+Pull-up negatives | pull-v | Vertical pull
+Band lat pulldown | pull-v | Vertical pull
+Chin-ups | pull-v | Vertical pull
+Pull-ups | pull-v | Vertical pull
+Dumbbell pullover | none
+Band row | pull-h | Horizontal pull
+Band pull-aparts | scap | Scapular control
+One-arm dumbbell row | pull-h | Horizontal pull
+Bent-over row | pull-h | Horizontal pull
+Reverse fly | pull-h | Horizontal pull
+Inverted row | pull-h | Horizontal pull
+Superman | extend | Trunk extension
+Chair squats | squat | Knee-dominant
+Bodyweight squats | squat | Knee-dominant
+Goblet squat | squat | Knee-dominant
+Jump squats | jump | Triple extension
+Pistol squat | squat | Knee-dominant
+Wall sit | none
+Calf raises | calf | Ankle extension
+Reverse lunges | squat | Knee-dominant
+Forward lunges | squat | Knee-dominant
+Walking lunges | squat | Knee-dominant
+Lateral lunges | squat | Knee-dominant
+Split squat | squat | Knee-dominant
+Bulgarian split squat | squat | Knee-dominant
+Step-ups | squat | Knee-dominant
+Dumbbell lunges | squat | Knee-dominant
+Glute bridge | hinge | Hip hinge
+Single-leg glute bridge | hinge | Hip hinge
+Hip thrust | hinge | Hip hinge
+Romanian deadlift | hinge | Hip hinge
+Single-leg RDL | hinge | Hip hinge
+Kettlebell deadlift | hinge | Hip hinge
+Kettlebell swing | ballistic-hinge | Ballistic hinge
+Band good morning | hinge | Hip hinge
+Donkey kicks | none
+Dead bug | brace | Isometric brace
+Plank | brace | Isometric brace
+Side plank | anti-rotation | Anti-rotation hold
+Hollow hold | brace | Isometric brace
+Bird dog | anti-rotation | Anti-rotation hold
+Bicycle crunches | flex | Trunk flexion
+Russian twists | flex | Trunk flexion
+Lying leg raises | flex | Trunk flexion
+Hanging leg raises | hang-flex | Hanging flexion
+Pallof press | anti-rotation | Anti-rotation hold
+Suitcase carry | carry | Loaded carry
+Mountain climbers | flex | Trunk flexion
+Jumping jacks | none
+High knees | none
+Skater jumps | none
+Bear crawl | none
+Jump rope | jump | Triple extension
+Burpees | jump | Triple extension
+Dumbbell thruster | thruster | Squat to press
+Chair tricep dips | press-h | Horizontal press
+Dumbbell curl | curl | Elbow flexion
+Hammer curl | curl | Elbow flexion
+Overhead triceps extension | extension | Elbow extension
+Band curl | curl | Elbow flexion
+
+## Pull-up progressions (lib/pullups.ts)
+Partner-assisted pull-ups | pull-v | Vertical pull
+Partial ROM pull-ups | pull-v | Vertical pull
+Body-weight negatives | pull-v | Vertical pull
+Jumping pull-ups | pull-v | Vertical pull
+Dead-hangs | pull-v | Vertical pull
+Hanging leg raises | hang-flex | Hanging flexion
+L-sits | brace | Isometric brace
+Hollow rocks | brace | Isometric brace
+Scapular retractions | scap | Scapular control
+
+## Gym exercise library (lib/fitness.ts)
+Bench Press | press-h | Horizontal press
+Squat | squat | Knee-dominant
+Deadlift | hinge | Hip hinge
+Overhead Press | press-v | Vertical press
+Barbell Row | pull-h | Horizontal pull
+Pull-up | pull-v | Vertical pull
+Chin-up | pull-v | Vertical pull
+Dip | press-h | Horizontal press
+Lat Pulldown | pull-v | Vertical pull
+Bicep Curl | curl | Elbow flexion
+Tricep Extension | extension | Elbow extension
+Leg Press | squat | Knee-dominant
+Lunge | squat | Knee-dominant
+Romanian Deadlift | hinge | Hip hinge
+Hip Thrust | hinge | Hip hinge
+Calf Raise | calf | Ankle extension
+Plank | brace | Isometric brace
+Push-up | press-h | Horizontal press
+Face Pull | pull-h | Horizontal pull
+Lateral Raise | raise | Shoulder abduction
+Incline Bench | press-h | Horizontal press
+Leg Curl | none
+Pull-up assessment | pull-v | Vertical pull
+Jumping pull-ups | pull-v | Vertical pull
+Partner assisted pull-ups | pull-v | Vertical pull
+Body-weight negatives | pull-v | Vertical pull
+Jumping negatives | pull-v | Vertical pull
+Weighted negatives | pull-v | Vertical pull
+Partial ROM pull-ups (bottom) | pull-v | Vertical pull
+Partial ROM pull-ups (top) | pull-v | Vertical pull
+Dead hangs | pull-v | Vertical pull
+Scapular retractions | scap | Scapular control
+Hollow Rocks | brace | Isometric brace
+Modified L-Sits | brace | Isometric brace
+Hanging leg raises | hang-flex | Hanging flexion
+Toes-to-bar | hang-flex | Hanging flexion
+Burpees | jump | Triple extension
+Air squats | squat | Knee-dominant
+Jump rope | jump | Triple extension
+Sprints | gait | Running gait
+Mountain climbers | flex | Trunk flexion
+Hollow hold | brace | Isometric brace
+
+## Coach sessions (lib/coachSessions.ts)
+Bird dogs | anti-rotation | Anti-rotation hold
+Superman back extension | extend | Trunk extension
+Squat jumps | jump | Triple extension
+Pull-ups | pull-v | Vertical pull
+Front lat pulldown | pull-v | Vertical pull
+Close-grip lat pulldown | pull-v | Vertical pull
+One-arm dumbbell row | pull-h | Horizontal pull
+Mid rowing | pull-h | Horizontal pull
+Abdominal crunches | flex | Trunk flexion
+Plank | brace | Isometric brace
+Treadmill | steady | Steady state
+Cycle | none
+Legs warm-up | none
+Backward lunges | squat | Knee-dominant
+Leg press | squat | Knee-dominant
+Leg extension | none
+Glute bridges | hinge | Hip hinge
+Calf raises | calf | Ankle extension
+Shoulder mobility stretches | none
+Burpees | jump | Triple extension
+Mountain climbers | flex | Trunk flexion
+Side plank | anti-rotation | Anti-rotation hold
+Shoulder dumbbell press | press-v | Vertical press
+Dumbbell lateral side raises | raise | Shoulder abduction
+Plate front raise | none
+Shrugs | raise | Shoulder abduction
+Tricep rope pushdown | extension | Elbow extension
+Overhead dumbbell press | press-v | Vertical press
+Basic squats | squat | Knee-dominant
+Outer thigh | hip-abd | Hip abduction
+Weighted squats | squat | Knee-dominant
+Lying hamstring curl | none
+Hanging leg raises | hang-flex | Hanging flexion
+Battle rope | steady | Steady state
+Alternating leg raises | flex | Trunk flexion
+Pushups | press-h | Horizontal press
+Flat bench press | press-h | Horizontal press
+Incline dumbbell press | press-h | Horizontal press
+Flat dumbbell press | press-h | Horizontal press
+Cable crossover | none
+Overhead dumbbell extension | extension | Elbow extension
+Tricep bench dips | press-h | Horizontal press
+Shoulder mobility | none
+Seated cable rowing | pull-h | Horizontal pull
+Side lateral raises | raise | Shoulder abduction
+T-bar row | pull-h | Horizontal pull
+Bent-over flys with dumbbells | pull-h | Horizontal pull
+Plate rotation | none
+Incline bench chest-supported dumbbell row | pull-h | Horizontal pull
+Alternating face pulls | pull-h | Horizontal pull
+Knee tucks | none
+Basic pushups | press-h | Horizontal press
+Kettlebell swings | ballistic-hinge | Ballistic hinge
+Rope pushdown | extension | Elbow extension
+Rod tricep extension | extension | Elbow extension
+Cross trainer | steady | Steady state
+Legs and shoulder warm-up | none
+Seated shoulder press | press-v | Vertical press
+Single lateral raises | raise | Shoulder abduction
+Walking lunges | squat | Knee-dominant
+Dumbbell front raises | none
+Face pulls | pull-h | Horizontal pull
+Lying leg curl | none
+Jumping jacks | none
+Seated cable row | pull-h | Horizontal pull
+Barbell bent-over row | pull-h | Horizontal pull
+Reverse-grip lat pulldown | pull-v | Vertical pull
+Zig-zag rod close-grip bicep curl | curl | Elbow flexion
+Incline dumbbell bicep curls | curl | Elbow flexion
+Hammer curls | curl | Elbow flexion
+Side lateral | raise | Shoulder abduction
+Barbell bent-over flys | pull-h | Horizontal pull
+Decline dumbbell press | press-h | Horizontal press
+Incline dumbbell flys | none
+Seated hamstring curl | none
+Bench press | press-h | Horizontal press
+Parallel bar | press-h | Horizontal press
+Incline chest press, close grip | press-h | Horizontal press
+Tricep dips | press-h | Horizontal press
+Shoulder warm-up with 2 kg dumbbells | none
+Standing dumbbell front raises | none
+Upright row | raise | Shoulder abduction
+Flat bench dumbbell skull crusher | extension | Elbow extension
+Bench tricep dips | press-h | Horizontal press
+Superman extension | extend | Trunk extension
+Cable crunches | flex | Trunk flexion
+Toe touches | none
+Shoulder taps | none
+Bulgarian split squats | squat | Knee-dominant
+Pushups to failure | press-h | Horizontal press
+Decline crunches | flex | Trunk flexion
+Pushups and shoulder taps | press-h | Horizontal press
+Zig-zag rod bicep curl | curl | Elbow flexion
+Incline bicep curl | curl | Elbow flexion
+Bicep barbell curl | curl | Elbow flexion
+Inner hammer curls | curl | Elbow flexion
+Preacher curl | curl | Elbow flexion
+Concentration curl | curl | Elbow flexion
+Back lat pulldown | pull-v | Vertical pull
+Arnold press | press-v | Vertical press
+Bent-over flys | pull-h | Horizontal pull
+Incline cable flys | none
+Dumbbell skull crusher | extension | Elbow extension
+Rope cable pushdown | extension | Elbow extension
+Hip adduction machine, inner and outer thigh | hip-abd | Hip abduction
+Goblet squats | squat | Knee-dominant
+Hip thrust | hinge | Hip hinge
+Seated dumbbell bicep curls | curl | Elbow flexion
+Zig-zag rod wide-grip bicep curl | curl | Elbow flexion
+Cardio | none
+Cable lateral side raise | raise | Shoulder abduction
+Decline cable crossover | none
+Extension | none
+Sumo squats | squat | Knee-dominant
+Thrusters | thruster | Squat to press
+Renegade row | pull-h | Horizontal pull
+Straight-arm pulldown | pull-v | Vertical pull
+7-foot rod bicep curl | curl | Elbow flexion
+Incline dumbbell curls | curl | Elbow flexion
+Rope hammer curls | curl | Elbow flexion
+Plate front raises | none
+Behind-neck smith machine press | press-v | Vertical press
+Cable lateral side raises | raise | Shoulder abduction
+Rope tricep extension | extension | Elbow extension
+Single-hand dumbbell extension | extension | Elbow extension
+Single-hand cable pressdown | extension | Elbow extension
+Kickbacks | extension | Elbow extension
+
+## Count (each different name once)
+with a pattern: 257
+none: 41
+total: 298
