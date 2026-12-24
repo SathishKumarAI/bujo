@@ -31,7 +31,8 @@ to 5). All of it is merged, #670 to #702, plus device encryption in the last PR.
 | #704 | Cycle temperature chart: test labels no longer overlap "Fertile days" |
 | #705 | COD-719: after a passcode change, other open tabs stop writing |
 | #706 | Cycle "Later" 4 to 6: period is late, hide this page, pads and tampons count |
-| (this PR) | Cycle brief audit: every line measured; day words, doctor questions, caution focus, help text and printed cycles fixed |
+| #707 | Cycle brief audit: every line measured; day words, doctor questions, caution focus, help text and printed cycles fixed |
+| (this PR) | COD-722: `eslint .` has no warnings (the cloud push effect names `replaceAll`) |
 
 ## Cycle brief audit: what failed and was fixed
 

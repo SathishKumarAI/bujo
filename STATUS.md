@@ -4,7 +4,8 @@
 every part of the Cycle brief (Parts 1 to 5) is merged, #670 to #702, and device
 encryption (DATA-1, DATA-2, DATA-6) is #703. After it: #704 (chart labels),
 #705 (other tabs after a passcode change), #706 (Cycle "Later" items 4 to 6) and
-the Cycle brief audit (every line measured, five fixes; `docs/pages/cycle.md`).
+#707, the Cycle brief audit (every line measured, five fixes; `docs/pages/cycle.md`).
+COD-722: `eslint .` is clean, no warnings.
 Record: `docs/sessions/2026-12-24-cadence-tasks-and-cycle.md`.
 
 **Next action:** none queued. Read the owner decisions below first.
