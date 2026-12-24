@@ -32,15 +32,21 @@ export function LockScreen({ onUnlock }: { onUnlock: (passcode: string) => Promi
         <h1 className="flex items-center gap-2 font-display text-title font-medium">
           <Icon as={Lock} size="md" /> Journal locked
         </h1>
-        <label htmlFor="lock-passcode" className="mt-4 block text-body font-semibold">Passcode</label>
-        <input
-          id="lock-passcode"
-          type="password"
-          autoFocus
-          value={passcode}
-          onChange={(e) => setPasscode(e.target.value)}
-          className="mt-1 h-11 w-full rounded-control border border-fg-1 bg-transparent px-3 text-body text-fg-1 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-        />
+        {/* Task 11's pattern: a visible label under Cadence (`.field-label`),
+            the aria-label and placeholder in the other themes. */}
+        <div className="mt-4">
+          <label htmlFor="lock-passcode" className="field-label">Passcode</label>
+          <input
+            id="lock-passcode"
+            type="password"
+            autoFocus
+            value={passcode}
+            onChange={(e) => setPasscode(e.target.value)}
+            placeholder="Passcode"
+            aria-label="Passcode"
+            className="h-11 w-full rounded-control border border-fg-1 bg-transparent px-3 text-body text-fg-1 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          />
+        </div>
         {error && <p role="alert" className="mt-2 text-body text-red">{error}</p>}
         <Button type="submit" variant="primary" size="lg" disabled={busy || !passcode} className="mt-4 w-full">
           {busy ? 'Unlocking…' : 'Unlock'}
