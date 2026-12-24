@@ -17,8 +17,10 @@ import { musclesForExercise as flatMuscles } from './muscleMap'
  * all. This is that data, and it is the part that makes the 3D view mean
  * something rather than being a rotating mannequin.
  *
- * **Keyword rules, not an exercise table.** Same approach as
- * `lib/exerciseInfo.ts` next door, and for the same reason: people type
+ * **Keyword rules, not an exercise table.** `lib/exerciseInfo.ts` next door
+ * used to work this way too and moved to exact names, because a keyword
+ * inside a word gave the wrong coaching ("crunches" holds "run"). A wrong
+ * muscle is cheaper than a wrong form cue, so this file kept keywords: people type
  * "incline dumbbell press", "DB bench", "close grip bench" — a table of exact
  * names matches none of those, and the library is user-extendable anyway.
  * First rule that matches wins, so the list is ordered most-specific first.
