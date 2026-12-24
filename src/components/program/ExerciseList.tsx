@@ -9,6 +9,8 @@ import { plain } from '../../lib/plain'
 import { notify } from '../../lib/notify'
 import { useJournal } from '../../store'
 import type { ProgramState } from './useProgram'
+import { HowTo } from '../workout/HowTo'
+import { loggedBefore } from '../../lib/howTo'
 
 /**
  * THE DAY'S EXERCISES, desktop (round two redesign): one numbered list, the
@@ -42,7 +44,7 @@ export function ExerciseList({ s, onSet, rest }: {
   /** The running rest, drawn under the title. */
   rest?: ReactNode
 }) {
-  const { undo } = useJournal()
+  const { data, undo } = useJournal()
   const [taps, setTaps] = useState<Record<string, number>>({})
   const [picked, setPicked] = useState<string | null>(null)
   const [noting, setNoting] = useState<string | null>(null)
@@ -150,6 +152,8 @@ export function ExerciseList({ s, onSet, rest }: {
                     </Button>
                   )}
               </div>
+              {/* How to do it (Task 13): open on the first set of a lift never logged. */}
+              <HowTo key={e.name} name={e.name} defaultOpen={did === 0 && !done && !loggedBefore(data, e.name)} className="mt-3" />
               {/* The stored note, one quiet link away (`programActuals`). */}
               {noting === k ? (
                 <label className="mt-3 flex flex-wrap items-center gap-2 text-body text-fg-2">

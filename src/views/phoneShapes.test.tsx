@@ -69,8 +69,9 @@ describe('Pull-ups log on a phone', () => {
     expect(screen.queryByRole('combobox', { name: 'Method' })).toBeNull()
     await userEvent.click(screen.getByRole('button', { name: /^Hollow Rocks: 0\/\d+ sets done/ }))
     // COD-585: every exercise is a whole card — nothing opens, and no rail.
+    // Task 13's How to do it is the one exception: it opens in place.
     const day = screen.getByRole('region', { name: /Starting From Zero/ })
-    expect(day.querySelectorAll('[aria-expanded]')).toHaveLength(0)
+    expect([...day.querySelectorAll('[aria-expanded]')].filter((x) => !x.textContent?.startsWith('How to do it'))).toHaveLength(0)
     expect(screen.queryByRole('navigation', { name: 'Pull-up sections' })).toBeNull()
     // No week on a phone (owner, 2026-11-13): one day-of-the-program picker.
     expect(screen.queryByRole('combobox', { name: 'Week' })).toBeNull()

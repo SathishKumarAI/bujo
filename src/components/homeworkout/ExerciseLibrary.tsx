@@ -17,6 +17,8 @@ import {
   type Difficulty, type Equipment, type Family, type HomeExercise, type Muscle,
 } from '../../lib/homeExercises'
 import { FamilyChapter } from './Manual'
+import { HowToBody } from '../workout/HowTo'
+import { howToCard } from '../../lib/howTo'
 
 const MUSCLES: Muscle[] = ['chest', 'shoulders', 'arms', 'back', 'core', 'glutes', 'legs', 'cardio', 'full body']
 const DIFFICULTIES: Difficulty[] = ['beginner', 'intermediate', 'advanced']
@@ -156,6 +158,7 @@ export function ExerciseLibrary({ onAdd }: { onAdd: (ex: HomeExercise) => void }
 function Tile({ ex, open, onToggle, onAdd }: { ex: HomeExercise; open: boolean; onToggle: () => void; onAdd: (ex: HomeExercise) => void }) {
   const work = musclesOf(ex)
   const chain = progressionChain(ex.id)
+  const card = howToCard(ex.name)
 
   return (
     /* The shared card, like every other named item on this page. It was the one
@@ -182,7 +185,7 @@ function Tile({ ex, open, onToggle, onAdd }: { ex: HomeExercise; open: boolean; 
             a control showing less than it holds. Two pixels, caught by
             running that check rather than by looking at it. */}
         <button onClick={onToggle} aria-expanded={open} className="shrink-0 whitespace-nowrap text-label text-fg-2 hover:text-fg-1">
-          {open ? 'Hide' : 'How to'}
+          {open ? 'Hide' : 'How to do it'}
           <span className="caret-turn caret-turn-quarter ml-1 inline-block text-micro" data-open={open}>▸</span>
         </button>
         <VideoLink name={ex.name} yt={ex.yt} className="min-h-11" />
@@ -193,10 +196,8 @@ function Tile({ ex, open, onToggle, onAdd }: { ex: HomeExercise; open: boolean; 
 
       {open && (
         <div className="collapse-in mt-3 space-y-2 border-t border-line pt-2 text-label text-fg-2">
-          <ol className="list-inside list-decimal space-y-1">
-            {ex.cues.map((c) => <li key={c}>{c}</li>)}
-          </ol>
-          <p><span className="text-fg-1">Most common mistake · </span>{ex.mistake}</p>
+          {/* The How to do it card (Task 13), the same one workout mode shows. */}
+          {card && <HowToBody card={card} />}
           {work && (
             <p>
               <span className="text-fg-1">Muscles · </span>

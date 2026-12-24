@@ -14,6 +14,8 @@ import { cn } from '../../lib/cn'
 import { todayISO } from '../../lib/date'
 import type { Settings } from '../../lib/types'
 import { WorkoutRest } from './WorkoutRest'
+import { HowTo } from './HowTo'
+import { howToCard, loggedBefore, SAFETY_LINE } from '../../lib/howTo'
 import { countsOf, liftedOf, nextOpen, restAfter, restWords, type LoggedSet, type WorkoutExercise } from './plan'
 import { clearWorkout, restEnd, writeWorkout, type SavedWorkout, type WorkoutPage } from './resume'
 
@@ -40,7 +42,7 @@ import { clearWorkout, restEnd, writeWorkout, type SavedWorkout, type WorkoutPag
  * `settings.restByExercise`, the one write the mode makes itself, exactly as
  * Strength's `RestTimer` +30s does.
  */
-export function WorkoutMode({ page, resume, keep, title, exercises, unit, settings, requireWeight, noRest, effort = true, onSet, onUndo, onFinish, onExit }: {
+export function WorkoutMode({ page, resume, keep, title, exercises, unit, settings, requireWeight, noRest, effort = true, onSet, onUndo, onFinish, onExit, onSwap }: {
   /** Which page's workout this is, for Resume. */
   page: WorkoutPage
   /** A saved visit to carry on with (`readWorkout`). */
@@ -64,9 +66,11 @@ export function WorkoutMode({ page, resume, keep, title, exercises, unit, settin
   onUndo: (i: number, token: unknown) => void
   onFinish: (rpe: string, log: LoggedSet[]) => void
   onExit: (log: LoggedSet[]) => void
+  /** Too hard? / Too easy? on the How to do it card: put exercise `name` in place of exercise `i`. Only Home workout can. */
+  onSwap?: (i: number, name: string) => void
 }) {
   const phone = useDevice() === 'mobile'
-  const { setSettings } = useJournal()
+  const { data, setSettings } = useJournal()
   // What was done before the mode opened; this visit's sets add to it.
   const [start] = useState(() => resume?.start ?? exercises.map((e) => e.done))
   const plan = exercises.map((e, i) => ({ ...e, done: start[i] ?? 0 }))
@@ -191,6 +195,15 @@ export function WorkoutMode({ page, resume, keep, title, exercises, unit, settin
       )}
     </>
   )
+  /* HOW TO DO IT (Task 13), under the exercise name: open on the first set
+     of an exercise never logged, one line after that. It sits above the
+     Set done bar on a phone (sticky) and below the button on a desktop, so
+     it never covers it. The safety line shows until the first set. */
+  const fresh = counts[at] === 0 && !loggedBefore(data, ex.name)
+  const howTo = !finishing && !rest && !allDone && howToCard(ex.name) && (
+    <HowTo key={ex.name} name={ex.name} defaultOpen={fresh} onSwap={onSwap && ((n) => onSwap(at, n))} />
+  )
+  const safety = log.length === 0 && !finishing && <p className="text-label text-fg-2">{SAFETY_LINE}</p>
   const donePanel = (
     <p className="text-body font-semibold text-fg-1">All {plan.length} exercises done. {summary}.</p>
   )
@@ -247,6 +260,8 @@ export function WorkoutMode({ page, resume, keep, title, exercises, unit, settin
           </header>
           <div className="flex flex-1 flex-col justify-center gap-5 rounded-card bg-card p-5">
             {main}
+            {safety}
+            {howTo}
             {links}
           </div>
         </div>
@@ -271,6 +286,7 @@ export function WorkoutMode({ page, resume, keep, title, exercises, unit, settin
             {!finishing && !rest && <p className="mb-5 text-body font-medium text-fg-1">{setLine}</p>}
             {main}
             {primary && <div className="mt-5">{primary}</div>}
+            {(safety || howTo) && <div className="mt-4 flex flex-col gap-3">{safety}{howTo}</div>}
             <div className="mt-4 border-t border-line pt-2">{links}</div>
           </TrainCard>
         }

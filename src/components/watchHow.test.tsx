@@ -58,7 +58,8 @@ describe('Program shows "Watch" beside every lift without opening it', () => {
     const { container } = render(<NavProvider navigate={() => {}}><JournalProvider><PhoneDay /></JournalProvider></NavProvider>)
     const cards = [...container.querySelectorAll<HTMLElement>('.ex-card')]
     expect(cards.length).toBeGreaterThan(0)
-    expect(container.querySelectorAll('[aria-expanded]')).toHaveLength(0)
+    // Watch needs no opening; How to do it (Task 13) is the one thing that opens.
+    expect([...container.querySelectorAll('[aria-expanded]')].filter((x) => !x.textContent?.startsWith('How to do it'))).toHaveLength(0)
     for (const c of cards) {
       const name = within(c).getByRole('heading').textContent!.trim()
       // In the same card, not somewhere else on the page.
