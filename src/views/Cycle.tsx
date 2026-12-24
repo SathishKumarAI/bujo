@@ -24,6 +24,8 @@ import { CompareCycles } from '../components/cycle/CompareCycles'
 import { DoctorPrint } from '../components/cycle/DoctorPrint'
 import { ComingUp } from '../components/cycle/ComingUp'
 import { DoctorQuestions } from '../components/cycle/DoctorQuestions'
+import { Button } from '../components/ui/button'
+import { lateDays, lateSentence, periodTodayPatch } from '../lib/cycleLate'
 
 /**
  * CYCLE · one page, top to bottom, as docs/handoff/Cadence-Cycle-Page-for-Claude-Code.md
@@ -105,7 +107,9 @@ export function Cycle() {
   }
 
   const estimated = track !== 'menopause' && prediction.from != null && prediction.to != null
-  const lead = day == null
+  // Days past the last day of the range with no period since (`lib/cycleLate.ts`).
+  const late = estimated ? lateDays(today, prediction.to) : null
+  const lead = late != null ? lateSentence(late) : day == null
     ? 'Log a period to start. The next period can be estimated after two.'
     : track === 'menopause'
       ? `Day ${day}. Near menopause, cycles often change, so there is no estimate of the next period here.`
@@ -146,7 +150,9 @@ export function Cycle() {
 
   return (
     <FlatCards.Provider value={phone}>
-      <PageHeaderSlot status={lead} />
+      <PageHeaderSlot status={lead} action={late != null ? (
+        <Button size="lg" onClick={() => { setCycle(today, periodTodayPatch(byDate.get(today))); show(today) }}>Log my period for today</Button>
+      ) : undefined} />
       <PageLayout
         tier={1180}
         stacked
