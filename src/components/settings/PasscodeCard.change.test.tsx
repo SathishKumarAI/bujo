@@ -30,7 +30,7 @@ describe('PasscodeCard: change passcode', () => {
     render(<ConfirmProvider><JournalProvider><PasscodeCard /></JournalProvider></ConfirmProvider>)
     fill(OLD)
     press('Encrypt journal')
-    await waitFor(() => expect(readEncryptedRaw()).not.toBeNull() && expect(wraps()).toBe(1), { timeout: 8000 })
+    await waitFor(() => { expect(readEncryptedRaw()).not.toBeNull(); expect(wraps()).toBe(1) }, { timeout: 8000 })
     const id = await putImage(PHOTO) // sealed under the key the store opened
     expect(await getImage(id)).toBe(PHOTO)
 
