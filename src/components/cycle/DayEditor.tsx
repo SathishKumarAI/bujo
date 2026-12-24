@@ -9,6 +9,9 @@ import {
 import { Answers } from './Answers'
 import { DayMore } from './DayMore'
 
+/** Under the question when Heavy is pressed (the brief, Part 4), word for word. */
+export const HEAVY_LINE = 'If you soak a pad or tampon every hour for more than two hours, call a doctor now.'
+
 /**
  * TODAY, on the left of the Cycle page: the one place on the page that writes.
  *
@@ -65,9 +68,14 @@ export function DayEditor({ date, today, entry, track, unit, onPatch, onPrev, on
           options={BLEEDS}
           isOn={(id) => bleed === id}
           onPress={(id) => save(bleedPatch(entry, id as typeof BLEEDS[number]['id']))}
-          after={bleed === 'bleeding' && (
-            <p className="mt-2 text-label text-fg-2">Saved as bleeding, with no amount. Press one to add the amount.</p>
-          )}
+          after={<>
+            {bleed === 'bleeding' && (
+              <p className="mt-2 text-label text-fg-2">Saved as bleeding, with no amount. Press one to add the amount.</p>
+            )}
+            {bleed === 'heavy' && (
+              <p className="mt-3 max-w-[62ch] border-l-4 border-fg-1 py-1 pl-4 text-body text-fg-1">{HEAVY_LINE}</p>
+            )}
+          </>}
         />
 
         <Answers

@@ -12,6 +12,7 @@ import { generateDemoData } from '../lib/demo'
 import { addDays, todayISO } from '../lib/date'
 import { longDay } from '../lib/cycleDay'
 import type { JournalData } from '../lib/types'
+import { SECTIONS } from '../components/shell/sections'
 
 /**
  * THE CYCLE PAGE, as a person meets it: the brief's Part 2 list, top to
@@ -118,6 +119,25 @@ describe('Cycle · today', () => {
     // Again clears it.
     await userEvent.click(within(day()).getByRole('button', { name: /Light/ }))
     expect(saved().cycle.find((x) => x.date === todayISO())!.flags).not.toContain('period')
+  })
+
+  it('says when to call a doctor under Heavy, word for word, and only then', async () => {
+    mount((d) => { d.cycle = d.cycle.filter((e) => e.date !== todayISO()) })
+    const line = 'If you soak a pad or tampon every hour for more than two hours, call a doctor now.'
+    expect(screen.queryByText(line)).toBeNull()
+    await userEvent.click(within(day()).getByRole('button', { name: 'Heavy' }))
+    expect(within(day()).getByText(line)).toBeInTheDocument()
+    await userEvent.click(within(day()).getByRole('button', { name: 'Medium' }))
+    expect(screen.queryByText(line)).toBeNull()
+  })
+
+  it('names no page, tab or printed file after cycles or fertility', () => {
+    const { container } = mount()
+    expect(container.textContent).not.toMatch(/Cycle and fertility/)
+    const tab = JSON.stringify(SECTIONS).match(/\{[^{}]*"view":"cycle"[^{}]*\}/)?.[0] ?? ''
+    expect(tab, 'the Cycle tab is in SECTIONS').toContain('"label":"Cycle"')
+    expect(tab).not.toMatch(/fertil/i)
+    expect(screen.getByTestId('doctor-print').textContent).toMatch(/^Summary for my doctor/)
   })
 
   it('keeps an older period day with no amount, and calls it Bleeding', async () => {
