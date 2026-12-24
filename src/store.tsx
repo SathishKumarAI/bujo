@@ -1239,8 +1239,6 @@ export function JournalProvider({ children }: { children: ReactNode }) {
             throw new Error('The journal could not be re-sealed under the new passcode.')
           }
           rewrap.finish() // 3. drop the old wrap
-        } else if (!was) {
-          await openDataKey(pc) // makes the key; a failure here changes nothing yet
         }
         passcodeRef.current = pc
         // An existing auto-sync key was written in plaintext under the old
@@ -1253,6 +1251,7 @@ export function JournalProvider({ children }: { children: ReactNode }) {
         if (pc && !was) {
           // Seal what is already on the device (DATA-1, DATA-2). Idempotent;
           // the next unlock repeats it if this stops part way.
+          await openDataKey(pc)
           await sealConnections()
           void sealPhotos().catch((e) => console.error('bujo: could not seal photos', e))
         }

@@ -86,6 +86,7 @@ export async function getImage(idOrDataUrl: string | undefined): Promise<string 
  * never drops a passcode over photos it could not decrypt.
  */
 async function convertPhotos(to: 'sealed' | 'plain'): Promise<number> {
+  if (typeof indexedDB === 'undefined') return 0 // no database, no photos
   const keys = (await req((await tx('readonly')).getAllKeys())) as string[]
   let n = 0
   for (const k of keys) {
