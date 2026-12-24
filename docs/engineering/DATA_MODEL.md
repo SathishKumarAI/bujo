@@ -3,7 +3,7 @@
 bujo is **local-first**: there is no server and no database. The entire journal
 is one JSON object (`JournalData`) kept in the browser's `localStorage`. This doc
 is the source-of-truth map of that model and how it's persisted, hosted, and
-synced. The authoritative types live in [`src/lib/types.ts`](../src/lib/types.ts).
+synced. The authoritative types live in [`../../src/lib/types.ts`](../../src/lib/types.ts).
 
 > **Why it stays that way, and what is wrong around it:**
 > [`DATA-STORE-DECISION.md`](./DATA-STORE-DECISION.md) measures the blob at ten
@@ -192,7 +192,7 @@ Cloud → **Account**.
   to keep their data + gain recovery.
 - Storage: one row per user in `public.journals` (`user_id` PK, `data` jsonb),
   **row-level security** scopes every read/write to `auth.uid()` (schema in
-  `docs/supabase.sql`). Auto-sync: pull on load, push on change (`App.tsx`).
+  `docs/engineering/supabase.sql`). Auto-sync: pull on load, push on change (`App.tsx`).
 - Config: `lib/supabase.ts`; client is **null/disabled** unless
   `VITE_SUPABASE_URL` + `VITE_SUPABASE_ANON_KEY` are set, so the local-first app
   is unaffected when unconfigured. Project: `ueahhgqxshfvkjgcwtnh` (anon key is

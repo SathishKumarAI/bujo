@@ -328,7 +328,7 @@
 
 `?view=account`
 
-**What it is.** bujo has no accounts — no email, no password, no provider. Here you set a local name and face (stored in this journal, on this device, and not checked against anything), turn on end-to-end encrypted sync with a single passphrase if you want this journal on another device, and find the issue tracker. To lock the journal itself, use the passcode in Settings → Sync & privacy. See docs/AUTH.md.
+**What it is.** bujo has no accounts — no email, no password, no provider. Here you set a local name and face (stored in this journal, on this device, and not checked against anything), turn on end-to-end encrypted sync with a single passphrase if you want this journal on another device, and find the issue tracker. To lock the journal itself, use the passcode in Settings → Sync & privacy. See docs/engineering/AUTH.md.
 
 **Why it exists.** There is no account here. This page exists to say so — and to offer the one thing an account is normally for: getting this journal onto a second device.
 

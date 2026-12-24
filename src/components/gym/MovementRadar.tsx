@@ -19,7 +19,7 @@ import type { CategoryVolume } from '../../lib/fitness'
  *
  * Four bars say the same thing in a quarter of the height, carry the figure and
  * the share on the row, and read at 348px with no breakpoint. That is
- * `docs/REUSABLE-PATTERNS.md` §21 arriving from the other direction: not "seven
+ * `docs/design/REUSABLE-PATTERNS.md` §21 arriving from the other direction: not "seven
  * cells are too small", but "four corners are not a comparison".
  *
  * Reported as part of *"some of the charts are looking like just a generic

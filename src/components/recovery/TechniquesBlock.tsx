@@ -35,7 +35,7 @@ export const TECHNIQUES: { term: string; how: ReactNode }[] = [
  * 2026-10-30), so this rail group is now the only copy of the list.
  *
  * **Seven objects, not seven lines.** This was an `<ol>` of `space-y-2` rows,
- * which is the shape `docs/PAGE-SHAPE.md` calls out: "a list of
+ * which is the shape `docs/design/PAGE-SHAPE.md` calls out: "a list of
  * title-plus-description rows separated by hairlines is not a list of
  * objects". Each technique is a separate thing you might reach for, and at any
  * width above a phone the list was one tall ribbon of text with the rest of

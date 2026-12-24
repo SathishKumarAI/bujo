@@ -147,7 +147,7 @@ export function AppShell({
     <div className="flex min-h-screen flex-col">
       {/* First focusable element on the page: a keyboard user lands here and can
           jump straight past the top bar to the content. Off-screen until
-          focused. Listed as a known gap in docs/ACCESSIBILITY.md. */}
+          focused. Listed as a known gap in docs/design/ACCESSIBILITY.md. */}
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-card focus:bg-ink-1 focus:px-3 focus:py-2 focus:text-body focus:text-fg-1 focus:outline-2 focus:outline-sec-text"
@@ -198,7 +198,7 @@ export function AppShell({
           {/* Desktop only, and INSIDE the content column — the top bar above
               is `md:hidden` now. It carries the page title, the date cursor
               and, while the rail is away, the control that brings it back.
-              See docs/SHELL-ONE-CHROME.md. */}
+              See docs/handoff/SHELL-ONE-CHROME.md. */}
           <PageHeader view={view} gates={gates} onNavigate={onNavigate} />
 
           <CaptureReceipt />

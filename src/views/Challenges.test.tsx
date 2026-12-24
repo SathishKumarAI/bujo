@@ -92,7 +92,7 @@ describe('Challenges · a day opens the day', () => {
     expect(pick.value).toBe(day)
     expect(container.querySelector(`[data-challenge-days] [data-day="${day}"]`)).toHaveClass('ring-2')
     // The note is in an input, so it is editable as well as visible — add
-    // without edit is the bug docs/USER-CONTROL.md exists for.
+    // without edit is the bug docs/design/USER-CONTROL.md exists for.
     expect(screen.getAllByDisplayValue(saved).length).toBeGreaterThan(0)
   })
 

@@ -146,4 +146,4 @@ Two traps when reading browser-gate output:
 - [Shell and views](shell-and-views.md) — the hand-written view lists
 - [Storage and sync](storage-and-sync.md) — the paths none of these gates exercise
 - `CLAUDE.md` — the traps, at source
-- `docs/RULES.md` — which doc to update for which change
+- `docs/engineering/RULES.md` — which doc to update for which change

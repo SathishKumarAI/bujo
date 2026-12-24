@@ -13,7 +13,7 @@ import { DEFAULT_TARGETS, type DayAverages, type FoodTally, type LoggedDay, type
  * WHAT THIS FILE OWNS: how one aggregate from `lib/nutritionReview.ts` is drawn.
  * WHAT IT DOES NOT OWN: the arithmetic, the act, or which row is on screen.
  *
- * Every comparison here is `BarList` (`docs/REUSABLE-PATTERNS.md` §21) and every
+ * Every comparison here is `BarList` (`docs/design/REUSABLE-PATTERNS.md` §21) and every
  * subtitle states the finding rather than the title again.
  */
 

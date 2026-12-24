@@ -226,7 +226,7 @@ export interface ChallengeStep {
 /**
  * THE ONE SENTENCE AT THE TOP OF THIS PAGE · what to do, not only what is true.
  *
- * `docs/PAGE-ROLLOUT.md` step 6. Zone 1 was four facts — `Today 3 of 5 rules`
+ * `docs/handoff/PAGE-ROLLOUT.md` step 6. Zone 1 was four facts — `Today 3 of 5 rules`
  * · `Day 9 of 75` · `Streak 2` · `Complete 8%` — all true, none of them
  * telling you that the rule you keep dropping is the water one.
  *

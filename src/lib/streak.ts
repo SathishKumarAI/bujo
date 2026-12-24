@@ -463,7 +463,7 @@ export function haltTally(data: JournalData): { state: HaltState; label: string;
 /**
  * Whether an avoid habit was KEPT on `day`: no slip logged, or, for a cap
  * (`weeklyGoal`), the week up to that day stayed at or under it. Day ink
- * (`docs/CADENCE-PROMPT.md`, item 1): a limit earns its stamp only once its
+ * (`docs/handoff/CADENCE-PROMPT.md`, item 1): a limit earns its stamp only once its
  * day is over, so callers ask this of past days only.
  */
 export function limitKeptOn(data: JournalData, h: Habit, day: string): boolean {
@@ -492,7 +492,7 @@ export interface DayHabitSummary {
  * An avoid habit is never counted by `habitDoneOn`, which is true when you
  * LOGGED it, i.e. when you slipped. It counts only on a PAST day, as done when
  * kept (`limitKeptOn`), because that is when its tile draws a stamp: the
- * stamps on Today and this number must agree (`docs/CADENCE-PROMPT.md`).
+ * stamps on Today and this number must agree (`docs/handoff/CADENCE-PROMPT.md`).
  *
  * `pct` is null rather than 0 when nothing is scheduled. A journal with no
  * habits has not failed at them, and "0%" in the masthead is a verdict on a

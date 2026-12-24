@@ -352,7 +352,7 @@ function ChallengeCalendar({ challenge: c, today, picked, onPick }: {
  * reason a past day's notes could not be read: `toggleChallengeRule` and
  * `setChallengeRuleNote` have always taken a `day` argument, and the store has
  * always been able to correct any of the seventy-five. The capability was
- * there and the affordance was not — the same finding `docs/USER-CONTROL.md`
+ * there and the affordance was not — the same finding `docs/design/USER-CONTROL.md`
  * was written after Home Workout shipped a history whose only control deleted
  * on the first click.
  */

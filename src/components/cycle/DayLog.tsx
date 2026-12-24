@@ -44,7 +44,7 @@ import { FlatCards } from '../ui/flatCards'
  * **The row is the way back in.** Pressing it opens that day in a window
  * (the page's `DayWindow`), and moves neither the calendar's month nor the
  * editor's day, so the list and "Pick a day" page on their own. It is a way to correct a
- * field once the day has passed (`docs/USER-CONTROL.md`). Its accessible name
+ * field once the day has passed (`docs/design/USER-CONTROL.md`). Its accessible name
  * is its own text, not a tidier summary: see the comment on the button.
  */
 export function DayLog({ entries, unit, cycleDayOf, today, selected, onPick }: {

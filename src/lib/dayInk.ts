@@ -1,7 +1,7 @@
 import { fromISODay } from './date'
 
 /**
- * DAY INK (`docs/CADENCE-PROMPT.md`): the Cadence theme prints itself in the
+ * DAY INK (`docs/handoff/CADENCE-PROMPT.md`): the Cadence theme prints itself in the
  * weekday's ink, named as the Japanese weekdays are (sun, moon, fire, water,
  * tree, gold, earth). This owns only the day key written to `<html data-day>`;
  * the inks and stamps are `styles/cadence-day-ink.css`.

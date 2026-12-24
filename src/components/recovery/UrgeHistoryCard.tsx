@@ -41,7 +41,7 @@ import { INTENSITY_WORD } from './useUrgeDraft'
  * ── And it could not be corrected ────────────────────────────────────────
  *
  * The old list's only affordance was a `×` that deleted on the first click.
- * That is, word for word, the failure `docs/USER-CONTROL.md` was written
+ * That is, word for word, the failure `docs/design/USER-CONTROL.md` was written
  * after — Home Workout shipped exactly it — and it was still here on the
  * record of someone's hardest moments. Now: a named **Edit** that opens the
  * trigger, the day and the intensity, and a delete that says what it is

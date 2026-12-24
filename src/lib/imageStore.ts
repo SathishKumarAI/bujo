@@ -113,7 +113,7 @@ export async function externalizeImages<T extends { progressPhotos?: { photo: st
  * (×~1.05), so ~3 MB of JSON is ~4.2 MB on the wire. 2.8 MB leaves room.
  *
  * Photos are the only thing that can approach this: the journal itself is
- * ~2.35 MB at *ten years* (see `docs/DATA-STORE-DECISION.md` §3), while one
+ * ~2.35 MB at *ten years* (see `docs/engineering/DATA-STORE-DECISION.md` §3), while one
  * 1024px JPEG is ~160 KB base64 and progress photos are a weekly habit.
  */
 export const SYNC_INLINE_BUDGET = 2_800_000

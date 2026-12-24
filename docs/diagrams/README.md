@@ -16,7 +16,7 @@ There were two UML documents, and they had diverged:
 
 | File | Pointed at by | State when this set was written |
 |---|---|---|
-| `docs/diagrams/uml.mdx` | `docs/RULES.md`, four rows saying "update in the same PR" | 5 diagrams, one of them drawing a component that does not exist |
+| `docs/diagrams/uml.mdx` | `docs/engineering/RULES.md`, four rows saying "update in the same PR" | 5 diagrams, one of them drawing a component that does not exist |
 | `docs/engineering/uml.md` | `README.md` | 5 diagrams, overlapping subjects, different claims |
 
 Nothing kept them in step, and `docs-guard.yml` could not help: a PR that touches
@@ -26,7 +26,7 @@ had been pointed to, and the other rotted.
 Three concrete errors, each verified against the code rather than inferred:
 
 - `uml.mdx` drew `Shell --> Sidebar`. **There is no `Sidebar` component** — the
-  only match in `src/` is an icon of that name. `docs/ARCHITECTURE.md` said
+  only match in `src/` is an icon of that name. `docs/engineering/ARCHITECTURE.md` said
   outright, in the same repo, "there is no rail".
 - Its component diagram lumped eleven views into an `Others` node. `App.tsx`'s
   `VIEWS` map has **26**.
@@ -72,7 +72,7 @@ measurement, it says so.
 
 ## Keeping them true
 
-`docs/RULES.md` names the diagram to update for each kind of change. That is
+`docs/engineering/RULES.md` names the diagram to update for each kind of change. That is
 necessary and not sufficient — it is the same instruction that failed for
 `uml.mdx`. What actually helps:
 

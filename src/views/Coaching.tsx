@@ -80,7 +80,7 @@ export function Coaching() {
    *
    * It was a bare ghost button that wiped the start date and twelve week ticks
    * on the first click with no confirmation — the same shape as the Home
-   * Workout history's `×` that `docs/USER-CONTROL.md` was written for. And it
+   * Workout history's `×` that `docs/design/USER-CONTROL.md` was written for. And it
    * cleared two of the three things the program stores; `coachingResetPatch`
    * owns the third, with the reason.
    */
@@ -402,7 +402,7 @@ function WeekRecord({ week, start, played, note, onNote }: {
  * twelve-row roadmap) and then, below the fold on every viewport, a bar of
  * seven manual chapters. Reaching "Third-shot drop" meant scrolling past a
  * roadmap you were not reading — and the fault is the one
- * `docs/REUSABLE-PATTERNS.md` names: **a page has one navigation in it.** A
+ * `docs/design/REUSABLE-PATTERNS.md` names: **a page has one navigation in it.** A
  * bar at the bottom of the page is a table of contents you have to reach the
  * end to use.
  *

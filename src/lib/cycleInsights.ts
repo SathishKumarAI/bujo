@@ -457,7 +457,7 @@ export interface CycleStep {
 /**
  * THE ONE SENTENCE AT THE TOP OF THIS PAGE · what to do, not only what is true.
  *
- * Zone 1 was four facts and a privacy line. `docs/PAGE-ROLLOUT.md` step 6 is
+ * Zone 1 was four facts and a privacy line. `docs/handoff/PAGE-ROLLOUT.md` step 6 is
  * the sentence, and Cycle was the last page without one — so the page said
  * "Day 23 · Luteal · ~2 Nov ±2d · 29 days" and left the reader to work out
  * that the thing to do was take tomorrow's temperature.

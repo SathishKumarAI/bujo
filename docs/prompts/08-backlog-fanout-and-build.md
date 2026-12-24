@@ -2,7 +2,7 @@
 
 > Use when you want a large, ranked feature backlog AND the best few built +
 > shipped in one pass. This is the playbook that produced
-> `docs/FEATURE-BACKLOG-500.md` (572 features) + PR #48 (top 10 built).
+> `docs/product/FEATURE-BACKLOG-500.md` (572 features) + PR #48 (top 10 built).
 > Requires explicit opt-in to multi-agent orchestration (a Workflow).
 
 ## Role
@@ -13,7 +13,7 @@ output yourself — you do NOT trust agent self-reports; you re-run the gates.
 ## Context
 
 <app>
-Read `CLAUDE.md` + `docs/ARCHITECTURE.md`. `bujo` = local-first React 19 / Vite /
+Read `CLAUDE.md` + `docs/engineering/ARCHITECTURE.md`. `bujo` = local-first React 19 / Vite /
 TS / Tailwind PWA. Pure logic in `src/lib/*.ts` with co-located `*.test.ts`
 (vitest). Views in `src/views/`. State via `useJournal()` (`src/store.tsx`).
 Colors via `cat()` (`src/lib/colors.ts`). Catppuccin Mocha. No backend.
@@ -35,9 +35,9 @@ top 10). Confirm with the user before firing — it spawns dozens of agents.}}
    Rank: value desc → effort S<M<L → risk low<med<high. A final selector agent
    picks the **top N buildable-now** (low-risk, additive, unit-testable) with a
    concrete `plan` naming likely `src/lib`/`src/views` files.
-3. **Write the doc** — `docs/FEATURE-BACKLOG-500.md`: category counts, top-N
+3. **Write the doc** — `docs/product/FEATURE-BACKLOG-500.md`: category counts, top-N
    table (why + plan), then full backlog grouped by category. Append a pointer
-   line to `docs/FEATURES.md` (append-only — never overwrite).
+   line to `docs/product/FEATURES.md` (append-only — never overwrite).
 4. **Verify the plans** before building — grep that every referenced
    function/type actually exists; note ones that don't (e.g. `sonner` is an
    unmounted scaffold here — use `MilestoneToast` pattern instead).
@@ -68,7 +68,7 @@ top 10). Confirm with the user before firing — it spawns dozens of agents.}}
 
 ## Output
 
-`docs/FEATURE-BACKLOG-500.md` (ranked), top-N built behind green
+`docs/product/FEATURE-BACKLOG-500.md` (ranked), top-N built behind green
 tsc/vitest/eslint/build, a PR to `main`, and a `docs/WORKLOG.md` entry.
 
 ## Why this works

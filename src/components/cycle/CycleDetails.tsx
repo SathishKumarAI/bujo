@@ -35,7 +35,7 @@ import { PhaseFoodCard } from './PhaseFoodCard'
  * Owns: the rail of leftover cards under "Cycle details" at the bottom of the
  * Cycle page. Does not own the page above it (`views/Cycle.tsx`).
  *
- * The brief (docs/Cadence-Cycle-Page-for-Claude-Code.md, Part 2) removes this
+ * The brief (docs/handoff/Cadence-Cycle-Page-for-Claude-Code.md, Part 2) removes this
  * fold "once everything useful in them has a place above" and says to ask
  * before deleting what is left. These cards have no place above, so they stay
  * here, listed for the owner: the phase ring, this phase's food, cycle

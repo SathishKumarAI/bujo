@@ -150,7 +150,7 @@ export function RecoveryReview({ group, onGroup, q, onQ, cards, signature }: {
             itself, so `@container/page` and `@4xl/page:grid-cols-…` on one div
             means the grid never fires. Phone column spelled out, or the chip
             row's min-content sizes the only implicit track and the page scrolls
-            sideways. Both in docs/PAGE-SHAPE.md. */}
+            sideways. Both in docs/design/PAGE-SHAPE.md. */}
         <div className="@container/page">
         {/* ONE COLUMN, so the rail is a horizontal bar at every width.
 

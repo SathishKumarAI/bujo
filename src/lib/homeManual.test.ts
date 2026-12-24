@@ -42,7 +42,7 @@ describe('the manual still carries what it carried', () => {
 
   it('has a family with at least one movement behind every chapter', () => {
     // A chapter over an empty family is a heading standing over nothing, which
-    // is the defect `docs/PAGE-SHAPE.md` records on Insights.
+    // is the defect `docs/design/PAGE-SHAPE.md` records on Insights.
     for (const c of HOME_MANUAL) {
       expect(filterExercises({ family: c.family }).length, c.family).toBeGreaterThan(0)
     }

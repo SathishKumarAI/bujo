@@ -8,7 +8,7 @@ import { cat, onRaised } from '../../lib/colors'
  * WHAT IT DOES NOT OWN: the card around it, what the rows mean, or where the
  * numbers came from.
  *
- * `docs/REUSABLE-PATTERNS.md` §21 is the measurement: seven 44px cells inside a
+ * `docs/design/REUSABLE-PATTERNS.md` §21 is the measurement: seven 44px cells inside a
  * 353px card, each holding a weekday, a percentage and a games count — `100%`
  * alone needs 38px, so the figure *was* the cell, and four-up on a phone
  * wrapped a week into 4+3, which loses the one shape a week has. A bar per row

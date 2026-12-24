@@ -1,6 +1,6 @@
 # 09 · Data-store audit — count the stores, then fix what silently loses data
 
-The prompts behind `docs/DATA-STORE-DECISION.md` and the sync fixes that followed
+The prompts behind `docs/engineering/DATA-STORE-DECISION.md` and the sync fixes that followed
 it. Reusable on any local-first app that has grown more than one sync path.
 
 **What it produced:** a decision to change nothing about the canonical store, and
@@ -99,7 +99,7 @@ into "2.35 MB at ten years, 47% of quota" — which is what killed the migration
 >
 > ### Deliver
 >
-> Write to `docs/DATA-STORE-DECISION.md`, matching the house doc style — lead with
+> Write to `docs/engineering/DATA-STORE-DECISION.md`, matching the house doc style — lead with
 > the point, tables over prose, show the why, no filler, no marketing tone.
 >
 > 1. **Recommendation** — one sentence up front. Which single store is canonical,

@@ -573,7 +573,7 @@ All four were answered "go with the recommendation":
 
 ## Stage 7 — the caret (2026-08-03)
 
-Split into its own page — **`docs/COLLAPSE-PATTERN.md`** — because it is as much
+Split into its own page — **`docs/design/COLLAPSE-PATTERN.md`** — because it is as much
 about component consolidation and hit targets as about icons. What belongs here
 is the glyph rule it settled:
 

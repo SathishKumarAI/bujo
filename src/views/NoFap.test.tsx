@@ -134,7 +134,7 @@ describe('Recovery · the registry is the page', () => {
 
   /**
    * The rail selection persists. The three folds this replaced each carried a
-   * `stickyKey`; `docs/PAGE-WORKFLOW.md` calls losing that "a regression dressed
+   * `stickyKey`; `docs/design/PAGE-WORKFLOW.md` calls losing that "a regression dressed
    * as a redesign", so it is asserted rather than assumed.
    */
   it('restores the group it was left on', () => {
@@ -161,7 +161,7 @@ describe('Recovery · the registry is the page', () => {
    * The rail offers exactly the registry's groups and no "All" row — the four do
    * not overlap, and "all of them" is the page this replaces. A stray extra row
    * means a second vocabulary has appeared beside the registry's, which is the
-   * fault `docs/PAGE-SHAPE.md` was written about.
+   * fault `docs/design/PAGE-SHAPE.md` was written about.
    */
   it('offers exactly the registry groups in the rail', () => {
     mount()

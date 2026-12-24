@@ -6,7 +6,7 @@ import type { ReactNode } from 'react'
  * **It was `components/pickleball/PanelGrid`** and it is here, renamed, because
  * Fitness is the second page to need it and the honest options were importing a
  * pickleball module into a cardio page or writing the four thresholds out a
- * second time. `docs/PAGE-ROLLOUT.md` already listed it as a shared part; this
+ * second time. `docs/handoff/PAGE-ROLLOUT.md` already listed it as a shared part; this
  * moves it to where the rest of the contract lives. The name changed with the
  * address: `page/Panel.tsx` already exports a `PanelGrid`, and two different
  * grids under one name in one directory is how a call site picks the wrong one.

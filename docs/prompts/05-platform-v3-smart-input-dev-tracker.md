@@ -159,7 +159,7 @@ Follow the house rules in that doc's role header. For this epic:
 3. Build the UI on components/shell/Page + ui.tsx/ui/* (shadcn). Whole-number
    progress only. Charts inline-SVG or React.lazy.
 4. Wire nav/viewChrome/store as needed. Keep all existing tests green.
-5. Update docs/FEATURES.md, DECISIONS.md, and the in-app Help view.
+5. Update docs/product/FEATURES.md, DECISIONS.md, and the in-app Help view.
 6. Verify: npm run build (budget < 200 KB gzip) + npm test + a screenshot.
 Commit per ticket with a conventional message.
 ```

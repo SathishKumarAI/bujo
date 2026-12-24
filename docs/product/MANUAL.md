@@ -250,7 +250,7 @@ passphrase (Account) if you want the journal on a second device.
 |---|---|
 | Per-feature reference, all 24 surfaces | [`FEATURE-REFERENCE.md`](FEATURE-REFERENCE.md) — generated, `npm run manual` |
 | The same thing with buttons that take you there | The app: **?** → *Open the full guide* |
-| Day-to-day feature notes | [`features/daily-use-guide.md`](features/daily-use-guide.md) |
-| Why it is built this way | [`DECISIONS.md`](DECISIONS.md), [`WHY.md`](WHY.md) |
-| Privacy and threat model | [`SECURITY.md`](SECURITY.md) |
-| How the code is laid out | [`ARCHITECTURE.md`](ARCHITECTURE.md), and the repo `README.md` |
+| Day-to-day feature notes | [`../features/daily-use-guide.md`](../features/daily-use-guide.md) |
+| Why it is built this way | [`../engineering/DECISIONS.md`](../engineering/DECISIONS.md), [`WHY.md`](WHY.md) |
+| Privacy and threat model | [`../engineering/SECURITY.md`](../engineering/SECURITY.md) |
+| How the code is laid out | [`../engineering/ARCHITECTURE.md`](../engineering/ARCHITECTURE.md), and the repo `README.md` |

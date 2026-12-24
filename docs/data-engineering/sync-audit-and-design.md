@@ -110,7 +110,7 @@ The control row is what makes the others readable: everything not on the list is
 substituted with the Site URL, and the Site URL is now the Vercel origin.
 
 **So the dashboard half of COD-293 was applied, and it dropped the localhost
-entries while doing it.** `docs/AUTH.md` warned about exactly this in bold —
+entries while doing it.** `docs/engineering/AUTH.md` warned about exactly this in bold —
 *"**Keep the localhost entries** — they are what makes local development work,
 and dropping them is how this gets rediscovered from the other side"* — and this
 is that rediscovery. A developer signing in at `localhost:5180` today is sent to
@@ -317,7 +317,7 @@ reload, then bob signs in  : discardLocal = false   <- after any reload
 | | |
 |---|---|
 | **Today** | `store.tsx` returns `<LockScreen>` *instead of* `children` while locked, and `AccountSync` is mounted inside `AppShell` (`AppShell.tsx:224`), which is inside `App`, which is inside that gate. So **nothing syncs while locked.** `initAuth()` in `main.tsx` fixes the *auth return* through that gate (COD-295); it does not and cannot make the sync run. |
-| **Right?** | **Yes, by accident, and the accident should be made deliberate.** `docs/AUTH.md` argues the behaviour is correct ("a journal you have locked should not be shipping itself anywhere"). It is now enforced by component mount position rather than by a check, which means any future refactor that hoists `AccountSync` above the gate silently reverses a privacy decision. One line in `mayPush` would pin it. |
+| **Right?** | **Yes, by accident, and the accident should be made deliberate.** `docs/engineering/AUTH.md` argues the behaviour is correct ("a journal you have locked should not be shipping itself anywhere"). It is now enforced by component mount position rather than by a check, which means any future refactor that hoists `AccountSync` above the gate silently reverses a privacy decision. One line in `mayPush` would pin it. |
 | **The real passcode problem is local, not remote** | See §5 F-4 and F-5: for a passcode user the canonical write is unreported on failure, 1.37× larger, and racy. |
 
 ### 3.6 A failed push mid-change
@@ -359,7 +359,7 @@ shape** and normalising it would buy nothing: there is no server-side predicate
 to index for. The app's real queries — streaks, correlations, per-day rollups
 across nine collections — all run in memory over the whole object and all join
 on the ISO day string; they are enumerated and measured in
-`docs/DATA-STORE-DECISION.md` §4 and nothing in this audit changes them.
+`docs/engineering/DATA-STORE-DECISION.md` §4 and nothing in this audit changes them.
 
 **Client-side the pattern is "read whole, write whole, every keystroke."** That
 is the decisive fact for §4.2.
@@ -458,7 +458,7 @@ app is opened again — which is true.
 | `CloudSyncCard`, `SyncStatusBar.tsx:46`, `AccountMenu.tsx:81` | the auto-sync switch and two status readouts |
 | `crypto.ts deriveCode/legacyCode`, `bujocloud.test.ts` | the path-code derivation and its v1 fallback |
 
-That is a real feature with real users' data behind it, and `docs/AUTH.md`
+That is a real feature with real users' data behind it, and `docs/engineering/AUTH.md`
 already states the trade it buys. **Keep it.**
 
 **What must change is that it stops being a second writer of the same bytes at
@@ -510,7 +510,7 @@ reversible anyway:
 
 ### 4.7 Backup, restore, and the rehearsal this now needs
 
-`docs/DATA-STORE-DECISION.md` §7 has the pipeline and a 9-step quarterly
+`docs/engineering/DATA-STORE-DECISION.md` §7 has the pipeline and a 9-step quarterly
 rehearsal, and it is good. **A backup that has never been restored is not a
 backup, and the account row has never been restored by anyone.** Two steps have
 to be added to that rehearsal, because the account is about to become the primary

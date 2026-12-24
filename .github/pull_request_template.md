@@ -1,4 +1,4 @@
-<!-- See docs/RULES.md for the full "if you change X update Y" rules. -->
+<!-- See docs/engineering/RULES.md for the full "if you change X update Y" rules. -->
 
 ## What & why
 

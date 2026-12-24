@@ -89,7 +89,7 @@ App open (or Supabase realtime while open):
 | Rule | Why |
 |---|---|
 | The function never writes `journals` | the journal has one write path, the client `replaceAll`; a server merge is a second planner that will drift from `plan.ts` |
-| The inbox holds provider payloads, drained and deleted | the queue is transport, not a store; `docs/DATA-STORE-DECISION.md` keeps `localStorage["bujo:data"]` canonical |
+| The inbox holds provider payloads, drained and deleted | the queue is transport, not a store; `docs/engineering/DATA-STORE-DECISION.md` keeps `localStorage["bujo:data"]` canonical |
 | No cycle or temperature type is ever subscribed on this path | `cyclePrivacy.ts` promises the cycle log is "never uploaded, synced, or sent to us"; a server inbox holding cycle data falsifies that sentence. Cycle data comes by (a) or browser-direct (b) only |
 | Refresh tokens live in a table only the service role reads | a webhook needs a token when no browser is open; RLS must keep it out of every client query |
 | Google Health API notifications are pointers, not data | the hook fetches the changed interval itself; the payload carries `healthUserId`, `dataType` and intervals only |

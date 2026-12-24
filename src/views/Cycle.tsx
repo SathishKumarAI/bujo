@@ -26,7 +26,7 @@ import { ComingUp } from '../components/cycle/ComingUp'
 import { DoctorQuestions } from '../components/cycle/DoctorQuestions'
 
 /**
- * CYCLE · one page, top to bottom, as docs/Cadence-Cycle-Page-for-Claude-Code.md
+ * CYCLE · one page, top to bottom, as docs/handoff/Cadence-Cycle-Page-for-Claude-Code.md
  * Part 2 lists it.
  *
  * 1. One sentence: "Day 22. Your next period is likely between December 30

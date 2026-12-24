@@ -104,7 +104,7 @@ branch. Text a person reads is points, not paragraphs (`string[]`).
 
 Row states: Connect / Connected as <name> · last synced <day> · Refresh /
 Reconnect / Disconnect (asks first, names what it removes; imported values
-stay). See `docs/USER-CONTROL.md`.
+stay). See `docs/design/USER-CONTROL.md`.
 
 ### 6. OAuth only: the function, env, CSP
 

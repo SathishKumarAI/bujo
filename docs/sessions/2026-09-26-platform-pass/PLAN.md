@@ -17,7 +17,7 @@ things, none of them a redesign for its own sake:
 Plus the queue that `docs/NEXT-SESSION.md` was already carrying, and the gate
 that takes long enough that people stop running it.
 
-Read `docs/PAGE-WORKFLOW.md` before any page work. Measure first; the numbers
+Read `docs/design/PAGE-WORKFLOW.md` before any page work. Measure first; the numbers
 in the table below are the ones to beat, and every one of them came from
 `npm run space -- --all` on `main` at the start of this run.
 
@@ -115,7 +115,7 @@ and that sentence is the whole point of tracking it.
 
 The pass the user asked for ("a lot of scrolling, a lot of empty space, and the
 width is not used"), on a view whose numbers nobody has actually taken. Measure
-each tab, then apply `docs/PAGE-WORKFLOW.md` — and note that the workflow
+each tab, then apply `docs/design/PAGE-WORKFLOW.md` — and note that the workflow
 records **widening and stacking as measured failures**, so neither is the
 answer to a dead column.
 

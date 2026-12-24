@@ -1,6 +1,6 @@
 # Account sync: the measured state of this project
 
-**What this page is.** `docs/AUTH.md` says how accounts are *designed*;
+**What this page is.** `docs/engineering/AUTH.md` says how accounts are *designed*;
 `docs/auth/google-oauth-setup.md` says how to *set them up*. This page says what
 is **actually true of project `ueahhgqxshfvkjgcwtnh` and the deployment at
 `bujo-journal.vercel.app` right now**, measured rather than assumed, and what to

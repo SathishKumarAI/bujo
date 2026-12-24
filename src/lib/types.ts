@@ -904,7 +904,7 @@ export interface Settings {
    * checked against a server, and anyone holding the device can change it in
    * Settings. It exists so the app can say your name and so a shared export
    * says whose journal it is — not to protect anything. The copy around it has
-   * to keep that promise; see `docs/AUTH.md`.
+   * to keep that promise; see `docs/engineering/AUTH.md`.
    */
   profile?: { name: string; emoji: string }
   /**

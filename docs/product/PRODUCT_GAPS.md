@@ -54,7 +54,7 @@ The honest asymmetry, stated here because it is the thing a user gets wrong:
 **the account is recoverable and the data is not.** A password reset returns you
 to your row; only the passphrase returns you to your journal.
 
-Design, threat model and edge cases: [`security/account-sync-plan.md`](security/account-sync-plan.md).
+Design, threat model and edge cases: [`../security/account-sync-plan.md`](../security/account-sync-plan.md).
 
 ## Next concrete steps (Path A)
 1. ✅ Storage quota meter + near-full guard (Settings).

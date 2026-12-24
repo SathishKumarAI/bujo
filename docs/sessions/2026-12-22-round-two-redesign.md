@@ -1,6 +1,6 @@
 # Round two redesign, 2026-12-22
 
-The cadence handoff (`docs/cadence-redesign.zip`, its `START-HERE.md`), phase 1
+The cadence handoff (`docs/handoff/cadence-redesign.zip`, its `START-HERE.md`), phase 1
 and phase 2, in one day. v1.0.0 marks the app before phase 2; v2.0.0 is phase 2.
 
 ## What shipped

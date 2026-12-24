@@ -17,7 +17,7 @@ import type { LoadBand, TrainingLoadResult } from '../../lib/trainingLoad'
  * (`lib/fitnessReview.ts`), or the record itself (`History.tsx`).
  *
  * Every comparison here is `BarList` rather than a grid of tiles, which is
- * `docs/REUSABLE-PATTERNS.md` §21 — seven weekday cells inside a 353px card
+ * `docs/design/REUSABLE-PATTERNS.md` §21 — seven weekday cells inside a 353px card
  * gave `100%` a 44px box and wrapped the week 4+3 on a phone. Every figure that
  * is grouped by something is a button into the sessions behind it (§20): the
  * cards are read-only and the rows under them are where Edit and × live.

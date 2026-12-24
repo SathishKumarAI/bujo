@@ -22,6 +22,6 @@ In-app, every **view** has a `?` help blurb in the top bar and every **card**
 has an ⓘ popover explaining what it is — this documentation is the deep version
 of those.
 
-See also the canonical specs: [`../ARCHITECTURE.md`](../ARCHITECTURE.md),
-[`../DATA_MODEL.md`](../DATA_MODEL.md), [`../SECURITY.md`](../SECURITY.md),
-[`../FEATURES.md`](../FEATURES.md).
+See also the canonical specs: [`ARCHITECTURE.md`](ARCHITECTURE.md),
+[`DATA_MODEL.md`](DATA_MODEL.md), [`SECURITY.md`](SECURITY.md),
+[`../product/FEATURES.md`](../product/FEATURES.md).

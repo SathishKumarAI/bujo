@@ -29,7 +29,7 @@ These are deliberate, defensible choices observed across the build — the app's
 point of view, not accidents:
 
 - **Local-first, no account required.** Data lives in the browser; cloud sync is
-  *opt-in*. Privacy is the feature, not the upsell. (See `docs/DECISIONS.md`.)
+  *opt-in*. Privacy is the feature, not the upsell. (See `docs/engineering/DECISIONS.md`.)
 - **One-pen minimalism + Catppuccin.** Paper texture and handwriting stay
   opt-in; the shell itself is a tool since 2026-12-11 (owner: "modern, more
   utility based"), so the open-book frame is gone (COD-651, `DESIGN.md` §3).
@@ -108,7 +108,7 @@ The habit tracker is the heart, and it's the most worth rethinking:
   enlarge-on-demand analytics rail (the pattern already adopted on Pickleball).
 - **Keep what works.** The dot-grid, streaks, and weekly-goal meters are loved
   by power users — any redesign should be an *additional* lens, toggle-able, not
-  a replacement. (Locked architecture: see `docs/DECISIONS.md` before big moves.)
+  a replacement. (Locked architecture: see `docs/engineering/DECISIONS.md` before big moves.)
 
 **Recommendation:** pursue **#1 (adaptive coach)** + the **routine-timeline**
 tracker lens next — together they convert Cadence from "a place to record" into "a

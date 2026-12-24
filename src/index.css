@@ -1322,7 +1322,7 @@ body.handwriting textarea {
 
 /* ── Cadence (light) ──────────────────────────────────────────────────────
    Owner, 2026-12-22: "start phase 2" of the round two redesign
-   (`docs/cadence-redesign.zip`, design-tokens.css). A cool grey-green page,
+   (`docs/handoff/cadence-redesign.zip`, design-tokens.css). A cool grey-green page,
    white cards with no border and no shadow, one font (Figtree), 20px card
    and 12px control corners, nothing under 13px. The accent is not one color:
    it is the current section's (`styles/sections.css`), so the main button and

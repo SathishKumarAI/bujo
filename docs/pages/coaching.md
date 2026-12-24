@@ -42,7 +42,7 @@ day chips on one line. 232px → one row.
 ### Content
 
 Every section gained the scenario the reference was missing — the shapes are
-written up in `docs/REUSABLE-PATTERNS.md` §12:
+written up in `docs/design/REUSABLE-PATTERNS.md` §12:
 
 - **6 court injuries** (`lib/pickleballSafety.ts`): where on court, the
   mechanism, the first hour, prevention, and red flags.

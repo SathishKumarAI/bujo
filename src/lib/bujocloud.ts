@@ -22,7 +22,7 @@ function emit(state: SyncState) {
  * The map holds the passphrase as its key, which is a deliberate and small
  * trade: the passphrase is already a live string in this module's callers, and
  * with auto-sync on it sits in `localStorage['bujo:sync']` in plaintext anyway
- * (see docs/AUTH.md). The exposure this change is about is a code written into
+ * (see docs/engineering/AUTH.md). The exposure this change is about is a code written into
  * someone else's log, not a heap dump.
  */
 const codes = new Map<string, string>()

@@ -136,7 +136,7 @@ export function Help() {
                  Container on the outer div, grid on the inner (an element
                  cannot query itself), and the phone column spelled out (an
                  implicit `auto` track sizes to the chip row and scrolls the
-                 page sideways). Both in docs/PAGE-SHAPE.md. */
+                 page sideways). Both in docs/design/PAGE-SHAPE.md. */
               <div className="@container/page">
               <div className="grid grid-cols-[minmax(0,1fr)] gap-x-8 gap-y-3 @4xl/page:grid-cols-[11rem_minmax(0,1fr)]">
                 <SectionRail
@@ -336,7 +336,7 @@ function Glossary() {
   /* One domain at a time, `null` for All — the same rail the feature catalogue
      above uses, for the same measured reason. Twenty definitions in one column
      took Help's open height from 1.5 to **3.3 desktop screens and 6.8 on a
-     phone**; five peer groups is exactly the shape `docs/PAGE-WORKFLOW.md` says
+     phone**; five peer groups is exactly the shape `docs/design/PAGE-WORKFLOW.md` says
      to put on a rail. Defaults to Cycle because that is the domain that produced
      the request — landing on all twenty is landing on the wall. */
   const [domain, setDomain] = useState<string | null>(all[0]?.domain ?? null)
@@ -353,7 +353,7 @@ function Glossary() {
       {/* Container outside, grid inside — an element cannot query itself — and
           the phone column spelled out, because an implicit `auto` track sizes to
           the rail's widest chip and scrolls the page sideways. Both in
-          docs/PAGE-SHAPE.md. */}
+          docs/design/PAGE-SHAPE.md. */}
       <div className="@container/page">
       <div className="grid grid-cols-[minmax(0,1fr)] gap-x-8 gap-y-3 @4xl/page:grid-cols-[11rem_minmax(0,1fr)]">
         <SectionRail

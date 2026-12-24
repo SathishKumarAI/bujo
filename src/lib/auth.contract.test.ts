@@ -7,7 +7,7 @@ import { describe, it, expect } from 'vitest'
  *
  * Until COD-271 this test asserted that the app had **no accounts at all**: no
  * Supabase import, no `signInGoogle`, no credential input anywhere, zero
- * exceptions. That was a real decision (see `docs/AUTH.md` and
+ * exceptions. That was a real decision (see `docs/engineering/AUTH.md` and
  * `docs/security/sync-hardening-plan.md` §0) and this test is what kept it.
  *
  * It was reversed on request: an account, Google sign-in, the journal reachable

@@ -201,7 +201,7 @@ export function Focus() {
      out because a grid with no `grid-template-columns` gets a single
      implicit `auto` track sized to its widest item's min-content — a
      chip row makes that wider than the viewport and scrolls the whole
-     page sideways. Both traps are in docs/PAGE-SHAPE.md and both were
+     page sideways. Both traps are in docs/design/PAGE-SHAPE.md and both were
      hit on the first call site of every rail so far. */
   const rail = (
     <div className="@container/page mt-4">

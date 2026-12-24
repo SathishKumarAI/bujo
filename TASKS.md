@@ -133,7 +133,7 @@ From `docs/TICKETS.md`. These are the only items still marked 🔜/◑ after the
   the data-viz palette decision). Currently 0 of both across eight views.
 - [ ] **E6 · PRODUCT_GAPS #2 — sync-conflict prompt on silent cloud load.** `updatedAt` stamping exists; the newer/older prompt only fires on first-run folder pick, not on silent reload. Touches the App boot path.
 - [ ] **E7 · PRODUCT_GAPS #7 — Playwright e2e.** Related to B3; CI currently has no e2e gate.
-- [ ] **E8 · ~561 unbuilt items in `docs/FEATURE-BACKLOG-500.md`** (582 rows total). Pick a batch if you want more feature volume — otherwise this stays parked.
+- [ ] **E8 · ~561 unbuilt items in `docs/product/FEATURE-BACKLOG-500.md`** (582 rows total). Pick a batch if you want more feature volume — otherwise this stays parked.
 
 ### Held indefinitely (need infra or a dependency decision)
 - [ ] Real backend: account deletion, multi-device server sync
@@ -145,7 +145,7 @@ From `docs/TICKETS.md`. These are the only items still marked 🔜/◑ after the
 
 ## F. UI/UX backlog leftovers
 
-From `docs/UIUX-CRAFT-BACKLOG.md`. The feedback/keyboard/resilience/button work is done (PRs #77–#79); these survived.
+From `docs/design/UIUX-CRAFT-BACKLOG.md`. The feedback/keyboard/resilience/button work is done (PRs #77–#79); these survived.
 
 - [ ] **F1 · Hand-rolled buttons still bypassing the button system** — visible drift, since each re-invents padding/radius/hover:
   `Collections.tsx:91,118` · `Insights.tsx:399` · `Onboarding.tsx:57,59` (first-run, highest visibility) · `CaptureBar.tsx:190` · `SmartInput.tsx:118` · `trackers/HabitDetail.tsx:108,109` · `RestTimer.tsx:66,69` · `TodayPlanCard.tsx:66` · `ExercisePicker.tsx:65` · `ExploreBanner.tsx:34` · `ReminderBanner.tsx:54` · `CoachCard.tsx:34`
@@ -190,7 +190,7 @@ Nothing here is code; each is a click in someone else's dashboard.
 - [x] **G3 ·** ~~Enable GitHub Pages~~ — **resolved by disabling instead** (2026-08-02).
   The `Deploy to GitHub Pages` workflow ran on every push to `main` and failed
   every time, because Pages was never enabled on the repo. Production already
-  ships to Vercel via `scripts/ship.sh` (see `docs/PIPELINE.md`), so Pages was a
+  ships to Vercel via `scripts/ship.sh` (see `docs/engineering/PIPELINE.md`), so Pages was a
   second, unused deploy path putting a permanent red X on `main`.
   Set to `disabled_manually` via `gh workflow disable`; the workflow file is
   untouched. To bring it back: enable Pages in repo settings, then
@@ -256,7 +256,7 @@ The diagnosis is sound and the reference implementation is real, working code �
 
 ## J. Icon & button system — Stage 0 done, Stage 1 needs a go-ahead
 
-Full spec + the Stage 0 audit: **`docs/ICON-BUTTON-SYSTEM.md`**. Three decisions
+Full spec + the Stage 0 audit: **`docs/design/ICON-BUTTON-SYSTEM.md`**. Three decisions
 are settled and not up for relitigation: Phosphor icons with weight (not colour)
 as the active signal, one **tonal** loud button per screen (no solid accent fill
 anywhere), and shadcn controls with the variants rewritten.
@@ -319,7 +319,7 @@ cream. Anything checked in mocha alone is unchecked.
     own chunk. Phosphor ships six weights per glyph and two are used, so ~2/3 is
     unshakeable with this package layout. Decide in J6 whether to trim the
     vocabulary or generate a two-weight local build. Relates to **B4**.
-- [x] **J7 · Weight & alignment contract — `docs/LAYOUT-WEIGHT-ALIGNMENT.md`.**
+- [x] **J7 · Weight & alignment contract — `docs/design/LAYOUT-WEIGHT-ALIGNMENT.md`.**
   Every card and component gets a weight (1 primary / 2 working / 3 quiet) and
   an explicit side: **left is identity, right is state and actions**. Applied
   already: `EntryRow`'s `!` moved out of the left gutter into one right-hand
@@ -432,7 +432,7 @@ problem. I1 above is the re-measured, trustworthy version.
 
 ## K. The fold — ✅ DONE (branch `feat/collapsible-header-ux`, 2026-08-03)
 
-Full record: `docs/COLLAPSE-PATTERN.md`. Decisions: D-42, D-43, D-44.
+Full record: `docs/design/COLLAPSE-PATTERN.md`. Decisions: D-42, D-43, D-44.
 
 - [x] **K1 · The whole header folds a card, not just the caret.** An 18px chevron
   is a miss-prone touch target and a header that answers in one corner reads as
@@ -477,7 +477,7 @@ Full record: `docs/COLLAPSE-PATTERN.md`. Decisions: D-42, D-43, D-44.
 - [x] **K9 · A critical a11y violation that had been shipping.** Unhiding Setup
   revealed neither `<select>` in the rule form had an accessible name. Fixed with
   `aria-label` on all three controls. **`npm run a11y` cannot scan inside a closed
-  fold** — see the warning in `docs/ACCESSIBILITY.md`.
+  fold** — see the warning in `docs/design/ACCESSIBILITY.md`.
 
 **Deliberate gap:** Trackers' category rows get the rotating caret but no body
 animation — their body is a run of `<tr>`s, which cannot be wrapped in an

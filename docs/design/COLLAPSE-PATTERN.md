@@ -197,5 +197,5 @@ caches.keys().then(k => k.forEach(c => caches.delete(c)))
 6. Re-run `npm run a11y` **with the fold open** — the gate cannot check what it
    cannot see.
 
-**Read next:** `docs/ICON-BUTTON-SYSTEM.md` (the icon/button pass this grew out
-of) · `docs/ACCESSIBILITY.md` (the rules) · `docs/DECISIONS.md` D-42/43/44.
+**Read next:** `docs/design/ICON-BUTTON-SYSTEM.md` (the icon/button pass this grew out
+of) · `docs/design/ACCESSIBILITY.md` (the rules) · `docs/engineering/DECISIONS.md` D-42/43/44.

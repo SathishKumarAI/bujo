@@ -41,7 +41,7 @@ import { useDevice } from '../shell/device'
  * on an **outer** div and the grid on an inner one (an element cannot query
  * itself), and must spell out `grid-cols-[minmax(0,1fr)]` for the phone (an
  * implicit `auto` track sizes to the rail's min-content and scrolls the page
- * sideways). See `docs/PAGE-SHAPE.md`.
+ * sideways). See `docs/design/PAGE-SHAPE.md`.
  */
 export interface RailRow {
   id: string

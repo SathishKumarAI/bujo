@@ -16,7 +16,7 @@ import { usePlain } from '../ui/flatCards'
  * **Why it is a toggle and not a counter.** A `+1` button cannot be undone,
  * and the first thing anybody does with a new control is press it to see what
  * it does. This writes today's date and pressing again removes it — which is
- * `docs/USER-CONTROL.md` rule 1 in its smallest possible form: anything you
+ * `docs/design/USER-CONTROL.md` rule 1 in its smallest possible form: anything you
  * record, you can correct.
  *
  * **It states its own history rather than only its state.** `3× · last Tue,
@@ -50,7 +50,7 @@ export function PracticeTick({ kind, name, className = '', variant = 'pill' }: {
   /* MOTION TIED TO THE STATE CHANGE, NOT TO THE PAGE EXISTING.
      `node-pop` is cleared on `animationend`, so a page that loads with the
      drill already ticked does not pop on arrival — §10 of
-     docs/REUSABLE-PATTERNS.md, the rule the roadmap's twelve nodes needed. It
+     docs/design/REUSABLE-PATTERNS.md, the rule the roadmap's twelve nodes needed. It
      is a transform, so it cannot move a computed colour into a mid-animation
      blend the contrast gate would read as a failure. */
   const [popped, setPopped] = useState(false)

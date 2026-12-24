@@ -32,7 +32,7 @@ import type { DistanceUnit, Workout } from '../../lib/types'
  * `components/pickleball/Review.tsx`, so the four pages that record a session
  * are one page.
  *
- * NO SUB-SECTION CHIPS. `docs/REUSABLE-PATTERNS.md` §16 puts the threshold at
+ * NO SUB-SECTION CHIPS. `docs/design/REUSABLE-PATTERNS.md` §16 puts the threshold at
  * about five cards in a row; the biggest row here holds four. A
  * sub-navigation over four things costs more than it saves, and the chips would
  * be the hand-written list resolved against another source this repo has been
@@ -64,7 +64,7 @@ export function FitnessReview({ sessions, mode, unit, panel, onPanel }: {
    * Every card in this review is read-only, and the sessions underneath them
    * were a section away in a list of everything. Clicking a weekday or an
    * activity opens Sessions filtered to exactly those rows, where the editor
-   * and × already are (`docs/REUSABLE-PATTERNS.md` §20).
+   * and × already are (`docs/design/REUSABLE-PATTERNS.md` §20).
    *
    * Not sticky and not in the URL: it is a narrowing you do while reading, not
    * a place you return to. It clears when you pick another row from the bar,

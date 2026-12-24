@@ -43,7 +43,7 @@ email magic-link (e.g. Auth.js). Keep the bundle lean; load auth code lazily.
 5. Build the API: `GET/PUT /api/journal` authenticated, storing only ciphertext.
 6. Keep `export/import` working as the offline escape hatch.
 7. Tests: encryption round-trip, merge/last-write-wins, signed-out path
-   unchanged. Update `docs/PRD.md` §8 and `docs/ARCHITECTURE.md`.
+   unchanged. Update `docs/product/PRD.md` §8 and `docs/engineering/ARCHITECTURE.md`.
 
 ## Guardrails
 

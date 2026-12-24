@@ -119,7 +119,7 @@ Four consequences, all of them worth knowing before you turn it on:
 Other sync targets — a folder you pick, a private GitHub gist, Google Drive, a
 self-hosted PostgREST stack — work the same way as far as identity goes: they
 authenticate to *that service*, never to bujo. See
-[`diagrams/storage-and-sync.md`](diagrams/storage-and-sync.md).
+[`../diagrams/storage-and-sync.md`](../diagrams/storage-and-sync.md).
 
 ## Passcode lock
 
@@ -533,6 +533,6 @@ the schema was recreated empty.
 
 ## See also
 
-- [`diagrams/storage-and-sync.md`](diagrams/storage-and-sync.md) — every write path, with the crypto parameters
-- [`PRODUCT_GAPS.md`](PRODUCT_GAPS.md) — Path A vs Path B, and why B is not being built
+- [`../diagrams/storage-and-sync.md`](../diagrams/storage-and-sync.md) — every write path, with the crypto parameters
+- [`../product/PRODUCT_GAPS.md`](../product/PRODUCT_GAPS.md) — Path A vs Path B, and why B is not being built
 - [`SECURITY.md`](SECURITY.md)

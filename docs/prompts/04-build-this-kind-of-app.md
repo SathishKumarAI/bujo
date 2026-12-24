@@ -3,7 +3,7 @@
 > A reusable agent playbook distilled from building `bujo`. Paste into a capable
 > coding agent to build *this kind of app* (private journal + habit/health
 > tracker) from scratch, with the patterns that worked baked in. Pairs with
-> `docs/DECISIONS.md`.
+> `docs/engineering/DECISIONS.md`.
 
 ## Role
 

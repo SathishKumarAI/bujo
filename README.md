@@ -33,10 +33,10 @@ to someone whose review you want.
 
 ## If you are here to *use* it, not to read the code
 
-**[`docs/MANUAL.md`](docs/MANUAL.md)** is the manual: why this exists, what it
+**[`docs/product/MANUAL.md`](docs/product/MANUAL.md)** is the manual: why this exists, what it
 is, the first five minutes, the daily/weekly/monthly ritual, the bullet grammar,
 and what to do when something looks wrong.
-**[`docs/FEATURE-REFERENCE.md`](docs/FEATURE-REFERENCE.md)** is all twenty-four
+**[`docs/product/FEATURE-REFERENCE.md`](docs/product/FEATURE-REFERENCE.md)** is all twenty-four
 surfaces — what each is, why it exists, and the first three things to do on it.
 
 That reference is **generated** (`npm run manual`) from `src/lib/guide.ts`, which
@@ -226,13 +226,13 @@ on any PR that changes `src/` without touching docs or tests.
 
 | What you changed | What to update, same commit |
 |---|---|
-| Added / removed / renamed a **top-level directory** | the tree above — it is the authoritative copy; `docs/ARCHITECTURE.md` points here |
-| Changed **how data is loaded, saved, migrated or synced** | the data-flow diagram above **and** [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) |
+| Added / removed / renamed a **top-level directory** | the tree above — it is the authoritative copy; `docs/engineering/ARCHITECTURE.md` points here |
+| Changed **how data is loaded, saved, migrated or synced** | the data-flow diagram above **and** [`docs/engineering/ARCHITECTURE.md`](docs/engineering/ARCHITECTURE.md) |
 | Added a **feature directory** under `src/components/` | the tree above **and** that directory's own `README.md` `change → file` table |
 | Added a **screen** | [`docs/pages/`](docs/pages/) entry, a `guide.ts` entry (`guide.test.ts` fails without one), `npm run manual`, the `VIEWS` list in `scripts/a11y-axe.mjs`, and `scripts/view-ids.mjs` |
 | Changed what a screen **is for** | `VIEW_CHROME[view].help` — the single source the ⓘ, the top-bar "?", the in-app guide and the feature reference all read. Then `npm run manual` |
-| Added or changed a **gate** | the gate list above and [`docs/PIPELINE.md`](docs/PIPELINE.md) |
-| Made a decision worth arguing with later | [`docs/DECISIONS.md`](docs/DECISIONS.md) |
+| Added or changed a **gate** | the gate list above and [`docs/engineering/PIPELINE.md`](docs/engineering/PIPELINE.md) |
+| Made a decision worth arguing with later | [`docs/engineering/DECISIONS.md`](docs/engineering/DECISIONS.md) |
 | Hit a trap that cost you an hour | the trap list in [`CLAUDE.md`](CLAUDE.md) — that file is the reason the next session does not repeat it |
 
 Run `node scripts/page-census.mjs` before quoting a number about a page. Numbers
@@ -258,24 +258,24 @@ be cleared by the browser, **export a backup regularly** (Settings → Export).
 
 ## Docs
 
-- [`docs/MANUAL.md`](docs/MANUAL.md) — **the user manual**: why, what, the first five minutes, the ritual, backups
-- [`docs/FEATURE-REFERENCE.md`](docs/FEATURE-REFERENCE.md) — **every surface**, generated from `src/lib/guide.ts` (`npm run manual`)
+- [`docs/product/MANUAL.md`](docs/product/MANUAL.md) — **the user manual**: why, what, the first five minutes, the ritual, backups
+- [`docs/product/FEATURE-REFERENCE.md`](docs/product/FEATURE-REFERENCE.md) — **every surface**, generated from `src/lib/guide.ts` (`npm run manual`)
 - [`docs/diagrams/`](docs/diagrams/README.md) — **architecture diagrams**: storage & sync, data model, shell & views, verification pipeline (Mermaid)
 - [`docs/health-integrations/`](docs/health-integrations/README.md): **live health data** from rings, watches and health apps: providers, transports, owner setup, and the `health-import` skill
 - [`docs/engineering/`](docs/engineering/README.md) — **engineering views**: the app through 5 lenses (user · architecture · backend · data-eng · ML)
-- [`docs/WHY.md`](docs/WHY.md) — **why bujo: research, taste-direction, critical thinking & options** (incl. tracker-redesign directions)
-- [`docs/PIPELINE.md`](docs/PIPELINE.md) — one-command ship pipeline (`scripts/ship.sh`) + CI
+- [`docs/product/WHY.md`](docs/product/WHY.md) — **why bujo: research, taste-direction, critical thinking & options** (incl. tracker-redesign directions)
+- [`docs/engineering/PIPELINE.md`](docs/engineering/PIPELINE.md) — one-command ship pipeline (`scripts/ship.sh`) + CI
 - [`docs/features/daily-use-guide.md`](docs/features/daily-use-guide.md) — feature guide & day-to-day use
-- [`docs/PRD.md`](docs/PRD.md) — product requirements
-- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — technical architecture
-- [`docs/FRONTEND_SPEC.md`](docs/FRONTEND_SPEC.md) — frontend spec & design system
-- [`docs/SECURITY.md`](docs/SECURITY.md) — security & privacy / threat model
-- [`docs/ACCESSIBILITY.md`](docs/ACCESSIBILITY.md) — a11y status & checklist
-- [`docs/DECISIONS.md`](docs/DECISIONS.md) — decision log (why it's built this way)
-- [`docs/FEATURES.md`](docs/FEATURES.md) — feature reference
+- [`docs/product/PRD.md`](docs/product/PRD.md) — product requirements
+- [`docs/engineering/ARCHITECTURE.md`](docs/engineering/ARCHITECTURE.md) — technical architecture
+- [`docs/design/FRONTEND_SPEC.md`](docs/design/FRONTEND_SPEC.md) — frontend spec & design system
+- [`docs/engineering/SECURITY.md`](docs/engineering/SECURITY.md) — security & privacy / threat model
+- [`docs/design/ACCESSIBILITY.md`](docs/design/ACCESSIBILITY.md) — a11y status & checklist
+- [`docs/engineering/DECISIONS.md`](docs/engineering/DECISIONS.md) — decision log (why it's built this way)
+- [`docs/product/FEATURES.md`](docs/product/FEATURES.md) — feature reference
 - [`docs/sessions/`](docs/sessions/): one record per working session; the latest is [2026-12-13](docs/sessions/2026-12-13-utility-clay-research.md)
 - [`docs/TICKETS.md`](docs/TICKETS.md) — feature ticket list (every epic)
-- [`docs/GOOGLE_DRIVE.md`](docs/GOOGLE_DRIVE.md) — optional Drive sync setup
+- [`docs/engineering/GOOGLE_DRIVE.md`](docs/engineering/GOOGLE_DRIVE.md) — optional Drive sync setup
 - [`docs/prompts/`](docs/prompts/) — reusable build prompts:
   [build from scratch](docs/prompts/00-build-from-scratch.md),
   [add feature](docs/prompts/01-add-feature.md),

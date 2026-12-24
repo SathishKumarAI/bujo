@@ -217,7 +217,7 @@ function AddExerciseSheet({ open, onClose, recent, routines, onAdd, onRoutine }:
 /**
  * Edit, repeat or delete one logged session. Done saves through the same
  * `storedSets` the log uses; Delete asks first and names what it removes
- * (docs/USER-CONTROL.md).
+ * (docs/design/USER-CONTROL.md).
  */
 function WorkoutSheet({ w, unit, data, onClose, onRepeat }: {
   w: Workout

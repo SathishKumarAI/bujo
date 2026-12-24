@@ -2,7 +2,7 @@
 
 Written to be read cold. It covers what shipped, what it measured, what the owner
 said, and what is still open. The rules sit in `CLAUDE.md` under "A phone logs, a
-desktop reads". The reusable pieces are in `docs/REUSABLE-PATTERNS.md` §34–§37.
+desktop reads". The reusable pieces are in `docs/design/REUSABLE-PATTERNS.md` §34–§37.
 PRs #539–#554 cover COD-585…614 under the parent COD-590. Production was
 deployed at #553.
 

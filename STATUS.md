@@ -1,7 +1,7 @@
 # STATUS
 
 **Stopped:** 2026-12-23. The redesign is complete through the owner's
-sub-screen review (handoff v2, `docs/SUB-SCREEN-BRIEF.md`, every step done)
+sub-screen review (handoff v2, `docs/handoff/SUB-SCREEN-BRIEF.md`, every step done)
 and a color, type and motion audit (`docs/redesign/design-audit.md`).
 Versions: **v1.0.0** is the app before the redesign, **v2.0.0** the redesign
 (#608 to #624). Merged since v2.0.0, all CI green: #625 to #644. Record:
@@ -21,7 +21,7 @@ its row.
 
 Then #654 and #655 (live health import: Oura, Garmin and Google Health on
 one base; no keys yet, owner adds them in Vercel; Google waits on Q6), and
-the handoff v3 Insights review (`docs/cadence-redesign_v3.zip`, section
+the handoff v3 Insights review (`docs/handoff/cadence-redesign_v3.zip`, section
 "Insights pages"): Records, Habits, Training and Tasks each open on At a
 glance tiles, one section color, words for care, no future month in Browse
 by month, habit mood split into habits you do and limits you keep. Today's
@@ -29,7 +29,7 @@ Trends tab got the same rules: At a glance tiles in place of the stat bar,
 the mood, stress and sleep chart in one color (averages only), and the
 category radar as a ranked list where a limit counts days kept under.
 
-Then the Day ink prompt (`docs/CADENCE-PROMPT.md`, 2026-12-23): the Cadence
+Then the Day ink prompt (`docs/handoff/CADENCE-PROMPT.md`, 2026-12-23): the Cadence
 theme is white with one ink per weekday (`styles/cadence-day-ink.css`,
 `lib/dayInk.ts`, `<html data-day>`: the viewed day on Today, the clock
 elsewhere). Item 1 done: a limit earns its stamp once its day is over and
@@ -71,7 +71,7 @@ Traps from this session:
   branch's old base is that tip, not the moved one.
 
 **Stopped:** 2026-12-22, phase 1 of the cadence redesign handoff
-(`docs/cadence-redesign.zip`, untracked, 12 MB; its `START-HERE.md` is the
+(`docs/handoff/cadence-redesign.zip`, untracked, 12 MB; its `START-HERE.md` is the
 brief). Change 2, wrong messages: #605, merged. Change 1, Undo message and
 backup card: #606. Change 3, Search or add: #607, stacked on #606.
 **Next:** merge #606, retarget #607 to `main`, merge it. Then phase 2, the

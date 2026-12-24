@@ -238,7 +238,7 @@ export const TRACKING_TIPS = [
 
 /**
  * THE CAUTION, shown in place of the Cycle page until it is accepted
- * (docs/Cadence-Cycle-Page-for-Claude-Code.md, Part 5). Words exactly as the
+ * (docs/handoff/Cadence-Cycle-Page-for-Claude-Code.md, Part 5). Words exactly as the
  * owner wrote them. `strong` marks the one point drawn in bold.
  *
  * "No medical professional has checked these estimates yet." stays until a

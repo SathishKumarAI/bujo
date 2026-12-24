@@ -6,7 +6,7 @@
 // rather than performed quietly. Accounts were removed from this app on
 // 2026-09-11 and `lib/auth.contract.test.ts` existed to keep them out; COD-271
 // brought them back with an end-to-end-encrypted row; COD-309 took the
-// encryption off that row. `docs/AUTH.md` and that contract test are rewritten
+// encryption off that row. `docs/engineering/AUTH.md` and that contract test are rewritten
 // alongside each change, because a mechanism that contradicts its own
 // documentation is worse than either.
 //
@@ -31,12 +31,12 @@
 // What that costs, stated plainly so nothing downstream has to guess: someone
 // holding a database admin key, or a dump, now gets the journal where before
 // they got ciphertext. RLS is unchanged and forced, so no *account* reaches
-// another's row. See `docs/AUTH.md` for the words every surface uses.
+// another's row. See `docs/engineering/AUTH.md` for the words every surface uses.
 //
 // (Spelled "admin key" rather than with the literal role name on purpose —
 // `auth.contract.test.ts` forbids that string anywhere under `src/`, and that
 // guard is worth more than this sentence's precision. The role is named in
-// `supabase/schema.sql` and in `docs/AUTH.md`, neither of which is scanned.)
+// `supabase/schema.sql` and in `docs/engineering/AUTH.md`, neither of which is scanned.)
 //
 // **The cycle log is still not here.** `forEgress` strips it from this path as
 // from every other, and `egress.contract.test.ts` fails the build if a new sync
