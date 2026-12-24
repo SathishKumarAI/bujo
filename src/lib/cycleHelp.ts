@@ -183,7 +183,7 @@ export const CYCLE_HELP: HelpEntry[] = [
   {
     key: 'fertile-window',
     text: [
-      'The 5 days before ovulation plus ovulation day.',
+      'The 5 days before the first possible ovulation day through the day after the last.',
       'It’s an estimate based on your data — it is not contraception.',
     ],
     more: 'fertility-signs',

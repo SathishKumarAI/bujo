@@ -137,7 +137,13 @@ export interface PhaseEstimate {
  * the luteal phase is the stable half — with a 3-day window around it.
  * An estimate for orientation, never a fertility claim; the page says so.
  */
-export function phaseOf(day: number, length: number | null, ovulationDay?: number | null): PhaseEstimate {
+export function phaseOf(
+  day: number,
+  length: number | null,
+  ovulationDay?: number | null,
+  /** Last possible ovulation day when it is a range; defaults to `ovulationDay`. */
+  ovulationTo?: number | null,
+): PhaseEstimate {
   const len = length ?? 28
   // A MEASURED ovulation beats the calendar every time. `len - 14` assumes a
   // textbook luteal phase because, with no temperature shift to read, that is
@@ -145,8 +151,9 @@ export function phaseOf(day: number, length: number | null, ovulationDay?: numbe
   // assumption instead of the observation is choosing to be wrong. `detectOvulation`
   // supplies the day; this is the only line that has to change to honour it.
   const ovulation = ovulationDay ?? len - 14
+  const ovulationEnd = ovulationDay != null ? (ovulationTo ?? ovulationDay) : ovulation
   if (day <= 5) return { id: 'menstrual', label: 'Menstrual', color: 'red' }
-  if (day >= ovulation - 1 && day <= ovulation + 1) return { id: 'ovulation', label: 'Ovulation window', color: 'green' }
+  if (day >= ovulation - 1 && day <= ovulationEnd + 1) return { id: 'ovulation', label: 'Ovulation window', color: 'green' }
   if (day < ovulation) return { id: 'follicular', label: 'Follicular', color: 'teal' }
   // `blue`, not the accent. Luteal was `mauve`, which is simultaneously the
   // app's accent and the `pms` flag's hue — so the longest phase of the cycle
@@ -237,13 +244,15 @@ export type DayEstimate = 'period' | 'fertile'
  * ovulation (the measured one when the chart found it, else length − 14) —
  * so the calendar and the sentence cannot disagree. A period estimate is
  * drawn only on days still to come: a past day with no period logged is
- * "no entry", not "probably bled". The fertile window is the five days before
- * ovulation and the day itself, the same span `detectOvulation` reports.
+ * "no entry", not "probably bled". The fertile days are the five days before
+ * the first possible ovulation day through the day after the last, the same
+ * span `detectOvulation` reports (`fertileFrom` to `fertileTo`).
  */
 export function calendarEstimates(entries: CyclePoint[], today: string, opts: {
   periodLen: number | null
-  /** Measured ovulation of the RUNNING cycle, as a cycle day, or null. */
-  ovulationDay: number | null
+  /** Measured fertile days of the RUNNING cycle, as cycle days, or null. */
+  fertileFrom: number | null
+  fertileTo: number | null
 }): Map<string, DayEstimate> {
   const out = new Map<string, DayEstimate>()
   const starts = periodStarts(entries).filter((d) => d <= today)
@@ -251,11 +260,17 @@ export function calendarEstimates(entries: CyclePoint[], today: string, opts: {
   if (starts.length === 0 || length == null) return out
   const start = starts[starts.length - 1]
   const next = addDays(start, length)
-  const fertile = (from: string, ov: number) => {
-    for (let d = Math.max(1, ov - 5); d <= ov; d++) out.set(addDays(from, d - 1), 'fertile')
+  const fertile = (from: string, a: number, b: number) => {
+    for (let d = Math.max(1, a); d <= b; d++) out.set(addDays(from, d - 1), 'fertile')
   }
-  fertile(start, opts.ovulationDay ?? length - 14)
-  fertile(next, length - 14)
+  const textbook = length - 14
+  const measured = opts.fertileFrom != null && opts.fertileTo != null
+  fertile(
+    start,
+    measured ? opts.fertileFrom! : textbook - 5,
+    measured ? opts.fertileTo! : textbook + 1,
+  )
+  fertile(next, textbook - 5, textbook + 1)
   if (next > today) {
     for (let i = 0; i < (opts.periodLen ?? 5); i++) out.set(addDays(next, i), 'period')
   }
@@ -281,11 +296,11 @@ export interface PhaseBand extends PhaseEstimate {
  * and getting that arithmetic twice, in two files, is how the timeline and the
  * "you are here" pill come to disagree by a day.
  */
-export function phaseBands(length: number | null, ovulationDay?: number | null): PhaseBand[] {
+export function phaseBands(length: number | null, ovulationDay?: number | null, ovulationTo?: number | null): PhaseBand[] {
   const len = length ?? 28
   const bands: PhaseBand[] = []
   for (let day = 1; day <= len; day++) {
-    const p = phaseOf(day, len, ovulationDay)
+    const p = phaseOf(day, len, ovulationDay, ovulationTo)
     const last = bands[bands.length - 1]
     if (last && last.id === p.id) last.to = day
     else bands.push({ ...p, from: day, to: day })
@@ -480,8 +495,11 @@ export function nextStep(entries: CyclePoint[], opts: {
   fertileTo?: number | null
   /** The prediction's own spread in days, so the sentence can carry it. */
   spread?: number
-  /** Detected ovulation day, for the phase label. */
+  /** Detected ovulation day (first possible, or the only one), for the phase label. */
   ovulationDay?: number | null
+  ovulationTo?: number | null
+  /** Said after the fertile and steady sentences: a disagreement, or too few temperatures. */
+  ovulationNote?: string | null
 } = {}): CycleStep {
   const today = opts.today ?? todayISO()
   const day = cycleDay(entries, today)
@@ -527,10 +545,12 @@ export function nextStep(entries: CyclePoint[], opts: {
     }
   }
   const { fertileFrom: from, fertileTo: to } = opts
+  const note = opts.ovulationNote ? ` ${opts.ovulationNote}` : ''
+
   if (from != null && to != null && day >= from && day <= to) {
     return {
       id: 'fertile',
-      text: `Day ${day} of the fertile window, days ${from}–${to}. The temperature confirms it afterwards, never during.`,
+      text: `Day ${day} of the fertile window, days ${from}–${to}. The temperature confirms it afterwards, never during.${note}`,
       group: 'fertility',
     }
   }
@@ -543,7 +563,7 @@ export function nextStep(entries: CyclePoint[], opts: {
   }
   return {
     id: 'steady',
-    text: `Day ${day}${length != null ? ` of about ${length}` : ''} · ${phaseOf(day, length, opts.ovulationDay).label}. Nothing due.`,
+    text: `Day ${day}${length != null ? ` of about ${length}` : ''} · ${phaseOf(day, length, opts.ovulationDay, opts.ovulationTo).label}. Nothing due.${note}`,
     group: 'cycle',
   }
 }

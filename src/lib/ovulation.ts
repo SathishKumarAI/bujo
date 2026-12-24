@@ -41,22 +41,40 @@ interface Reading { date: string; day: number; temp: number }
 export type Confidence = 'confirmed' | 'likely' | 'estimated'
 
 export interface OvulationResult {
-  /** Cycle day of the estimated ovulation — the last low before the first high. */
+  /**
+   * The first and last days ovulation can have been, as cycle days and dates.
+   * One day when no morning is missing; more when readings are missing, and
+   * null when the shift was found but the range is too wide to say anything.
+   */
+  earliestDay: number | null
+  latestDay: number | null
+  earliestDate: string | null
+  latestDate: string | null
+  /** Cycle day and date of ovulation ONLY when the range is a single day, else null. */
   day: number | null
-  /** ISO date of that day, when it is known. */
   date: string | null
+  /** A positive or peak test exists and falls outside the range the temperatures give. */
+  disagree: boolean
+  /** Plain words for the page when the engine will not claim a day, else null. */
+  note: string | null
   coverline: number | null
   confidence: Confidence
   /** Which supporting signs were found, for the UI to name rather than imply. */
   signs: string[]
   /** Days from ovulation to the day before the next period, when both are known. */
   lutealLength: number | null
-  /** The 5 days before ovulation plus ovulation day, as cycle days. */
+  /** Five days before the earliest possible day, through one day after the latest, as cycle days. */
   fertileFrom: number | null
   fertileTo: number | null
 }
 
+/** Longest range, in days, the engine will still call a finding. */
+export const MAX_RANGE_DAYS = 4
+export const TOO_WIDE_NOTE = 'Not enough temperatures to tell.'
+
 const NONE: OvulationResult = {
+  earliestDay: null, latestDay: null, earliestDate: null, latestDate: null,
+  disagree: false, note: null,
   day: null, date: null, coverline: null, confidence: 'estimated',
   signs: [], lutealLength: null, fertileFrom: null, fertileTo: null,
 }
@@ -128,27 +146,52 @@ export function detectOvulation(
 
   if (shiftAt < 0) return NONE
 
-  // Estimated ovulation is the LAST LOW before the first high — not the first
-  // high itself. The rise follows ovulation by a day or so, so naming the first
-  // high day would place it consistently late.
+  // Ovulation is a RANGE: from the last low to the day before the first high.
+  // With no mornings missing that is one day (the last low). Every missing or
+  // flagged morning between them widens it by one, because the log cannot say
+  // which of those days it was.
   const lastLow = readings[shiftAt - 1]
-  const day = lastLow.day
-  const date = lastLow.date
+  const firstHigh = readings[shiftAt]
+  const lastLowDate = lastLow.date
+  const to = addDays(firstHigh.date, -1)
+  let from = lastLowDate
 
-  const signs = supportingSigns(entries, date)
-  const confidence: Confidence = signs.length > 0 ? 'confirmed' : 'likely'
+  // A positive or peak test inside the range rules out the days before it.
+  const tests = entries.filter((e) => e.lh === 'peak' || e.lh === 'positive').map((e) => e.date)
+  const inside = tests.filter((d) => d >= from && d <= to)
+  if (inside.length > 0) from = inside[0]
+  // Tests that sit outside what the temperatures allow (two days of run-up
+  // before the last low are allowed) are a disagreement, not a correction.
+  const disagree = tests.length > 0 && !tests.some((d) => d >= addDays(lastLowDate, -2) && d <= to)
+
+  const rangeDays = dayDiff(from, to) + 1
+  if (rangeDays > MAX_RANGE_DAYS) return { ...NONE, coverline, note: TOO_WIDE_NOTE }
+
+  const earliestDay = dayDiff(start, from) + 1
+  const latestDay = dayDiff(start, to) + 1
+  const single = earliestDay === latestDay
+
+  const signs = supportingSigns(entries, from, to)
+  const confidence: Confidence = disagree ? 'estimated' : signs.length > 0 ? 'confirmed' : 'likely'
 
   return {
-    day,
-    date,
+    earliestDay,
+    latestDay,
+    earliestDate: from,
+    latestDate: to,
+    day: single ? earliestDay : null,
+    date: single ? from : null,
+    disagree,
+    note: disagree ? 'Your ovulation test and your temperatures point to different days.' : null,
     coverline,
     confidence,
     signs,
     // The luteal phase runs from ovulation to the day BEFORE the next period,
-    // so a cycle still in progress has no length yet. `null`, not a guess.
-    lutealLength: nextPeriodStart ? dayDiff(date, nextPeriodStart) : null,
-    fertileFrom: Math.max(1, day - 5),
-    fertileTo: day,
+    // so a cycle still in progress has no length yet, and a range has no one
+    // start. `null`, not a guess.
+    lutealLength: nextPeriodStart && single ? dayDiff(from, nextPeriodStart) : null,
+    fertileFrom: Math.max(1, earliestDay - 5),
+    fertileTo: latestDay + 1,
   }
 }
 
@@ -157,15 +200,13 @@ export function detectOvulation(
  *
  * An LH surge precedes ovulation by 24–36 hours, so a peak more than two days
  * out is describing a different event. Fertile mucus appears across a slightly
- * wider run-up, hence three. Both windows look BACKWARD from the estimate: a
- * positive test after ovulation is not evidence for it.
+ * wider run-up, hence three. Each window runs from that many days before the
+ * first possible day to the last possible day. A sign after the range is not
+ * evidence for it.
  */
-function supportingSigns(entries: CyclePoint[], ovulationDate: string): string[] {
+function supportingSigns(entries: CyclePoint[], from: string, to: string): string[] {
   const found: string[] = []
-  const within = (date: string, days: number) => {
-    const d = dayDiff(date, ovulationDate)
-    return d >= 0 && d <= days
-  }
+  const within = (date: string, before: number) => date >= addDays(from, -before) && date <= to
   for (const e of entries) {
     if ((e.lh === 'peak' || e.lh === 'positive') && within(e.date, 2) && !found.includes('LH test')) {
       found.push('LH test')
