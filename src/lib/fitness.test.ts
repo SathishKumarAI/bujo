@@ -335,6 +335,25 @@ describe('weeklySetsPerMuscle (#158 muscle volume balance)', () => {
     expect(counts.find((c) => c.muscle === 2)?.sets).toBe(2)
     expect(counts.find((c) => c.muscle === 5)?.sets).toBe(2)
   })
+  it('counts the four lifts the keyword match got wrong toward the right muscles', () => {
+    // COD-716: each name held a keyword for another lift ("curl", "fly",
+    // "incline", "row" inside "narrow"). One set each, counted on its own.
+    const one = (exercise: string) => {
+      const d = emptyJournal()
+      d.workouts = [{ id: '1', date: '2026-06-11', activity: 'strength', sets: [], setRows: [
+        { exercise, weight: 20, reps: 10, kind: 'working' },
+      ], notes: '' }]
+      return weeklySetsPerMuscle(d, '2026-06-11').map((c) => c.muscle)
+    }
+    expect(one('Lying hamstring curls')).toContain(11) // hamstrings
+    expect(one('Lying hamstring curls')).not.toContain(1) // not biceps
+    expect(one('Rear-delt cable flys')).toContain(2) // rear delts
+    expect(one('Rear-delt cable flys')).not.toContain(4) // not chest
+    expect(one('Chest-supported incline dumbbell row')).toContain(12) // lats
+    expect(one('Chest-supported incline dumbbell row')).not.toContain(4) // not chest
+    expect(one('Narrow-stance leg press')).toContain(10) // quads
+    expect(one('Narrow-stance leg press')).not.toContain(12) // not lats
+  })
   it('only counts sets inside the window and sorts by count desc', () => {
     const d = emptyJournal()
     d.workouts = [
