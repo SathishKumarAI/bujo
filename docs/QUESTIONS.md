@@ -344,3 +344,36 @@ eager path), Bento (the Insights redesign, COD-657, put the answer row
 first instead). Timeline: asked for by name on 2026-12-13 and built as
 COD-659 on the Fitness session history, where a history is read down by
 month; not on Coaching, whose spine's fill already means "done".
+
+## Q13 · Cycle: what to do with "Cycle details"? (2026-12-24)
+
+The brief says to remove "Learn more" and the "Cycle details" fold once
+everything useful in them has a place above, and to ask before deleting the
+rest. These have no place above yet. Each is still in the fold:
+
+| Panel | What it holds | Shown for |
+|---|---|---|
+| Where you are | the phase ring for today | every track |
+| This phase | what tends to help in each phase | every track |
+| Cycle length | a bar per finished cycle, against 21 to 35 days | every track |
+| Desire, mood, energy and cravings | the four, averaged by phase | every track |
+| Drive through the cycle | drive, averaged by phase | every track |
+| Mood and energy by phase | mood and energy, averaged by phase | every track |
+| Ovulation and the fertile window | the window explained | Getting pregnant |
+| Your luteal length | days from ovulation to the next period, per cycle | Getting pregnant |
+| What lands on which day | every cycle folded onto one axis, by period or by ovulation | every track |
+| Everything you logged | the full log, one row a day, and its flag key | every track |
+| Your data | backup, restore and delete for this page | every track |
+| The phases, the food guide | reference text | every track |
+| The manual | nine sections of how-to, with sources | every track |
+
+"Learn more" (`InfoTip`) has no caller on the page now; the manual it pointed
+at is the last row above. The phase panels also use the word "Ovulation
+window" as a phase name on My period.
+
+**Recommend:** keep "Everything you logged" and "Your data" (the only way to
+read an old day by list, and the only backup for this page), and move them
+under Compare. Keep the manual and its sources. Delete the rest: Compare and
+Coming up now answer "what happens on which day".
+
+**A:**
