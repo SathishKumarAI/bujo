@@ -56,15 +56,15 @@ Sorted by severity. Each status is Open unless a commit is named.
 | API-1 | Medium | Auth and sync | `/api/sync` takes unauthenticated 8 MB writes with no rate limit (storage and cost abuse) | Fixed in `4da63908` |
 | API-2 | Medium | Auth and sync | Garmin owner passphrase on `/api/health-token` has no attempt limit | Fixed in `d0de656b` |
 | API-3 | Medium | Auth and sync | `/api/feedback` files GitHub issues with raw Markdown, uncapped meta fields and a per-instance rate limit | Fixed in `47539fb1` |
-| DATA-1 | Medium | Data protection | Photos stay in plaintext in IndexedDB when a passcode is set | Open |
-| DATA-2 | Medium | Data protection | Health tokens and the Garmin owner passphrase stay in plaintext in `localStorage` when a passcode is set | Open |
+| DATA-1 | Medium | Data protection | Photos stay in plaintext in IndexedDB when a passcode is set | Fixed in `1848abf7` |
+| DATA-2 | Medium | Data protection | Health tokens and the Garmin owner passphrase stay in plaintext in `localStorage` when a passcode is set | Fixed in `1848abf7` |
 | DATA-3 | Medium | Data protection | A 4-character passcode is accepted for the at-rest encryption | Fixed in `9971d963` |
 | SUP-1 | Medium | Supply chain | Production tree: 1 critical, 5 high, 1 moderate (`vite` 8.0.16 critical) | Open |
 | DOCK-2 | Medium | Docker | Web container runs as root, writable root fs, all default capabilities | Open |
 | DOCK-4 | Medium | Docker | Compose publishes web and API proxy on all interfaces, CORS `*` and password `bujo` by default | Open |
 | DATA-4 | Low | Data protection | CSV export allows formula injection (`=`, `+`, `-`, `@`) | Open |
 | DATA-5 | Low | Data protection | "Erase everything" does not revoke health tokens at the provider | Fixed in `15dc4753` |
-| DATA-6 | Low | Data protection | A backup file is plaintext even when the journal is passcode protected | Open |
+| DATA-6 | Low | Data protection | A backup file is plaintext even when the journal is passcode protected | Fixed in `1848abf7` |
 | DATA-8 | Low | Data protection | `bujo.ui.*` and `bujo:food-cache` stay in plaintext and show which sensitive pages are used | Open |
 | AUTH-2 | Low | Auth and sync | Supabase update policy does not pin `id`, so a user can move their row to another account id | Fixed in `a08467bd` (migration to run) |
 | AUTH-4 | Low | Auth and sync | `/api/sync` still accepts the sync code in the query string | Fixed in `4da63908` |

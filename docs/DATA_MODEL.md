@@ -19,6 +19,8 @@ synced. The authoritative types live in [`src/lib/types.ts`](../src/lib/types.ts
 |---|---|---|
 | `bujo:data` | The full `JournalData` JSON (plaintext) | `lib/storage.ts` `save()` |
 | `bujo:enc` | AES-GCM blob of the same JSON, when a passcode is set | `lib/crypto.ts` + `storage.ts` |
+| `bujo:health:<provider>` | Health token. Plain JSON with no passcode; sealed text `{"v":3,iv,data}` under the data key with one (plain token only in memory) | `lib/import/connect.ts` |
+| `bujo:dk` | The data key, wrapped by the passcode: `{wraps:[EncryptedBlob]}`. Two wraps only while a passcode change is in flight | `lib/dataKey.ts` |
 | `bujo:notified:<date>` | One-shot flag: OS reminder already fired today | `ReminderBanner` |
 | `bujo:penalty-dismissed:<date>` | One-shot flag: today's penalty dismissed | `PenaltyCard` |
 
@@ -62,7 +64,18 @@ Images (memory photos, monthly photos, progress photos) are downscaled to a
 `bujo-images`** with only an `img:<id>` reference left in the journal
 (`lib/imageStore.ts`). They are therefore *not* in `bujo:data` and *not* on the
 ~5 MB localStorage budget — which is why the storage meter, which measures that
-budget, does not count them.
+budget, does not count them. With a passcode set each value is sealed text
+(`{"v":3,iv,data}`, AES-GCM under the data key) instead of a data URL; plain values from
+before the passcode are sealed on set and on every unlock, and decrypted back when the
+passcode is removed.
+
+**Change passcode** re-wraps the data key (`bujo:dk`) and re-seals the journal blob; photos and
+tokens are never rewritten. The order is overlap wrap, journal flip, drop old wrap, so a
+crash at any point opens with the old or the new passcode.
+
+**Backup files.** `cadence-backup-DATE.json` is plain. `cadence-backup-DATE.encrypted.json`
+is `{"format":"cadence-encrypted-backup",v,salt,iv,data}`: the same JSON sealed with the
+journal passcode (`lib/backupFile.ts`). Restore asks for the passcode only for this kind.
 
 Two consequences worth knowing:
 
