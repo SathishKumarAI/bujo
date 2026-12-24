@@ -174,6 +174,12 @@ describe('every movement reaches the muscle map', () => {
     // qualifier, between squat jumps and sumo squats. Leg extension is likely
     // and triceps extension is possible, and inventing the answer would put a
     // muscle on the body map that the coach never named.
+    // Warm-ups and mobility. The old keyword table read "shoulder" in them
+    // and drew the shoulders; exact names (COD-716) do not guess.
+    'Shoulder mobility': 'A warm-up for the joint, not a loaded movement with a muscle to count.',
+    'Shoulder mobility stretches': 'A warm-up for the joint, not a loaded movement with a muscle to count.',
+    'Legs and shoulder warm-up': 'An instruction to warm up, the same as "Legs warm-up".',
+    'Shoulder warm-up with 2 kg dumbbells': 'A warm-up with no named movement; the sets that follow carry the muscles.',
     Extension: 'Ambiguous in the source — "Extension 20x5", no qualifier. Ask before mapping.',
   }
 
@@ -183,11 +189,11 @@ describe('every movement reaches the muscle map', () => {
     expect(
       unmapped,
       'these coach movements resolve to no muscles, so they would not appear in the body view. '
-      + 'Add a keyword rule to exerciseMuscles.ts, or list the name in NOT_A_MOVEMENT with a reason.',
+      + 'Add the name to exerciseMuscles.ts, or list the name in NOT_A_MOVEMENT with a reason.',
     ).toEqual([])
   })
 
-  it('keeps the unmapped list to the four that are not movements', () => {
+  it('keeps the unmapped list to the names that are not movements', () => {
     const names = [...new Set(COACH_SESSIONS.flatMap(movesOf).map((mv) => mv.name))]
     const unmapped = names.filter((n) => allMusclesForExercise(n).length === 0)
     expect(unmapped.sort()).toEqual(Object.keys(NOT_A_MOVEMENT).sort())

@@ -1,28 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { EXERCISES, exerciseEntry, exerciseInfo, normalizeExerciseName } from './exerciseInfo'
-import { PROGRAMS } from './programs'
-import { HOME_EXERCISES } from './homeExercises'
-import { PULLUP_PROGRESSIONS } from './pullups'
-import { EXERCISE_LIBRARY } from './fitness'
-
-/** A program row as the moves it holds: "Warm-up: X" is X, "Superset: A + B" is A and B. */
-function moves(row: string): string[] {
-  const s = row.replace(/^(Warm-up|Finisher):\s*/, '')
-  return s.startsWith('Superset:') ? s.slice('Superset:'.length).split(' + ').map((x) => x.trim()) : [s]
-}
-
-/** Every built-in exercise source, in the order a person meets them. */
-function sources(): { source: string; names: string[] }[] {
-  const out = PROGRAMS.map((p) => {
-    const names = new Set<string>()
-    for (const w of p.weeks) for (const d of w.days) for (const x of d.exercises) for (const m of moves(x.name)) names.add(m)
-    return { source: `Program: ${p.name}`, names: [...names] }
-  })
-  out.push({ source: 'Home workout movements (lib/homeExerciseData.ts)', names: HOME_EXERCISES.map((x) => x.name) })
-  out.push({ source: 'Pull-up progressions (lib/pullups.ts)', names: PULLUP_PROGRESSIONS.map((x) => x.name) })
-  out.push({ source: 'Gym exercise library (lib/fitness.ts)', names: [...EXERCISE_LIBRARY] })
-  return out
-}
+import { builtInExerciseSources as sources } from './builtInExercises'
 
 describe('exerciseInfo', () => {
   it('gives no running tip to crunches, though "crunches" holds "run"', () => {

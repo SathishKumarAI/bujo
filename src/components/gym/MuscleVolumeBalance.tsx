@@ -43,12 +43,8 @@ import { MUSCLE_SET_LANDMARK, type MuscleLoad } from '../../lib/fitness'
  * eleven muscles in one list gave each bar 606px to encode 1-to-20, so a "5"
  * painted 151px and left 455px empty, eleven times.
  */
-export function MuscleVolumeBalance({ load, sets, unroled, setFocusEx }: {
+export function MuscleVolumeBalance({ load, setFocusEx }: {
   load: MuscleLoad[]
-  /** Working sets behind the figures, for the subtitle. */
-  sets: number
-  /** How many of them had no curated roles and were counted all-primary. */
-  unroled: number
   setFocusEx: (e: string | null) => void
 }) {
   const { min, max } = MUSCLE_SET_LANDMARK
@@ -67,7 +63,6 @@ export function MuscleVolumeBalance({ load, sets, unroled, setFocusEx }: {
   const verdict = named.length === 0
     ? 'Hard sets per muscle this week, an assist counting half'
     : `${inRange} in range · ${under.length} under ${min} · ${over.length} over ${max}`
-          + (unroled > 0 ? ` · ${Math.round((unroled / Math.max(1, sets)) * 100)}% of sets estimated` : '')
 
   return (
     <Card
@@ -141,8 +136,7 @@ export function MuscleVolumeBalance({ load, sets, unroled, setFocusEx }: {
           </div>
           {/* What the shaded zone IS, once, instead of a dot per state. */}
           <p className="mt-3 text-micro text-fg-2">
-            The shaded zone is {min}–{max} sets a week, the range that builds muscle. A set counts once for the muscle doing the work and half for a muscle assisting
-            {unroled > 0 ? ', and an exercise with no role data is counted all-primary' : ''}.
+            The shaded zone is {min}–{max} sets a week, the range that builds muscle. A set counts once for the muscle doing the work and half for a muscle assisting.
           </p>
         </div>
       )}

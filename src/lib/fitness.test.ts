@@ -70,31 +70,34 @@ describe('nextSplit', () => {
 })
 
 describe('musclesForExercise', () => {
+  // Exact names since COD-716: primary then secondary, from exerciseMuscles.ts.
+  const ids = (n: string) => [...musclesForExercise(n)].sort((x, y) => x - y)
   it('maps bench press to chest/shoulders/triceps (ids 4,2,5)', () => {
-    expect(musclesForExercise('Barbell Bench Press').sort()).toEqual([2, 4, 5])
+    expect(ids('Bench press')).toEqual([2, 4, 5])
   })
   it('disambiguates leg curl from bicep curl', () => {
-    expect(musclesForExercise('Leg Curl')).toEqual([11]) // hamstrings, not biceps
-    expect(musclesForExercise('Bicep Curl').sort()).toEqual([1, 13])
+    expect(ids('Leg Curl')).toEqual([7, 11]) // hamstrings (and calves), not biceps
+    expect(ids('Lying hamstring curls')).not.toContain(1)
+    expect(ids('Bicep Curl')).toEqual([1, 13])
   })
   it('returns empty for an unknown exercise', () => {
     expect(musclesForExercise('Meditation')).toEqual([])
+    expect(musclesForExercise('Barbell Bench Press with a pause')).toEqual([])
   })
-  // "chin" (lats + biceps) was matching inside "ma-chin-e", so every machine
-  // exercise highlighted the back. A push day mapped to Lats and Biceps.
-  it('does not read a keyword out of the middle of a word', () => {
-    expect(musclesForExercise('Machine chest press').sort()).toEqual([2, 4, 5])
-    expect(musclesForExercise('Machine chest press')).not.toContain(12) // lats
-    expect(musclesForExercise('Machine chest press')).not.toContain(1) // biceps
+  // "chin" (lats + biceps) once matched inside "ma-chin-e", so every machine
+  // exercise highlighted the back. Exact names cannot do that.
+  it('does not read a name out of the middle of a word', () => {
+    expect(ids('Machine chest press')).toEqual([2, 4, 5])
   })
-  it('still matches the plurals the keyword table relies on', () => {
-    expect(musclesForExercise('Tricep pushdown')).toEqual([5])
-    expect(musclesForExercise('Cable tricep ext (rope)')).toEqual([5])
-    expect(musclesForExercise('Lat Pulldown').sort()).toEqual([1, 12])
-    expect(musclesForExercise('Barbell Shrugs')).toEqual([9])
+  it('matches plurals and punctuation through the shared normalize', () => {
+    expect(musclesForExercise('Tricep pushdown')).toEqual([5, 2])
+    expect(musclesForExercise('Cable tricep ext (rope)')).toEqual([5, 2])
+    expect(ids('Lat Pulldown')).toEqual([1, 9, 12, 13])
+    expect(musclesForExercise('Barbell Shrugs')).toEqual([9, 2])
   })
   it('keeps a real chin-up on lats and biceps', () => {
-    expect(musclesForExercise('Chin-up').sort()).toEqual([1, 12])
+    expect(musclesForExercise('Chin-up')[0]).toBe(12)
+    expect(musclesForExercise('Chin-up')).toContain(1)
   })
 })
 
@@ -742,15 +745,9 @@ describe('weeklyMuscleLoad (COD-330 · an assist is half a set)', () => {
     for (const r of rows) expect(r.load).toBeLessThanOrEqual(sets)
   })
 
-  it('reports how much of the week had no curated roles', () => {
-    /* `Front raise` is in the keyword table and in no roles rule, so it is
-       counted all-primary — which is all that table knows, and the card has to
-       be able to say how much of its figure came from that. `Close grip bench
-       press` is roles-known, so it does not count toward it. */
-    const { sets, unroled } = weeklyMuscleLoad(sess(['Close grip bench press', 'Front raise']), '2026-06-10')
-    expect(sets).toBe(2)
-    expect(unroled).toBe(1)
-    expect(weeklyMuscleLoad(sess(['Close grip bench press']), '2026-06-10').unroled).toBe(0)
+  it('counts no set for a name it does not know', () => {
+    // COD-716: an unknown name adds no muscles, so it adds no set either.
+    expect(weeklyMuscleLoad(sess(['Close grip bench press', 'Interpretive dance']), '2026-06-10').sets).toBe(1)
   })
 
   it('ignores warm-ups and anything outside the window', () => {

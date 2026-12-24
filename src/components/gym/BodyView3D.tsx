@@ -249,7 +249,7 @@ export function BodyView3D({ exercise }: { exercise: string }) {
       <Card band title="Muscles worked" subtitle={exercise}>
         {/* Says it does not know, rather than drawing a grey body — which
             would read as "this exercise works nothing". */}
-        <Empty>No muscle map for “{exercise}” yet. Name it closer to a standard lift, or add a rule in `lib/exerciseMuscles.ts`.</Empty>
+        <Empty>No muscle map for “{exercise}” yet. Use the name of a standard lift, or add this name to `lib/exerciseMuscles.ts`.</Empty>
       </Card>
     )
   }

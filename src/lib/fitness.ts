@@ -1,35 +1,11 @@
 import type { JournalData, Routine, Split } from './types'
-import { musclesForExercise } from './muscleMap'
-import { allMusclesForExercise, muscleRolesFor, muscleWorkFor } from './exerciseMuscles'
+import { allMusclesForExercise, muscleWorkFor } from './exerciseMuscles'
 
-/* Re-exported so the five modules importing it from here keep working. The
-   matcher moved to a leaf to break the `fitness` ↔ `exerciseMuscles` cycle; it
-   did not change. */
-export { musclesForExercise } from './muscleMap'
-
-/**
- * Muscles worked by a name that was actually LOGGED, as opposed to a name read
- * off the library to enumerate what is detectable at all.
- *
- * The keyword table answers first and its answer is never overridden, so no
- * number this app has already printed moves. `exerciseMuscles`'s curated roles
- * table is consulted **only when the matcher finds nothing** — which is the case
- * for **32 of the 83 home movements** (Dead bug, Bird dog, Hollow hold, Russian
- * twists, Mountain climbers, Burpees, Jump rope, Wall sit, Step-ups, Kettlebell
- * swing and 22 more), every one of which fed zero muscles into every count on
- * this page the moment COD-315 started writing their sets.
- *
- * Deliberately NOT a blanket swap to the roles table. Measured across the 42
- * names in `EXERCISE_LIBRARY`, **35 differ** and the differences run both ways —
- * `Romanian Deadlift` is `[8,9,10,11,12]` by keyword and `[6,8,11,12]` by table,
- * dropping traps and quads. The table is probably the better answer; silently
- * re-basing every muscle chart a user has already read is not this ticket's to
- * decide. COD-316.
- */
-function musclesOfLogged(name: string): number[] {
-  const byKeyword = musclesForExercise(name)
-  return byKeyword.length > 0 ? byKeyword : allMusclesForExercise(name)
-}
+/* Every muscle an exercise works, by exact name (`lib/exerciseMuscles.ts`,
+   COD-716). The name is kept because many modules import it from here. It
+   used to be a second keyword table (`lib/muscleMap.ts`, now deleted) that
+   gave "Lying hamstring curls" the biceps. */
+export const musclesForExercise = allMusclesForExercise
 
 /** PPL split metadata: label + accent color token + emoji. */
 // Icons live in `components/glyphs.ts` (SPLIT_GLYPHS); this stays pure data.
@@ -342,7 +318,7 @@ export function weeklySetsPerMuscle(data: JournalData, today = todayISO(), days 
   const inWindow = (date: string) => { const diff = dayDiff(date, today); return diff >= 0 && diff < days }
   const counts = new Map<number, number>()
   const add = (exercise: string, n = 1) => {
-    for (const id of musclesOfLogged(exercise)) counts.set(id, (counts.get(id) ?? 0) + n)
+    for (const id of musclesForExercise(exercise)) counts.set(id, (counts.get(id) ?? 0) + n)
   }
   for (const w of data.workouts) {
     if (!inWindow(w.date)) continue
@@ -386,35 +362,23 @@ export interface MuscleLoad {
  * comparison is two different currencies, which is the trap CLAUDE.md records
  * from the recovery ledger.
  *
- * **`muscleWorkFor` is the source**, because it already resolves the awkward
- * half: curated primary/secondary roles where they exist, and the older
- * keyword table as all-primary where they do not — "exactly as much as it
- * knows", which is also exactly what we want counted here. `unroled` reports
- * how much of the week came from that fallback, so the card can say how much
- * of its own figure is a guess rather than implying precision it does not have.
- *
- * `weeklySetsPerMuscle` is deliberately left alone: it has four other callers
- * and re-basing every muscle number the app has printed is COD-316's problem,
- * not this card's.
+ * **`muscleWorkFor` is the source**: primary and secondary roles by exact
+ * exercise name. A name it does not know adds nothing (COD-716).
  */
 export function weeklyMuscleLoad(data: JournalData, today = todayISO(), days = 7): {
   rows: MuscleLoad[]
   /** Working sets counted. */
   sets: number
-  /** Of those, how many had no curated roles and were counted all-primary. */
-  unroled: number
 } {
   const inWindow = (date: string) => { const diff = dayDiff(date, today); return diff >= 0 && diff < days }
   const direct = new Map<number, number>()
   const indirect = new Map<number, number>()
   let sets = 0
-  let unroled = 0
 
   const add = (exercise: string, n = 1) => {
     const work = muscleWorkFor(exercise)
     if (!work) return
     sets += n
-    if (!muscleRolesFor(exercise)) unroled += n
     for (const id of work.primary) direct.set(id, (direct.get(id) ?? 0) + n)
     for (const id of work.secondary) indirect.set(id, (indirect.get(id) ?? 0) + n)
   }
@@ -438,7 +402,7 @@ export function weeklyMuscleLoad(data: JournalData, today = todayISO(), days = 7
     })
     .sort((a, b) => (b.load - a.load) || (a.muscle - b.muscle))
 
-  return { rows, sets, unroled }
+  return { rows, sets }
 }
 
 /**
@@ -598,7 +562,7 @@ export interface NeglectedMuscle {
 
 /**
  * Muscle groups that have received ZERO working sets in the last `days`, so the
- * UI can nudge balanced training. Only the muscles our keyword mapper actually
+ * UI can nudge balanced training. Only the muscles the exercise table actually
  * recognises across the exercise library are candidates (we can't flag what we
  * can't detect). `daysSince` is the gap to the most recent prior session that hit
  * the muscle (null if never trained at all). Sorted longest-neglected first, then
@@ -617,7 +581,7 @@ export function neglectedMuscles(data: JournalData, today = todayISO(), days = 1
       ? rows.filter((r) => r.kind !== 'warmup' && r.exercise.trim()).map((r) => r.exercise)
       : w.sets.map((line) => parseSet(line)?.exercise).filter((e): e is string => !!e)
     for (const ex of exercises) {
-      for (const id of musclesOfLogged(ex)) {
+      for (const id of musclesForExercise(ex)) {
         if (inWindow(w.date)) trainedInWindow.add(id)
         const cur = lastTrained.get(id)
         if (!cur || w.date > cur) lastTrained.set(id, w.date)
@@ -777,7 +741,7 @@ export function volumeByCategory(data: JournalData, today = todayISO(), days = 7
   const totals = new Map<MovementCategory, number>(order.map((c) => [c, 0]))
   const add = (exercise: string, vol: number) => {
     if (!(vol > 0)) return
-    const muscles = musclesOfLogged(exercise)
+    const muscles = musclesForExercise(exercise)
     for (const cat of order) {
       if (CATEGORY_MUSCLES[cat].some((m) => muscles.includes(m))) {
         totals.set(cat, (totals.get(cat) ?? 0) + vol)
@@ -841,7 +805,7 @@ export function muscleRecovery(data: JournalData, today = todayISO()): MuscleRec
       ? rows.filter((r) => r.kind !== 'warmup' && r.exercise.trim()).map((r) => r.exercise)
       : w.sets.map((line) => parseSet(line)?.exercise).filter((e): e is string => !!e)
     for (const ex of exercises) {
-      for (const id of musclesOfLogged(ex)) {
+      for (const id of musclesForExercise(ex)) {
         const cur = lastTrained.get(id)
         if (!cur || w.date > cur) lastTrained.set(id, w.date)
       }

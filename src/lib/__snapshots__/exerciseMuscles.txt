@@ -1,0 +1,505 @@
+# Muscles, every built-in exercise
+#
+# Written by src/lib/exerciseMuscles.test.ts. Do not edit by hand.
+# Update with: npx vitest run src/lib/exerciseMuscles.test.ts -u
+# Each line: exercise name | primary | secondary ("none" = no muscles).
+# A superset row is listed as its two moves. "Warm-up:" and
+# "Finisher:" labels are taken off.
+
+## Program: Starting From Zero — Pull-up Program
+Pull-up assessment | Lats | Biceps, Brachialis, Traps
+Hollow Rocks | Abs | Obliques, Serratus
+Scapular retractions | Traps, Shoulders | Lats
+Dead hangs | Lats | Biceps, Brachialis, Traps
+Planks (Tabata 20s/10s) | Abs | Obliques, Serratus
+Body-weight negatives | Lats | Biceps, Brachialis, Traps
+Jumping pull-ups | Lats | Biceps, Brachialis, Traps
+Modified L-Sits | Abs | Obliques, Serratus
+Burpees (Tabata 20s/10s) | Quads, Chest, Shoulders | Abs, Triceps, Glutes
+Partner assisted pull-ups | Lats | Biceps, Brachialis, Traps
+Partial ROM pull-ups (bottom) | Lats | Biceps, Brachialis, Traps
+Hanging leg raises | Abs | Obliques, Lats, Quads
+Sprints | Quads, Calves | Hamstrings, Glutes
+Air squats (Tabata 20s/10s) | Quads, Glutes | Hamstrings, Abs, Calves
+400 m max-effort run | Quads, Calves | Hamstrings, Glutes
+800 m max-effort run | Quads, Calves | Hamstrings, Glutes
+1600 m max-effort run | Quads, Calves | Hamstrings, Glutes
+
+## Program: 12-Week Build Muscle Block
+Machine chest press | Chest | Triceps, Shoulders
+Incline dumbbell press | Chest, Shoulders | Triceps
+Pec deck / decline cable flys | Chest | Shoulders
+Tricep pushdown | Triceps | Shoulders
+Cable tricep ext (rope) | Triceps | Shoulders
+Seated shoulder press | Shoulders | Triceps, Traps, Abs
+Lateral raises | Shoulders | Traps
+Barbell rows | Lats, Traps | Biceps, Brachialis
+Machine rows | Lats, Traps | Biceps, Brachialis
+Wide-grip lat pulldown | Lats | Biceps, Brachialis, Traps
+Smith machine shrugs | Traps | Shoulders
+Barbell curls | Biceps | Brachialis
+Dumbbell curls | Biceps | Brachialis
+Reverse cable curls | Biceps | Brachialis
+Barbell squats | Quads, Glutes | Hamstrings, Abs, Calves
+Leg press | Quads, Glutes | Hamstrings, Abs, Calves
+Bulgarian split squats | Quads, Glutes | Hamstrings, Abs, Calves
+Lying hamstring curls | Hamstrings | Calves
+Leg extensions | Quads | -
+Seated calf raises | Calves, Soleus | -
+Overhead press | Shoulders | Triceps, Traps, Abs
+Flat barbell bench | Chest | Triceps, Shoulders
+Cable rear-delt fly | Shoulders, Traps | Lats
+Triceps dips / French press | Triceps | Shoulders
+Pull-ups | Lats | Biceps, Brachialis, Traps
+Rack pulls / dumbbell shrugs | Traps | Shoulders
+Cable curls | Biceps | Brachialis
+Stiff-leg deadlift | Hamstrings, Glutes | Lats, Abs
+Pec deck flys | Chest | Shoulders
+Chest dips / close-grip bench | Triceps | Chest, Shoulders
+Triceps pushdown | Triceps | Shoulders
+Triceps DB overhead ext | Triceps | Shoulders
+Machine shoulder press | Shoulders | Triceps, Traps, Abs
+Cable lateral raises | Shoulders | Traps
+Single-arm machine rows | Lats, Traps | Biceps, Brachialis
+Narrow-stance leg press | Quads, Glutes | Hamstrings, Abs, Calves
+Dumbbell lateral raises | Shoulders | Traps
+Rear-delt cable flys | Shoulders, Traps | Lats
+Triceps skull crusher | Triceps | Shoulders
+Triceps rope extensions | Triceps | Shoulders
+Conventional deadlift | Hamstrings, Glutes, Traps | Lats, Quads, Abs
+Front squats | Quads, Glutes | Hamstrings, Abs, Calves
+Bulgarian split squat | Quads, Glutes | Hamstrings, Abs, Calves
+EZ-bar walking lunges | Quads, Glutes | Hamstrings, Abs, Calves
+Standing calf raises | Calves, Soleus | -
+Incline bench press | Chest, Shoulders | Triceps
+Pec deck / machine chest press | Chest | Shoulders
+Dumbbell shoulder press | Shoulders | Triceps, Traps, Abs
+V-bar lat pulldown | Lats | Biceps, Brachialis, Traps
+Supine-grip barbell rows | Lats, Traps | Biceps, Brachialis
+DB pullover | Lats | Chest, Triceps
+diamond push-ups | Triceps | Chest, Shoulders
+Close-grip bench press | Triceps | Chest, Shoulders
+Zottman curls | Brachialis, Biceps | -
+tri skull crusher | Triceps | Shoulders
+bi hammer curls | Brachialis, Biceps | -
+EZ-bar curls | Biceps | Brachialis
+tri overhead cable | Triceps | Shoulders
+Front raise w/ plate | Shoulders | -
+Cable upright rows | Traps | Shoulders
+Unilateral leg press | Quads, Glutes | Hamstrings, Abs, Calves
+Dumbbell walking lunges | Quads, Glutes | Hamstrings, Abs, Calves
+Decline barbell bench press | Chest | Triceps, Shoulders
+Flat dumbbell flys | Chest | Shoulders
+Tricep skull crusher | Triceps | Shoulders
+EZ-bar upright row | Traps | Shoulders
+barbell rows | Lats, Traps | Biceps, Brachialis
+hyperextension | Glutes, Hamstrings | Lats
+Seated cable rows | Lats, Traps | Biceps, Brachialis
+Wide-grip lat pull-down | Lats | Biceps, Brachialis, Traps
+Barbell shrugs | Traps | Shoulders
+
+## Program: Gym Trainer Plan
+Bird dogs | Obliques, Abs | Glutes, Shoulders
+Superman back extension | Glutes, Hamstrings | Lats, Traps
+Squat jumps | Quads, Calves, Glutes | Hamstrings, Soleus, Abs
+Pull-ups | Lats | Biceps, Brachialis, Traps
+Front lat pulldown | Lats | Biceps, Brachialis, Traps
+Close-grip lat pulldown | Lats | Biceps, Brachialis, Traps
+One-arm dumbbell row | Lats, Traps | Biceps, Brachialis
+Mid row | Lats, Traps | Biceps, Brachialis
+Abdominal crunches | Abs | Obliques, Serratus
+Plank | Abs | Obliques, Serratus
+Treadmill | Quads, Glutes | Calves, Hamstrings
+Cycle | Quads, Calves | Hamstrings, Glutes
+Leg warm-up | none
+Backward lunges | Quads, Glutes | Hamstrings, Abs, Calves
+Leg press | Quads, Glutes | Hamstrings, Abs, Calves
+Leg extension | Quads | -
+Glute bridges | Glutes | Hamstrings
+Calf raises | Calves, Soleus | -
+General warm-up | none
+Shoulder mobility stretches | none
+Burpees | Quads, Chest, Shoulders | Abs, Triceps, Glutes
+Mountain climbers | Abs | Obliques, Serratus
+Side plank | Obliques, Abs | Glutes, Shoulders
+Dumbbell shoulder press | Shoulders | Triceps, Traps, Abs
+Dumbbell lateral raises | Shoulders | Traps
+Plate front raise | Shoulders | -
+Shrugs | Traps | Shoulders
+Tricep rope pushdown | Triceps | Shoulders
+Overhead dumbbell press | Shoulders | Triceps, Traps, Abs
+Basic squats | Quads, Glutes | Hamstrings, Abs, Calves
+Outer thigh (hip abduction) | Glutes | Quads
+Weighted squats | Quads, Glutes | Hamstrings, Abs, Calves
+Lying hamstring curl | Hamstrings | Calves
+Hanging leg raises | Abs | Obliques, Lats, Quads
+Battle rope | Lats, Shoulders | Abs, Triceps
+Alternating leg raises | Abs | Obliques, Serratus
+Push-ups | Chest | Triceps, Shoulders
+Flat bench press | Chest | Triceps, Shoulders
+Incline dumbbell press | Chest, Shoulders | Triceps
+Flat dumbbell press | Chest | Triceps, Shoulders
+Cable crossover | Chest | Shoulders
+Overhead dumbbell extension | Triceps | Shoulders
+Tricep bench dips | Triceps | Shoulders
+Shoulder mobility | none
+Seated cable row | Lats, Traps | Biceps, Brachialis
+side lateral raises | Shoulders | Traps
+dumbbell shoulder press | Shoulders | Triceps, Traps, Abs
+T-bar row | Lats, Traps | Biceps, Brachialis
+dumbbell bent-over flys | Shoulders, Traps | Lats
+plate rotation | Obliques, Abs | Shoulders
+Chest-supported incline dumbbell row | Lats, Traps | Biceps, Brachialis
+alternating face pulls | Shoulders, Traps | Lats
+Knee tucks | Abs | Obliques, Quads
+Basic push-ups | Chest | Triceps, Shoulders
+Kettlebell swings | Glutes, Hamstrings | Traps, Lats, Abs, Quads, Shoulders
+Rope pushdown | Triceps | Shoulders
+Bar tricep extension | Triceps | Shoulders
+Cross trainer | none
+Leg and shoulder warm-up | none
+Seated shoulder press | Shoulders | Triceps, Traps, Abs
+Single-arm lateral raises | Shoulders | Traps
+Walking lunges | Quads, Glutes | Hamstrings, Abs, Calves
+Dumbbell front raises | Shoulders | -
+Face pulls | Shoulders, Traps | Lats
+Lying leg curl | Hamstrings | Calves
+Jumping jacks | Calves, Quads | Shoulders, Glutes, Soleus
+Barbell bent-over row | Lats, Traps | Biceps, Brachialis
+Reverse-grip lat pulldown | Lats | Biceps, Brachialis, Traps
+EZ-bar close-grip curl | Biceps | Brachialis
+Incline dumbbell curls | Biceps | Brachialis
+Hammer curls | Brachialis, Biceps | -
+Side lateral raises | Shoulders | Traps
+Barbell bent-over flys | Shoulders, Traps | Lats
+Decline dumbbell press | Chest | Triceps, Abs
+Incline dumbbell flys | Chest, Shoulders | Triceps
+Seated hamstring curl | Hamstrings | Calves
+Bench press | Chest | Triceps, Shoulders
+Parallel bar dips | Chest, Triceps | Shoulders, Serratus
+Close-grip incline chest press | Chest, Shoulders | Triceps
+Tricep dips | Triceps | Shoulders
+Shoulders with 2 kg dumbbells | none
+Standing dumbbell front raises | Shoulders | -
+rope pushdown | Triceps | Shoulders
+Plate rotation | Obliques, Abs | Shoulders
+Upright row | Traps | Shoulders
+Flat bench dumbbell skull crusher | Triceps | Shoulders
+Bench tricep dips | Triceps | Shoulders
+Superman extension | Glutes, Hamstrings | Lats, Traps
+Cable crunches | Abs | Obliques, Serratus
+Toe touches | Abs | Obliques, Quads
+Shoulder taps | Obliques, Abs | Glutes, Shoulders
+Bulgarian split squats | Quads, Glutes | Hamstrings, Abs, Calves
+Push-ups to failure | Chest | Triceps, Shoulders
+Decline crunches | Abs | Obliques, Serratus
+shoulder taps | Obliques, Abs | Glutes, Shoulders
+EZ-bar bicep curl | Biceps | Brachialis
+Incline bicep curl | Biceps | Brachialis
+Barbell bicep curl | Biceps | Brachialis
+Inner hammer curls | Brachialis, Biceps | -
+Preacher curl | Biceps | Brachialis
+Concentration curl | Biceps | Brachialis
+Behind-the-neck lat pulldown | Lats | Biceps, Brachialis, Traps
+Arnold press | Shoulders | Triceps, Traps, Abs
+Bent-over flys | Shoulders, Traps | Lats
+Incline cable flys | Chest, Shoulders | Triceps
+Dumbbell skull crusher | Triceps | Shoulders
+Rope cable pushdown | Triceps | Shoulders
+Hip adduction + abduction machine | Quads | Glutes, Hamstrings
+Leg press ladder | Quads, Glutes | Hamstrings, Abs, Calves
+leg extension | Quads | -
+Goblet squats, heavy | Quads, Glutes | Hamstrings, Abs, Calves
+Hip thrust | Glutes | Hamstrings
+Seated dumbbell bicep curls | Biceps | Brachialis
+EZ-bar wide-grip curl | Biceps | Brachialis
+Cardio | none
+Cable lateral raise | Shoulders | Traps
+Decline cable crossover | Chest | Shoulders
+Sumo squats | Quads, Glutes | Hamstrings, Abs, Calves
+Thrusters | Quads, Shoulders, Glutes | Triceps, Abs
+Renegade row | Lats, Traps | Biceps, Brachialis
+Straight-arm pulldown | Lats | Biceps, Brachialis, Traps
+Long-bar bicep curl | Biceps | Brachialis
+Rope hammer curls | Brachialis, Biceps | -
+Plate front raises | Shoulders | -
+Behind-the-neck Smith machine press | Shoulders | Traps, Triceps
+Cable lateral raises | Shoulders | Traps
+Rope tricep extension | Triceps | Shoulders
+Single-arm dumbbell extension | Triceps | Shoulders
+Single-arm cable pushdown | Triceps | Shoulders
+Kickbacks | Triceps | Shoulders
+
+## Home workout movements (lib/homeExerciseData.ts)
+Wall push-ups | Chest | Triceps, Shoulders
+Incline push-ups | Chest, Shoulders | Triceps
+Knee push-ups | Chest | Triceps, Shoulders
+Push-ups | Chest | Triceps, Shoulders
+Wide push-ups | Chest | Triceps, Shoulders
+Diamond push-ups | Triceps | Chest, Shoulders
+Decline push-ups | Chest | Triceps, Shoulders
+Archer push-ups | Chest | Triceps, Shoulders
+Dumbbell floor press | Chest, Shoulders | Triceps
+Dumbbell bench press | Chest | Triceps, Shoulders
+Dumbbell fly | Chest | Shoulders
+Band chest press | Chest | Triceps, Shoulders
+Incline pike push-ups | Shoulders, Triceps | Traps, Abs, Chest
+Pike push-ups | Shoulders, Triceps | Traps, Abs, Chest
+Elevated pike push-ups | Shoulders, Triceps | Traps, Abs, Chest
+Wall handstand push-ups | Shoulders, Triceps | Traps, Abs, Chest
+Dumbbell shoulder press | Shoulders | Triceps, Traps, Abs
+Arnold press | Shoulders | Triceps, Traps, Abs
+Lateral raises | Shoulders | Traps
+Band overhead press | Shoulders | Triceps, Traps, Abs
+Kettlebell press | Shoulders | Triceps, Traps, Abs, Obliques
+Dead hang | Lats | Biceps, Brachialis, Traps
+Scapular pulls | Traps, Shoulders | Lats
+Pull-up negatives | Lats | Biceps, Brachialis, Traps
+Band lat pulldown | Lats | Biceps, Brachialis, Traps
+Chin-ups | Lats | Biceps, Brachialis, Traps
+Pull-ups | Lats | Biceps, Brachialis, Traps
+Dumbbell pullover | Lats | Chest, Triceps
+Band row | Lats, Traps | Biceps, Brachialis
+Band pull-aparts | Traps, Shoulders | Lats
+One-arm dumbbell row | Lats, Traps | Biceps, Brachialis
+Bent-over row | Lats, Traps | Biceps, Brachialis
+Reverse fly | Shoulders, Traps | Lats
+Inverted row | Lats, Traps | Biceps, Brachialis
+Superman | Glutes, Hamstrings | Lats, Traps
+Chair squats | Quads, Glutes | Hamstrings, Abs, Calves
+Bodyweight squats | Quads, Glutes | Hamstrings, Abs, Calves
+Goblet squat | Quads, Glutes | Hamstrings, Abs, Calves
+Jump squats | Quads, Calves, Glutes | Hamstrings, Soleus, Abs
+Pistol squat | Quads, Glutes | Hamstrings, Abs, Calves
+Wall sit | Quads | Glutes, Calves
+Calf raises | Calves, Soleus | -
+Reverse lunges | Quads, Glutes | Hamstrings, Abs, Calves
+Forward lunges | Quads, Glutes | Hamstrings, Abs, Calves
+Walking lunges | Quads, Glutes | Hamstrings, Abs, Calves
+Lateral lunges | Quads, Glutes | Hamstrings, Abs, Calves
+Split squat | Quads, Glutes | Hamstrings, Abs, Calves
+Bulgarian split squat | Quads, Glutes | Hamstrings, Abs, Calves
+Step-ups | Quads, Glutes | Hamstrings, Abs, Calves
+Dumbbell lunges | Quads, Glutes | Hamstrings, Abs, Calves
+Glute bridge | Glutes | Hamstrings
+Single-leg glute bridge | Glutes | Hamstrings
+Hip thrust | Glutes | Hamstrings
+Romanian deadlift | Hamstrings, Glutes | Lats, Abs
+Single-leg RDL | Hamstrings, Glutes | Lats, Abs
+Kettlebell deadlift | Hamstrings, Glutes, Traps | Lats, Quads, Abs
+Kettlebell swing | Glutes, Hamstrings | Traps, Lats, Abs, Quads, Shoulders
+Band good morning | Hamstrings, Glutes | Lats, Abs
+Donkey kicks | Glutes | Hamstrings, Abs
+Dead bug | Abs | Obliques, Serratus
+Plank | Abs | Obliques, Serratus
+Side plank | Obliques, Abs | Glutes, Shoulders
+Hollow hold | Abs | Obliques, Serratus
+Bird dog | Obliques, Abs | Glutes, Shoulders
+Bicycle crunches | Abs | Obliques, Serratus
+Russian twists | Obliques, Abs | Shoulders
+Lying leg raises | Abs | Obliques, Serratus
+Hanging leg raises | Abs | Obliques, Lats, Quads
+Pallof press | Obliques, Abs | Glutes, Shoulders
+Suitcase carry | Traps, Abs, Obliques | Quads, Glutes, Calves
+Mountain climbers | Abs | Obliques, Serratus
+Jumping jacks | Calves, Quads | Shoulders, Glutes, Soleus
+High knees | Quads, Abs | Calves, Glutes
+Skater jumps | Quads, Glutes | Calves, Obliques, Soleus
+Bear crawl | Abs, Shoulders | Quads, Triceps, Obliques
+Jump rope | Quads, Calves, Glutes | Hamstrings, Soleus, Abs
+Burpees | Quads, Chest, Shoulders | Abs, Triceps, Glutes
+Dumbbell thruster | Quads, Shoulders, Glutes | Triceps, Abs
+Chair tricep dips | Triceps | Shoulders
+Dumbbell curl | Biceps | Brachialis
+Hammer curl | Brachialis, Biceps | -
+Overhead triceps extension | Triceps | Shoulders
+Band curl | Biceps | Brachialis
+
+## Pull-up progressions (lib/pullups.ts)
+Partner-assisted pull-ups | Lats | Biceps, Brachialis, Traps
+Partial ROM pull-ups | Lats | Biceps, Brachialis, Traps
+Body-weight negatives | Lats | Biceps, Brachialis, Traps
+Jumping pull-ups | Lats | Biceps, Brachialis, Traps
+Dead-hangs | Lats | Biceps, Brachialis, Traps
+Hanging leg raises | Abs | Obliques, Lats, Quads
+L-sits | Abs | Obliques, Serratus
+Hollow rocks | Abs | Obliques, Serratus
+Scapular retractions | Traps, Shoulders | Lats
+
+## Gym exercise library (lib/fitness.ts)
+Bench Press | Chest | Triceps, Shoulders
+Squat | Quads, Glutes | Hamstrings, Abs, Calves
+Deadlift | Hamstrings, Glutes, Traps | Lats, Quads, Abs
+Overhead Press | Shoulders | Triceps, Traps, Abs
+Barbell Row | Lats, Traps | Biceps, Brachialis
+Pull-up | Lats | Biceps, Brachialis, Traps
+Chin-up | Lats | Biceps, Brachialis, Traps
+Dip | Chest, Triceps | Shoulders, Serratus
+Lat Pulldown | Lats | Biceps, Brachialis, Traps
+Bicep Curl | Biceps | Brachialis
+Tricep Extension | Triceps | Shoulders
+Leg Press | Quads, Glutes | Hamstrings, Abs, Calves
+Lunge | Quads, Glutes | Hamstrings, Abs, Calves
+Romanian Deadlift | Hamstrings, Glutes | Lats, Abs
+Hip Thrust | Glutes | Hamstrings
+Calf Raise | Calves, Soleus | -
+Plank | Abs | Obliques, Serratus
+Push-up | Chest | Triceps, Shoulders
+Face Pull | Shoulders, Traps | Lats
+Lateral Raise | Shoulders | Traps
+Incline Bench | Chest, Shoulders | Triceps
+Leg Curl | Hamstrings | Calves
+Pull-up assessment | Lats | Biceps, Brachialis, Traps
+Jumping pull-ups | Lats | Biceps, Brachialis, Traps
+Partner assisted pull-ups | Lats | Biceps, Brachialis, Traps
+Body-weight negatives | Lats | Biceps, Brachialis, Traps
+Jumping negatives | Lats | Biceps, Brachialis, Traps
+Weighted negatives | Lats | Biceps, Brachialis, Traps
+Partial ROM pull-ups (bottom) | Lats | Biceps, Brachialis, Traps
+Partial ROM pull-ups (top) | Lats | Biceps, Brachialis, Traps
+Dead hangs | Lats | Biceps, Brachialis, Traps
+Scapular retractions | Traps, Shoulders | Lats
+Hollow Rocks | Abs | Obliques, Serratus
+Modified L-Sits | Abs | Obliques, Serratus
+Hanging leg raises | Abs | Obliques, Lats, Quads
+Toes-to-bar | Abs | Obliques, Lats, Quads
+Burpees | Quads, Chest, Shoulders | Abs, Triceps, Glutes
+Air squats | Quads, Glutes | Hamstrings, Abs, Calves
+Jump rope | Quads, Calves, Glutes | Hamstrings, Soleus, Abs
+Sprints | Quads, Calves | Hamstrings, Glutes
+Mountain climbers | Abs | Obliques, Serratus
+Hollow hold | Abs | Obliques, Serratus
+
+## Coach sessions (lib/coachSessions.ts)
+Bird dogs | Obliques, Abs | Glutes, Shoulders
+Superman back extension | Glutes, Hamstrings | Lats, Traps
+Squat jumps | Quads, Calves, Glutes | Hamstrings, Soleus, Abs
+Pull-ups | Lats | Biceps, Brachialis, Traps
+Front lat pulldown | Lats | Biceps, Brachialis, Traps
+Close-grip lat pulldown | Lats | Biceps, Brachialis, Traps
+One-arm dumbbell row | Lats, Traps | Biceps, Brachialis
+Mid rowing | Lats, Traps | Biceps, Brachialis
+Abdominal crunches | Abs | Obliques, Serratus
+Plank | Abs | Obliques, Serratus
+Treadmill | Quads, Glutes | Calves, Hamstrings
+Cycle | Quads, Calves | Hamstrings, Glutes
+Legs warm-up | none
+Backward lunges | Quads, Glutes | Hamstrings, Abs, Calves
+Leg press | Quads, Glutes | Hamstrings, Abs, Calves
+Leg extension | Quads | -
+Glute bridges | Glutes | Hamstrings
+Calf raises | Calves, Soleus | -
+Shoulder mobility stretches | none
+Burpees | Quads, Chest, Shoulders | Abs, Triceps, Glutes
+Mountain climbers | Abs | Obliques, Serratus
+Side plank | Obliques, Abs | Glutes, Shoulders
+Shoulder dumbbell press | Shoulders | Triceps, Traps, Abs
+Dumbbell lateral side raises | Shoulders | Traps
+Plate front raise | Shoulders | -
+Shrugs | Traps | Shoulders
+Tricep rope pushdown | Triceps | Shoulders
+Overhead dumbbell press | Shoulders | Triceps, Traps, Abs
+Basic squats | Quads, Glutes | Hamstrings, Abs, Calves
+Outer thigh | Glutes | Quads
+Weighted squats | Quads, Glutes | Hamstrings, Abs, Calves
+Lying hamstring curl | Hamstrings | Calves
+Hanging leg raises | Abs | Obliques, Lats, Quads
+Battle rope | Lats, Shoulders | Abs, Triceps
+Alternating leg raises | Abs | Obliques, Serratus
+Pushups | Chest | Triceps, Shoulders
+Flat bench press | Chest | Triceps, Shoulders
+Incline dumbbell press | Chest, Shoulders | Triceps
+Flat dumbbell press | Chest | Triceps, Shoulders
+Cable crossover | Chest | Shoulders
+Overhead dumbbell extension | Triceps | Shoulders
+Tricep bench dips | Triceps | Shoulders
+Shoulder mobility | none
+Seated cable rowing | Lats, Traps | Biceps, Brachialis
+Side lateral raises | Shoulders | Traps
+T-bar row | Lats, Traps | Biceps, Brachialis
+Bent-over flys with dumbbells | Shoulders, Traps | Lats
+Plate rotation | Obliques, Abs | Shoulders
+Incline bench chest-supported dumbbell row | Lats, Traps | Biceps, Brachialis
+Alternating face pulls | Shoulders, Traps | Lats
+Knee tucks | Abs | Obliques, Quads
+Basic pushups | Chest | Triceps, Shoulders
+Kettlebell swings | Glutes, Hamstrings | Traps, Lats, Abs, Quads, Shoulders
+Rope pushdown | Triceps | Shoulders
+Rod tricep extension | Triceps | Shoulders
+Cross trainer | none
+Legs and shoulder warm-up | none
+Seated shoulder press | Shoulders | Triceps, Traps, Abs
+Single lateral raises | Shoulders | Traps
+Walking lunges | Quads, Glutes | Hamstrings, Abs, Calves
+Dumbbell front raises | Shoulders | -
+Face pulls | Shoulders, Traps | Lats
+Lying leg curl | Hamstrings | Calves
+Jumping jacks | Calves, Quads | Shoulders, Glutes, Soleus
+Seated cable row | Lats, Traps | Biceps, Brachialis
+Barbell bent-over row | Lats, Traps | Biceps, Brachialis
+Reverse-grip lat pulldown | Lats | Biceps, Brachialis, Traps
+Zig-zag rod close-grip bicep curl | Biceps | Brachialis
+Incline dumbbell bicep curls | Biceps | Brachialis
+Hammer curls | Brachialis, Biceps | -
+Side lateral | Shoulders | Traps
+Barbell bent-over flys | Shoulders, Traps | Lats
+Decline dumbbell press | Chest | Triceps, Abs
+Incline dumbbell flys | Chest, Shoulders | Triceps
+Seated hamstring curl | Hamstrings | Calves
+Bench press | Chest | Triceps, Shoulders
+Parallel bar | Chest, Triceps | Shoulders, Serratus
+Incline chest press, close grip | Chest, Shoulders | Triceps
+Tricep dips | Triceps | Shoulders
+Shoulder warm-up with 2 kg dumbbells | none
+Standing dumbbell front raises | Shoulders | -
+Upright row | Traps | Shoulders
+Flat bench dumbbell skull crusher | Triceps | Shoulders
+Bench tricep dips | Triceps | Shoulders
+Superman extension | Glutes, Hamstrings | Lats, Traps
+Cable crunches | Abs | Obliques, Serratus
+Toe touches | Abs | Obliques, Quads
+Shoulder taps | Obliques, Abs | Glutes, Shoulders
+Bulgarian split squats | Quads, Glutes | Hamstrings, Abs, Calves
+Pushups to failure | Chest | Triceps, Shoulders
+Decline crunches | Abs | Obliques, Serratus
+Pushups and shoulder taps | Chest | Triceps, Shoulders
+Zig-zag rod bicep curl | Biceps | Brachialis
+Incline bicep curl | Biceps | Brachialis
+Bicep barbell curl | Biceps | Brachialis
+Inner hammer curls | Brachialis, Biceps | -
+Preacher curl | Biceps | Brachialis
+Concentration curl | Biceps | Brachialis
+Back lat pulldown | Lats | Biceps, Brachialis, Traps
+Arnold press | Shoulders | Triceps, Traps, Abs
+Bent-over flys | Shoulders, Traps | Lats
+Incline cable flys | Chest, Shoulders | Triceps
+Dumbbell skull crusher | Triceps | Shoulders
+Rope cable pushdown | Triceps | Shoulders
+Hip adduction machine, inner and outer thigh | Glutes | Quads
+Goblet squats | Quads, Glutes | Hamstrings, Abs, Calves
+Hip thrust | Glutes | Hamstrings
+Seated dumbbell bicep curls | Biceps | Brachialis
+Zig-zag rod wide-grip bicep curl | Biceps | Brachialis
+Cardio | none
+Cable lateral side raise | Shoulders | Traps
+Decline cable crossover | Chest | Shoulders
+Extension | none
+Sumo squats | Quads, Glutes | Hamstrings, Abs, Calves
+Thrusters | Quads, Shoulders, Glutes | Triceps, Abs
+Renegade row | Lats, Traps | Biceps, Brachialis
+Straight-arm pulldown | Lats | Biceps, Brachialis, Traps
+7-foot rod bicep curl | Biceps | Brachialis
+Incline dumbbell curls | Biceps | Brachialis
+Rope hammer curls | Brachialis, Biceps | -
+Plate front raises | Shoulders | -
+Behind-neck smith machine press | Shoulders | Traps, Triceps
+Cable lateral side raises | Shoulders | Traps
+Rope tricep extension | Triceps | Shoulders
+Single-hand dumbbell extension | Triceps | Shoulders
+Single-hand cable pressdown | Triceps | Shoulders
+Kickbacks | Triceps | Shoulders
+
+## Count (each different name once)
+with muscles: 286
+none: 12
+total: 298
