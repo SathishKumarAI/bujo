@@ -22,7 +22,8 @@ import { analyseCycles, detectOvulation, predict } from '../lib/ovulation'
 import { insights, moodByPhase, patternGrid, type Align, type AlignedCycle } from '../lib/cyclePatterns'
 import type { CycleGoal } from '../lib/cycleHelp'
 import { feelingNotes, feelingsByPhase } from '../lib/cycleFeelings'
-import { CYCLE_DISCLAIMER, CYCLE_DISCLAIMER_VERSION } from '../lib/cycleGuide'
+import { CYCLE_CAUTION_VERSION, CYCLE_DISCLAIMER } from '../lib/cycleGuide'
+import { CautionGate, CautionLine } from '../components/cycle/CycleCaution'
 import {
   CYCLE_CARDS, CYCLE_GROUPS, DECK_GROUPS, DEFAULT_GROUP, GROUP_BLURB, GROUP_LABEL,
   panelsIn, type CycleGroup,
@@ -33,7 +34,7 @@ import { DayStrip } from '../components/ui/dayStrip'
 import { FlatCards } from '../components/ui/flatCards'
 import { cat } from '../lib/colors'
 import {
-  BbtChart, CycleDataCard, CycleHistoryChart, CyclePrivacyLine, CycleWheel, CycleWelcome, DayLog,
+  BbtChart, CycleDataCard, CycleHistoryChart, CyclePrivacyLine, CycleWheel, DayLog,
   CycleMonth, DayEditor, DayMore, DriveByPhase, FertileWindow, FlagLegend, FoodCard, PhasesCard,
   CycleGoalCard, DayWindow, FeelingsCard, LutealCard, Manual, MoodByPhase, PatternGrid, PhaseFoodCard, SymptomPattern, type BbtPoint,
 } from '../components/cycle'
@@ -138,6 +139,8 @@ export function Cycle() {
   const [group, setGroup] = useStickyState<CycleGroup>('cycle.group', DEFAULT_GROUP, CYCLE_GROUPS)
   /** The desktop's "Cycle details" link: the rail of panels, opened in place. */
   const [details, setDetails] = useState(false)
+  /** "Read the full caution": the notice again, in place of the page. */
+  const [rereading, setRereading] = useState(false)
   /**
    * The day open in a window, or null.
    *
@@ -554,15 +557,15 @@ export function Cycle() {
    * The check is `!==`, not falsy: a user who accepted version 1 must see
    * version 2 when the promises change. That is what the version is for.
    */
-  if (data.settings.cycleDisclaimerAck !== CYCLE_DISCLAIMER_VERSION) {
-    // zone1, NOT zone2. Zone 2 is this page's act column, so the welcome
-    // first rendered in the right-hand rail beside an empty page — the only
-    // thing on screen to read, pushed into a sidebar. Zone 1 spans both
-    // columns and the component centres itself within it.
+  if (data.settings.cycleCaution?.version !== CYCLE_CAUTION_VERSION || rereading) {
+    // zone1, NOT zone2: zone 2 is the act column, a sidebar beside an empty page.
     return (
       <PageLayout
         tier={1180}
-        zone1={<CycleWelcome onAccept={(v) => setSettings({ cycleDisclaimerAck: v })} />}
+        zone1={<CautionGate again={rereading} onAccept={() => {
+          if (!rereading) setSettings({ cycleCaution: { version: CYCLE_CAUTION_VERSION, on: today } })
+          setRereading(false)
+        }} />}
       />
     )
   }
@@ -728,6 +731,7 @@ export function Cycle() {
         stacked
         zone1={
           <div className="flex flex-col gap-5">
+            <CautionLine onRead={() => setRereading(true)} />
             <WhereYouAre bands={bands} day={day} untilNext={untilNext} early={early}>
               {/* Only when it asks for something: otherwise the header and the
                   two rows above already say it. */}
@@ -862,6 +866,7 @@ export function Cycle() {
            asks for something (late or due). Owner: "show the data from the
            top, the focus is the data entry". */
         <div className="cells px-4 py-3">
+          <div className="mb-2"><CautionLine onRead={() => setRereading(true)} /></div>
           <div className="flex items-baseline justify-between gap-2">
             <span className="text-title font-bold text-fg-1 tabular-nums">
               {day} <span className="text-body font-medium text-fg-2">{day != null ? `of about ${length ?? 28} days` : 'Not started'}</span>

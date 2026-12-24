@@ -798,6 +798,12 @@ export interface Settings {
    * point: a changed promise needs a fresh acknowledgement.
    */
   cycleDisclaimerAck?: number
+  /**
+   * The Cycle caution ("Before you use this page"): the text version accepted
+   * and the ISO day it was accepted. Absent means never accepted. A version
+   * other than `CYCLE_CAUTION_VERSION` asks again. Optional and additive.
+   */
+  cycleCaution?: { version: number; on: string }
   /** ISO timestamp of the last cycle backup export, for the "last backup" line. */
   cycleLastBackup?: string
   /**

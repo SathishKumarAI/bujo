@@ -237,7 +237,33 @@ export const TRACKING_TIPS = [
 ]
 
 /**
- * Bump when the PROMISES in `CycleWelcome` change, not when a word is tidied.
+ * THE CAUTION, shown in place of the Cycle page until it is accepted
+ * (docs/Cadence-Cycle-Page-for-Claude-Code.md, Part 5). Words exactly as the
+ * owner wrote them. `strong` marks the one point drawn in bold.
+ *
+ * "No medical professional has checked these estimates yet." stays until a
+ * real review has happened. When it goes, record who reviewed and when, here,
+ * and raise `CYCLE_CAUTION_VERSION` so everyone reads the new text.
+ */
+export const CYCLE_CAUTION: { text: string; strong?: true }[] = [
+  { text: 'This is a personal diary. It is not a medical device, and it does not replace a doctor.' },
+  { text: 'The dates are guesses made from what you write down. They can be wrong.' },
+  { text: 'Do not use them to prevent pregnancy.', strong: true },
+  { text: 'No medical professional has checked these estimates yet.' },
+  { text: 'If you are worried, in strong pain or bleeding heavily, contact a doctor. Do not wait for this page.' },
+]
+export const CYCLE_CAUTION_RISK = 'You use this page at your own risk.'
+/** The one line that stays under the title, and on the printed page. */
+export const CYCLE_CAUTION_LINE = { strong: 'Estimates only.', rest: 'Not medical advice. Do not use as birth control.' }
+/**
+ * Raise when the caution's TEXT changes. `settings.cycleCaution` stores the
+ * version and the day it was accepted; a different version asks again.
+ */
+export const CYCLE_CAUTION_VERSION = 1
+
+/**
+ * The privacy acknowledgement of the old first-run welcome (retired for the
+ * caution above). Kept because `settings.cycleDisclaimerAck` stores it.
  * `settings.cycleDisclaimerAck` stores this number, so raising it re-asks — an
  * acknowledgement of different text is not an acknowledgement of this one.
  */
