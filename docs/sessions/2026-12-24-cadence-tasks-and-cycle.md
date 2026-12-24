@@ -89,7 +89,7 @@ Found on the way:
 - Two sync paths write the self-host `journals` table: `lib/serverSync.ts` (pasted token) and the account path. Both need the same row rule, so the table kept its shape.
 - PostgREST 12.2.3 has no shell and no `--ready` flag, so `api` has no healthcheck.
 
-NOT run: the stack. No image was pulled. Checked: `docker compose config`, the secrets script, the no-pipe refusal of the create-user script, and the unit tests.
+Run live on 2026-12-24 (images pulled with the owner's permission): every check passes; the measured table is in `docs/hosting/self-host-local-login.md`. Fixed on that run: the image build lacked `src-tauri/tauri.conf.json`, the web healthcheck asked `localhost` (`::1`), and an account could insert a row under another id (now a restrictive policy, `id = sub`).
 
 ## Owner decisions open
 

@@ -70,8 +70,31 @@ device whatever happens to the login.
 | Access from your phone or another PC | Ports bind to this machine. Publishing them needs a real certificate and a decision from you. |
 | Password reset by email | No SMTP. |
 | Google sign-in | Not used in this stack. |
-| A tested production setup | The compose file passes `docker compose config`. See the status note for what was run. |
+| Use outside this machine | Tested on one Windows machine with Docker 29.6.2, with a self-signed certificate. Not tested on macOS or Linux. |
 | Desktop app (Tauri) CSP | It still allows `https://localhost:8443`, not `https://127.0.0.1:8443`. |
+
+## Measured on the first live run (2026-12-24)
+
+One Windows machine, Docker 29.6.2, every service healthy. The test used ports 18080 to 18443,
+because Plane holds 8080 and 8443 on that machine.
+
+| Check | Result |
+|---|---|
+| gotrue migrations on this Postgres | 78 applied |
+| Create the account through the admin API | 200 |
+| `/auth/v1/admin` through the proxy | 404 |
+| Sign-up | refused, 422 |
+| supabase-js sign-in, insert, update if unchanged, read back | pass |
+| A stale write (old `updated_at`) | 0 rows changed |
+| Insert under another id | refused, 42501 |
+| Anon key reads `journals` | refused, 42501 |
+| 20 wrong passwords | 5 times 400, then 429 |
+| CORS preflight from `http://127.0.0.1:8080` | allowed; an unlisted origin gets no header |
+| Settings, Account, Sign in in Chromium | signed in, email shown, sync started, 0 console errors |
+
+Two bugs were found on that run and fixed: the image build left out `src-tauri/tauri.conf.json`
+(which `tsc -b` reads), and the web healthcheck asked `localhost`, which resolves to `::1` where
+nginx does not listen.
 
 ## Upgrade an old stack
 
@@ -92,7 +115,7 @@ docker compose up -d
 | Part | Detail |
 |---|---|
 | One secret | `PGRST_JWT_SECRET` feeds both `auth` (signs) and `api` (checks). |
-| The token | `{"role":"authenticated","sub":"<user id>"}`. Row level security on `journals` lets a row be read only when its `owner` equals `sub`. |
+| The token | `{"role":"authenticated","sub":"<user id>"}`. Row level security on `journals` lets a row be read only when its `owner` equals `sub`. For an account, the row `id` must equal `sub` too, as in the cloud schema. |
 | The public key | `VITE_SUPABASE_ANON_KEY` is a token with role `web_anon`. That role has no grants. It is public by design. |
 | Paths | supabase-js adds `/auth/v1` and `/rest/v1` to `VITE_SUPABASE_URL`. nginx sends them to `auth` and `api`. |
 | Admin API | nginx answers 404 for `/auth/v1/admin`. Only the script reaches it, on `127.0.0.1:9999`, with a 60 second token. |

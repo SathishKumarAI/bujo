@@ -8,7 +8,7 @@ Record: `docs/sessions/2026-12-24-cadence-tasks-and-cycle.md`.
 
 **Next action:** the owner allows the image pulls, then runs the live test:
 `node scripts/selfhost-secrets.mjs`, mkcert, `docker compose up -d --build`,
-`node scripts/selfhost-create-user.mjs`, sign in under Settings. **The stack was NOT run.**
+`node scripts/selfhost-create-user.mjs`, sign in under Settings. Run live on 2026-12-24: sign-in, sync, the row rules and the 429 all pass (`docs/hosting/self-host-local-login.md`, "Measured").
 Untested by design: `read_only` on `auth` and `api-proxy`, the nginx config syntax,
 the SQL in `docker/02-security.sql` and `docker/03-auth.sh`, the gotrue migrations on this database.
 
