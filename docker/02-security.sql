@@ -92,6 +92,18 @@ create policy journals_owner_isolation on journals
   using  (owner = (current_setting('request.jwt.claims', true)::json ->> 'sub'))
   with check (owner = (current_setting('request.jwt.claims', true)::json ->> 'sub'));
 
+-- An account's row id IS its user id, as `id = auth.uid()` in supabase/schema.sql.
+-- Without this, a signed-in user could insert a row under another user's id
+-- first, and that user's first sync would then fail on the primary key forever.
+-- Restrictive, so it is ANDed with the policy above; bujo_user keeps its own ids.
+drop policy if exists journals_id_is_account on journals;
+create policy journals_id_is_account on journals
+  as restrictive
+  for all
+  to authenticated
+  using  (id = (current_setting('request.jwt.claims', true)::json ->> 'sub'))
+  with check (id = (current_setting('request.jwt.claims', true)::json ->> 'sub'));
+
 -- The account sync path (`lib/supabase.ts` pushAccount) compares `updated_at`
 -- to detect a write from another device. A client can send any timestamp, so
 -- the server stamps it, as supabase/schema.sql does for the cloud project.
