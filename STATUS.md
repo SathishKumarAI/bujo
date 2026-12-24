@@ -1,21 +1,24 @@
 # STATUS
 
-## Self-host local login (branch `feat/selfhost-local-login`, not merged)
+## Cloudflare, self-host login, the full menu
 
-**Stopped:** 2026-12-24. The Docker stack has a local email and password login
-(`supabase/gotrue`, one user, no Google). Setup per OS: `docs/hosting/self-host-local-login.md`.
-Record: `docs/sessions/2026-12-24-cadence-tasks-and-cycle.md`.
+**Stopped:** 2026-12-24. All merged: #708 (lint clean), #709 and #711 (Cloudflare), #710
+(self-host login, run live), and the full-menu fix. Record:
+`docs/sessions/2026-12-24-cadence-tasks-and-cycle.md`.
 
-**Next action:** the owner allows the image pulls, then runs the live test:
-`node scripts/selfhost-secrets.mjs`, mkcert, `docker compose up -d --build`,
-`node scripts/selfhost-create-user.mjs`, sign in under Settings. Run live on 2026-12-24: sign-in, sync, the row rules and the 429 all pass (`docs/hosting/self-host-local-login.md`, "Measured").
-Untested by design: `read_only` on `auth` and `api-proxy`, the nginx config syntax,
-the SQL in `docker/02-security.sql` and `docker/03-auth.sh`, the gotrue migrations on this database.
+**Next action:** none queued. Owner decisions are below and in `docs/QUESTIONS.md`.
 
-**Also true now:** #709 is merged. The app runs on Cloudflare at
-<https://bujo.sathishkumar786-ml.workers.dev> (static only; `npm run deploy:cf`;
-`docs/hosting/cloudflare.md`). `/api/*` does not run there, and Supabase sign-in there needs the
-owner to add the URL to the redirect allow-list. #437 was closed as superseded; main holds every other branch.
+**Live:** <https://bujo.sathishkumar786-ml.workers.dev> (static only; `npm run deploy:cf`;
+`docs/hosting/cloudflare.md`). `/api/*` does not run there. Supabase sign-in there needs the owner
+to add the URL to the redirect allow-list. After a deploy, compare the live `index-*.js` with
+`dist/index.html`.
+
+**Self-host login:** `docs/hosting/self-host-local-login.md`. Run live on Windows only; macOS and
+Linux are untested. Owner steps: `node scripts/selfhost-secrets.mjs`, mkcert,
+`docker compose up -d --build`, `node scripts/selfhost-create-user.mjs`, sign in under Settings.
+
+**Full menu:** the phone bar has all five sections and a "Menu" button; a touch laptop stays on the
+desktop layout; an old browser gets a notice (`public/browser-check.js`).
 
 **Traps:**
 - gotrue needs a role named `postgres`; `docker/03-auth.sh` creates an empty one.
