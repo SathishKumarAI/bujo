@@ -58,8 +58,8 @@ export function AboutYouCells({ setGender }: { setGender: (g: Gender) => void })
         title="Add a daily reminder to my calendar"
         subtitle={`Every day at ${clockTime(s.reminderTime || '21:00')}, also when Cadence is closed`}
         chevron={false}
-        // `finish=1` is not on main yet; link Today until that deep link lands.
-        onPress={() => download('cadence-daily-reminder.ics', dailyReminderToICS(s.reminderTime, todayISO(), new URL('./?view=today', location.href).href), 'text/calendar')}
+        // Opens Finish the day (#688), the same place the in-app reminder goes.
+        onPress={() => download('cadence-daily-reminder.ics', dailyReminderToICS(s.reminderTime, todayISO(), new URL('./?view=today&finish=1', location.href).href), 'text/calendar')}
       />
     </Cells>
   )

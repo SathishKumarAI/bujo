@@ -61,7 +61,7 @@ function validate(ics: string): string[] {
 }
 
 const NOW = new Date('2026-12-23T08:05:09.123Z')
-const URL_ = 'https://cadence.example/?view=today'
+const URL_ = 'https://cadence.example/?view=today&finish=1' // the link the Settings row passes (#688)
 const good = () => dailyReminderToICS('21:30', '2026-12-23', URL_, NOW)
 
 describe('dailyReminderToICS', () => {
