@@ -25,8 +25,13 @@ export function download(filename: string, text: string, mime = 'application/jso
  * on purpose: photos live in IndexedDB, and the Apple Health import's own copy
  * skipped `inlineImages`, so its backup restored every photo as a dangling id
  * (COD-570). Sync secrets are stripped so the file is safe to move.
+ *
+ * With `seal` (the store's `sealBackupText`, which holds the passcode so no
+ * card does) the same JSON is sealed first (DATA-6, `lib/backupFile.ts`) and
+ * the file is `.encrypted.json`. Same content, same path: only the wrapper
+ * differs, so the two kinds cannot drift apart.
  */
-export async function downloadBackup(data: JournalData) {
+export async function downloadBackup(data: JournalData, seal?: (json: string) => Promise<string>) {
   const text = await backupText(data)
   // A download cannot be read back, so the check is on the exact string handed
   // over. A failed check throws BEFORE the file is offered, so the callers'
@@ -36,6 +41,8 @@ export async function downloadBackup(data: JournalData) {
     notify.error('Backup not saved', check.message)
     throw new Error(check.message)
   }
-  download(`cadence-backup-${todayISO()}.json`, text)
+  // The check ran on the plain text; sealing is a wrapper round those same bytes.
+  if (seal) download(`cadence-backup-${todayISO()}.encrypted.json`, await seal(text))
+  else download(`cadence-backup-${todayISO()}.json`, text)
   notify.success('Copy saved and checked', 'The file was checked before it was handed to your browser.')
 }

@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { CalendarBlank, Download, FileText, FolderOpen, ShieldCheck, Upload } from '@/components/icons'
 import { todayISO } from '../../lib/date'
 import { daysSinceBackup } from '../../lib/csv'
@@ -20,7 +21,7 @@ import { useFolderBackup } from '../useFolderBackup'
 export function BackupCard() {
   const {
     s, fileRef, csvRef, verifyRef,
-    onVerifyBackup, onMetricsCsv, onImport, doExport, doRedactedExport, doChecksummed, doMarkdown,
+    onVerifyBackup, onMetricsCsv, onImport, doExport, doEncryptedExport, canEncryptBackup, locked, lockedErr, openLocked, cancelLocked, doRedactedExport, doChecksummed, doMarkdown,
     csvExports, collectionExports, icsExports,
   } = useBackup()
   const folder = useFolderBackup()
@@ -31,6 +32,9 @@ export function BackupCard() {
       {stale == null && <p className="cell text-label text-fg-1" role="note">Not backed up yet — browsers can clear local storage</p>}
       {stale != null && stale >= 7 && <p className="cell text-label text-fg-1" role="note">Not backed up in {stale} day{stale === 1 ? '' : 's'}</p>}
       <Cell icon={Download} tone="green" title="Save a copy" subtitle="Leaves out your sync tokens" chevron={false} onPress={doExport} />
+      {canEncryptBackup && (
+        <Cell icon={ShieldCheck} tone="green" title="Save an encrypted copy" subtitle="Needs your passcode to restore" chevron={false} onPress={doEncryptedExport} />
+      )}
       {folder.supported && (folder.folderName ? (
         <>
           <Cell icon={FolderOpen} tone="green" title={`Save to ${folder.folderName} now`} subtitle="A copy is also saved here every week the app is open" chevron={false} onPress={() => void folder.saveNow()} />
@@ -69,9 +73,28 @@ export function BackupCard() {
         </Cells>
       </InfoCell>
 
+      {locked && <UnlockBackup name={locked.name} error={lockedErr} onOpen={openLocked} onCancel={cancelLocked} />}
+
       <input ref={fileRef} type="file" accept="application/json" onChange={onImport} className="hidden" />
       <input ref={csvRef} type="file" accept=".csv,text/csv" onChange={onMetricsCsv} className="hidden" />
       <input ref={verifyRef} type="file" accept=".txt,.json,application/json,text/plain" onChange={onVerifyBackup} className="hidden" />
     </Cells>
+  )
+}
+
+/** The passcode row for an encrypted file picked for restore. */
+function UnlockBackup({ name, error, onOpen, onCancel }: { name: string; error: string; onOpen: (pc: string) => void; onCancel: () => void }) {
+  const [pc, setPc] = useState('')
+  return (
+    <>
+      <p className="cell text-label text-fg-1" role="note">{name} is encrypted. Enter the passcode it was saved with.</p>
+      <label className="cell">
+        <span className="w-[6.5rem] shrink-0 text-body text-fg-1">Passcode</span>
+        <input type="password" className="cell-input" value={pc} onChange={(e) => setPc(e.target.value)} placeholder="Backup passcode" />
+      </label>
+      {error && <p className="cell text-label text-red" role="alert">{error}</p>}
+      <button type="button" className="cell cell-action" disabled={!pc} onClick={() => onOpen(pc)}>Open backup</button>
+      <button type="button" className="cell" onClick={onCancel}>Cancel</button>
+    </>
   )
 }

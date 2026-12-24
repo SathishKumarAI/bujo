@@ -15,12 +15,15 @@
  * Where the token lives, and why: `localStorage['bujo:health:<id>']`. Outside
  * `bujo:data`, so it never rides a sync or a backup file (`downloadBackup`
  * exports the journal only); inside the `bujo:` prefix, so "Erase everything"
- * (`lib/wipe.ts`) removes it. The PKCE verifier and the returned code live in
+ * (`lib/wipe.ts`) removes it. With a passcode set the value is sealed text
+ * (`{"v":3,iv,data}` under the data key, `dataKey.ts`) and the plain token lives only in `cache`
+ * while unlocked (DATA-2); Garmin's owner passphrase rides in the same value. The PKCE verifier and the returned code live in
  * `sessionStorage` for the length of one redirect.
  */
 import { addDays } from '../date'
 import { HEALTH_PROVIDERS, providerById, type HealthProvider, type HealthProviderId } from './providers'
-import { RETURN_KEY } from './healthReturn'
+import { RETURN_KEY, CONN_PREFIX } from './healthReturn'
+import { dataKeyOpen, isSealedText, openText, sealText } from '../dataKey'
 
 const ENDPOINT = '/api/health-token'
 const PKCE_KEY = 'bujo:health:pkce'
@@ -69,6 +72,8 @@ export function loadConnection(id: HealthProviderId): Connection | null {
   let c: Connection | null
   try {
     const raw = local()?.getItem(connKey(id))
+    // Sealed and still locked: report none, and do not cache the "none".
+    if (isSealedText(raw)) return null
     const parsed = raw ? (JSON.parse(raw) as Connection) : null
     c = parsed && typeof parsed.accessToken === 'string' ? parsed : null
   } catch { c = null }
@@ -76,13 +81,75 @@ export function loadConnection(id: HealthProviderId): Connection | null {
   return c
 }
 
+// Sealed writes run one after another, each encrypting the NEWEST value in
+// `cache`, so two quick saves cannot land out of order.
+let sealing: Promise<void> = Promise.resolve()
+/** Resolves when every queued sealed write has landed. */
+export const connectionsSettled = () => sealing
+
+function writeSealed(id: string) {
+  sealing = sealing.then(async () => {
+    const c = cache.get(id)
+    if (!c) return
+    const sealed = await sealText(JSON.stringify(c))
+    if (!cache.get(id)) return // disconnected while encrypting: that wins
+    local()?.setItem(connKey(id), sealed)
+  }).catch((e) => console.error('bujo: could not seal a health token', e))
+}
+
 export function saveConnection(id: HealthProviderId, c: Connection | null) {
   cache.set(id, c)
   try {
-    if (c) local()?.setItem(connKey(id), JSON.stringify(c))
-    else local()?.removeItem(connKey(id))
+    if (!c) local()?.removeItem(connKey(id))
+    else if (dataKeyOpen()) writeSealed(id)
+    else local()?.setItem(connKey(id), JSON.stringify(c))
   } catch { /* storage blocked: the connection lasts this tab */ }
   listeners.forEach((l) => l())
+}
+
+const storedIds = (): string[] => {
+  const s = local()
+  return s ? Object.keys(s).filter((k) => k.startsWith(CONN_PREFIX) && k !== PKCE_KEY).map((k) => k.slice(CONN_PREFIX.length)) : []
+}
+
+/**
+ * Unlock, and set a passcode (data key open): load every sealed token into
+ * memory, and seal any plain one. A token is sealed, read back and compared
+ * BEFORE the plain value is overwritten, so a stop part way leaves each key old
+ * or new, never lost. Idempotent. Throws on a value the key cannot open.
+ */
+export async function sealConnections(): Promise<void> {
+  const s = local()
+  for (const id of storedIds()) {
+    const raw = s!.getItem(connKey(id))
+    if (!raw) continue
+    if (isSealedText(raw)) {
+      const plain = await openText(raw)
+      if (plain === undefined) throw new Error('A stored health token could not be decrypted.')
+      cache.set(id, JSON.parse(plain) as Connection)
+      continue
+    }
+    const parsed = JSON.parse(raw)
+    if (typeof parsed?.accessToken !== 'string') continue
+    const sealed = await sealText(raw)
+    if ((await openText(sealed)) !== raw) throw new Error('A sealed token failed its check.')
+    s!.setItem(connKey(id), sealed)
+    cache.set(id, parsed as Connection)
+  }
+  listeners.forEach((l) => l())
+}
+
+/** Remove the passcode: write every sealed token back as plain. Throws before it changes a key it cannot open. */
+export async function releaseConnections(): Promise<void> {
+  await sealing
+  const s = local()
+  for (const id of storedIds()) {
+    const raw = s!.getItem(connKey(id))
+    if (!isSealedText(raw)) continue
+    const plain = await openText(raw)
+    if (plain === undefined) throw new Error('A stored health token could not be decrypted.')
+    s!.setItem(connKey(id), plain)
+  }
 }
 
 export const patchConnection = (id: HealthProviderId, p: Partial<Connection>) => {
