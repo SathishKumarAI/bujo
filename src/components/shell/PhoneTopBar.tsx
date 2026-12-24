@@ -111,7 +111,7 @@ export function PhoneTopBar({ view, gates, onNavigate, onQuickAdd }: {
   // "How this works" (Task 14): the icon alone, right after the page's name,
   // in the same place on every page but the three day pages with no room
   // (`PHONE_NO_ROOM`, measured at 390), where it is the page sheet's first row.
-  const help = !PHONE_NO_ROOM.includes(view) && <PageHelp view={view} onNavigate={onNavigate} guideOn={gates.shown?.('guides') ?? true} iconOnly />
+  const help = !PHONE_NO_ROOM.includes(view) && <PageHelp view={view} onNavigate={onNavigate} guideOn={gates.shown?.('guides') ?? true} covered={gates.covered} iconOnly />
 
   const gridButton = (
     <Button

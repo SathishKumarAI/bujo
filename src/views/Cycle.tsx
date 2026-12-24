@@ -24,6 +24,12 @@ import { CompareCycles } from '../components/cycle/CompareCycles'
 import { DoctorPrint } from '../components/cycle/DoctorPrint'
 import { ComingUp } from '../components/cycle/ComingUp'
 import { DoctorQuestions } from '../components/cycle/DoctorQuestions'
+import { CycleCover, HidePage } from '../components/cycle/CycleCover'
+import { COVER_TITLE } from '../components/shell/sections'
+import { Button } from '../components/ui/button'
+import { useNav } from '../components/shell/nav'
+import { openView } from '../lib/deepLink'
+import { lateDays, lateSentence, periodTodayPatch } from '../lib/cycleLate'
 
 /**
  * CYCLE · one page, top to bottom, as docs/handoff/Cadence-Cycle-Page-for-Claude-Code.md
@@ -48,7 +54,8 @@ import { DoctorQuestions } from '../components/cycle/DoctorQuestions'
  * the arrows move between days and the day's words are under the form.
  */
 export function Cycle() {
-  const { data, setCycle, removeCycleDay, setSettings } = useJournal()
+  const { data, setCycle, removeCycleDay, setSettings, encrypted, checkPasscode } = useJournal()
+  const nav = useNav()
   const unit = data.settings.tempUnit === 'C' ? 'C' : 'F'
   const today = todayISO()
   const log = data.cycle
@@ -92,6 +99,17 @@ export function Cycle() {
     })) removeCycleDay(date)
   }
 
+  // Hide this page (`CycleCover.tsx`): before the caution, so nothing of the
+  // page draws, and the header title is plain too.
+  if (data.settings.cycleHidden) {
+    return (
+      <>
+        <PageHeaderSlot title={COVER_TITLE} />
+        <PageLayout tier={1180} zone1={<CycleCover hasPasscode={encrypted} check={checkPasscode} onOpen={() => setSettings({ cycleHidden: undefined })} />} />
+      </>
+    )
+  }
+
   if (data.settings.cycleCaution?.version !== CYCLE_CAUTION_VERSION || rereading) {
     return (
       <PageLayout
@@ -105,7 +123,9 @@ export function Cycle() {
   }
 
   const estimated = track !== 'menopause' && prediction.from != null && prediction.to != null
-  const lead = day == null
+  // Days past the last day of the range with no period since (`lib/cycleLate.ts`).
+  const late = estimated ? lateDays(today, prediction.to) : null
+  const lead = late != null ? lateSentence(late) : day == null
     ? 'Log a period to start. The next period can be estimated after two.'
     : track === 'menopause'
       ? `Day ${day}. Near menopause, cycles often change, so there is no estimate of the next period here.`
@@ -146,7 +166,9 @@ export function Cycle() {
 
   return (
     <FlatCards.Provider value={phone}>
-      <PageHeaderSlot status={lead} />
+      <PageHeaderSlot status={lead} action={late != null ? (
+        <Button size="lg" onClick={() => { setCycle(today, periodTodayPatch(byDate.get(today))); show(today) }}>Log my period for today</Button>
+      ) : undefined} />
       <PageLayout
         tier={1180}
         stacked
@@ -155,6 +177,8 @@ export function Cycle() {
             <div>
               <CautionLine onRead={() => setRereading(true)} />
               <CyclePrivacyLine />
+              <HidePage hasPasscode={encrypted} onHide={() => setSettings({ cycleHidden: true })}
+                onSetPasscode={() => openView(nav, 'settings', { tab: 'sync' })} />
             </div>
             <TrackPicker value={track} onChange={(t) => setSettings({ cycleTrack: t })} />
 

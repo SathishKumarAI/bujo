@@ -92,7 +92,14 @@ export interface SectionGates {
   /** `isViewShown` for this journal (`gatesOf`): a page whose pick is off
    *  leaves every menu. Absent means every page is on (tests, old callers). */
   shown?: (view: ViewId) => boolean
+  /** `settings.cycleHidden`: the Cycle tab is named `COVER_TITLE` in every
+   *  menu that names the page (`tabsOf`), as the page's own header is. */
+  covered?: boolean
 }
+
+/** What the Cycle page is called while "Hide this page" covers it
+ *  (`components/cycle/CycleCover.tsx`). Plain on purpose. */
+export const COVER_TITLE = 'Notes'
 
 /** The gates of a journal's settings. Every menu takes these, so "What to
  *  track" in Settings reaches all of them through one rule. */
@@ -101,6 +108,7 @@ export const gatesOf = (s: Settings): SectionGates => ({
   nofap: s.nofapEnabled,
   focused: (s.layout ?? 'focused') === 'focused',
   shown: (v) => isViewShown(v, s),
+  covered: s.cycleHidden === true,
 })
 
 export interface Section {
@@ -317,6 +325,7 @@ export function tabsOf(id: SectionId, gates: SectionGates, phone = false): Secti
   const s = SECTIONS.find((x) => x.id === id)
   if (!s) return []
   const tabs = s.tabs.filter((t) => (!t.gate || gates[t.gate]) && (gates.shown?.(t.view) ?? true))
+    .map((t) => (gates.covered && t.view === 'cycle' ? { ...t, label: COVER_TITLE, hint: undefined } : t))
   return phone ? tabs.filter((t) => !t.desktopOnly).map((t) => (t.phoneLabel ? { ...t, label: t.phoneLabel } : t)) : tabs.filter((t) => !t.phoneOnly)
 }
 

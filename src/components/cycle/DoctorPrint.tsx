@@ -4,6 +4,7 @@ import type { CyclePoint } from '../../lib/types'
 import { monthDay } from '../../lib/cycleDay'
 import { CYCLE_CAUTION_LINE } from '../../lib/cycleGuide'
 import { bleedDays, feelingSummary, flowSummary, type CompareRow } from '../../lib/cycleCompare'
+import { padsSummary } from '../../lib/cyclePads'
 
 /** What the printed file is called. It says nothing about cycles (privacy, Part 4). */
 export const PRINT_TITLE = 'Summary for my doctor'
@@ -13,7 +14,7 @@ export const PRINT_TITLE = 'Summary for my doctor'
  *
  * Owns: the button, the "add sex and notes" tick box, and the printed page:
  * the last six cycles with their lengths, the days and amount of bleeding,
- * and the feelings; sex and notes only when ticked; the questions for the
+ * the pads or tampons counted on heavy days (when any were), and the feelings; sex and notes only when ticked; the questions for the
  * doctor; and the caution line. Does not own the numbers (`lib/cycleCompare.ts`).
  *
  * The page is rendered into `body` and only `cyc-print` prints while
@@ -23,6 +24,8 @@ export const PRINT_TITLE = 'Summary for my doctor'
 export function DoctorPrint({ rows, questions }: { rows: CompareRow[]; questions: string[] }) {
   const [extra, setExtra] = useState(false)
   const last = rows.slice(0, 6)
+  // The pads column only when a shown cycle has a count (`CyclePoint.pads`).
+  const pads = last.some((r) => padsSummary(r) != null)
   const print = () => {
     const title = document.title
     document.title = PRINT_TITLE
@@ -50,7 +53,7 @@ export function DoctorPrint({ rows, questions }: { rows: CompareRow[]; questions
           <p><b style={{ fontWeight: 700 }}>{CYCLE_CAUTION_LINE.strong}</b> {CYCLE_CAUTION_LINE.rest}</p>
           <table style={{ borderCollapse: 'collapse', marginTop: '12pt', width: '100%' }}>
             <thead>
-              <tr>{['Cycle began', 'Length', 'Days of bleeding', 'Amount', 'Feelings'].map((h) => <th key={h} style={cell(true)}>{h}</th>)}</tr>
+              <tr>{['Cycle began', 'Length', 'Days of bleeding', 'Amount', ...(pads ? ['Pads or tampons'] : []), 'Feelings'].map((h) => <th key={h} style={cell(true)}>{h}</th>)}</tr>
             </thead>
             <tbody>
               {last.map((r) => (
@@ -59,6 +62,7 @@ export function DoctorPrint({ rows, questions }: { rows: CompareRow[]; questions
                   <td style={cell()}>{r.current ? `${r.length} days so far` : `${r.length} days`}</td>
                   <td style={cell()}>{bleedDays(r)}</td>
                   <td style={cell()}>{flowSummary(r)}</td>
+                  {pads && <td style={cell()}>{padsSummary(r) ?? 'not counted'}</td>}
                   <td style={cell()}>{feelingSummary(r)}</td>
                 </tr>
               ))}

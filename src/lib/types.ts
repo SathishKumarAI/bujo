@@ -439,6 +439,12 @@ export interface CyclePoint {
    * `nothing`. A record of what the person wrote, never a suggestion.
    */
   helped?: string[]
+  /**
+   * "How many pads or tampons today?", asked on a Heavy day only. A count the
+   * person wrote, printed per cycle for a doctor. Absent means not counted.
+   * Kept when the answer later changes from Heavy: a change never deletes it.
+   */
+  pads?: number
 }
 
 /** Where a book sits on the reading shelf. */
@@ -824,6 +830,12 @@ export interface Settings {
   cycleLeftOut?: string[]
   /** Questions for my doctor, in the order they were added. */
   cycleQuestions?: { id: string; text: string }[]
+  /**
+   * "Hide this page": the Cycle page is covered by a plain page until the
+   * passcode is typed. Absent or false means shown. Stored so the cover
+   * survives a reload.
+   */
+  cycleHidden?: boolean
   /** ISO timestamp of the last cycle backup export, for the "last backup" line. */
   cycleLastBackup?: string
   /**

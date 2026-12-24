@@ -341,6 +341,12 @@ interface Store {
    */
   saveSyncPassphrase: (passphrase: string) => Promise<void>
   encrypted: boolean
+  /**
+   * Whether `pc` is the passcode this journal was opened with. False when no
+   * passcode is set. Here for the same reason as `saveSyncPassphrase`: the
+   * store is the only holder of the live passcode. Used by the Cycle cover.
+   */
+  checkPasscode: (pc: string) => boolean
   // history
   undo: () => void
   redo: () => void
@@ -1263,6 +1269,7 @@ export function JournalProvider({ children }: { children: ReactNode }) {
 
       saveSyncPassphrase: (passphrase) => setSyncPassphrase(passphrase, passcodeRef.current),
       encrypted,
+      checkPasscode: (pc) => passcodeRef.current != null && pc === passcodeRef.current,
 
       undo: () => dispatch({ type: 'undo' }),
       redo: () => dispatch({ type: 'redo' }),

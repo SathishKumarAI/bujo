@@ -58,7 +58,7 @@ export function PageHeader({ view, gates, onNavigate }: {
               1132 of 1132px, so the actions area had no room either). */}
           <div className="page-title-row flex items-center gap-x-4">
             <h1 className="text-[1.5rem] leading-tight font-bold tracking-tight">{title}</h1>
-            <PageHelp view={view} onNavigate={onNavigate} guideOn={gates.shown?.('guides') ?? true} />
+            <PageHelp view={view} onNavigate={onNavigate} guideOn={gates.shown?.('guides') ?? true} covered={gates.covered} />
           </div>
           {/* No static subtitle: "where things stand" is the page's own
               status line (`PageHeaderSlot`). The subtitle text stays in
