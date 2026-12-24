@@ -2,13 +2,17 @@
 
 **Stopped:** 2026-12-24. Every task in the Cadence task list (Tasks 1 to 14) and
 every part of the Cycle brief (Parts 1 to 5) is merged, #670 to #702, and device
-encryption (DATA-1, DATA-2, DATA-6) is the last PR. Record:
-`docs/sessions/2026-12-24-cadence-tasks-and-cycle.md`.
+encryption (DATA-1, DATA-2, DATA-6) is #703. After it: #704 (chart labels),
+#705 (other tabs after a passcode change), #706 (Cycle "Later" items 4 to 6) and
+the Cycle brief audit (every line measured, five fixes; `docs/pages/cycle.md`).
+Record: `docs/sessions/2026-12-24-cadence-tasks-and-cycle.md`.
 
 **Next action:** none queued. Read the owner decisions below first.
 
 **Owner decisions open:**
-- Cycle: a medical review of the copy; which "Cycle details" items to keep.
+- Cycle: a medical review of the copy; Q13 in `docs/QUESTIONS.md` (which
+  "Cycle details" panels to keep); 200% zoom needs a scroll to the bleeding
+  answers (COD-721); "six cycles" read as six full cycles plus the running one.
 - Phones: the Cycle calendar; Today step 3 ("press the arrows").
 - Task 13: approve draft lines in `docs/exercise-drafts.md`.
 - Run `supabase/migrations/2026-12-23-update-policy-pins-id.sql`; set the

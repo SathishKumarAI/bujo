@@ -49,7 +49,7 @@ export const VIEW_CHROME: Record<ViewId, ViewChrome> = {
      box". Two steppers for one cursor would be the page saying the same thing
      twice, so the header's is the one that goes. Every other month view keeps
      it. */
-  cycle: { title: 'Cycle', subtitle: 'Temperature & phase', help: 'An opt-in, private basal-temperature and cycle chart with free-form flags. Honours your °F/°C unit. Nothing is shared or predicted · just a calm record.' },
+  cycle: { title: 'Cycle', subtitle: 'Your diary', help: 'A private diary of bleeding and how you feel, kept on this device. Its dates are estimates: not medical advice, and not birth control.' },
   recovery: { title: 'Recovery', subtitle: 'Streak, urges & resilience', help: 'An opt-in abstinence streak: current streak, personal best, milestones, an urge-surfing counter, and a judgement-free relapse log. Stays entirely on your device.' },
   mindset: { title: 'Mindset', subtitle: 'Train your thinking style', help: 'A toolkit for your mental game and thinking style, app-wide (not just sport). Browse principles across focus, resilience, growth, composure, confidence, discipline and connection; pick a few to actively work on and jot how you’ll apply each. Build the habit of thinking well.' },
   coaching: { title: 'Coaching', subtitle: 'Pickleball academy · beginner to pro', help: 'A full pickleball coaching curriculum, not just tracking: a 12-week beginner→4.0 program with a day-by-day practice schedule, a skill ladder (2.0→4.5+), a drill library by skill, and a mental-game track to build the right mindset. Start the program to track your week.' },

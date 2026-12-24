@@ -236,10 +236,12 @@ const BLEED_WORDS: Record<string, string> = {
 }
 
 /**
- * Everything on a day, as short lines. Every stored field is said, whatever
- * the track hides, so pressing a day never hides what was written.
+ * Everything on a day, as short lines. Every stored field is said, except
+ * the fertility signs (signs of ovulation, temperature, the ovulation test,
+ * mucus) when the track is not Getting pregnant: someone tracking only their
+ * period never sees them (the brief's Done list). They stay in the journal.
  */
-export function dayWords(e: CyclePoint | undefined, unit: string): string[] {
+export function dayWords(e: CyclePoint | undefined, unit: string, track: Track = 'fertility'): string[] {
   if (!e) return []
   const out: string[] = []
   const f = e.flags
@@ -257,11 +259,13 @@ export function dayWords(e: CyclePoint | undefined, unit: string): string[] {
   if (extra('moodTags').length) out.push(`Mood words: ${extra('moodTags').join(', ')}`)
   if (extra('cravings').length) out.push(`Cravings: ${extra('cravings').join(', ')}`)
   if (f.includes('pms')) out.push('Premenstrual symptoms')
-  if (f.includes('ovulation')) out.push('Signs of ovulation')
-  if (e.temp != null) out.push(`Temperature ${e.temp} °${unit}${e.tempDisturbed ? ', left out of the estimate' : ''}`)
-  else if (e.tempDisturbed) out.push('Short night, illness, alcohol or travel')
-  if (e.lh) out.push(`Ovulation test: ${e.lh.replace('-', ' ')}`)
-  if (e.mucus) out.push(`Mucus: ${MUCUS_WORDS[e.mucus] ?? e.mucus}`)
+  if (track === 'fertility') {
+    if (f.includes('ovulation')) out.push('Signs of ovulation')
+    if (e.temp != null) out.push(`Temperature ${e.temp} °${unit}${e.tempDisturbed ? ', left out of the estimate' : ''}`)
+    else if (e.tempDisturbed) out.push('Short night, illness, alcohol or travel')
+    if (e.lh) out.push(`Ovulation test: ${e.lh.replace('-', ' ')}`)
+    if (e.mucus) out.push(`Mucus: ${MUCUS_WORDS[e.mucus] ?? e.mucus}`)
+  }
   if (e.intimacy) out.push(`Sex: ${e.intimacy}`)
   if (e.mood != null) out.push(`Mood ${e.mood} of 5`)
   if (e.energy != null) out.push(`Energy ${e.energy} of 5`)

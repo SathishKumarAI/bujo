@@ -1,8 +1,76 @@
 # Cycle
 
-`src/views/Cycle.tsx` · nav: Wellbeing → Cycle · `?view=cycle`
+`src/views/Cycle.tsx` · nav: Body → Cycle · `?view=cycle`
 
-## What this page is
+## The page now · the brief, 2026-12
+
+The page follows `docs/handoff/Cadence-Cycle-Page-for-Claude-Code.md`. From
+top to bottom: the caution line, I am tracking, Today and the calendar side
+by side, Coming up, Temperature this cycle (Getting pregnant only), Compare
+your cycles, Questions for my doctor, When to talk to a doctor. The old
+panels wait in the "Cycle details" fold at the bottom (see
+`docs/QUESTIONS.md`).
+
+### Change to file
+
+| Change | File |
+|---|---|
+| The order of the page, the sentence at the top, which track hides what | `src/views/Cycle.tsx` |
+| The caution notice, the one-line caution, where focus goes after it | `src/components/cycle/CycleCaution.tsx`, words in `src/lib/cycleGuide.ts` |
+| I am tracking | `src/components/cycle/TrackPicker.tsx` |
+| Today: bleeding, feelings, What helped, temperature, ovulation test, the saved line | `src/components/cycle/DayEditor.tsx` |
+| Add more about this day | `src/components/cycle/DayMore.tsx` |
+| What an answer stores, the feelings per track, a day in words | `src/lib/cycleDay.ts` |
+| The calendar, its five marks and its key | `src/components/cycle/CycleMonth.tsx`, marks in `src/styles/cycle.css` |
+| The three meaning colors | `src/components/cycle/marks.ts`, values in `src/index.css` and `src/lib/colors.ts` |
+| Coming up | `src/components/cycle/ComingUp.tsx`, rule in `src/lib/cycleCompare.ts` |
+| Temperature this cycle | `src/components/cycle/TempChart.tsx` |
+| Compare your cycles, leave a cycle out | `src/components/cycle/CompareCycles.tsx`, rule in `src/lib/cycleCompare.ts` |
+| Print for my doctor | `src/components/cycle/DoctorPrint.tsx` |
+| Questions for my doctor | `src/components/cycle/DoctorQuestions.tsx` |
+| The fold of old panels | `src/components/cycle/CycleDetails.tsx`, `src/lib/cycleCards.ts` |
+| The help popover words | `src/lib/guide.ts` (`cycle`) and `src/components/shell/viewChrome.ts` |
+
+### Rules
+
+- A day in words leaves out the fertility signs unless the track is Getting
+  pregnant. The journal keeps them.
+- Compare, Coming up and Print for my doctor use the same six full cycles,
+  plus the cycle in progress. A left-out cycle stays on the printed page.
+
+### The brief, measured · 2026-12-24
+
+Measured in Chromium on `vite preview` at `?demo=1`, clock fixed to
+December 24, 2026. A ten-cycle journal with one 41-day cycle was written in
+for the Compare checks. 200% zoom is a 640 by 400 viewport at device scale
+2, which is what a 1280 by 800 window at 200% lays out.
+
+| Check | Result |
+|---|---|
+| No estimate, calendar or question before I understand | pass |
+| Acceptance saves the version and the date | pass, `{ version: 1, on: "2026-12-24" }` |
+| One press logs bleeding without a scroll | pass at 390, 768, 1280, 1900 (bottom of the row 703, 762, 714, 682px); not at 200% zoom (535 of 400px) |
+| No sideways scroll | pass at all five sizes |
+| "Saved for Thursday, December 24." after a press | pass |
+| Heavy shows the call-a-doctor line | pass |
+| Fine clears the other feelings | pass, in the journal too |
+| What helped only after a pain; a rate only after five days | pass |
+| Calendar: five marks, every mark in the key, no symbols | pass (the "Day shown below" outline is a selection, as in the preview) |
+| My period never shows a fertility sign | was fail (a pressed day said its temperature and mucus); pass |
+| Changes near menopause: four extra feelings, no estimate, no Coming up | pass |
+| Compare: six full cycles, "Show all 10 cycles", a 41-day cycle fits, leave out | pass |
+| Print: six full cycles, caution line, sex and notes only when ticked, file name | was five full cycles; pass |
+| Temperature: line breaks at gaps, flagged dots hollow, test marked | pass, 4 segments, 2 hollow |
+| Both charts: keyboard readout and Show as a table | pass |
+| Questions: add, remove, print | was fail (two added in one millisecond shared an id); pass |
+| Keyboard alone reaches all 90 controls | pass; focus after I understand was lost to `<body>`, now on the caution line |
+| Seven day inks | pass, every pressed answer and meaning color 4.71:1 or more; axe 0 contrast faults |
+| Insights caution line | no cycle estimate appears in Insights, so nothing to mark |
+| No pink, no pill shapes, no capital headings | pass, 0 found in `#main` |
+| Help and top bar words | were stale ("No period" button, "nothing predicted"); fixed |
+| Other pages the same | pass, Today, Nutrition and Insights at 1440 are box for box the same as `origin/main` |
+
+## What this page was, before the brief
 
 A menstrual-cycle log and the readings taken from it: a day editor
 (temperature, five flags, a drive rating), a month list, and a review zone that

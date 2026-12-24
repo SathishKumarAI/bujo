@@ -241,7 +241,7 @@ export const ENTRIES: Partial<Record<ViewId, GuideEntry>> = {
   cycle: {
     why: 'Track your cycle day by day.',
     how: [
-      'Press what applies today, for example [Period] or [No period].',
+      'Answer Are you bleeding today? with one press, for example [Light] or [No].',
       'It saves by itself.',
       'See what is likely next at the top.',
     ],

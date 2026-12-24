@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import type { CyclePoint } from '../../lib/types'
 import { monthDay } from '../../lib/cycleDay'
 import { CYCLE_CAUTION_LINE } from '../../lib/cycleGuide'
-import { bleedDays, feelingSummary, flowSummary, type CompareRow } from '../../lib/cycleCompare'
+import { SHOWN, bleedDays, feelingSummary, flowSummary, type CompareRow } from '../../lib/cycleCompare'
 import { padsSummary } from '../../lib/cyclePads'
 
 /** What the printed file is called. It says nothing about cycles (privacy, Part 4). */
@@ -13,7 +13,7 @@ export const PRINT_TITLE = 'Summary for my doctor'
  * PRINT FOR MY DOCTOR · one page.
  *
  * Owns: the button, the "add sex and notes" tick box, and the printed page:
- * the last six cycles with their lengths, the days and amount of bleeding,
+ * the cycle in progress and the last six full cycles with their lengths, the days and amount of bleeding,
  * the pads or tampons counted on heavy days (when any were), and the feelings; sex and notes only when ticked; the questions for the
  * doctor; and the caution line. Does not own the numbers (`lib/cycleCompare.ts`).
  *
@@ -23,7 +23,8 @@ export const PRINT_TITLE = 'Summary for my doctor'
  */
 export function DoctorPrint({ rows, questions }: { rows: CompareRow[]; questions: string[] }) {
   const [extra, setExtra] = useState(false)
-  const last = rows.slice(0, 6)
+  // The cycle in progress, then the six full cycles Compare and Coming up count.
+  const last = [...rows.filter((r) => r.current), ...rows.filter((r) => !r.current).slice(0, SHOWN)]
   // The pads column only when a shown cycle has a count (`CyclePoint.pads`).
   const pads = last.some((r) => padsSummary(r) != null)
   const print = () => {

@@ -117,6 +117,9 @@ export function Cycle() {
         zone1={<CautionGate again={rereading} onAccept={() => {
           if (!rereading) setSettings({ cycleCaution: { version: CYCLE_CAUTION_VERSION, on: today } })
           setRereading(false)
+          // The gate unmounts with the button that had focus: put focus on the
+          // caution line at the top of the page, not on <body>.
+          requestAnimationFrame(() => document.getElementById('cycle-caution-read')?.focus())
         }} />}
       />
     )
@@ -145,7 +148,7 @@ export function Cycle() {
     }
   }
 
-  const words = dayWords(entry, unit)
+  const words = dayWords(entry, unit, track)
   const summary = (
     <div aria-live="polite" className="mt-5 border-t border-line pt-4">
       <h3 className="text-body font-bold text-fg-1">{longDay(sel)}</h3>

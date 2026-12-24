@@ -13,6 +13,7 @@ import { addDays, todayISO } from '../lib/date'
 import { longDay } from '../lib/cycleDay'
 import type { JournalData } from '../lib/types'
 import { SECTIONS } from '../components/shell/sections'
+import { VIEW_CHROME } from '../components/shell/viewChrome'
 
 /**
  * THE CYCLE PAGE, as a person meets it: the brief's Part 2 list, top to
@@ -350,5 +351,24 @@ describe('Cycle · the Part 5 features', () => {
     expect(screen.getByTestId('doctor-print').textContent).toContain('Is this pain normal?')
     await userEvent.click(screen.getByRole('button', { name: 'Remove: Is this pain normal?' }))
     expect(saved().settings.cycleQuestions).toEqual([])
+  })
+
+  it('removes only the question pressed, even when two are added in the same millisecond', async () => {
+    const now = Date.now
+    Date.now = () => 1_800_000_000_000
+    try {
+      mount()
+      await userEvent.type(screen.getByLabelText('Write a question'), 'First{Enter}')
+      await userEvent.type(screen.getByLabelText('Write a question'), 'Second{Enter}')
+      await userEvent.click(screen.getByRole('button', { name: 'Remove: Second' }))
+      expect(saved().settings.cycleQuestions?.map((q) => q.text)).toEqual(['First'])
+    } finally { Date.now = now }
+  })
+})
+
+describe('Cycle · the help words match the page', () => {
+  it('names no fertility sign and promises no "nothing predicted" in the bar or help', () => {
+    const { subtitle, help } = VIEW_CHROME.cycle
+    expect(`${subtitle} ${help}`).not.toMatch(/temperature|fertil|ovulat|predicted/i)
   })
 })
