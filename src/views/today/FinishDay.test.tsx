@@ -175,10 +175,11 @@ describe('Finish the day · a day-skipped habit', () => {
 
 describe('Finish the day · one solid button in the header', () => {
   afterEach(() => vi.useRealTimers())
-  const header = (hour: number) => {
+  const header = (hour: number, edit?: (j: JournalData) => void) => {
     const d = new Date(); d.setHours(hour, 0, 0, 0)
     vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(d)
     const j = journal()
+    edit?.(j)
     localStorage.setItem('bujo:data', JSON.stringify(j))
     localStorage.setItem('bujo:onboarded', '1')
     window.history.replaceState(null, '', '/?view=today')
@@ -201,6 +202,22 @@ describe('Finish the day · one solid button in the header', () => {
     const row = header(19)
     expect(solid(row)).toEqual(['Finish the day'])
     expect(row.querySelectorAll('button.underline').length).toBe(2) // Next up and Not now
+  })
+
+  it('from 6 pm, the storage offer (Task 4) is a link too', () => {
+    header(19, (j) => {
+      j.settings.storageMode = 'local'
+      j.settings.demoSeeded = false
+      j.settings.startedOn = addDays(today, -10)
+    })
+    // Earlier Next ups (a due backup) come first; "Not now" walks past them.
+    for (let i = 0; i < 4 && !screen.queryByRole('button', { name: 'Choose a folder' }); i++) {
+      fireEvent.click(screen.getByRole('button', { name: 'Not now' }))
+    }
+    const offer = screen.getByRole('button', { name: 'Choose a folder' })
+    expect(offer.dataset.variant).toBeUndefined()
+    expect(offer.className).toContain('underline')
+    expect(solid(offer.parentElement!)).toEqual(['Finish the day'])
   })
 })
 
