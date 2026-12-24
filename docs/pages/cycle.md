@@ -35,6 +35,8 @@ panels wait in the "Cycle details" fold at the bottom (see
 
 - A day in words leaves out the fertility signs unless the track is Getting
   pregnant. The journal keeps them.
+- Compare, Coming up and Print for my doctor use the same six full cycles,
+  plus the cycle in progress. A left-out cycle stays on the printed page.
 
 ## What this page was, before the brief
 
