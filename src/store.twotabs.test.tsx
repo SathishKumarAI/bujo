@@ -5,6 +5,15 @@ import { useEffect, useState } from 'react'
 import { JournalProvider, useJournal } from './store'
 import { STORAGE_KEY, STORAGE_ENC_KEY, readRev, readEncryptedRaw } from './lib/storage'
 import { decryptString } from './lib/crypto'
+import { sealsIdle } from './lib/tabSync'
+
+// A slow decrypt, like a busy CI runner: the echo of a tab's own write is
+// still being read when the next edit lands. This is what once made a tab
+// write the same journal twice, a moment after the test had looked.
+vi.mock('./lib/crypto', async (orig) => {
+  const m = await orig<typeof import('./lib/crypto')>()
+  return { ...m, decryptString: async (...a: Parameters<typeof m.decryptString>) => { await new Promise((r) => setTimeout(r, 40)); return m.decryptString(...a) } }
+})
 import { merge3 } from './lib/merge3'
 import { emptyJournal } from './lib/storage'
 import { eraseDevice } from './lib/wipe'
@@ -28,17 +37,21 @@ function Tab({ name }: { name: string }) {
 
 const realSet = Storage.prototype.setItem
 let mute = false
+let encWrites = 0
 beforeEach(() => {
   tabs.A.current = null
   tabs.B.current = null
   mute = false
+  encWrites = 0
   localStorage.clear()
   vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, k: string, v: string) {
     realSet.call(this, k, v)
+    if (k === STORAGE_ENC_KEY) encWrites++
     if (!mute) window.dispatchEvent(new StorageEvent('storage', { key: k, newValue: v }))
   })
 })
-afterEach(() => { cleanup(); vi.restoreAllMocks() })
+// Sealed writes finish before the next test clears storage.
+afterEach(async () => { await sealsIdle(); cleanup(); await sealsIdle(); vi.restoreAllMocks() })
 
 const settle = () => act(async () => { await new Promise((r) => setTimeout(r, 20)) })
 const A = () => tabs.A.current!
@@ -211,9 +224,15 @@ describe('with a passcode (bujo:enc)', { timeout: 40000 }, () => {
     const veg = habitId(A(), 'Vegetables')
     act(() => A().toggleHabit(D, veg))
     await waitFor(async () => expect((await unsealed()).habitLog[D]).toEqual([veg]), SLOW)
-    const [blob, rev] = [localStorage.getItem(STORAGE_ENC_KEY), readRev()]
+    await sealsIdle() // every sealed write this tab queued has landed
+    await settle()
+    await sealsIdle()
+    const [blob, rev, writes] = [localStorage.getItem(STORAGE_ENC_KEY), readRev(), encWrites]
+    expect(writes).toBe(2) // sealing, then the habit: never a third, identical write
     window.dispatchEvent(new StorageEvent('storage', { key: STORAGE_ENC_KEY }))
     await settle()
+    await sealsIdle()
+    expect(encWrites).toBe(writes)
     expect(localStorage.getItem(STORAGE_ENC_KEY)).toBe(blob)
     expect(readRev()).toBe(rev)
     expect(localStorage.getItem(STORAGE_KEY)).toBeNull()
