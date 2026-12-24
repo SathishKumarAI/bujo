@@ -9,6 +9,7 @@ import { HabitRows } from '../../components/trackers/HabitRows'
 import { useCursor } from '../../components/shell/Page'
 import { useDevice } from '../../components/shell/device'
 import { readDeepLink } from '../../lib/deepLink'
+import { isViewShown } from '../../lib/trackChoices'
 import { habitDoneOn, habitSkippedOn, habitTarget } from '../../lib/stats'
 import { dayHabitSummary } from '../../lib/streak'
 import { isScheduledOn } from '../../lib/schedule'
@@ -36,9 +37,11 @@ import { finishShows, finishSteps, onOpenFinishDay, openFinishDay } from './fini
  * own arrows), Enter answers, Escape closes.
  */
 export function FinishDayButton({ date }: { date: string }) {
+  const { data } = useJournal()
   // `new Date()` in render, as `TodayHeader` passes it to `nextUps`: the
-  // button can appear late by one render after 6 pm, never early.
-  if (!finishShows(date, new Date())) return null
+  // button can appear late by one render after 6 pm, never early. Nothing
+  // left to ask (What to track can take every step away): no button.
+  if (!finishShows(date, new Date()) || finishSteps(data, date).length === 0) return null
   return (
     // The page's one solid button while it shows: Next up turns into a link
     // (`TodayHeader.tsx`).
@@ -51,8 +54,12 @@ export function FinishDayButton({ date }: { date: string }) {
 /** Mounted once by `Today`; opens on the event and on `?finish=1`. */
 export function FinishDay() {
   const { day } = useCursor()
+  const { data } = useJournal()
   const phone = useDevice() === 'mobile'
-  const [open, setOpen] = useState(() => readDeepLink().finish)
+  // Nothing left to ask (a full day, or What to track took every step
+  // away): `?finish=1` opens Today as it is. Decided once, on arrival, so
+  // answering the last question does not close the flow before its stamps.
+  const [open, setOpen] = useState(() => readDeepLink().finish && finishSteps(data, day).length > 0)
   const heading = useRef<HTMLHeadingElement>(null)
   useEffect(() => onOpenFinishDay(() => setOpen(true)), [])
 
@@ -208,11 +215,12 @@ function LineStep({ date, count, title, onSave, onSkip }: {
 function Summary({ date, title, onClose }: { date: string; title: Title; onClose: () => void }) {
   const { data } = useJournal()
   const { due, done } = dayHabitSummary(data, date, { includeArchived: data.settings.trackerShowArchived })
-  const habits = data.habits.filter((h) => data.settings.trackerShowArchived || !h.archived)
+  // Habits switched off (What to track): no stamps to show.
+  const habits = isViewShown('insights-habits', data.settings) ? data.habits.filter((h) => data.settings.trackerShowArchived || !h.archived) : []
   return (
     <div className="flex flex-col gap-4">
       {title('The day so far')}
-      {due > 0 && <p className="text-body text-fg-1">{done} of {due} done</p>}
+      {habits.length > 0 && due > 0 && <p className="text-body text-fg-1">{done} of {due} done</p>}
       {/* `inert`: the tiles show the stamps and take no tap. Their names go
           to a screen reader in the list beside them. */}
       {/* `finish-stamps`: Cadence draws the page's stamps here too

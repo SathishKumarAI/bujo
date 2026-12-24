@@ -54,6 +54,18 @@ function mount(d: JournalData) {
   return screen.getByRole('dialog', { name: 'Finish the day' })
 }
 
+/** `mount` without expecting the flow to open. */
+function mountQuiet(d: JournalData) {
+  localStorage.setItem('bujo:data', JSON.stringify(d))
+  localStorage.setItem('bujo:onboarded', '1')
+  window.history.replaceState(null, '', '/?view=today&finish=1')
+  render(
+    <NavProvider navigate={() => {}}><CursorProvider><ConfirmProvider><JournalProvider><CaptureReceiptProvider>
+      <Today tab="day" />
+    </CaptureReceiptProvider></JournalProvider></ConfirmProvider></CursorProvider></NavProvider>,
+  )
+}
+
 const saved = (): JournalData => JSON.parse(localStorage.getItem('bujo:data')!)
 const dayOf = (j: JournalData) => ({
   log: j.habitLog[today] ?? [],
@@ -87,15 +99,50 @@ describe('Finish the day · only what is still blank', () => {
     expect(names).toEqual(['Water'])
   })
 
-  it('asks nothing when the day is full, and goes straight to the stamps', () => {
+  it('asks nothing when the day is full, and ?finish=1 opens Today as it is', () => {
     const d = journal()
     d.habitLog[today] = ['read', 'walk']
     d.habitValues = { [today]: { water: 3 } }
     d.metrics = d.metrics.filter((m) => m.date !== today).concat({ date: today, mood: 6, stress: 3, energy: 5, sleep: 7 })
     d.memories.push({ date: today, text: 'A good walk' })
     expect(finishSteps(d, today)).toEqual([])
-    const dialog = mount(d)
-    expect(within(dialog).getByRole('heading', { name: 'The day so far' })).toBeTruthy()
+    mountQuiet(d)
+    expect(screen.queryByRole('dialog', { name: 'Finish the day' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Finish the day' })).toBeNull()
+  })
+})
+
+describe('Finish the day · Settings › What to track', () => {
+  const kinds = (d: JournalData) => finishSteps(d, today).map((s) => (s.kind === 'habit' ? s.habit.name : s.kind))
+
+  it('asks the habits only while Habits is on', () => {
+    const d = journal()
+    d.settings.tracks = ['mood']
+    expect(kinds(d)).toEqual(['scales', 'sleep', 'line'])
+  })
+
+  it('asks the scales and sleep only while Mood is on', () => {
+    const d = journal()
+    d.settings.tracks = ['habits']
+    expect(kinds(d)).toEqual(['Read', 'Water', 'line'])
+  })
+
+  it('always asks the line, which is Today Notes', () => {
+    const d = journal()
+    d.settings.tracks = []
+    expect(kinds(d)).toEqual(['line'])
+  })
+
+  it('with no step left: no button and ?finish=1 opens Today', () => {
+    const d = journal()
+    d.settings.tracks = ['tasks']
+    d.memories.push({ date: today, text: 'A good walk' })
+    expect(finishSteps(d, today)).toEqual([])
+    // Canary: the same day with every pick on still has questions.
+    expect(finishSteps({ ...d, settings: { ...d.settings, tracks: undefined } }, today).length).toBeGreaterThan(0)
+    mountQuiet(d)
+    expect(screen.queryByRole('dialog', { name: 'Finish the day' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Finish the day' })).toBeNull()
   })
 
   it('draws one question at a time and never a Mood slider that is already answered', () => {
@@ -192,6 +239,12 @@ describe('Finish the day · one solid button in the header', () => {
     return screen.getByRole('button', { name: 'Not now' }).parentElement!
   }
   const solid = (row: HTMLElement) => [...row.querySelectorAll('[data-variant="primary"]')].map((b) => b.textContent)
+
+  it('from 6 pm with nothing left to ask, no Finish the day and Next up stays solid', () => {
+    const row = header(19, (j) => { j.settings.tracks = ['tasks']; j.memories.push({ date: today, text: 'A good walk' }) })
+    expect(screen.queryByRole('button', { name: 'Finish the day' })).toBeNull()
+    expect(solid(row)).toHaveLength(1)
+  })
 
   it('before 6 pm, Next up is the solid button', () => {
     expect(solid(header(10))).toHaveLength(1)

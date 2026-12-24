@@ -18,7 +18,7 @@ import { useBackupNudge } from '../../components/useBackupNudge'
 import { useFolderBackup } from '../../components/useFolderBackup'
 import { useStickyState } from '../../lib/useStickyState'
 import { FinishDayButton } from './FinishDay'
-import { finishShows } from './finishPlan'
+import { finishShows, finishSteps } from './finishPlan'
 import { isViewShown } from '../../lib/trackChoices'
 
 /**
@@ -166,7 +166,8 @@ export function TodayHeader() {
   )
   // One solid button per page: from 6 pm Finish the day is it, and Next up
   // draws as an underlined link beside its "Not now" (owner, Task 6).
-  const finishing = finishShows(day, new Date())
+  // No step left to ask (What to track): no Finish button, so Next up stays solid.
+  const finishing = finishShows(day, new Date()) && finishSteps(data, day).length > 0
   const nextProps = { onClick: act, title: next?.reason || undefined, 'aria-describedby': next?.reason ? 'today-next-why' : undefined }
   const action = (
         <span className="flex flex-wrap items-center gap-3">
