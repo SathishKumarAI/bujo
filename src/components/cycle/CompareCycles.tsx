@@ -55,7 +55,7 @@ export function CompareCycles({ rows, feelings, leftOut, onLeaveOut, phone, chil
   }
 
   return (
-    <section aria-labelledby="cycle-compare" className="border-t-[3px] border-fg-1 pt-4">
+    <section aria-labelledby="cycle-compare" className="@container/cmp border-t-[3px] border-fg-1 pt-4">
       <h2 id="cycle-compare" className="text-title font-bold text-fg-1">Compare your cycles</h2>
       <div role="group" aria-label="Show" className="mt-3 flex flex-wrap items-baseline gap-x-6 gap-y-1">
         <span className="text-body text-fg-2" aria-hidden="true">Show</span>
@@ -70,13 +70,13 @@ export function CompareCycles({ rows, feelings, leftOut, onLeaveOut, phone, chil
 
       {!phone && (
         <>
-          <div className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-x-4 gap-y-3 @min-[40rem]/cyc:grid-cols-[11rem_minmax(0,1fr)]">
+          <div className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-x-4 gap-y-3 @min-[40rem]/cmp:grid-cols-[11rem_minmax(0,1fr)]">
             {shown.map((r, i) => {
               const out = leftOut.includes(r.start)
               const felt = new Set(daysWith(r, f))
               return (
                 <div key={r.start} className="contents">
-                  <div className="flex items-baseline justify-between gap-3 @min-[40rem]/cyc:block">
+                  <div className="flex items-baseline justify-between gap-3 @min-[40rem]/cmp:block">
                     <p className="text-body font-bold text-fg-1">{r.current ? 'This cycle' : monthDay(r.start)}</p>
                     <p className="text-label text-fg-2">
                       {r.current ? `day ${r.length} so far` : `${r.length} days`}{out ? ', left out' : ''}
@@ -116,7 +116,7 @@ export function CompareCycles({ rows, feelings, leftOut, onLeaveOut, phone, chil
                 </div>
               )
             })}
-            <span aria-hidden="true" className="hidden @min-[40rem]/cyc:block" />
+            <span aria-hidden="true" className="hidden @min-[40rem]/cmp:block" />
             <div aria-hidden="true" className="relative h-6 text-label text-fg-2">
               {ticks.map((t) => (
                 <span key={t} className="absolute -translate-x-1/2 whitespace-nowrap first:translate-x-0" style={{ left: `${((t - 0.5) / cols) * 100}%` }}>

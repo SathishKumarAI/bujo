@@ -35,6 +35,10 @@
   --color-pink: #f5c2e7;
   --color-mauve: #cba6f7;
   --color-red: #f38ba8;
+  --color-bleed: #f27a8f; /* Cycle page only: bleeding, fertile signs, feelings, and the text on them */
+  --color-fertile: #3cc7a6;
+  --color-felt: #b49cf0;
+  --color-onmark: #141419;
   --color-maroon: #eba0ac;
   --color-peach: #fab387;
   --color-yellow: #f9e2af;
@@ -861,6 +865,10 @@ body.handwriting textarea {
   --color-teal: #006d62;
   --color-green: #187232;   /* success */
   --color-red: #b8291f;     /* destructive */
+  --color-bleed: #b4233f;
+  --color-fertile: #00836b;
+  --color-felt: #6d4bb5;
+  --color-onmark: #ffffff;
   --color-maroon: #c5221f;
   --color-peach: #9b4c07;   /* warning */
   /* Not a darkened `#f29900`. Walking that value toward black until it clears
@@ -974,6 +982,10 @@ body.handwriting textarea {
   --color-teal: #2ee6c8;
   --color-green: #5dff9d;
   --color-red: #ff5d8f;
+  --color-bleed: #f27a8f;
+  --color-fertile: #3cc7a6;
+  --color-felt: #b49cf0;
+  --color-onmark: #141419;
   --color-maroon: #ff7eb6;
   --color-peach: #ffb86c;
   --color-yellow: #ffe66d;
@@ -1032,6 +1044,10 @@ body.handwriting textarea {
      original and `cat('red')` painted the fix — one token, two colours, on the
      same screen. `scripts/check-contrast.mjs` fails on that now. */
   --color-red: #f57979;       /* error red */
+  --color-bleed: #f27a8f;
+  --color-fertile: #3cc7a6;
+  --color-felt: #b49cf0;
+  --color-onmark: #141419;
   --color-maroon: #f48771;
   --color-peach: #ce9178;     /* string orange */
   --color-yellow: #dcdcaa;    /* function yellow */
@@ -1099,6 +1115,10 @@ body.handwriting textarea {
   --color-teal: #0d6962;
   --color-green: #126c33;     /* success */
   --color-red: #b21f1f;       /* destructive */
+  --color-bleed: #b4233f;
+  --color-fertile: #00836b;
+  --color-felt: #6d4bb5;
+  --color-onmark: #ffffff;
   --color-maroon: #9f1239;
   --color-peach: #a13d08;     /* warning */
   /* Re-picked by hue, not darkened — see the note on latte's yellow. */
@@ -1185,6 +1205,10 @@ body.handwriting textarea {
   --color-teal: #0d6962;
   --color-green: #126c33;
   --color-red: #b21f1f;
+  --color-bleed: #b4233f;
+  --color-fertile: #00836b;
+  --color-felt: #6d4bb5;
+  --color-onmark: #ffffff;
   --color-maroon: #9f1239;
   --color-peach: #a13d08;
   --color-yellow: #7c6803;
@@ -1261,6 +1285,10 @@ body.handwriting textarea {
   --color-teal: #6fc9b4;
   --color-green: #8fcf8a;
   --color-red: #f08080;
+  --color-bleed: #f27a8f;
+  --color-fertile: #3cc7a6;
+  --color-felt: #b49cf0;
+  --color-onmark: #141419;
   --color-maroon: #ea7fa3;
   --color-peach: #e3a37c;
   --color-yellow: #dcc985;
@@ -1325,6 +1353,10 @@ body.handwriting textarea {
   --color-teal: #006d62;
   --color-green: #187232;
   --color-red: #b8291f;
+  --color-bleed: #b4233f;
+  --color-fertile: #00836b;
+  --color-felt: #6d4bb5;
+  --color-onmark: #ffffff;
   --color-maroon: #c5221f;
   --color-peach: #9b4c07;
   --color-yellow: #816c03;

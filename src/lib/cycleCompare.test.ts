@@ -47,6 +47,11 @@ describe('Compare your cycles', () => {
     expect(findPattern(compareRows(entries, starts, today), HEAD, []).text).toBe('Headaches came at different times in your cycle.')
   })
 
+  it('says how many cycles it came in when fewer than three', () => {
+    const { entries, starts, today } = log('2026-08-01', [29, 28, 29], (ci) => [[1], [], [2]][ci])
+    expect(findPattern(compareRows(entries, starts, today), HEAD, []).text).toBe('Headaches came in 2 of your last 3 full cycles. Three are needed to see a pattern.')
+  })
+
   it('leaves out a cycle the person left out', () => {
     const { entries, starts, today } = log('2026-08-01', [29, 28, 29], (ci) => [[27], [27], [27]][ci])
     const rows = compareRows(entries, starts, today)

@@ -9,10 +9,10 @@
    outline, a fertile day is a dashed line, a feeling is a dot. */
 
 .cyc-page {
-  --cyc-bleed: var(--color-red);
-  --cyc-fertile: var(--color-green);
-  --cyc-felt: var(--color-mauve);
-  --cyc-on: var(--color-crust);
+  --cyc-bleed: var(--color-bleed);
+  --cyc-fertile: var(--color-fertile);
+  --cyc-felt: var(--color-felt);
+  --cyc-on: var(--color-onmark);
 }
 
 .cyc-day { position: relative; }
@@ -32,6 +32,8 @@
 .cyc-day.is-today { box-shadow: 0 0 0 2px var(--color-fg-1); }
 .cyc-day.is-shown { outline: 3px solid var(--color-primary); outline-offset: 2px; }
 
+/* Coming up's period mark: a square, where a feeling is a dot. */
+.cyc-square { display: inline-block; width: 14px; height: 14px; border-radius: 3px; background: var(--cyc-bleed); }
 .cyc-dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: var(--cyc-felt); }
 /* The feeling dot at the top of a Compare cell, ringed in the card so it reads over a bar. */
 .cyc-dot-top { position: absolute; left: 50%; top: 4px; margin-left: -6px; box-shadow: 0 0 0 2px var(--color-card); }

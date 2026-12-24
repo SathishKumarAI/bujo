@@ -74,12 +74,16 @@ export function TempChart({ points, unit, fertile, coverline, phone = false }: {
             <text x={W - R} y={y(coverline) - 6} textAnchor="end" className="fill-fg-2 text-[14px]">Coverline</text>
           </g>
         )}
-        {tests.map((p) => (
-          <g key={`t${p.day}`} aria-hidden="true">
-            <line x1={x(p.day)} x2={x(p.day)} y1={T + 14} y2={H - B} stroke="var(--color-fg-1)" strokeWidth={2} />
-            <text x={x(p.day)} y={T + 8} textAnchor="middle" className="fill-fg-1 text-[14px]">{p.lh === 'peak' ? 'Peak test' : 'Positive test'}</text>
-          </g>
-        ))}
+        {tests.map((p, i) => {
+          // A test the day after another drops its label a line, so two never overlap.
+          const low = i > 0 && p.day - tests[i - 1].day < 3 && i % 2 === 1
+          return (
+            <g key={`t${p.day}`} aria-hidden="true">
+              <line x1={x(p.day)} x2={x(p.day)} y1={T + (low ? 30 : 14)} y2={H - B} stroke="var(--color-fg-1)" strokeWidth={2} />
+              <text x={x(p.day)} y={T + (low ? 24 : 8)} textAnchor={low ? 'start' : 'end'} className="fill-fg-1 text-[14px]">{p.lh === 'peak' ? 'Peak test' : 'Positive test'}</text>
+            </g>
+          )
+        })}
         <path d={path} fill="none" stroke="var(--color-primary)" strokeWidth={2.5} aria-hidden="true" />
         {points.filter((p) => p.temp != null).map((p) => (
           <circle key={p.day} cx={x(p.day)} cy={y(p.temp!)} r={6} tabIndex={0} role="img" aria-label={words(p)}

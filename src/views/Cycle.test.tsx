@@ -272,7 +272,7 @@ describe('Cycle · better views of the data', () => {
   it('answers in a sentence first, then compares the cycles, and has a table', async () => {
     mount()
     const sec = screen.getByRole('heading', { name: 'Compare your cycles' }).closest('section')!
-    expect(sec.textContent).toMatch(/came between day \d+ and day \d+ in \d of your last \d full cycles\.|came on day \d+ in|came at different times|Three full cycles are needed|written down in your last/)
+    expect(sec.textContent).toMatch(/came between day \d+ and day \d+ in \d of your last \d full cycles\.|came on day \d+ in|came at different times|Three full cycles are needed|Three are needed to see a pattern|written down in your last/)
     const rows = sec.querySelectorAll('[aria-roledescription="cycle row"]')
     expect(rows.length).toBeGreaterThan(2)
     expect(rows[0].getAttribute('aria-label')).toMatch(/^This cycle/)
@@ -317,5 +317,38 @@ describe('Cycle · better views of the data', () => {
     const dots = sec.querySelectorAll('circle[tabindex="0"]')
     expect(dots.length).toBeGreaterThan(5)
     for (const d of dots) expect(d.getAttribute('aria-label')).toMatch(/^\w+ \d+, day \d+: /)
+  })
+})
+
+describe('Cycle · the Part 5 features', () => {
+  it('shows Coming up with the period, and hides it near menopause', async () => {
+    mount()
+    const sec = screen.getByRole('heading', { name: 'Coming up' }).closest('section')!
+    expect(sec.textContent).toMatch(/Period is likely to start|Three full cycles are needed|Nothing that usually comes back/)
+    await userEvent.click(screen.getByRole('button', { name: 'Changes near menopause' }))
+    expect(screen.queryByRole('heading', { name: 'Coming up' })).toBeNull()
+  })
+
+  it('asks What helped only after a pain, and never names a medicine or dose', async () => {
+    mount((d) => { d.settings.cycleTrack = 'period'; d.cycle = d.cycle.filter((e) => e.date !== todayISO()) })
+    expect(screen.queryByRole('group', { name: 'What helped?' })).toBeNull()
+    await userEvent.click(within(day()).getByRole('button', { name: 'Bloating' }))
+    expect(screen.queryByRole('group', { name: 'What helped?' })).toBeNull()
+    await userEvent.click(within(day()).getByRole('button', { name: 'Cramps' }))
+    const helped = screen.getByRole('group', { name: 'What helped?' })
+    expect(within(helped).getAllByRole('button').map((b) => b.textContent)).toEqual(['Heat', 'Rest', 'A walk', 'Medicine', 'Nothing'])
+    await userEvent.click(within(helped).getByRole('button', { name: 'Heat' }))
+    expect(saved().cycle.find((e) => e.date === todayISO())!.helped).toEqual(['heat'])
+    expect(helped.textContent).toContain('After five days with an answer')
+    expect(helped.textContent).not.toMatch(/\bmg\b|ibuprofen|paracetamol|dose/i)
+  })
+
+  it('adds, removes and prints questions for the doctor', async () => {
+    mount()
+    await userEvent.type(screen.getByLabelText('Write a question'), 'Is this pain normal?{Enter}')
+    expect(saved().settings.cycleQuestions?.map((q) => q.text)).toEqual(['Is this pain normal?'])
+    expect(screen.getByTestId('doctor-print').textContent).toContain('Is this pain normal?')
+    await userEvent.click(screen.getByRole('button', { name: 'Remove: Is this pain normal?' }))
+    expect(saved().settings.cycleQuestions).toEqual([])
   })
 })

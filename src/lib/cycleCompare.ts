@@ -89,7 +89,12 @@ export function findPattern(rows: CompareRow[], f: Feeling, leftOut: string[]): 
     if (best && (inside.length < best.hits || (inside.length === best.hits && flat.length <= best.count))) continue
     best = { lo: Math.min(...flat), hi: Math.max(...flat), hits: inside.length, count: flat.length }
   }
-  if (!best) return { text: `${f.noun} came at different times in your cycle.`, window: null, full: n }
+  if (!best) {
+    const k = days.filter((d) => d.length > 0).length
+    return k < FULL_NEEDED
+      ? { text: `${f.noun} came in ${k} of your last ${n} full cycles. Three are needed to see a pattern.`, window: null, full: n }
+      : { text: `${f.noun} came at different times in your cycle.`, window: null, full: n }
+  }
   const when = best.lo === best.hi ? `on day ${best.lo}` : `between day ${best.lo} and day ${best.hi}`
   return { text: `${f.noun} came ${when} in ${best.hits} of your last ${n} full cycles.`, window: { lo: best.lo, hi: best.hi, hits: best.hits }, full: n }
 }

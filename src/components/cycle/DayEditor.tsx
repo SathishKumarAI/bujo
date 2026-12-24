@@ -4,7 +4,7 @@ import { Icon } from '@/components/Icon'
 import { Input } from '../ui'
 import type { CyclePoint } from '../../lib/types'
 import {
-  BLEEDS, FEELINGS, bleedOf, bleedPatch, feelingPatch, longDay, type Track,
+  BLEEDS, FEELINGS, HELPS, bleedOf, bleedPatch, feelingPatch, helpedPatch, longDay, type Track,
 } from '../../lib/cycleDay'
 import { Answers } from './Answers'
 import { DayMore } from './DayMore'
@@ -24,7 +24,7 @@ export const HEAVY_LINE = 'If you soak a pad or tampon every hour for more than 
  * brief's Done list, measured at 390 and 1440). Each press saves at once and
  * says so: "Saved for Wednesday, December 23."
  */
-export function DayEditor({ date, today, entry, track, unit, onPatch, onPrev, onNext, onClear }: {
+export function DayEditor({ date, today, entry, track, unit, onPatch, onPrev, onNext, onClear, helpedNote }: {
   date: string
   today: string
   entry: CyclePoint | undefined
@@ -34,6 +34,8 @@ export function DayEditor({ date, today, entry, track, unit, onPatch, onPrev, on
   onPrev: () => void
   onNext: () => void
   onClear?: () => void
+  /** How often each thing helped, once five days are answered (`helpedSummary`). */
+  helpedNote?: string | null
 }) {
   const [saved, setSaved] = useState<{ date: string; text: string } | null>(null)
   const [more, setMore] = useState(false)
@@ -85,6 +87,17 @@ export function DayEditor({ date, today, entry, track, unit, onPatch, onPrev, on
           isOn={(id) => (id === 'fine' ? !!entry?.fine : !!feelings.find((f) => f.id === id)?.has(entry))}
           onPress={(id) => save(feelingPatch(entry, track, id))}
         />
+
+        {feelings.some((f) => f.pain && f.has(entry)) && (
+          <Answers
+            legend="What helped?"
+            meaning="felt"
+            options={HELPS}
+            isOn={(id) => !!entry?.helped?.includes(id)}
+            onPress={(id) => save(helpedPatch(entry, id))}
+            after={<p className="mt-2 max-w-[62ch] text-label text-fg-2">{helpedNote ?? 'After five days with an answer, this says how often each one helped.'}</p>}
+          />
+        )}
 
         {track === 'fertility' && (
           <fieldset className="min-w-0">

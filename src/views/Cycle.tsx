@@ -11,8 +11,8 @@ import { useConfirm } from '../components/ConfirmDialog'
 import { avgCycleLength, calendarEstimates, avgPeriodLength, cycleDay, cycleHistory, periodStarts } from '../lib/cycleInsights'
 import { analyseCycles, predict, type OvulationResult } from '../lib/ovulation'
 import { CYCLE_CAUTION_VERSION, CYCLE_DOCTOR, CYCLE_DOCTOR_CLOSE } from '../lib/cycleGuide'
-import { FEELINGS, bleedOf, dayWords, defaultTrack, feltSomething, longDay, monthDay, rangeText, type Track } from '../lib/cycleDay'
-import { compareRows } from '../lib/cycleCompare'
+import { FEELINGS, bleedOf, dayWords, defaultTrack, feltSomething, helpedSummary, longDay, monthDay, rangeText, type Track } from '../lib/cycleDay'
+import { comingUp, compareRows } from '../lib/cycleCompare'
 import { CautionGate, CautionLine } from '../components/cycle/CycleCaution'
 import { CyclePrivacyLine } from '../components/cycle/CyclePrivacyLine'
 import { TrackPicker } from '../components/cycle/TrackPicker'
@@ -22,6 +22,8 @@ import { CycleDetails } from '../components/cycle/CycleDetails'
 import { TempChart, type TempPoint } from '../components/cycle/TempChart'
 import { CompareCycles } from '../components/cycle/CompareCycles'
 import { DoctorPrint } from '../components/cycle/DoctorPrint'
+import { ComingUp } from '../components/cycle/ComingUp'
+import { DoctorQuestions } from '../components/cycle/DoctorQuestions'
 
 /**
  * CYCLE · one page, top to bottom, as docs/Cadence-Cycle-Page-for-Claude-Code.md
@@ -169,6 +171,7 @@ export function Cycle() {
                     onPrev={() => show(addDays(sel, -1))}
                     onNext={() => show(addDays(sel, 1))}
                     onClear={() => clearDay(sel)}
+                    helpedNote={helpedSummary(log)}
                   />
                   {phone && summary}
                 </div>
@@ -182,6 +185,11 @@ export function Cycle() {
                 )}
               </div>
             </div>
+
+            {track !== 'menopause' && (() => {
+              const next = comingUp(rows, FEELINGS[track], leftOut, today, estimated ? { from: prediction.from!, to: prediction.to! } : null)
+              return <ComingUp items={next.items} full={next.full} />
+            })()}
 
             {track === 'fertility' && (
               <section aria-labelledby="cycle-temp-title" className="border-t-[3px] border-fg-1 pt-4">
@@ -200,6 +208,8 @@ export function Cycle() {
               onLeaveOut={(start, out) => setSettings({ cycleLeftOut: out ? [...leftOut, start] : leftOut.filter((x) => x !== start) })}>
               <DoctorPrint rows={rows} questions={questions.map((q) => q.text)} />
             </CompareCycles>
+
+            <DoctorQuestions questions={questions} onChange={(q) => setSettings({ cycleQuestions: q })} />
 
             <section aria-labelledby="cycle-doctor" className="border-t-[3px] border-fg-1 pt-4">
               <h2 id="cycle-doctor" className="text-title font-bold text-fg-1">When to talk to a doctor</h2>

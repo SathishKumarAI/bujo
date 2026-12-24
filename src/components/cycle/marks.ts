@@ -13,29 +13,29 @@ export type Meaning = 'bleed' | 'fertile' | 'felt' | 'ink'
 
 /** A pressed answer: the fill, its border, and the text that reads on it. */
 export const PRESSED: Record<Meaning, string> = {
-  bleed: 'border-primary bg-primary text-primary-foreground',
-  fertile: 'border-primary bg-primary text-primary-foreground',
-  felt: 'border-primary bg-primary text-primary-foreground',
+  bleed: 'border-bleed bg-bleed text-onmark',
+  fertile: 'border-fertile bg-fertile text-onmark',
+  felt: 'border-felt bg-felt text-onmark',
   ink: 'border-primary bg-primary text-primary-foreground',
 }
 
 /** A solid mark: a period day, a bleeding bar, a feeling dot. */
 export const FILL: Record<'bleed' | 'fertile' | 'felt', string> = {
-  bleed: 'bg-red text-crust',
-  fertile: 'bg-green',
-  felt: 'bg-mauve',
+  bleed: 'bg-bleed text-onmark',
+  fertile: 'bg-fertile',
+  felt: 'bg-felt',
 }
 
 /** An outline or a line in the meaning's color. */
 export const LINE: Record<'bleed' | 'fertile' | 'felt', string> = {
-  bleed: 'border-red',
-  fertile: 'border-green',
-  felt: 'border-mauve',
+  bleed: 'border-bleed',
+  fertile: 'border-fertile',
+  felt: 'border-felt',
 }
 
 /** The CSS custom property, for SVG strokes and gradients. */
 export const VAR: Record<'bleed' | 'fertile' | 'felt', string> = {
-  bleed: 'var(--color-red)',
-  fertile: 'var(--color-green)',
-  felt: 'var(--color-mauve)',
+  bleed: 'var(--color-bleed)',
+  fertile: 'var(--color-fertile)',
+  felt: 'var(--color-felt)',
 }
