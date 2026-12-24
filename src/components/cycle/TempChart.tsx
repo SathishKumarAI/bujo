@@ -37,7 +37,7 @@ export function TempChart({ points, unit, fertile, coverline, phone = false }: {
   const temps = points.filter((p) => p.temp != null).map((p) => p.temp!)
   if (temps.length === 0) return <p className="text-body text-fg-2">No morning temperature written down this cycle yet.</p>
 
-  const W = 960, H = 260, L = 56, R = 16, T = 30, B = 40
+  const W = 960, H = 260, L = 72, R = 16, T = 30, B = 40
   const span = Math.max(28, points.length)
   const step = unit === 'F' ? 0.5 : 0.25
   const lo = Math.floor((Math.min(...temps) - step / 2) / step) * step
@@ -65,7 +65,7 @@ export function TempChart({ points, unit, fertile, coverline, phone = false }: {
         {grid.map((t) => (
           <g key={t} aria-hidden="true">
             <line x1={L} x2={W - R} y1={y(t)} y2={y(t)} stroke="var(--color-line)" />
-            <text x={0} y={y(t) + 5} className="fill-fg-2 text-[14px]">{t.toFixed(1)}°</text>
+            <text x={L - 10} y={y(t) + 5} textAnchor="end" className="fill-fg-2 text-[14px]">{t.toFixed(1)}°</text>
           </g>
         ))}
         {coverline != null && coverline >= lo && coverline <= hi && (
