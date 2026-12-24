@@ -167,3 +167,78 @@ describe('applyDecisions', () => {
     expect(screen.getByTestId('bulk').textContent).toBe(before)
   })
 })
+
+/** A habit merge is one undo step: Undo puts both habits and both histories back. */
+function MergeProbe() {
+  const { data, addHabit, mergeHabits, toggleHabit } = useJournal()
+  const w2l = data.habits.find((x) => x.name === 'Water 2L')
+  const water = data.habits.find((x) => x.name === 'Water')
+  return (
+    <div>
+      <div data-testid="archived">{String(!!w2l?.archived)}</div>
+      <div data-testid="log">{JSON.stringify(data.habitLog['2026-01-01'] ?? [])}</div>
+      <button onClick={() => addHabit({ name: 'Water', color: 'sky', type: 'count', target: 8, category: 'food' })}>add water</button>
+      <button onClick={() => w2l && toggleHabit('2026-01-01', w2l.id)}>tick</button>
+      <button onClick={() => w2l && water && mergeHabits(w2l.id, water.id)}>merge</button>
+    </div>
+  )
+}
+
+describe('merging two habits', () => {
+  beforeEach(() => { toasts.length = 0; localStorage.clear() })
+
+  it('archives the old habit, moves its day, and Undo restores both', () => {
+    render(<JournalProvider><MergeProbe /></JournalProvider>)
+    click('add water')
+    click('tick')
+    const ticked = screen.getByTestId('log').textContent
+    expect(ticked).not.toBe('[]')
+    click('merge')
+    expect(screen.getByTestId('archived').textContent).toBe('true')
+    expect(screen.getByTestId('log').textContent).toBe('[]')
+    expect(toasts.at(-1)?.message).toBe('Water 2L merged into Water')
+    act(() => toasts.at(-1)!.action!.onClick())
+    expect(screen.getByTestId('archived').textContent).toBe('false')
+    expect(screen.getByTestId('log').textContent).toBe(ticked)
+  })
+})
+
+/** Task 10: carrying a task forward moves it; it never makes a second open copy. */
+function RepeatProbe() {
+  const { data, addEntry, migrateEntry, tidyRepeats } = useJournal()
+  const camp = data.entries.filter((e) => e.text === 'Get camp new food')
+  return (
+    <div>
+      <div data-testid="camp">{JSON.stringify(camp.map((e) => `${e.date}:${e.status}`).sort())}</div>
+      <button onClick={() => addEntry('2026-12-20', 't Get camp new food')}>on 20</button>
+      <button onClick={() => addEntry('2026-12-21', 't Get camp new food')}>on 21</button>
+      <button onClick={() => migrateEntry(camp.find((e) => e.date === '2026-12-20')!.id, '2026-12-21')}>carry</button>
+      <button onClick={tidyRepeats}>tidy</button>
+    </div>
+  )
+}
+
+describe('repeated tasks', () => {
+  beforeEach(() => { toasts.length = 0; localStorage.clear() })
+  const camp = () => JSON.parse(screen.getByTestId('camp').textContent!)
+
+  it('a carry onto a day that holds the task marks it moved and adds no copy', () => {
+    render(<JournalProvider><RepeatProbe /></JournalProvider>)
+    click('on 20')
+    click('on 21')
+    click('carry')
+    expect(camp()).toEqual(['2026-12-20:migrated', '2026-12-21:open'])
+  })
+
+  it('tidy keeps the newest open, marks the older moved, and Undo restores both', () => {
+    render(<JournalProvider><RepeatProbe /></JournalProvider>)
+    click('on 20')
+    click('on 21')
+    const before = camp()
+    click('tidy')
+    expect(camp()).toEqual(['2026-12-20:migrated', '2026-12-21:open'])
+    expect(toasts.at(-1)?.message).toBe('1 repeated task marked moved')
+    act(() => toasts.at(-1)!.action!.onClick())
+    expect(camp()).toEqual(before)
+  })
+})

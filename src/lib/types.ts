@@ -809,6 +809,11 @@ export interface Settings {
   cycleGoal?: 'understand' | 'conceive'
   /** Which generation of the demo seed this journal holds. See `DEMO_VERSION`. */
   demoVersion?: number
+  /**
+   * Offers the person said no to, so each one is made once: `merge:<id>|<id>`
+   * for two habits that look alike (`lib/habitMerge.ts`). Optional, additive.
+   */
+  declinedOffers?: string[]
   /** Show the abstinence / NoFap streak journal. Auto-on for male. */
   nofapEnabled: boolean
   /**

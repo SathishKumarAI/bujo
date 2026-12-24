@@ -24,9 +24,11 @@ that draws a habit to this directory.
 | The old deep-analytics group (heatmap, leaderboard, monthly, weekday, perfect days) | gone; Insights, Habits draws them (`../insights/habitsTab.tsx`) |
 | The mood/stress/sleep 7-day lines in one colour, and the dot marking a just-captured reading | `MetricsTrendCard.tsx` |
 | **Which** record a capture just wrote, and the ring on it | `src/components/CaptureReceipt.tsx`, `src/lib/recordKeys.ts` |
+| The "Merge Water 2L into Water?" offer; which habits look alike and what a merge writes | `HabitMergeOffer.tsx`, `src/lib/habitMerge.ts` |
 | The per-category ranked list (a limit counts days kept under) | `CategoryConsistencyCard.tsx` |
 | Today › Trends "At a glance" tiles | `TrendsGlance.tsx` |
-| Streaks, consistency, grades, comebacks | `src/lib/stats.ts`, `habitStats.ts`, `streak.ts` |
+| Streaks, grades, comebacks | `src/lib/stats.ts`, `habitStats.ts`, `streak.ts` |
+| **Every** consistency figure and the one line beside it | `consistency`, `CONSISTENCY_LINE` in `src/lib/habitStats.ts` |
 | The category list and its order | `HABIT_CATEGORIES` in `src/lib/types.ts` |
 
 The other two layouts the switcher offers are not in here:

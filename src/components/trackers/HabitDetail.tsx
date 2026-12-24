@@ -6,7 +6,7 @@ import { cat, onRaised } from '../../lib/colors'
 import { addDays, fromISODay, todayISO, WEEKDAYS } from '../../lib/date'
 import { habitStreak, cleanStreak, habitTarget, habitValueOn, habitIntensity } from '../../lib/stats'
 import { longestStreakEver, habitComeback, daysSinceLastMiss } from '../../lib/streak'
-import { completionRate30, bestWeekday, perfectWeeks, habitGrade } from '../../lib/habitStats'
+import { completionRate30, bestWeekday, consistency, CONSISTENCY_LINE, perfectWeeks, habitGrade } from '../../lib/habitStats'
 import type { Habit, JournalData } from '../../lib/types'
 import { Button } from '../ui/button'
 import { useFocusTrap } from '../../lib/useFocusTrap'
@@ -39,7 +39,9 @@ export function HabitDetail({
   const streak = avoid ? cleanStreak(data, h.id) : habitStreak(data, h.id)
   const best = longestStreakEver(data, h, today)
   const r30 = completionRate30(data, h, today, 30)
-  const r90 = completionRate30(data, h, today, 90)
+  // The one consistency figure (`habitStats.consistency`), the same number every page shows.
+  const c30 = consistency(data, [h], today) ?? 0
+  const c90 = consistency(data, [h], today, 90) ?? 0
   const wd = bestWeekday(data, h, today, 90)
   const perfect = perfectWeeks(data, h, today, 12)
   const grade = habitGrade(data, h, today, 30) // recency-weighted strength (0–100) + A–F
@@ -72,7 +74,7 @@ export function HabitDetail({
     ctx.fillStyle = cat('text'); ctx.font = '600 17px Inter, system-ui, sans-serif'
     ctx.fillText(`${h.emoji ? h.emoji + ' ' : ''}${h.name}`, M, 30)
     ctx.fillStyle = cat('overlay1'); ctx.font = '12px Inter, system-ui, sans-serif'
-    ctx.fillText(`${avoid ? streak + ' clean' : streak + ' streak'} · ${r30.pct}% 30d · last ${WEEKS} weeks`, M, 48)
+    ctx.fillText(`${avoid ? streak + ' clean' : streak + ' streak'} · ${c30}% 30d · last ${WEEKS} weeks`, M, 48)
     for (let i = 0; i < days; i++) {
       const d = addDays(start, i)
       if (d < h.startedOn) continue
@@ -127,8 +129,8 @@ export function HabitDetail({
           <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
             <StatTile compact label={avoid ? 'clean' : 'streak'} value={<span className="inline-flex items-center gap-1">{avoid ? <Icon as={ShieldCheck} size="sm" /> : <Icon as={Flame} size="sm" />}{streak}</span>} />
             <StatTile compact label="best ever" value={best} />
-            <StatTile compact label="30-day" value={`${r30.pct}%`} />
-            <StatTile compact label="90-day" value={`${r90.pct}%`} />
+            <StatTile compact label="30-day" value={`${c30}%`} />
+            <StatTile compact label="90-day" value={`${c90}%`} />
             <StatTile compact label="best day" value={wd.best == null ? '—' : WEEKDAYS[wd.best]} />
             <StatTile compact label="perfect wks" value={perfect} />
           </div>
@@ -137,12 +139,13 @@ export function HabitDetail({
           {!avoid && (
             <div>
               <div className="mb-1 flex items-center justify-between text-label">
-                <span className="text-fg-2">Habit strength</span>
+                <span className="text-fg-2">Consistency</span>
                 <span style={{ color: onRaised(gradeColor) }}>{grade.score}% · grade {grade.letter}</span>
               </div>
               <div className="h-2 overflow-hidden rounded-pill bg-ink-2">
                 <div className="h-full rounded-pill transition-all" style={{ width: `${grade.score}%`, background: cat(gradeColor) }} />
               </div>
+              <p className="mt-1 text-label text-fg-2">{CONSISTENCY_LINE}.</p>
             </div>
           )}
 

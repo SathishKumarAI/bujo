@@ -6,9 +6,12 @@
 | The overdue checkbox list and its bulk actions | `OverdueCard.tsx` |
 | Sort old tasks one at a time: the choices, progress, Undo, done state | `SortOldTasks.tsx` |
 | Open the sort flow from another page | `overdue.ts` `requestSort` |
+| The once-only "keep one of each" offer for a task open on days in a row | `TidyRepeatsOffer.tsx`, `../../lib/repeatedTasks.ts` |
 | Recurring tasks and the calendar import row | `RepeatsCard.tsx` |
 | The phone drawing of the Week | `PlanPhone.tsx` |
 | The desktop Week page and its layout | `../../views/Plan.tsx` |
 
 A move moves the NEWEST copy of a task and drops the older ones (`decideRow`).
 Both `OverdueCard` and `SortOldTasks` call it, so they cannot disagree.
+A single move onto a day that already holds the same open task writes no copy
+(`migrateIn` in `store.tsx`).

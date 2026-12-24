@@ -7,9 +7,9 @@ import { GlanceTiles, type GlanceTile } from './GlanceTiles'
 import { onRaised } from '../../lib/colors'
 import { addDays, fromISODay, MONTHS, prettyDay, WEEKDAY_NAMES } from '../../lib/date'
 import { dayCompletion, monthlyCompletion } from '../../lib/stats'
-import { perfectDayStats } from '../../lib/habitStats'
+import { consistency, CONSISTENCY_LINE, perfectDayStats } from '../../lib/habitStats'
 import type { MoodImpact } from '../../lib/correlations'
-import { allHabitsConsistency, DAY_STEPS, dayStep } from '../../lib/insightsHabits'
+import { DAY_STEPS, dayStep } from '../../lib/insightsHabits'
 import { fmtHour, peakHour } from '../../lib/checkin'
 import type { JournalData } from '../../lib/types'
 
@@ -17,7 +17,7 @@ import type { JournalData } from '../../lib/types'
 export function Glance({ data, today, best, wd }: { data: JournalData; today: string; best: number | null; wd: (number | null)[] }) {
   const [prev, cur] = monthlyCompletion(data, 2, today)
   const perfect = perfectDayStats(data, today)
-  const score = allHabitsConsistency(data, today)
+  const score = consistency(data, data.habits.filter((h) => !h.archived), today)
   const tiles: GlanceTile[] = []
   if (cur.ratio != null) {
     const pct = Math.round(cur.ratio * 100)
@@ -35,7 +35,7 @@ export function Glance({ data, today, best, wd }: { data: JournalData; today: st
     detail: `In the last 90 days${perfect.streak > 0 ? `, ${perfect.streak} in a row now` : ''}`,
   })
   if (best != null) tiles.push({ key: 'best', icon: CalendarBlank, value: WEEKDAY_NAMES[best], label: 'Your best day', detail: `${Math.round((wd[best] ?? 0) * 100)}% done` })
-  if (score != null) tiles.push({ key: 'score', icon: Target, value: `${score} of 100`, label: 'Consistency', detail: 'All habits, recent days count more' })
+  if (score != null) tiles.push({ key: 'score', icon: Target, value: `${score}%`, label: 'Consistency', detail: CONSISTENCY_LINE })
   return (
     <Card icon={TrendUp} band hideInfo title="At a glance">
       <GlanceTiles row label="Habits at a glance" tiles={tiles} />

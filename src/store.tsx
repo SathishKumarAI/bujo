@@ -39,7 +39,7 @@ import { load, uid, emptyJournal, migrate, hasEncrypted, readEncryptedRaw, clear
 import { decryptString } from './lib/crypto'
 import { setSyncPassphrase, resealForNewPasscode, unsealSyncPassphrase } from './lib/syncSecret'
 import { LockScreen } from './components/LockScreen'
-import { parseQuickCapture, parseTags } from './lib/bullets'
+import { isOpenStatus, parseQuickCapture, parseTags } from './lib/bullets'
 import { dayDiff, todayISO, prettyDay } from './lib/date'
 import { bumpLapseDay } from './lib/lapse'
 import { setActiveTheme } from './lib/colors'
@@ -47,6 +47,8 @@ import { generateRecurring } from './lib/recurrence'
 import { DEMO_VERSION, generateDemoData } from './lib/demo'
 import { notify } from './lib/notify'
 import { defaultUnitFor } from './lib/addictionUnits'
+import { mergeHabits as mergeHabitsIn } from './lib/habitMerge'
+import { foldRepeats, repeatedTasks, TIDY_REPEATS_OFFER } from './lib/repeatedTasks'
 
 // ── Reducer with undo/redo history ──────────────────────────────────────────
 
@@ -115,6 +117,19 @@ function reducer(state: HState, action: Action): HState {
 function migrateIn(d: JournalData, id: string, toDate: string): JournalData {
   const orig = d.entries.find((e) => e.id === id)
   if (!orig) return d
+  // A MOVE, not a copy (Task 10: one task open on four days). When the day it
+  // goes to already holds this task open, the old one is marked moved and
+  // threaded to it, and no second copy is written.
+  const there = d.entries.find((e) => e.id !== id && e.date === toDate && e.type === orig.type && !e.collection
+    && isOpenStatus(e.status) && e.text.trim().toLowerCase() === orig.text.trim().toLowerCase())
+  if (there) {
+    const originId = orig.originId ?? orig.id
+    return {
+      ...d,
+      entries: d.entries.map((e) => e.id === id ? { ...e, status: 'migrated' as const }
+        : e.id === there.id && !e.originId && e.id !== originId ? { ...e, originId } : e),
+    }
+  }
   const copy: Entry = {
     ...orig,
     id: uid('e'),
@@ -166,6 +181,12 @@ interface Store {
   setHabitValue: (date: string, habitId: string, value: number) => void
   setHabitNote: (date: string, habitId: string, text: string) => void
   toggleHabitSkip: (habitId: string, day: string) => void
+  /** Move every record of one habit onto another and archive the first, with Undo. */
+  mergeHabits: (fromId: string, intoId: string) => void
+  /** Fold every repeated open task into its newest copy (`lib/repeatedTasks.ts`), with Undo. */
+  tidyRepeats: () => void
+  /** Never make this offer again (`settings.declinedOffers`). */
+  declineOffer: (key: string) => void
   // workouts
   addWorkout: (w: Omit<Workout, 'id'>) => void
   updateWorkout: (id: string, patch: Partial<Workout>) => void
@@ -610,6 +631,27 @@ export function JournalProvider({ children }: { children: ReactNode }) {
           else delete day[habitId]
           return { ...d, habitNotes: { ...(d.habitNotes ?? {}), [date]: day } }
         }),
+
+      mergeHabits: (fromId, intoId) => {
+        const from = data.habits.find((h) => h.id === fromId)
+        const into = data.habits.find((h) => h.id === intoId)
+        patchWithUndo(from && into ? `${from.name} merged into ${into.name}` : null, (d) => mergeHabitsIn(d, fromId, intoId).data)
+      },
+
+      tidyRepeats: () => {
+        const groups = repeatedTasks(data.entries)
+        const n = groups.reduce((s, g) => s + g.length - 1, 0)
+        patchWithUndo(n ? `${n} repeated ${n === 1 ? 'task' : 'tasks'} marked moved` : null, (d) => ({
+          ...d,
+          entries: foldRepeats(d.entries, repeatedTasks(d.entries)),
+          settings: { ...d.settings, declinedOffers: [...new Set([...(d.settings.declinedOffers ?? []), TIDY_REPEATS_OFFER])] },
+        }))
+      },
+
+      declineOffer: (key) =>
+        patch((d) => (d.settings.declinedOffers?.includes(key) ? d : {
+          ...d, settings: { ...d.settings, declinedOffers: [...(d.settings.declinedOffers ?? []), key] },
+        })),
 
       toggleHabitSkip: (habitId, day) =>
         patch((d) => {

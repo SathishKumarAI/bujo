@@ -8,6 +8,7 @@ import { pickleTotals } from '../lib/pickleball'
 import { finishedThisYear } from '../lib/reading'
 import { weeklyHabitCount } from '../lib/stats'
 import { PROGRAMS } from '../lib/programs'
+import { daysCounted } from '../lib/challenges'
 import type { ViewId } from '../components/shell/viewChrome'
 import { useDevice } from '../components/shell/device'
 import { GoalsPhone } from '../components/goals/GoalsPhone'
@@ -107,13 +108,12 @@ export function Goals() {
     if (c.archived) continue
     const elapsed = Math.min(c.durationDays, dayDiff(c.startDate, today) + 1)
     if (elapsed < 1) continue
-    const completed = Object.entries(data.challengeLog?.[c.id] ?? {}).filter(
-      ([, idx]) => idx.length >= c.rules.length,
-    ).length
+    // The count Challenges shows, read from the one helper (Task 10: the two
+    // pages said 10 of 75 and 7 of 75 for one challenge).
     goals.push({
       label: c.name,
       detail: `${c.durationDays}-day challenge`,
-      value: completed,
+      value: daysCounted(data, c, today),
       target: c.durationDays,
       color: 'mauve',
       icon: Flame,

@@ -9,8 +9,9 @@ import { useJournal } from '../../store'
 import { addDays, dayDiff, prettyDay } from '../../lib/date'
 import { cat } from '../../lib/colors'
 import type { Challenge } from '../../lib/types'
+import { MissRule } from './MissRule'
 import {
-  completedDays, elapsedDay, isDayComplete, isFinished, missedDays, nextStep, percentComplete,
+  completedDays, daysCounted, isDayComplete, isFinished, missedDays, nextStep, percentComplete,
   ruleCompletion, rulesDoneOn, streakBeforeToday,
 } from '../../lib/challenges'
 
@@ -106,8 +107,8 @@ export function ChallengesPhone({ active, focused, onFocus, today, note, calenda
           add up to it (done + missed + today = day n). */}
       <section aria-label={`${c.name} so far`} className="cells px-4 py-3">
         <div className="flex items-baseline gap-2">
-          <span className="score-num text-fg-1">{notStarted ? 0 : elapsedDay(c, today)}</span>
-          <span className="min-w-0 truncate text-label text-fg-2">of {c.durationDays} days, {c.name}{c.strict ? ', strict' : ''}</span>
+          <span className="score-num text-fg-1">{daysCounted(data, c, today)}</span>
+          <span className="min-w-0 truncate text-label text-fg-2">of {c.durationDays} days, {c.name}</span>
         </div>
         <div className="mt-2 h-2 overflow-hidden rounded-pill bg-ink-2" role="progressbar" aria-label="Days complete" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percentComplete(data, c, today)}>
           <div className="h-full rounded-pill bg-green transition-[width]" style={{ width: `${percentComplete(data, c, today)}%` }} />
@@ -171,8 +172,9 @@ export function ChallengesPhone({ active, focused, onFocus, today, note, calenda
         )}
       </div>
 
-      <Sheet open={manage} onOpenChange={setManage} title={c.name} description={`Day ${notStarted ? 0 : elapsedDay(c, today)} of ${c.durationDays}`}>
+      <Sheet open={manage} onOpenChange={setManage} title={c.name} description={`${daysCounted(data, c, today)} of ${c.durationDays} days`}>
         <div className="flex flex-col gap-4">
+          <MissRule strict={c.strict} onChange={(strict) => updateChallenge(c.id, { strict })} />
           <Cells>
             <Cell icon={Plus} title="New challenge" onPress={() => { setManage(false); setCreating(true) }} />
             <Cell icon={Archive} tone="overlay1" title="Archive" subtitle="Keep it, stop ticking it" onPress={() => { updateChallenge(c.id, { archived: true }); setManage(false) }} />

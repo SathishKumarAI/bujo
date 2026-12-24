@@ -13,11 +13,13 @@ describe('CategoryConsistencyCard', () => {
     const data = emptyJournal()
     const coffee = habit({ id: 'coffee', name: 'Coffee', avoid: true })
     data.habits = [coffee]
-    // Slipped on 24 of the last 30 days: kept 6 of 30 = 20%.
+    // Slipped on the last 24 of 30 days: kept the 6 oldest. Recent days count
+    // more (Task 10, one definition), so that is weights 1 to 6 of 1 to 30:
+    // 21 of 465 = 5%. The flat count would say 20%.
     for (let i = 0; i < 24; i++) data.habitLog[addDays(today, -i)] = ['coffee']
     render(<CategoryConsistencyCard categories={['stimulant']} habits={data.habits} data={data} today={today} />)
     const row = screen.getByText('Stimulants').closest('li')!
-    expect(row.textContent).toContain('20%')
+    expect(row.textContent).toContain('5%')
     expect(row.textContent).toContain('Low')
   })
 

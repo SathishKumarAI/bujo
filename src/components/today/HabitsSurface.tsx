@@ -30,7 +30,7 @@ import { TrendsGlance } from '../trackers/TrendsGlance'
 import { SmartInput } from '../SmartInput'
 import { cat, HABIT_COLORS, onAccent, onRaised } from '../../lib/colors'
 import { habitStreak } from '../../lib/stats'
-import { trackerSummary } from '../../lib/habitStats'
+import { CONSISTENCY_LINE, trackerSummary } from '../../lib/habitStats'
 import { rollingAverage } from '../../lib/correlations'
 import { RadialTracker } from '../RadialTracker'
 import { HABIT_CATEGORIES as CATEGORIES, HABIT_CATEGORY_LABEL, type HabitCategory, type HabitType } from '../../lib/types'
@@ -39,6 +39,7 @@ import { GridCardsLayout } from '../GridCardsLayout'
 import { HabitDetail } from '../trackers/HabitDetail'
 import { HabitEditor } from '../trackers/HabitEditor'
 import { HabitRows } from '../trackers/HabitRows'
+import { HabitMergeOffer } from '../trackers/HabitMergeOffer'
 import { RoutineTimeline } from '../trackers/RoutineTimeline'
 import { CategoryRows } from '../trackers/CategoryRows'
 // Code-split: these two are the only recharts users on the eager path, and
@@ -328,6 +329,7 @@ export function HabitsSurface({ slot }: { slot: 'capture' | 'review' }) {
               (`views/today/TodayHeader`) and the count beside the title
               already say it (redesign brief, Today). */}
           {/* Six tiles on a phone, so the Habits tab is one screen at 390x844. */}
+          <HabitMergeOffer />
           <HabitRows habits={visibleHabits} data={data} today={day} onToggle={toggleHabit} onSetValue={setHabitValue} onSkip={toggleHabitSkip} first={phone ? 6 : undefined} />
           {/* On a phone a row that opens a sheet, not a fold in the card
               (owner, 2026-11-13: nothing that opens in place). COD-594. */}
@@ -520,7 +522,7 @@ export function HabitsSurface({ slot }: { slot: 'capture' | 'review' }) {
                   {days.map((d) => (
                     <th key={d} className={`p-1 text-center font-normal ${d === today ? 'text-sec-text' : 'text-fg-2'}`}>{Number(d.slice(8))}</th>
                   ))}
-                  <th className="p-1 pr-2 text-fg-2">%</th>
+                  <th className="p-1 pr-2 text-fg-2">%<span className="sr-only"> consistency</span></th>
                 </tr>
               </thead>
               <tbody>
@@ -542,6 +544,7 @@ export function HabitsSurface({ slot }: { slot: 'capture' | 'review' }) {
                 ))}
               </tbody>
             </table>
+            <p className="mt-2 text-label text-fg-2">%: {CONSISTENCY_LINE}.</p>
           </div>
         )}
 

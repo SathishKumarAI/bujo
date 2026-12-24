@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { allHabitsConsistency, dayStep, habitWord } from './insightsHabits'
+import { dayStep, habitWord } from './insightsHabits'
+import { consistency } from './habitStats'
 import { moodImpactSplit } from './correlations'
 import { emptyJournal } from './storage'
 import type { JournalData } from './types'
@@ -60,7 +61,8 @@ describe('moodImpactSplit: a limit counts the days you stayed under', () => {
   })
 })
 
-describe('allHabitsConsistency', () => {
+describe('consistency over all habits', () => {
+  const allHabitsConsistency = (d: JournalData, today: string, window: number) => consistency(d, d.habits, today, window)
   it('scores all habits together, a limit kept on a clean day, and is null with nothing scheduled', () => {
     const d = emptyJournal()
     expect(allHabitsConsistency(d, '2026-06-08', 7)).toBeNull()

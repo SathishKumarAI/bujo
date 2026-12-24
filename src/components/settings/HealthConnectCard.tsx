@@ -1,5 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
-import { ArrowsClockwise, Heartbeat, Info, Link, X } from '@/components/icons'
+import { ArrowsClockwise, Heartbeat, Link, X } from '@/components/icons'
 import { Cell, Cells, FieldCell } from '../ui/cells'
 import { InfoCell } from '../ui/infoCell'
 import { useConfirm } from '../ConfirmDialog'
@@ -16,46 +16,38 @@ import { useFetchNow } from './useHealthConnect'
  * `lib/import/providers.ts`. Settings draws as a phone on every device
  * (`AsPhone`), so there is no desktop branch.
  *
- * OWNS: the drawing of four states: checking, not set up (the owner has not
- * put the keys in Vercel), connect, connected (last fetched, Fetch now,
- * Disconnect).
+ * OWNS: which providers are shown, and the drawing of two states: connect,
+ * and connected (last fetched, Fetch now, Disconnect).
  * DOES NOT OWN: OAuth, tokens, fetching (`lib/import/connect.ts`), or the
  * write (`useHealthConnect.ts`). Failures are the quiet status line on the
  * connected row, never a dialog.
+ *
+ * A PROVIDER WITHOUT SERVER CONFIG SHOWS NOTHING (Task 10: "hide Oura, Garmin
+ * and Google Health until they work"). `api/health-token` answers
+ * `configured: false` until the owner puts the keys in Vercel, and a row that
+ * cannot work is not drawn, not even disabled. A provider still connected on
+ * this device stays, so it can be disconnected. With none to show, the whole
+ * group is gone. The owner's setup steps live in
+ * `docs/health-integrations/owner-setup.md`. Apple Health's file import is a
+ * separate card (`AppleHealthCard`) and is not affected.
  */
 export function HealthConnectCard() {
+  const [cfgs, setCfgs] = useState<Partial<Record<HealthProvider['id'], ProviderConfig>>>({})
+  // Re-render when a connection is saved or removed on this device.
+  useSyncExternalStore(subscribeConnections, () => HEALTH_PROVIDERS.map((p) => (loadConnection(p.id) ? 1 : 0)).join(''), () => '')
+  useEffect(() => {
+    let live = true
+    for (const p of HEALTH_PROVIDERS) void getConfig(p.id).then((c) => { if (live) setCfgs((m) => ({ ...m, [p.id]: c })) })
+    return () => { live = false }
+  }, [])
+  const shown = HEALTH_PROVIDERS.filter((p) => cfgs[p.id]?.configured || loadConnection(p.id))
+  if (shown.length === 0) return null
   return (
     <Cells title="Connected devices" aside="fetched when you open the app">
-      {HEALTH_PROVIDERS.map((p) => <ProviderRows key={p.id} p={p} />)}
+      {shown.map((p) => <ProviderRows key={p.id} p={p} cfg={cfgs[p.id] ?? null} />)}
     </Cells>
   )
 }
-
-/** What the owner does, said in words, from `docs/health-integrations/owner-setup.md` §1. */
-const setupSteps = (p: HealthProvider) => {
-  const [first, ...rest] = p.setup ?? [
-    `Only the app owner can do this: it needs a developer account at ${p.label}`,
-    `Create an API application in the ${p.label} developer portal`,
-    'Steps in full: docs/health-integrations/owner-setup.md, section 1',
-  ]
-  const last = rest.pop()!
-  return [
-    first, ...rest,
-    `Register this redirect address: ${location.origin}/?health=${p.id}`,
-    `Ask only for the scopes the app reads: ${p.scopes.join(', ')}`,
-    `Put the keys in Vercel as ${p.env[0]} and ${p.env[1]}, then redeploy`,
-    last,
-  ]
-}
-
-/** A key provider (Garmin), from `owner-setup.md` §4. */
-const keySetupSteps = (p: HealthProvider) => [
-  `Only the app owner can do this: it needs your own ${p.label} Connect account`,
-  `In ${p.label} Connect on the web, Settings, create a Personal API key (longest expiry)`,
-  `Put it in Vercel as ${p.env[0]}, and a long passphrase of your own as ${p.env[1]}, then redeploy`,
-  'The passphrase is what you type here to connect; the key never leaves the server',
-  'Steps in full: docs/health-integrations/owner-setup.md, section 4',
-]
 
 const whatItFills = (p: HealthProvider) => [
   `Fills: ${p.fills.join(', ')}`,
@@ -65,20 +57,13 @@ const whatItFills = (p: HealthProvider) => [
   `The ${p.label} sign-in stays on this device and is never in a backup`,
 ]
 
-function ProviderRows({ p }: { p: HealthProvider }) {
+function ProviderRows({ p, cfg }: { p: HealthProvider; cfg: ProviderConfig | null }) {
   const conn = useSyncExternalStore(subscribeConnections, () => loadConnection(p.id), () => null)
-  const [cfg, setCfg] = useState<ProviderConfig | null>(null)
   const [busy, setBusy] = useState(false)
   const [passphrase, setPassphrase] = useState('')
   const [error, setError] = useState<string | null>(null)
   const confirm = useConfirm()
   const fetchNow = useFetchNow()
-
-  useEffect(() => {
-    let live = true
-    void getConfig(p.id).then((c) => { if (live) setCfg(c) })
-    return () => { live = false }
-  }, [p.id])
 
   const connect = async () => {
     if (p.auth === 'key') {
@@ -117,13 +102,7 @@ function ProviderRows({ p }: { p: HealthProvider }) {
     )
   }
 
-  if (!cfg) return <Cell icon={Heartbeat} tone="overlay1" title={p.label} subtitle="Checking…" />
-
-  if (!cfg.configured) {
-    return (
-      <InfoCell icon={Info} title={p.label} subtitle="Not set up · the app owner adds the keys first" points={p.auth === 'key' ? keySetupSteps(p) : setupSteps(p)} />
-    )
-  }
+  if (!cfg?.configured) return null
 
   const keyed = p.auth === 'key'
   return (

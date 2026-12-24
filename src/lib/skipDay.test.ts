@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { dayHabitSummary } from './streak'
 import { emptyJournal, migrate, seedJournal } from './storage'
 import { addDays, todayISO } from './date'
-import { habitConsistency, habitSkippedOn, habitStreak } from './stats'
-import { consistencyScore } from './habitStats'
+import { dayCompletion, habitSkippedOn, habitStreak, monthlyCompletion, weekdayConsistency } from './stats'
+import { bestWeekday, consistency, consistencyScore } from './habitStats'
 import type { Habit, JournalData } from './types'
 
 // Task 7: a skipped day counts neither as done nor as missed.
@@ -34,15 +34,33 @@ describe('a skipped day is neither done nor missed', () => {
     expect(habitStreak(journal({ habitLog: log, habitSkips: { r: [y] } }), 'r', today)).toBe(2)
   })
 
-  it('habitConsistency and consistencyScore leave a skipped day out of the total', () => {
+  it('consistency and consistencyScore leave a skipped day out of the total', () => {
+    // Task 10 replaced the flat habitConsistency with the one weighted
+    // `consistency`: today weighs 30, yesterday 29, so 30 of 59 = 51.
     const start = addDays(today, -1)
     const h = { ...read, startedOn: start }
     const data = { ...emptyJournal(), habits: [h], habitLog: { [today]: ['r'] } }
-    expect(habitConsistency(data, 'r', start, 30, today)).toBe(50)
+    expect(consistency(data, [h], today, 30)).toBe(51)
     expect(consistencyScore(data, h, today, 2)).toBe(67)
     const skipped = { ...data, habitSkips: { r: [y] } }
-    expect(habitConsistency(skipped, 'r', start, 30, today)).toBe(100)
+    expect(consistency(skipped, [h], today, 30)).toBe(100)
     expect(consistencyScore(skipped, h, today, 2)).toBe(100)
+  })
+
+  it('Monthly trend and Best weekdays do not read a skipped day as a miss', () => {
+    const h = { ...read, startedOn: y }
+    const data = { ...emptyJournal(), habits: [h], habitLog: { [today]: ['r'] } }
+    const skipped = { ...data, habitSkips: { r: [y] } }
+    expect(dayCompletion(data, y, today).ratio).toBe(0)
+    expect(dayCompletion(skipped, y, today).ratio).toBeNull()
+    const month = (j: JournalData) => monthlyCompletion(j, 1, today)[0].ratio
+    if (y.slice(0, 7) === today.slice(0, 7)) expect(month(data)).toBe(0.5)
+    expect(month(skipped)).toBe(1)
+    const dow = new Date(`${y}T00:00`).getDay()
+    expect(weekdayConsistency(data, 7, today)[dow]).toBe(0)
+    expect(weekdayConsistency(skipped, 7, today)[dow]).toBeNull()
+    expect(bestWeekday(data, h, today, 7).rates[dow]).toBe(0)
+    expect(bestWeekday(skipped, h, today, 7).rates[dow]).toBeNull()
   })
 
   it('a quit habit is not skippable: its day is kept or slipped', () => {

@@ -3,6 +3,7 @@ import { isScheduledOn } from './schedule'
 import { stampDays } from './habitLink'
 import { habitCheckDays, habitDoneOn, habitRecordedOn, currentStreak, taskCompletion, habitStreak, dayCompletion } from './stats'
 import { addDays, prettyDay, todayISO, dayDiff, ymOf, prettyMonth, WEEKDAYS } from './date'
+import { consistency } from './habitStats'
 
 /** Live (non-archived) habit lookup by id. */
 function findHabit(data: JournalData, habitId: string): Habit | undefined {
@@ -538,7 +539,8 @@ export function streakLeaderboard(data: JournalData, today = todayISO()): Streak
  * captures momentum — a habit you've nailed all week scores high even if last
  * month was patchy, and a recent slump drags it down fast. Only scheduled days
  * (active weekday + after start) enter the denominator. Returns null when
- * nothing was scheduled in the window. Pure.
+ * nothing was scheduled in the window. Pure. Since Task 10 it is
+ * `consistency` in `habitStats.ts` for one habit, so it cannot drift.
  */
 export function habitConsistencyScore(
   data: JournalData,
@@ -547,18 +549,7 @@ export function habitConsistencyScore(
   today = todayISO(),
 ): number | null {
   const h = findHabit(data, habitId)
-  if (!h) return null
-  let num = 0
-  let den = 0
-  for (let i = 0; i < window; i++) {
-    const day = addDays(today, -i)
-    if (day < h.startedOn) continue
-    if (!isScheduledOn(h, day)) continue
-    const weight = window - i // today heaviest, oldest lightest
-    den += weight
-    if (habitDoneOn(data, h, day)) num += weight
-  }
-  return den ? Math.round((num / den) * 100) : null
+  return h ? consistency(data, [h], today, window) : null
 }
 
 export interface MonthlyHabitPoint {

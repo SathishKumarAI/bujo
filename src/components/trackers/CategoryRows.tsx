@@ -23,9 +23,9 @@ import { isScheduledOn } from '../../lib/schedule'
 import { Icon } from '@/components/Icon'
 import { useState } from 'react'
 import { cat, onAccent, onRaised } from '../../lib/colors'
-import { habitConsistency, habitDoneOn, habitTarget, isNumericHabit } from '../../lib/stats'
+import { habitDoneOn, habitTarget, isNumericHabit } from '../../lib/stats'
+import { consistency, habitCellFill } from '../../lib/habitStats'
 import { goalTier } from '../../lib/streak'
-import { habitCellFill } from '../../lib/habitStats'
 import { habitRowChips, type HabitChip } from '../../lib/habitRowChips'
 import { HABIT_CATEGORY_LABEL, type Habit, type HabitCategory, type JournalData } from '../../lib/types'
 import { justCapturedProps, useJustCaptured } from '../CaptureReceipt'
@@ -200,7 +200,7 @@ export function CategoryRows({
                 </td>
               )
             })}
-            <td className="px-1 text-center text-fg-2">{habitConsistency(data, h.id, h.startedOn)}</td>
+            <td className="px-1 text-center text-fg-2">{consistency(data, [h], today) ?? ''}</td>
           </tr>
         )
       })}

@@ -17,9 +17,10 @@ import { notify } from '../lib/notify'
 import { useDevice } from '../components/shell/device'
 import { ChallengesPhone } from '../components/challenges/ChallengesPhone'
 import { NewChallengeForm } from '../components/challenges/NewChallengeForm'
+import { MissRule } from '../components/challenges/MissRule'
 import {
   isDayComplete, missedDays, completedDays, isFinished,
-  rulesDoneOn, longestStreak, elapsedDay, ruleCompletion,
+  rulesDoneOn, longestStreak, daysCounted, ruleCompletion,
 } from '../lib/challenges'
 
 /**
@@ -32,8 +33,9 @@ import {
  * (`lib/challenges.ts`).
  *
  * What moved:
- * - The amber warning is a calm status line: "Day 18 of 75. A missed day
- *   restarts the streak."
+ * - The amber warning is a calm status line: "75 Hard: 18 of 75 days. A
+ *   missed day starts again at day 1." The count is `daysCounted`, the same
+ *   one Goals shows, and "When I miss a day" under So far decides it.
  * - Today is the wide card at the top. Its rules and the "rule by rule"
  *   list were the same five rules twice; each tile now has its checkbox and
  *   "9 of 18 days".
@@ -102,7 +104,7 @@ export function Challenges() {
     ? 'A fixed number of days, and a short list of rules you tick each day.'
     : notStarted ? `${focused.name} starts ${prettyDay(focused.startDate)}.`
     : finished ? `${focused.name}: all ${focused.durationDays} days done.`
-    : `${focused.name}, day ${elapsedDay(focused, today)} of ${focused.durationDays}.${focused.strict ? ' A missed day restarts the streak.' : ''}`
+    : `${focused.name}: ${daysCounted(data, focused, today)} of ${focused.durationDays} days.${focused.strict ? ' A missed day starts again at day 1.' : ''}`
 
   function markAll() {
     if (!focused || !open.length) return
@@ -228,6 +230,9 @@ function SoFar({ challenge: c, today, onNew }: { challenge: Challenge; today: st
           </div>
         ))}
       </dl>
+      <div className="mt-4 border-t border-line pt-3">
+        <MissRule strict={c.strict} onChange={(strict) => updateChallenge(c.id, { strict })} />
+      </div>
       <div className="mt-4 flex flex-wrap items-center gap-2">
         <Button size="lg" onClick={onNew}>New challenge</Button>
         <button type="button" aria-expanded={manage} onClick={() => setManage((m) => !m)} className="min-h-11 px-1 text-body font-medium text-sec-text hover:underline">Archive or delete</button>

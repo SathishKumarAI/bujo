@@ -205,27 +205,6 @@ export function taskCompletion(data: JournalData): { done: number; total: number
   return { done, total, pct: total ? Math.round((done / total) * 100) : 0 }
 }
 
-/** Habit completion % over the last `window` days. */
-export function habitConsistency(
-  data: JournalData,
-  habitId: string,
-  startedOn: string,
-  window = 30,
-  today = todayISO(),
-): number {
-  const h = habitById(data, habitId)
-  let hit = 0
-  let possible = 0
-  for (let i = 0; i < window; i++) {
-    const day = addDays(today, -i)
-    if (dayDiff(startedOn, day) < 0) continue // before tracking began
-    if (h && habitSkippedOn(data, h, day)) continue // skipped: not due
-    possible += 1
-    if (h ? habitDoneOn(data, h, day) : (data.habitLog[day] ?? []).includes(habitId)) hit += 1
-  }
-  return possible ? Math.round((hit / possible) * 100) : 0
-}
-
 /**
  * Current streak for a single habit, ending today (or yesterday while today is
  * still unlogged). Counted in SCHEDULED days: a Mon/Wed/Fri habit done all
@@ -362,7 +341,10 @@ export function dayCompletion(
     !h.archived &&
     (h.type ?? 'check') === 'check' &&
     !(h.avoid && future) &&
-    isScheduledOn(h, date),
+    isScheduledOn(h, date) &&
+    // A skipped day is not due (Task 7), so Monthly trend and Best weekdays
+    // do not read it as a miss.
+    !habitSkippedOn(data, h, date),
   )
   if (scheduled.length === 0) return { done: 0, total: 0, ratio: null }
   const log = data.habitLog[date] ?? []

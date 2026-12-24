@@ -106,8 +106,37 @@ export function streakBeforeToday(data: JournalData, c: Challenge, today: string
  */
 export function percentComplete(data: JournalData, c: Challenge, today: string): number {
   if (!c.durationDays) return 0 // guard 0-duration (imported/legacy) → avoid NaN in the ProgressRing
-  return Math.round((completedDays(data, c, today) / c.durationDays) * 100)
+  return Math.round((daysCounted(data, c, today) / c.durationDays) * 100)
 }
+
+/**
+ * THE ONE COUNT OF A CHALLENGE · "N of 75". Challenges and Goals both read it.
+ *
+ * Task 10: the page said "day 10 of 75" (the calendar day, `elapsedDay`) with
+ * two missed days, while Goals said "7 of 75" (every log row with all rules
+ * ticked, counted by hand in `views/Goals.tsx`). Both were true and they did
+ * not agree. The person's setting "When I miss a day" (`Challenge.strict`)
+ * now decides the one number:
+ *
+ * | setting | counts |
+ * |---|---|
+ * | Start again at day 1 (`strict`) | the run of complete days up to today, today only once it is complete |
+ * | Keep counting the days I did | every complete day in the window (`completedDays`) |
+ *
+ * `isFinished` compares this same number with the length.
+ */
+export function daysCounted(data: JournalData, c: Challenge, today: string): number {
+  if (dayDiff(c.startDate, today) < 0) return 0
+  if (!c.strict) return completedDays(data, c, today)
+  return Math.min(c.durationDays, streakBeforeToday(data, c, today) + (isDayComplete(data, c, today) ? 1 : 0))
+}
+
+/** The setting's two answers, as the page says them. `true` is `Challenge.strict`. */
+export const MISS_RULES = [
+  { strict: true, label: 'Start again at day 1', short: 'Start again' },
+  { strict: false, label: 'Keep counting the days I did', short: 'Keep counting' },
+] as const
+export const MISS_RULE_HINT = 'Starting again at day 1 is the 75 Hard rule. Keep counting suits a softer challenge.'
 
 /**
  * Days already gone by without every rule ticked.
@@ -144,8 +173,7 @@ export function longestStreak(data: JournalData, c: Challenge, today = todayISO(
 
 /** True once the whole challenge has been completed. */
 export function isFinished(data: JournalData, c: Challenge, today: string): boolean {
-  if (c.strict) return streakBeforeToday(data, c, today) + (isDayComplete(data, c, today) ? 1 : 0) >= c.durationDays
-  return completedDays(data, c, today) >= c.durationDays
+  return daysCounted(data, c, today) >= c.durationDays
 }
 
 /** One rule's record across the elapsed window. */
