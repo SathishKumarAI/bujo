@@ -1,8 +1,9 @@
 import { describe, it, expect } from 'vitest'
-import { movementFor, activationAt, type Movement } from './movement'
+import { movementFor, activationAt, POSE_TABLE_NAMES, type Movement } from './movement'
 import { muscleWorkFor, M } from './exerciseMuscles'
 import { MUSCLES } from './muscles'
-import { EXERCISE_LIBRARY } from './fitness'
+import { EXERCISES, normalizeExerciseName } from './exerciseInfo'
+import { builtInExerciseSources } from './builtInExercises'
 
 /** Every lift a person is plausibly going to type into this app. */
 const COMMON = [
@@ -26,15 +27,7 @@ describe('movement coverage', () => {
     expect(missing).toEqual([])
   })
 
-  it('covers the built-in library', () => {
-    const missing = EXERCISE_LIBRARY.filter((n) => muscleWorkFor(n) && !movementFor(n))
-    expect(missing).toEqual([])
-  })
-
-  it('never lets a broad keyword steal a well-known lift', () => {
-    // `swing` and `clean` are deliberately broad, and they sit near the top of
-    // the ordered list. This is the assertion that fails if a future rule is
-    // added above the one that should win.
+  it('gives each well-known lift its own pattern', () => {
     const expected: Record<string, string> = {
       'Bench Press': 'press-h', 'Overhead Press': 'press-v', 'Pull-up': 'pull-v',
       'Barbell Row': 'pull-h', 'Squat': 'squat', 'Deadlift': 'hinge',
@@ -51,6 +44,68 @@ describe('movement coverage', () => {
   it('is null for something that is not an exercise', () => {
     expect(movementFor('interpretive dance')).toBeNull()
     expect(movementFor('')).toBeNull()
+  })
+
+  it('gives crunches the trunk flexion, not the run ("crunches" holds "run")', () => {
+    for (const n of ['Abdominal crunches', 'Bicycle crunches', 'Cable crunches', 'Decline crunches', 'Crunch']) {
+      expect(movementFor(n)?.id, n).toBe('flex')
+    }
+  })
+
+  it('never gives a leg curl the arm curl', () => {
+    for (const n of ['Leg Curl', 'Lying leg curl', 'Seated hamstring curl', 'Lying hamstring curls', 'Nordic curl']) {
+      expect(movementFor(n)?.id, n).not.toBe('curl')
+    }
+  })
+
+  it('matches parts of no words: a known name inside a longer one is not a match', () => {
+    expect(movementFor('Squat')?.id).toBe('squat')
+    expect(movementFor('Squat thrusts and a bit more')).toBeNull()
+    expect(movementFor('Curl')).toBeNull()
+    expect(movementFor('Bench')).toBeNull()
+    expect(movementFor('Running crunches')).toBeNull()
+    // "narrow" holds "row"; "incline" made a row a bench press.
+    expect(movementFor('Narrow-stance leg press')?.id).toBe('squat')
+    expect(movementFor('Chest-supported incline dumbbell row')?.id).toBe('pull-h')
+    expect(movementFor('Incline dumbbell curls')?.id).toBe('curl')
+  })
+
+  it('reads an exerciseInfo alias as its main name', () => {
+    expect(movementFor('RDL')).toBe(movementFor('Romanian deadlift'))
+    expect(movementFor('  BACK SQUAT ')).toBe(movementFor('Squat'))
+    for (const x of EXERCISES) {
+      for (const a of x.aliases) expect(movementFor(a), `${a} of ${x.name}`).toBe(movementFor(x.name))
+    }
+  })
+
+  it('lists every name once, and every name reaches its own pattern', () => {
+    const keys = POSE_TABLE_NAMES.map(normalizeExerciseName)
+    expect(keys.filter((k, i) => keys.indexOf(k) !== i)).toEqual([])
+    for (const n of POSE_TABLE_NAMES) expect(movementFor(n), n).not.toBeNull()
+  })
+
+  it('lists the pattern of every built-in exercise', async () => {
+    const lines = [
+      '# Rep animation pattern, every built-in exercise',
+      '#',
+      '# Written by src/lib/movement.test.ts. Do not edit by hand.',
+      '# Update with: npx vitest run src/lib/movement.test.ts -u',
+      '# Each line: exercise name | pattern id | label ("none" = no animation).',
+      '# A superset row is listed as its two moves. "Warm-up:" and',
+      '# "Finisher:" labels are taken off.',
+    ]
+    const seen = new Map<string, boolean>()
+    for (const s of builtInExerciseSources()) {
+      lines.push('', `## ${s.source}`)
+      for (const n of s.names) {
+        const mv = movementFor(n)
+        seen.set(normalizeExerciseName(n), mv != null)
+        lines.push(mv ? `${n} | ${mv.id} | ${mv.label}` : `${n} | none`)
+      }
+    }
+    const posed = [...seen.values()].filter(Boolean).length
+    lines.push('', '## Count (each different name once)', `with a pattern: ${posed}`, `none: ${seen.size - posed}`, `total: ${seen.size}`, '')
+    await expect(lines.join('\n')).toMatchFileSnapshot('./__snapshots__/exercisePoses.txt')
   })
 })
 

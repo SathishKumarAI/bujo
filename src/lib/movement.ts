@@ -1,4 +1,5 @@
 import { M, muscleWorkFor } from './exerciseMuscles'
+import { exerciseEntry, normalizeExerciseName } from './exerciseInfo'
 
 /**
  * THE REP, OVER TIME · what moves, when, and which muscle is doing it.
@@ -23,8 +24,20 @@ import { M, muscleWorkFor } from './exerciseMuscles'
  * ships. Getting that backwards would put peak effort on the way down.
  *
  * Patterns are archetypes, not exercises. A dozen lifts share "horizontal
- * press"; encoding each separately would be a table nobody maintains, and the
- * whole point of `exerciseMuscles.ts` next door is that people type variations.
+ * press", so each pattern lists the exercise names that use it.
+ *
+ * **Exact names only, never parts of words** (COD-717). This file used to
+ * match keywords with `includes`, first rule wins. So "Abdominal crunches" got
+ * the running gait ("crunches" holds "run"), "Leg curl" got the arm curl, and
+ * "Chest-supported incline dumbbell row" got the bench press ("incline"). It
+ * now does what `exerciseMuscles.ts` does: `normalizeExerciseName` and the
+ * aliases of `exerciseInfo.ts`. **An unknown name gets no animation** (`null`),
+ * not a neutral pose: the view then shows the still figure with its muscles.
+ * A leg curl, a fly and a front raise have no pattern here yet, so they get
+ * none rather than a wrong one.
+ *
+ * Every built-in exercise and its pattern is listed in
+ * `__snapshots__/exercisePoses.txt`, written by `movement.test.ts`.
  */
 
 /** Joint angles, radians. Positive = flexion, mirrored automatically. */
@@ -83,12 +96,14 @@ const strike = (t: number) => Math.pow(Math.max(0, Math.sin(2 * Math.PI * t + 0.
 /** The counter-movement dip: down early, extended hard through the second half. */
 const dip = (t: number) => (t < 0.45 ? arc(t / 0.9) : Math.max(0, 1 - (t - 0.45) / 0.3) * arc(0.5))
 
-const PATTERNS: { match: string[]; movement: Movement }[] = [
+/** One pattern and the whole exercise names that get it, compared after
+ *  `normalizeExerciseName`. A name in no list gets no animation. */
+const PATTERNS: { names: string[]; movement: Movement }[] = [
   // ── Running. Not `steady`: a sprint's whole character is that effort is
   //    not even, and drawing it flat would say the opposite. One stride is
   //    the cycle here, so `t` is a step rather than a rep. ──
   {
-    match: ['run', 'sprint', 'jog', 'jogging', 'hill repeat'],
+    names: ['Run', 'Jog', 'Sprints', 'Hill repeats', '400 m max-effort run', '800 m max-effort run', '1600 m max-effort run'],
     movement: {
       id: 'gait',
       label: 'Running gait',
@@ -105,7 +120,10 @@ const PATTERNS: { match: string[]; movement: Movement }[] = [
     },
   },
   {
-    match: ['hip abduction', 'hip adduction', 'clamshell', 'monster walk', 'lateral band walk'],
+    names: [
+      'Hip abduction', 'Hip adduction', 'Outer thigh (hip abduction)', 'Hip adduction + abduction machine',
+      'Hip adduction machine, inner and outer thigh', 'Clamshell', 'Monster walk', 'Lateral band walk',
+    ],
     movement: {
       id: 'hip-abd',
       label: 'Hip abduction',
@@ -119,7 +137,7 @@ const PATTERNS: { match: string[]; movement: Movement }[] = [
   //    A swing is not a slow hinge, and drawing it as one would teach the
   //    wrong thing about the only lift here whose *speed* is the point. ──
   {
-    match: ['kettlebell swing', 'kb swing', 'swing', 'power clean', 'hang clean', 'clean and jerk', 'clean', 'snatch', 'high pull'],
+    names: ['Kettlebell swings', 'KB swing', 'Power clean', 'Hang clean', 'Clean and jerk', 'Clean', 'Snatch', 'High pull'],
     movement: {
       id: 'ballistic-hinge',
       label: 'Ballistic hinge',
@@ -129,7 +147,7 @@ const PATTERNS: { match: string[]; movement: Movement }[] = [
     },
   },
   {
-    match: ['box jump', 'broad jump', 'jump squat', 'jump rope', 'skipping', 'pogo', 'bounding', 'burpee'],
+    names: ['Box jump', 'Broad jump', 'Jump squats', 'Squat jumps', 'Jump rope', 'Skipping', 'Pogo hops', 'Bounding', 'Burpees'],
     movement: {
       id: 'jump',
       label: 'Triple extension',
@@ -139,7 +157,7 @@ const PATTERNS: { match: string[]; movement: Movement }[] = [
     },
   },
   {
-    match: ['thruster', 'wall ball'],
+    names: ['Thrusters', 'Dumbbell thruster', 'Wall ball'],
     movement: {
       id: 'thruster',
       label: 'Squat to press',
@@ -152,7 +170,7 @@ const PATTERNS: { match: string[]; movement: Movement }[] = [
   // ── Carries: nothing moves at the joints. The work is holding position
   //    while walking, so effort is flat and the legs only tick over. ──
   {
-    match: ['farmer carry', 'farmers carry', 'farmer walk', 'suitcase carry', 'loaded carry', 'sled push', 'sled drag', 'yoke'],
+    names: ['Farmer carry', "Farmer's carry", 'Farmer walk', 'Suitcase carry', 'Loaded carry', 'Sled push', 'Sled drag', 'Yoke walk'],
     movement: {
       id: 'carry',
       label: 'Loaded carry',
@@ -167,7 +185,7 @@ const PATTERNS: { match: string[]; movement: Movement }[] = [
   // ── Hanging trunk flexion. The lats hold the hang the whole time; the abs
   //    do the rep. Two different jobs in one picture, which is the point. ──
   {
-    match: ['toes-to-bar', 'toes to bar', 'hanging knee raise', 'hanging leg raise', 'knees to elbows'],
+    names: ['Toes-to-bar', 'Hanging knee raises', 'Hanging leg raises', 'Knees to elbows'],
     movement: {
       id: 'hang-flex',
       label: 'Hanging flexion',
@@ -180,7 +198,7 @@ const PATTERNS: { match: string[]; movement: Movement }[] = [
   // ── Anti-movement. Like the plank, the exercise is that nothing happens —
   //    but asymmetric, so the obliques carry it. ──
   {
-    match: ['pallof', 'anti-rotation', 'side plank', 'bird dog', 'copenhagen'],
+    names: ['Pallof press', 'Side plank', 'Copenhagen plank', 'Bird dogs'],
     movement: {
       id: 'anti-rotation',
       label: 'Anti-rotation hold',
@@ -190,7 +208,7 @@ const PATTERNS: { match: string[]; movement: Movement }[] = [
     },
   },
   {
-    match: ['superman', 'reverse hyper', 'jefferson curl'],
+    names: ['Superman', 'Superman back extension', 'Superman extension', 'Reverse hyper', 'Jefferson curl'],
     movement: {
       id: 'extend',
       label: 'Trunk extension',
@@ -203,7 +221,7 @@ const PATTERNS: { match: string[]; movement: Movement }[] = [
   // ── Scapular work: tiny range, and that is the teaching point. The pose
   //    barely changes because the movement barely does. ──
   {
-    match: ['scapular', 'scap pull', 'y raise', 'cuban press', 'scarecrow', 'external rotation', 'band pull-apart'],
+    names: ['Scapular retractions', 'Scapular pulls', 'Y raise', 'Cuban press', 'Scarecrow', 'External rotation', 'Band pull-aparts'],
     movement: {
       id: 'scap',
       label: 'Scapular control',
@@ -213,10 +231,12 @@ const PATTERNS: { match: string[]; movement: Movement }[] = [
     },
   },
 
-  // ── Steady-state machines: a gait cycle, even effort. Listed before the
-  //    running rule so "assault bike" does not read as a sprint. ──
+  // ── Steady-state machines: a gait cycle, even effort. ──
   {
-    match: ['stair climber', 'stairmaster', 'elliptical', 'assault bike', 'air bike', 'treadmill', 'incline walk', 'ski erg', 'battle rope'],
+    names: [
+      'Stair climber', 'Stairmaster', 'Elliptical', 'Cross trainer', 'Assault bike', 'Air bike', 'Treadmill', 'Treadmill walk', 'Incline walk', 'Walk',
+      'Ski erg', 'Battle rope',
+    ],
     movement: {
       id: 'steady',
       label: 'Steady state',
@@ -227,7 +247,16 @@ const PATTERNS: { match: string[]; movement: Movement }[] = [
   },
 
   {
-    match: ['bench', 'chest press', 'push up', 'push-up', 'pushup', 'dip', 'close grip', 'incline', 'decline', 'floor press', 'spoto press', 'landmine press', 'jm press', 'tate press'],
+    names: [
+      'Bench press', 'Flat bench press', 'Flat barbell bench', 'Incline bench', 'Incline bench press', 'Decline barbell bench press',
+      'Dumbbell bench press', 'Flat dumbbell press', 'Incline dumbbell press', 'Decline dumbbell press', 'Chest press', 'Machine chest press',
+      'Band chest press', 'Pec deck / machine chest press', 'Close-grip bench press', 'Close-grip incline chest press',
+      'Incline chest press, close grip', 'Chest dips / close-grip bench', 'Floor press', 'Dumbbell floor press', 'Spoto press', 'Landmine press',
+      'JM press', 'Tate press', 'Push-ups', 'Pushups', 'Basic push-ups', 'Basic pushups', 'Push-ups to failure', 'Pushups to failure',
+      'Pushups and shoulder taps', 'Archer push-ups', 'Decline push-ups', 'Incline push-ups', 'Knee push-ups', 'Wall push-ups', 'Wide push-ups',
+      'Diamond push-ups', 'Close-grip push-ups', 'Dip', 'Chest dips', 'Parallel bar', 'Parallel bar dips', 'Tricep dips', 'Bench tricep dips',
+      'Tricep bench dips', 'Chair tricep dips', 'Triceps dips / French press',
+    ],
     movement: {
       id: 'press-h',
       label: 'Horizontal press',
@@ -237,7 +266,12 @@ const PATTERNS: { match: string[]; movement: Movement }[] = [
     },
   },
   {
-    match: ['overhead press', 'ohp', 'shoulder press', 'military', 'push press', 'arnold'],
+    names: [
+      'Overhead press', 'Military press', 'Push press', 'Arnold press', 'Shoulder press', 'Dumbbell shoulder press', 'Seated shoulder press',
+      'Machine shoulder press', 'Band overhead press', 'Overhead dumbbell press', 'Shoulder dumbbell press', 'Kettlebell press', 'Bottoms-up press',
+      'Behind-neck smith machine press', 'Behind-the-neck Smith machine press', 'Pike push-ups', 'Elevated pike push-ups', 'Incline pike push-ups',
+      'Wall handstand push-ups', 'Handstand push-ups',
+    ],
     movement: {
       id: 'press-v',
       label: 'Vertical press',
@@ -247,7 +281,12 @@ const PATTERNS: { match: string[]; movement: Movement }[] = [
     },
   },
   {
-    match: ['pull-up', 'pullup', 'chin-up', 'chinup', 'lat pulldown', 'pulldown', 'pull-down', 'dead hang', 'negatives', 'muscle up', 'muscle-up'],
+    names: [
+      'Pull-ups', 'Pull-up assessment', 'Chin-ups', 'Jumping pull-ups', 'Partner assisted pull-ups', 'Partial ROM pull-ups (bottom)',
+      'Pull-up negatives', 'Body-weight negatives', 'Jumping negatives', 'Weighted negatives', 'Dead hangs', 'Muscle-up', 'Lat pulldown',
+      'Back lat pulldown', 'Front lat pulldown', 'Band lat pulldown', 'Behind-the-neck lat pulldown', 'Close-grip lat pulldown',
+      'Reverse-grip lat pulldown', 'V-bar lat pulldown', 'Wide-grip lat pulldown', 'Wide-grip lat pull-down', 'Straight-arm pulldown',
+    ],
     movement: {
       id: 'pull-v',
       label: 'Vertical pull',
@@ -257,7 +296,13 @@ const PATTERNS: { match: string[]; movement: Movement }[] = [
     },
   },
   {
-    match: ['row', 'face pull', 'rear delt', 'reverse fly'],
+    names: [
+      'Barbell rows', 'Barbell bent-over row', 'Bent-over row', 'Pendlay row', 'Supine-grip barbell rows', 'T-bar row', 'One-arm dumbbell row',
+      'Renegade row', 'Inverted row', 'Machine rows', 'Single-arm machine rows', 'Seated cable rows', 'Seated cable rowing', 'Mid row', 'Mid rowing',
+      'Band row', 'Chest-supported incline dumbbell row', 'Incline bench chest-supported dumbbell row', 'Face pulls', 'Alternating face pulls',
+      'Reverse fly', 'Bent-over flys', 'Barbell bent-over flys', 'Bent-over flys with dumbbells', 'Dumbbell bent-over flys', 'Cable rear-delt fly',
+      'Rear-delt cable flys',
+    ],
     movement: {
       id: 'pull-h',
       label: 'Horizontal pull',
@@ -267,7 +312,12 @@ const PATTERNS: { match: string[]; movement: Movement }[] = [
     },
   },
   {
-    match: ['squat', 'leg press', 'lunge', 'split squat', 'step up', 'step-up', 'pistol'],
+    names: [
+      'Squat', 'Barbell squats', 'Basic squats', 'Bodyweight squats', 'Weighted squats', 'Air squats', 'Chair squats', 'Front squats', 'Goblet squat',
+      'Goblet squats, heavy', 'Sumo squats', 'Pistol squat', 'Split squat', 'Bulgarian split squats', 'Leg press', 'Leg press ladder',
+      'Unilateral leg press', 'Narrow-stance leg press', 'Lunge', 'Forward lunges', 'Backward lunges', 'Reverse lunges', 'Lateral lunges',
+      'Walking lunges', 'Dumbbell lunges', 'Dumbbell walking lunges', 'EZ-bar walking lunges', 'Step-ups',
+    ],
     movement: {
       id: 'squat',
       label: 'Knee-dominant',
@@ -277,7 +327,11 @@ const PATTERNS: { match: string[]; movement: Movement }[] = [
     },
   },
   {
-    match: ['deadlift', 'romanian', 'rdl', 'stiff leg', 'stiff-leg', 'good morning', 'hyperextension', 'back extension', 'hip thrust', 'glute bridge', 'glute ham raise', 'ghr'],
+    names: [
+      'Deadlift', 'Conventional deadlift', 'Kettlebell deadlift', 'Romanian deadlift', 'Single-leg RDL', 'Stiff-leg deadlift', 'Rack pulls',
+      'Good morning', 'Band good morning', 'Hyperextension', 'Back extension', 'Hip thrust', 'Glute bridges', 'Single-leg glute bridge',
+      'Glute ham raise',
+    ],
     movement: {
       id: 'hinge',
       label: 'Hip hinge',
@@ -287,7 +341,13 @@ const PATTERNS: { match: string[]; movement: Movement }[] = [
     },
   },
   {
-    match: ['curl', 'hammer', 'zottman'],
+    names: [
+      'Bicep curl', 'Barbell bicep curl', 'Bicep barbell curl', 'Barbell curls', 'Dumbbell curls', 'Seated dumbbell bicep curls', 'Incline bicep curl',
+      'Incline dumbbell bicep curls', 'Incline dumbbell curls', 'Cable curls', 'Reverse cable curls', 'Band curl', 'Concentration curl',
+      'Preacher curl', 'EZ-bar curls', 'EZ-bar bicep curl', 'EZ-bar close-grip curl', 'EZ-bar wide-grip curl', 'Long-bar bicep curl',
+      '7-foot rod bicep curl', 'Zig-zag rod bicep curl', 'Zig-zag rod close-grip bicep curl', 'Zig-zag rod wide-grip bicep curl', 'Hammer curls',
+      'Inner hammer curls', 'Rope hammer curls', 'Bi hammer curls', 'Zottman curls',
+    ],
     movement: {
       id: 'curl',
       label: 'Elbow flexion',
@@ -297,7 +357,13 @@ const PATTERNS: { match: string[]; movement: Movement }[] = [
     },
   },
   {
-    match: ['tricep', 'triceps', 'skull crusher', 'pushdown', 'push-down', 'french press', 'kickback', 'overhead extension'],
+    names: [
+      'Tricep extension', 'Overhead triceps extension', 'Bar tricep extension', 'Rod tricep extension', 'Rope tricep extension',
+      'Triceps rope extensions', 'Cable tricep ext (rope)', 'Triceps DB overhead ext', 'Overhead dumbbell extension', 'Single-arm dumbbell extension',
+      'Single-hand dumbbell extension', 'Tri overhead cable', 'Skull crusher', 'Tricep skull crusher', 'Triceps skull crusher', 'Tri skull crusher',
+      'Dumbbell skull crusher', 'Flat bench dumbbell skull crusher', 'Tricep pushdown', 'Triceps pushdown', 'Tricep rope pushdown', 'Rope pushdown',
+      'Rope cable pushdown', 'Single-arm cable pushdown', 'Single-hand cable pressdown', 'Kickbacks', 'French press',
+    ],
     movement: {
       id: 'extension',
       label: 'Elbow extension',
@@ -309,7 +375,11 @@ const PATTERNS: { match: string[]; movement: Movement }[] = [
     },
   },
   {
-    match: ['lateral raise', 'side raise', 'upright row', 'shrug'],
+    names: [
+      'Lateral raises', 'Dumbbell lateral raises', 'Dumbbell lateral side raises', 'Cable lateral raises', 'Cable lateral side raise',
+      'Single lateral raises', 'Single-arm lateral raises', 'Side lateral raises', 'Side lateral', 'Upright row', 'Cable upright rows',
+      'EZ-bar upright row', 'Shrugs', 'Barbell shrugs', 'Dumbbell shrugs', 'Smith machine shrugs', 'Rack pulls / dumbbell shrugs',
+    ],
     movement: {
       id: 'raise',
       label: 'Shoulder abduction',
@@ -319,7 +389,7 @@ const PATTERNS: { match: string[]; movement: Movement }[] = [
     },
   },
   {
-    match: ['calf', 'heel raise'],
+    names: ['Calf raises', 'Standing calf raises', 'Seated calf raises', 'Heel raises'],
     movement: {
       id: 'calf',
       label: 'Ankle extension',
@@ -329,7 +399,7 @@ const PATTERNS: { match: string[]; movement: Movement }[] = [
     },
   },
   {
-    match: ['plank', 'hollow', 'l-sit', 'dead bug', 'ab wheel'],
+    names: ['Plank', 'Hollow hold', 'Hollow rocks', 'L-sits', 'Modified L-sits', 'Dead bug', 'Ab wheel rollout'],
     movement: {
       id: 'brace',
       label: 'Isometric brace',
@@ -339,7 +409,10 @@ const PATTERNS: { match: string[]; movement: Movement }[] = [
     },
   },
   {
-    match: ['sit-up', 'situp', 'crunch', 'leg raise', 'russian twist', 'mountain climber', 'oblique'],
+    names: [
+      'Sit-ups', 'Crunch', 'Crunches', 'Abdominal crunches', 'Bicycle crunches', 'Cable crunches', 'Decline crunches', 'Lying leg raises',
+      'Alternating leg raises', 'Russian twists', 'Mountain climbers',
+    ],
     movement: {
       id: 'flex',
       label: 'Trunk flexion',
@@ -350,18 +423,27 @@ const PATTERNS: { match: string[]; movement: Movement }[] = [
   },
 ]
 
+const BY_NAME = new Map<string, Movement>()
+for (const p of PATTERNS) for (const n of p.names) BY_NAME.set(normalizeExerciseName(n), p.movement)
+
+/** The table's own names, for the test that checks each one is reachable. */
+export const POSE_TABLE_NAMES: string[] = PATTERNS.flatMap((p) => p.names)
+
 /**
  * The movement pattern for an exercise, or `null` when we have no rep shape.
+ *
+ * Exact match after `normalizeExerciseName`, then once more as the main name
+ * of its `exerciseInfo` entry, so an alias there ("RDL") needs no copy here.
  *
  * Null is a real answer: a static highlight is still useful and is what the
  * view falls back to. Animating an unknown lift with a generic wiggle would be
  * inventing form cues, which is worse than saying nothing.
  */
 export function movementFor(name: string): Movement | null {
-  const n = name.toLowerCase().trim()
-  if (!n) return null
-  for (const p of PATTERNS) if (p.match.some((m) => n.includes(m))) return p.movement
-  return null
+  const direct = BY_NAME.get(normalizeExerciseName(name))
+  if (direct) return direct
+  const main = exerciseEntry(name)?.name
+  return main ? BY_NAME.get(normalizeExerciseName(main)) ?? null : null
 }
 
 /**
