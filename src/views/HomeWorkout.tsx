@@ -24,6 +24,7 @@ import { readWorkout, type SavedWorkout } from '../components/workout/resume'
 import { parseRepSpec } from '../lib/homeExercises'
 import { setsIn } from '../lib/homeSets'
 import { plain } from '../lib/plain'
+import { homeMovement } from '../lib/howTo'
 
 /** What Home workout keeps beside a workout in progress: the session is local state. */
 type HomeKept = { items: SessionItem[]; routine: string | null; dur: string; notes: string; date: string }
@@ -104,6 +105,15 @@ export function HomeWorkout() {
     setItems((cur) => (cur.some((i) => i.id === ex.id) ? cur : [...cur, { id: ex.id, name: ex.name, reps: ex.reps }]))
   }
 
+  /** Swap on the How to do it card: the easier or harder movement takes the
+   *  item's place, with its own reps. Not when it is in the session already. */
+  function swap(id: string, name: string) {
+    const m = homeMovement(name)
+    if (!m) return
+    if (items.some((i) => i.id === m.id)) { notify.info(`${m.name} is in this session already`); return }
+    setItems((cur) => cur.map((i) => (i.id === id ? { id: m.id, name: m.name, reps: m.reps } : i)))
+  }
+
   /** A routine replaces the list. Ids from `lib/homeProgramming.ts`, reps from the library. */
   function loadRoutine(id: string) {
     const r = HOME_ROUTINES.find((x) => x.id === id)
@@ -177,6 +187,7 @@ export function HomeWorkout() {
         effort={false}
         onSet={() => undefined}
         onUndo={() => {}}
+        onSwap={(i, n) => swap(items[i].id, n)}
         onFinish={(_rpe, log) => {
           const done = items.filter((_, i) => log.some((l) => l.i === i))
           if (logSession(done.length ? done : items) !== false) setWorking(false)
@@ -226,6 +237,7 @@ export function HomeWorkout() {
               items={items}
               onReps={(id, reps) => setItems((cur) => cur.map((i) => (i.id === id ? { ...i, reps } : i)))}
               onDrop={(id) => setItems((cur) => cur.filter((i) => i.id !== id))}
+              onSwap={swap}
               onLoadRoutine={setItems}
               dur={dur} onDur={setDur}
               notes={notes} onNotes={setNotes}

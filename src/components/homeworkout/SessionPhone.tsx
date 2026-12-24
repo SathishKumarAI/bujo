@@ -28,10 +28,12 @@ import { secondsIn } from '../../lib/holdTime'
  * Measured before: six typed "3×12" fields, date chips, minutes, notes and a
  * full-width Log slab — the session alone pushed the page to 2,271px.
  */
-export function SessionPhone({ items, onReps, onDrop, onLoadRoutine, dur, onDur, notes, onNotes, onLog }: {
+export function SessionPhone({ items, onReps, onDrop, onSwap, onLoadRoutine, dur, onDur, notes, onNotes, onLog }: {
   items: SessionItem[]
   onReps: (id: string, reps: string) => void
   onDrop: (id: string) => void
+  /** Swap on the How to do it card: movement `name` in place of item `id`. */
+  onSwap: (id: string, name: string) => void
   onLoadRoutine: (items: SessionItem[]) => void
   dur: string
   onDur: (v: string) => void
@@ -108,7 +110,7 @@ export function SessionPhone({ items, onReps, onDrop, onLoadRoutine, dur, onDur,
                   onTap={() => setTaps((t) => ({ ...t, [i.id]: n >= total ? 0 : n + 1 }))}
                   plan={plain(i.reps)} onEdit={() => setEditing(i.id)}
                   onTimer={secondsIn(i.reps) != null ? () => setTiming(i.id) : undefined}
-                  onRemove={() => onDrop(i.id)} />
+                  onRemove={() => onDrop(i.id)} onSwap={(n) => onSwap(i.id, n)} />
               )
             })}
           </ol>

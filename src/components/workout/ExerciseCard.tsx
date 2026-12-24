@@ -2,6 +2,9 @@ import { Check, PencilSimple, Timer, Trash } from '@/components/icons'
 import { Icon } from '@/components/Icon'
 import { VideoLink } from '../VideoLink'
 import { PageHint } from '../ui/pageHint'
+import { useState } from 'react'
+import { howToCard } from '../../lib/howTo'
+import { HowToBody } from './HowTo'
 
 /**
  * ONE EXERCISE ON A PHONE, the same card on Program, Pull-ups and Home
@@ -15,8 +18,12 @@ import { PageHint } from '../ui/pageHint'
  * DOES NOT OWN: the counting, the sheet or the timer (each page's), nor which
  * side is which: `:root[data-hand]` (Settings, Hand) mirrors the card in
  * `styles/phone-exercise.css`, completion under the thumb.
+ *
+ * How to do it (Task 13): one more action when the exercise has a card; it
+ * opens `HowToBody` in place under the two lines. Closed at first, so the
+ * list stays one screen.
  */
-export function ExerciseCard({ name, n, total, onTap, plan, onEdit, onTimer, onRemove, watch = true }: {
+export function ExerciseCard({ name, n, total, onTap, plan, onEdit, onTimer, onRemove, onSwap, watch = true }: {
   name: string
   /** Sets ticked, and the sets planned. */
   n: number
@@ -30,15 +37,20 @@ export function ExerciseCard({ name, n, total, onTap, plan, onEdit, onTimer, onR
   onEdit?: () => void
   onTimer?: () => void
   onRemove?: () => void
+  /** Swap on the How to do it card (Home workout only). */
+  onSwap?: (name: string) => void
   watch?: boolean
 }) {
+  const [how, setHow] = useState(false)
+  const card = howToCard(name)
   const all = n >= total
   const lines = typeof plan === 'string' ? [plan] : plan
   const facts = lines.map((l, k) => (
     <span key={l} className="block">{k > 0 && <><span className="sr-only">,</span>{' '}</>}{l}</span>
   ))
   return (
-    <li className="ex-card ex-row" data-done={all || undefined}>
+    <li className="ex-card" data-done={all || undefined}>
+      <div className="ex-row">
       <button type="button" className="set-count" aria-pressed={all}
         aria-label={all ? `${name}: all ${total} sets done, tap to clear` : `${name}: ${n}/${total} sets done, tap after set ${n + 1}`}
         onClick={onTap}>
@@ -60,12 +72,21 @@ export function ExerciseCard({ name, n, total, onTap, plan, onEdit, onTimer, onR
             </button>
           )}
         </div>
+        {/* Its own line: in the action row it squeezed the plan to 5px on a
+            390px phone (clipped-text, Pull-ups "8 rounds"). */}
+        {card && (
+          <button type="button" className="ex-act ex-how" aria-expanded={how} onClick={() => setHow(!how)}>
+            How to do it<span className="sr-only">: {name}</span>
+          </button>
+        )}
       </div>
       {onRemove && (
         <button type="button" className="ex-del" aria-label={`Remove ${name} from the session`} onClick={onRemove}>
           <Icon as={Trash} size="sm" />
         </button>
       )}
+      </div>
+      {card && how && <HowToBody card={card} onSwap={onSwap} className="collapse-in mt-3 border-t border-line pt-3" />}
     </li>
   )
 }

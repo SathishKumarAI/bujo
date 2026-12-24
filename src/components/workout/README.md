@@ -8,7 +8,8 @@ Workout mode is on Program, Strength, Pull-ups and Home workout.
 
 | Change | File |
 |---|---|
-| The phone exercise card (counter, name, Edit, Watch, Timer) | `ExerciseCard.tsx` |
+| The phone exercise card (counter, name, Edit, Watch, Timer, How to do it) | `ExerciseCard.tsx` |
+| The How to do it card (Task 13): workout mode, the program lists, the home library | `HowTo.tsx`; its lines `lib/howTo.ts` |
 | Workout mode: the set, the exercise list, the end screen, Undo, wake lock, the manual rest clock | `WorkoutMode.tsx` |
 | The rest countdown inside workout mode (Skip rest, Add 30 seconds) | `WorkoutRest.tsx` |
 | The plan from a Program day or Strength rows, next exercise, rest rule and its sentence | `plan.ts` |
@@ -17,6 +18,13 @@ Workout mode is on Program, Strength, Pull-ups and Home workout.
 | The countdown clock itself | `program/useCountdown.ts` (shared with `program/RestTimer.tsx`) |
 
 ## Rules
+
+- How to do it shows approved lines only (`lib/howTo.ts`). In workout mode
+  it is open on the first set of an exercise never logged, one line after
+  that, and sits below Set done on a desktop and above the sticky Set done
+  bar on a phone, so it never covers the button. The safety line shows
+  until the first set of each workout. Swap works on Home workout only
+  (`onSwap`); other pages show the easier and harder names without it.
 
 - Workout mode never writes the journal's records. It calls the page's
   `onSet`, `onUndo`, `onFinish` and `onExit`, and the page writes through the
