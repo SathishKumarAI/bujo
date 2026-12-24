@@ -5,7 +5,8 @@ import { JournalProvider, useJournal } from '../../store'
 import { OverdueCard } from './OverdueCard'
 import { generateDemoData } from '../../lib/demo'
 import { addDays, todayISO } from '../../lib/date'
-import type { Entry } from '../../lib/types'
+import type { Entry, JournalData } from '../../lib/types'
+import { taskParts } from '../../lib/insightsBodyTasks'
 
 const today = todayISO()
 const journal = () => JSON.parse(localStorage.getItem('bujo:data')!) as { entries: Entry[] }
@@ -29,17 +30,25 @@ function mount() {
 afterEach(() => localStorage.clear())
 
 describe('OverdueCard', () => {
-  it('moves a pile of copies to today ONCE and closes the rest', async () => {
+  // COD-715: a move is a move. The older copies are marked moved and threaded
+  // to the first, as the tidy step does, so history and stats never read a
+  // carried-forward task as one the person gave up on.
+  it('moves a pile of copies to today ONCE and marks the rest moved, not dropped', async () => {
     const user = userEvent.setup()
     mount()
+    const droppedBefore = taskParts(journal() as JournalData).dropped
     expect(screen.getByRole('heading', { name: 'Decide on 3 overdue tasks' })).toBeInTheDocument()
     await user.click(screen.getByRole('checkbox', { name: /Water the ferns/ }))
     await user.click(screen.getByRole('button', { name: 'Move to today' }))
 
     const vit = journal().entries.filter((e) => e.text === 'Water the ferns')
-    expect(vit.filter((e) => e.date === today && e.status === 'open'), 'one copy on today, not three').toHaveLength(1)
-    expect(vit.find((e) => e.id === 'vit1')!.status).toBe('migrated')
-    expect(['vit3', 'vit2'].map((id) => vit.find((e) => e.id === id)!.status)).toEqual(['dropped', 'dropped'])
+    const open = vit.filter((e) => e.date === today && e.status === 'open')
+    expect(open, 'one copy on today, not three').toHaveLength(1)
+    expect(open[0].originId).toBe('vit3')
+    expect(['vit3', 'vit2', 'vit1'].map((id) => vit.find((e) => e.id === id)!.status)).toEqual(['migrated', 'migrated', 'migrated'])
+    expect(['vit2', 'vit1'].map((id) => vit.find((e) => e.id === id)!.originId)).toEqual(['vit3', 'vit3'])
+    expect(vit.some((e) => e.status === 'dropped')).toBe(false)
+    expect(taskParts(journal() as JournalData).dropped, 'a move adds nothing to the dropped count').toBe(droppedBefore)
   })
 
   it('is undone in ONE step, so Undo restores the pile', async () => {
