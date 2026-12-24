@@ -351,4 +351,16 @@ describe('Cycle · the Part 5 features', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Remove: Is this pain normal?' }))
     expect(saved().settings.cycleQuestions).toEqual([])
   })
+
+  it('removes only the question pressed, even when two are added in the same millisecond', async () => {
+    const now = Date.now
+    Date.now = () => 1_800_000_000_000
+    try {
+      mount()
+      await userEvent.type(screen.getByLabelText('Write a question'), 'First{Enter}')
+      await userEvent.type(screen.getByLabelText('Write a question'), 'Second{Enter}')
+      await userEvent.click(screen.getByRole('button', { name: 'Remove: Second' }))
+      expect(saved().settings.cycleQuestions?.map((q) => q.text)).toEqual(['First'])
+    } finally { Date.now = now }
+  })
 })

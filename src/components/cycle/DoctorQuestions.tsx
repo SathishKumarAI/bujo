@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Button } from '../ui/button'
 import { Input } from '../ui'
+import { uid } from '../../lib/storage'
 
 /**
  * QUESTIONS FOR MY DOCTOR · a simple list: add, remove, and printed with the
@@ -16,7 +17,7 @@ export function DoctorQuestions({ questions, onChange }: {
   const [text, setText] = useState('')
   const add = () => {
     const t = text.trim()
-    if (t) onChange([...questions, { id: `q${Date.now().toString(36)}`, text: t }])
+    if (t) onChange([...questions, { id: uid('q'), text: t }])
     setText('')
     document.getElementById('cycle-question')?.focus()
   }
