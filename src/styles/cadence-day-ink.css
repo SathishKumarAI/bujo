@@ -177,7 +177,7 @@ html:root[data-theme="cadence"]:not(#x)[data-section="today"] :is(main, .finish-
   html:root[data-theme="cadence"]:not(#x) main .grid:has(> .card-3d, > * > .card-3d) { column-gap: 1rem; }
 }
 
-/* "How this helps" (`shell/PageHelp.tsx`): press here is white with a grey
+/* "How this works" (`shell/PageHelp.tsx`): press here is white with a grey
    outline that turns to ink; the panel is a white sheet, 4px corners, black
    type, a 3px black rule above each heading, the link underlined. The only
    shadow is the dialog's own (the [role="dialog"] rule above). */

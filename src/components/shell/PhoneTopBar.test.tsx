@@ -119,3 +119,26 @@ describe('PhoneTopBar date picker', () => {
     expect(screen.getByRole('button', { name: 'Previous' })).toBeTruthy()
   })
 })
+
+describe('PhoneTopBar "How this works"', () => {
+  const at = (view: 'fitness' | 'settings' | 'pickleball') => render(
+    <JournalProvider><CursorProvider>
+      <PhoneTopBar view={view} gates={{ cycle: true, nofap: true, focused: true }} onNavigate={() => {}} onQuickAdd={() => {}} />
+    </CursorProvider></JournalProvider>,
+  )
+
+  // Task 14: the icon right after the page's name, in the same place on a
+  // page with a section (the name is a button) and one without (Settings).
+  it.each(['fitness', 'settings'] as const)('puts the icon right after the page name on %s', (view) => {
+    at(view)
+    const help = screen.getByRole('button', { name: 'How this works' })
+    const name = screen.getByRole('heading', { level: 1 })
+    expect(name.compareDocumentPosition(help) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(help.className).toContain('size-11')
+  })
+
+  it('leaves it out of the bar on a page with no room (PHONE_NO_ROOM)', () => {
+    at('pickleball')
+    expect(screen.queryByRole('button', { name: 'How this works' })).toBeNull()
+  })
+})

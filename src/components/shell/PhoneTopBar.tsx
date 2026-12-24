@@ -5,6 +5,8 @@ import { SHELL_SCOPE } from '../../lib/onePrimary'
 import { useJournal } from '../../store'
 import { useAuthUser } from '../../lib/authUser'
 import { Button } from '../ui/button'
+import { PageHelp } from './PageHelp'
+import { PHONE_NO_ROOM } from './pageHelpRoom'
 import { PhoneMenu } from './PhoneMenu'
 import { SectionSheet } from './SectionSheet'
 import { DateNav } from './topbar/DateNav'
@@ -15,7 +17,7 @@ import { SECTIONS, sectionOf, tabsOf, type SectionGates } from './sections'
 import { VIEW_CHROME, type ViewId } from './viewChrome'
 
 /**
- * The PHONE's header — one row: ☰ · where you are · Quick add.
+ * The PHONE's header — one row: ☰ · where you are · How this works · Quick add.
  *
  * OWNS: the phone bar's layout and the hamburger's open state.
  * DOES NOT OWN: the desktop header (`TopBar.tsx` hands off here only when
@@ -106,6 +108,11 @@ export function PhoneTopBar({ view, gates, onNavigate, onQuickAdd }: {
      chosen one), today marked — so the bar shows the title instead. */
   const stripBelow = chrome.dateNav === 'day'
 
+  // "How this works" (Task 14): the icon alone, right after the page's name,
+  // in the same place on every page but the three day pages with no room
+  // (`PHONE_NO_ROOM`, measured at 390), where it is the page sheet's first row.
+  const help = !PHONE_NO_ROOM.includes(view) && <PageHelp view={view} onNavigate={onNavigate} guideOn={gates.shown?.('guides') ?? true} iconOnly />
+
   const gridButton = (
     <Button
       variant="ghost"
@@ -147,7 +154,7 @@ export function PhoneTopBar({ view, gates, onNavigate, onQuickAdd }: {
             same "Section · Page ⌄" button as every other page — owner,
             2026-10-31: "why can't I have all same navigation style?". */}
         {current && (hasTabs || !chrome.dateNav || stripBelow) ? (
-          titleButton
+          <>{titleButton}{help}</>
         ) : chrome.dateNav && !stripBelow ? (
           /* Today: the bottom nav already says "Today", so the row spends its
              width on the date you are logging, not on the word. A second tap
@@ -157,11 +164,13 @@ export function PhoneTopBar({ view, gates, onNavigate, onQuickAdd }: {
             <div className="flex min-w-0 flex-1 justify-center">
               <DateNav view={view} mode={chrome.dateNav} />
             </div>
+            {help}
             {gridButton}
           </>
         ) : (
           <>
             <h1 className="min-w-0 flex-1 truncate px-1 text-heading leading-tight font-semibold text-foreground">{pageTitle}</h1>
+            {help}
             {gridButton}
           </>
         )}

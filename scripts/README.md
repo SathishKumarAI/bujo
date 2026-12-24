@@ -8,6 +8,7 @@
 | Check a11y **inside folds a change closed** | `node scripts/verify-folds.mjs <view>` | `verify-folds.mjs` |
 | Check every view still renders | `npm run smoke` | `smoke-views.mjs` |
 | Check nothing is visually clipped | `npm run clipped` | `clipped-text.mjs` |
+| Check "How this works" on every page: the button, one screen at text size XL, every named control on its page | `node scripts/page-help-names.mjs` | `page-help-names.mjs` |
 | Check design-token discipline | `npm run design` | `check-design-system.mjs` |
 | See how tall / folded every page is | `node scripts/page-census.mjs` | `page-census.mjs` |
 | See what every size / leading / measure **actually renders at** | `npm run type-census` | `type-census.mjs` |

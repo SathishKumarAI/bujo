@@ -938,10 +938,10 @@ async function scan(w, label) {
  * caller can fail on a zero — a hook that stopped matching would otherwise
  * print a reassuring nothing.
  *
- * `selector` widens it past `#main`: the page's "How this helps" button sits
+ * `selector` widens it past `#main`: the page's "How this works" button sits
  * in the header (`PageHelp.tsx`), so the walk opens it by its own hook.
  * `escapes` is how many Escapes shut everything: 2 when the row itself is
- * inside a sheet (the phone's title sheet, `SectionSheet`).
+ * inside a sheet.
  */
 /**
  * Finish the day opens on arrival (`?finish=1`) as a modal, so the page under
@@ -1256,18 +1256,12 @@ async function runUnit(w, unit) {
     await goOrDie(w, section, 'no rail row with that name — the gate could not reach it.')
     for (const c of clicks) await goOrDie(w, c, `no tab with that name inside ${section}.`)
     await scan(w, label)
-    // "How this helps" (`PageHelp.tsx`), outside `#main`. Opened once per
+    // "How this works" (`PageHelp.tsx`), outside `#main`. Opened once per
     // shard, on the first page that draws it (Today), so every theme scans it
-    // at both viewports. A desktop has a header button; a phone has the first
-    // row of the sheet its page title opens (`SectionSheet`), so open that
-    // sheet first and shut both after.
-    if (!pageHelp && w.viewport === 'phone') {
-      await w.page.locator('.phone-bar .bar-title, .phone-bar [aria-label="All pages"]').first().click().catch(() => {})
-      const row = '[role="dialog"] [data-page-help-row] button'
-      await w.page.locator(row).first().waitFor({ state: 'visible', timeout: 5000 }).catch(() => {})
-      pageHelp = await scanSheets(w, `${label} · How this page helps`, 1, row, 2)
-      if (!pageHelp) await w.page.keyboard.press('Escape')
-    } else if (!pageHelp) pageHelp = await scanSheets(w, `${label} · How this helps`, 1, '[data-page-help]')
+    // at both viewports: the header button on a desktop, the icon beside the
+    // page name in the phone bar (Task 14). `scanSheets` skips the copy the
+    // other viewport hides.
+    if (!pageHelp) pageHelp = await scanSheets(w, `${label} · How this works`, 1, '[data-page-help]')
     // COD-575: a phone page keeps its detail in bottom sheets (exercise Edit,
     // Coaching's shots and drills, Nutrition's add-food), portalled outside
     // `#main`, so `scan` never saw one. The first three per page: a page's
@@ -1284,7 +1278,7 @@ async function runUnit(w, unit) {
   }
   if (pageHelp === 0) {
     fail(`
-[${unit.label}] no page drew a visible "How this helps" door ([data-page-help], or the phone title sheet's [data-page-help-row]).`,
+[${unit.label}] no page drew a visible "How this works" button ([data-page-help]).`,
       '  PageHelp is gone from PageHeader / SectionSheet, or its data hook moved; its panel is unscanned.')
   }
   // Armed like the Settings count below: a hook that matches nothing passes.

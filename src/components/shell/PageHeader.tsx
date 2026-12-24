@@ -31,7 +31,7 @@ import { VIEW_CHROME, type ViewId } from './viewChrome'
  * On a Body training page the row of training buttons (`TrainRow`) sits
  * under it, unchanged; the header's one "Train" tab stands for all of them.
  *
- * Beside the title, the page's "How this helps" button (`PageHelp.tsx`).
+ * Beside the title, the page's "How this works" button (`PageHelp.tsx`).
  *
  * Today keeps its own day stepper (`DayMasthead`), so the cursor is not drawn
  * here for it, as before.
@@ -51,7 +51,7 @@ export function PageHeader({ view, gates, onNavigate }: {
     <div className="hidden px-6 pt-6 md:block">
       <div className="page-banner shell-fluid mx-auto flex w-full flex-wrap items-center gap-x-6 gap-y-3 rounded-[1.25rem] px-6 py-4">
         <div className="min-w-0 flex-[1_1_16rem]">
-          {/* "How this helps" (`PageHelp`) beside the title, never under it:
+          {/* "How this works" (`PageHelp`) beside the title, never under it:
               on the colored banner it says "Help" and takes no height
               (`.page-banner .page-help-btn` in `styles/sections.css`), since
               the row is full there (mocha Today at 1440: 433 + 675 + 24 gap =
