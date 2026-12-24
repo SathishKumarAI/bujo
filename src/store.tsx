@@ -151,6 +151,12 @@ function dropIn(d: JournalData, id: string): JournalData {
   return { ...d, entries: d.entries.map((e) => (e.id === id ? { ...e, status: 'dropped' as const } : e)) }
 }
 
+/** Copies of one task, oldest first: all but the newest marked moved, threaded to the first. */
+function foldIn(d: JournalData, ids: string[]): JournalData {
+  const group = ids.map((id) => d.entries.find((e) => e.id === id)).filter((e): e is Entry => !!e)
+  return group.length > 1 ? { ...d, entries: foldRepeats(d.entries, [group]) } : d
+}
+
 // ── Context shape ─────────────────────────────────────────────────────────────
 
 interface Store {
@@ -167,8 +173,10 @@ interface Store {
   dropEntry: (id: string) => void
   /** Many moves (`to` a date) and drops (`to` null) as ONE undo step, each
    * writing exactly what `migrateEntry` / `dropEntry` write. History keeps 80
-   * steps, so a bulk decision must not spend one a task. */
-  applyDecisions: (list: { id: string; to: string | null }[], message: string) => void
+   * steps, so a bulk decision must not spend one a task. A `fold` marks the
+   * older copies of one task moved, threaded to the first, as the tidy step
+   * does (`foldRepeats`), so a move never reads as a drop (COD-715). */
+  applyDecisions: (list: ({ id: string; to: string | null } | { fold: string[] })[], message: string) => void
   bulkAddEvents: (events: { date: string; summary: string }[]) => number
   // daily metrics
   setMetric: (date: string, patch: Partial<DailyMetric>) => void
@@ -553,7 +561,8 @@ export function JournalProvider({ children }: { children: ReactNode }) {
 
       applyDecisions: (list, message) =>
         patchWithUndo(list.length ? message : null, (d) =>
-          list.reduce((acc, x) => (x.to ? migrateIn(acc, x.id, x.to) : dropIn(acc, x.id)), d)),
+          list.reduce((acc, x) => ('fold' in x ? foldIn(acc, x.fold)
+            : x.to ? migrateIn(acc, x.id, x.to) : dropIn(acc, x.id)), d)),
 
       bulkAddEvents: (events) => {
         const existing = new Set(data.entries.map((e) => `${e.date}|${e.text}`))

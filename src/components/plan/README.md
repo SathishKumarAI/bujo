@@ -11,7 +11,9 @@
 | The phone drawing of the Week | `PlanPhone.tsx` |
 | The desktop Week page and its layout | `../../views/Plan.tsx` |
 
-A move moves the NEWEST copy of a task and drops the older ones (`decideRow`).
+A move moves the NEWEST copy of a task and marks the older ones moved,
+threaded to the first, as the tidy step does (`decideRow`, COD-715). Only a
+drop the person chose writes "dropped".
 Both `OverdueCard` and `SortOldTasks` call it, so they cannot disagree.
 A single move onto a day that already holds the same open task writes no copy
 (`migrateIn` in `store.tsx`).

@@ -35,22 +35,22 @@ describe('SortOldTasks, one at a time', () => {
     expect(screen.queryByRole('button', { name: 'Make it smaller' }), 'only after three moves').toBeNull()
   })
 
-  // Each choice writes what the store's migrateEntry / dropEntry write: the
-  // newest copy migrated with one open copy on the target day, the rest dropped.
+  // A move is a move (COD-715): every older copy is marked moved and threaded
+  // to the first, as the tidy step does, and one open copy lands on the day.
   it.each([
     ['Do it today', today],
     ['Tomorrow', addDays(today, 1)],
     ['Next week', weekDaysOf(addDays(today, 7), 0)[0]],
-  ])('%s moves the newest copy and drops the older ones', async (label, to) => {
+  ])('%s moves the newest copy and marks the older ones moved, not dropped', async (label, to) => {
     const user = userEvent.setup()
     mount()
     await user.click(screen.getByRole('button', { name: label }))
-    expect(byId('f1').status).toBe('migrated')
-    expect(['f3', 'f2'].map((id) => byId(id).status)).toEqual(['dropped', 'dropped'])
+    expect(['f3', 'f2', 'f1'].map((id) => byId(id).status)).toEqual(['migrated', 'migrated', 'migrated'])
+    expect(['f2', 'f1'].map((id) => byId(id).originId)).toEqual(['f3', 'f3'])
     const moved = ferns().filter((e) => e.status === 'open')
     expect(moved).toHaveLength(1)
     expect(moved[0].date).toBe(to)
-    expect(moved[0].originId).toBe('f1')
+    expect(moved[0].originId).toBe('f3')
     expect(screen.getByRole('heading', { level: 2, name: 'Call mom' })).toBeInTheDocument()
     expect(screen.getByText('2 of 2')).toBeInTheDocument()
   })

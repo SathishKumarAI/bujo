@@ -67,13 +67,16 @@ export function groupByAge(rows: OverdueRow[], today: string) {
 
 /**
  * One decision on one row, as the list the store's `applyDecisions` writes in
- * one undo step. Moving moves the NEWEST copy and drops the older ones, so a
- * pile of nine lands once; `to` null drops every copy (a status, never a
- * delete).
+ * one undo step. Moving folds the older copies into the newest (marked moved
+ * and threaded to the first, as the tidy step in `lib/repeatedTasks.ts` does)
+ * and then moves the newest, so a pile of nine lands once and no copy reads
+ * as given up (COD-715). `to` null drops every copy (a status, never a
+ * delete): that is the one drop the person chose.
  */
-export function decideRow(row: OverdueRow, to: string | null): { id: string; to: string | null }[] {
+export function decideRow(row: OverdueRow, to: string | null): ({ id: string; to: string | null } | { fold: string[] })[] {
+  if (!to) return row.ids.map((id) => ({ id, to: null }))
   const newest = row.ids[row.ids.length - 1]
-  return row.ids.map((id) => ({ id, to: to && id === newest ? to : null }))
+  return row.ids.length > 1 ? [{ fold: row.ids }, { id: newest, to }] : [{ id: newest, to }]
 }
 
 /**
