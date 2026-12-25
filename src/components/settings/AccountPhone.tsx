@@ -110,7 +110,9 @@ export function SegRow<T extends string | number>({ label, value, onChange, opti
   options: readonly { value: T; label: string }[]
 }) {
   return (
-    <div className="cell">
+    // flex-wrap: on a 320px phone "Distance" and "Miles | Kilometers" do not
+    // fit one row, and the control ran off the screen (108px past the edge).
+    <div className="cell flex-wrap gap-y-2">
       <span className="flex-1 text-body text-fg-1">{label}</span>
       <Seg label={label} value={value} onChange={(v) => { if (v != null) onChange(v) }} options={options} className="cell-seg" />
     </div>

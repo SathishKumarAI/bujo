@@ -292,13 +292,12 @@ export const SECTIONS: Section[] = [
 ]
 
 /**
- * The sections a PHONE shows (bottom bar and page grid). Owner, 2026-10-29:
- * "in mobile version, mind is not required, its services as well" — Mind and
- * its four pages (Mindset, Reading, Collections, Focus) are desktop reading.
- * Not deleted: a deep link still opens them, and the desktop rail is
- * unchanged. Bring Mind back to the phone by removing it from this filter.
+ * The sections a PHONE shows (bottom bar and page grid): all five. Mind was
+ * off the phone from #466 (2026-10-29) until the owner asked for the full
+ * menu on every screen (2026-12-24): a narrow or zoomed desktop window gets
+ * the phone layout too, and lost Mind with it.
  */
-export const PHONE_SECTIONS: Section[] = SECTIONS.filter((s) => s.id !== 'mind')
+export const PHONE_SECTIONS: Section[] = SECTIONS
 
 /**
  * Which section a view belongs to — the "section prefix" the active state

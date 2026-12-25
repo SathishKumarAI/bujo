@@ -10,11 +10,11 @@ import type { ViewId } from './viewChrome'
  * Mobile-only bottom tab bar (hidden ≥ md): the four phone sections, equal width, no
  * centre FAB. Capture lives in the top bar's Quick add.
  *
- * It reads `PHONE_SECTIONS` (every section but Mind) directly. It used to take the rail's items and resolve a
+ * It reads `PHONE_SECTIONS` (all five sections) directly. It used to take the rail's items and resolve a
  * hand-written `PRIMARY` list of five ids against them, which failed silently:
  * retiring a nav id dropped its tab with no error, and collapsing the Body
  * cluster once left the bar at three. There is no list to fall out of sync now
- * — the sections *are* the tabs (four on a phone: Mind is desktop-only).
+ * — the sections *are* the tabs (five on a phone, the same as the desktop).
  *
  * This is the whole of navigation on a phone: the top bar hides its section row
  * below `md` precisely because this bar is the reachable copy.

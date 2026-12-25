@@ -78,9 +78,11 @@ export function FocusPhone({ sessions, recentProjects, recentTags, onLog, review
         <div className="cells">
           {/* Each always holds a value carried from last time, so none is
               `allowNone`: a tap on the lit option confirms it. */}
-          <div className="cell gap-3">
+          {/* Under 13rem the five segments cut "25m" to "2…" (320px phone: 33px
+              each), so the bar wraps under its label instead. */}
+          <div className="cell flex-wrap gap-3">
             <span className="w-16 shrink-0 text-body text-fg-1">Minutes</span>
-            <Seg label="Minutes" className="min-w-0 flex-1" value={f.durationMin ?? null}
+            <Seg label="Minutes" className="min-w-[13rem] flex-1" value={f.durationMin ?? null}
               onChange={(v) => v && set({ durationMin: v })}
               options={minutes.map((m) => ({ value: m, label: shortMin(m) }))} />
           </div>

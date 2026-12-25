@@ -67,15 +67,17 @@ describe('every page is one tap from anywhere on a phone', () => {
   })
 })
 
-describe('Mind is not on the phone', () => {
-  // Owner: "in mobile version, mind is not required". The failure is it
-  // coming back through either door.
-  it('has no bottom tab and no grid group', async () => {
-    render(<BottomNav view="fitness" gates={gates} onNavigate={() => {}} />)
-    expect(screen.queryByRole('link', { name: 'Mind' })).toBeNull()
-    await userEvent.click(screen.getByRole('link', { name: 'Body' }))
+describe('the phone shows the full menu', () => {
+  // Owner, 2026-12-24: "not showing full menu". A narrow or zoomed desktop
+  // window gets the phone layout, so a section missing here is missing there.
+  it('has all five section tabs, and Mind opens its four pages', async () => {
+    render(<BottomNav view="reading" gates={gates} onNavigate={() => {}} />)
+    const bar = screen.getAllByRole('link').map((a) => a.getAttribute('aria-label'))
+    expect(bar).toEqual(['Today', 'Plan', 'Body', 'Mind', 'Insights'])
+    // On a Mind page, a tap on Mind opens its grid (a tap elsewhere navigates).
+    await userEvent.click(screen.getByRole('link', { name: 'Mind' }))
     const grid = screen.getByRole('navigation', { name: 'All pages' })
-    for (const page of ['Mindset', 'Reading', 'Collections', 'Focus']) expect(within(grid).queryByRole('button', { name: page })).toBeNull()
+    for (const page of ['Mindset', 'Reading', 'Collections', 'Focus']) expect(within(grid).getByRole('button', { name: page })).toBeTruthy()
   })
 })
 

@@ -98,3 +98,33 @@ Run live on 2026-12-24 (images pulled with the owner's permission): every check 
 - Task 13: approve draft lines in `docs/exercise-drafts.md` (`d('text','Name','YYYY-MM-DD')`).
 - Carried over: run `supabase/migrations/2026-12-23-update-policy-pins-id.sql`; set the self-host
   `POSTGRES_PASSWORD` and `AUTHENTICATOR_PASSWORD`; Q6 (Google keys stay off).
+
+## Cloudflare, and the full menu (2026-12-24, #709, #711 and this PR)
+
+The owner shares the Cloudflare site (`https://bujo.sathishkumar786-ml.workers.dev`) with a friend
+on Chrome for Windows, who saw no full menu.
+
+| Found | Fix |
+|---|---|
+| `npm run deploy:cf` died at its last step: wrangler is not a dependency | #711: `npx wrangler deploy` |
+| A phone, or a desktop window under 768px or zoomed to 200%, showed four sections: Mind was off the phone (#466) | Mind is back in `PHONE_SECTIONS`; the a11y gate scans its pages on phones |
+| Settings and Help sit behind an unlabelled ☰ | the button says "Menu" |
+| A touch laptop under 1024px could get the phone layout | the rule needs `(hover: none) and (pointer: coarse)` |
+| A browser older than Chrome 111, Safari 16.4 or Firefox 128 draws the menu broken, silently | `public/browser-check.js` shows a notice to update |
+
+Measured in Chromium against the build: five tabs at 320px (64x63 each) and 390px, no clipped
+text, no sideways scroll; a 912px touch laptop keeps the desktop top menu (six sections); the
+notice shows only when `color-mix()` or container queries are missing.
+
+Then every page at every setup: 34 views at 320, 390, 600, 820 (touch), 1024, 1280, 1366 and
+1920. The sweep looked for a sideways scroll, a control off the screen with no scroll to reach it,
+cut text in menus, buttons and headings, and a phone control under 24px.
+
+| Found (all at 320px) | Fix |
+|---|---|
+| Settings: "Kilometers" 108px past the edge | `SegRow` wraps the control under its label |
+| Focus: "25m", "45m", "1½h" cut (33px each) | the Minutes bar needs 13rem, or wraps under its label |
+| Settings: the title cut to 72 of 84px by the new "Menu" word | the word hides under 360px; the name stays "Menu" |
+
+Before: 2 of 272 page loads had a problem. After: 0 of 272, and no phone control under 24px.
+

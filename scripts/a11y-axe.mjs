@@ -341,7 +341,7 @@ const UNITS = [
       theme,
       label: `${vp.name} · ${theme}`,
       // Minus Mind on a phone, which `runUnit` skips (not a phone destination).
-      scans: VIEWS.filter(([s]) => vp.name !== 'phone' || s !== 'Mind').length + COMPANIONS.length,
+      scans: VIEWS.length + COMPANIONS.length,
     })),
   ),
   // The receipt pass is desktop-only and always was — see `scanReceipt`.
@@ -691,7 +691,16 @@ async function go(w, name) {
   if (!target) return false
   // Already here: on a phone a second tap on the active bottom tab opens the
   // page grid (`BottomNav`), and that open sheet then swallows the next click.
-  if ((await target.getAttribute('aria-current')) === 'page') return true
+  // And if the target was found INSIDE that grid (a phone page you already
+  // landed on, as Mind's bottom tab lands on Mindset), shut it: returning with
+  // it open is the same swallowed click, one step later.
+  if ((await target.getAttribute('aria-current')) === 'page') {
+    if (await w.page.getByRole('navigation', { name: 'All pages' }).count()) {
+      await w.page.keyboard.press('Escape')
+      await w.page.locator('[role="dialog"]').first().waitFor({ state: 'hidden', timeout: 5000 }).catch(() => {})
+    }
+    return true
+  }
   await target.click()
   await w.page.waitForTimeout(300)
   await settle(w)
@@ -1238,10 +1247,6 @@ async function runUnit(w, unit) {
   let phoneSheets = 0
   let pageHelp = 0
   for (const [section, tab] of VIEWS) {
-    // Mind is not a phone destination (owner, 2026-10-29; `PHONE_SECTIONS`):
-    // no bottom tab, no grid tile, so there is no door to walk through. Its
-    // four pages are still scanned at desktop width on every run.
-    if (w.viewport === 'phone' && section === 'Mind') continue
     const side = tab && typeof tab === 'object' && !Array.isArray(tab) ? tab[w.viewport === 'phone' ? 'phone' : 'desktop'] : tab
     // A per-viewport tab with no name on this side is not on this viewport.
     if (side === null && tab && typeof tab === 'object') continue

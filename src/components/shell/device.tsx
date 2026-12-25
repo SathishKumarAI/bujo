@@ -9,9 +9,10 @@ const MOBILE_QUERY = '(max-width: 767px)'
 function detect(): DeviceClass {
   if (typeof window === 'undefined' || !window.matchMedia) return 'desktop'
   const narrow = window.matchMedia(MOBILE_QUERY).matches
-  // A coarse (touch) pointer on a smallish screen counts as mobile even if the
-  // width sits just over the breakpoint (e.g. large phones in landscape).
-  const coarse = window.matchMedia('(pointer: coarse)').matches
+  // Touch with no hover on a smallish screen counts as mobile even if the width
+  // sits just over the breakpoint (e.g. large phones in landscape). `hover: none`
+  // keeps a Windows touch laptop (it has a trackpad) on the desktop layout.
+  const coarse = window.matchMedia('(hover: none) and (pointer: coarse)').matches
   return narrow || (coarse && window.innerWidth < 1024) ? 'mobile' : 'desktop'
 }
 
