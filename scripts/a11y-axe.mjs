@@ -691,7 +691,16 @@ async function go(w, name) {
   if (!target) return false
   // Already here: on a phone a second tap on the active bottom tab opens the
   // page grid (`BottomNav`), and that open sheet then swallows the next click.
-  if ((await target.getAttribute('aria-current')) === 'page') return true
+  // And if the target was found INSIDE that grid (a phone page you already
+  // landed on, as Mind's bottom tab lands on Mindset), shut it: returning with
+  // it open is the same swallowed click, one step later.
+  if ((await target.getAttribute('aria-current')) === 'page') {
+    if (await w.page.getByRole('navigation', { name: 'All pages' }).count()) {
+      await w.page.keyboard.press('Escape')
+      await w.page.locator('[role="dialog"]').first().waitFor({ state: 'hidden', timeout: 5000 }).catch(() => {})
+    }
+    return true
+  }
   await target.click()
   await w.page.waitForTimeout(300)
   await settle(w)
